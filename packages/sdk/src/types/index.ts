@@ -4,7 +4,7 @@ export type {
   PluginSettingOption, PluginSettingDefinition,
   PluginSuggestedPrompt,
   PluginPermission, PluginCliEndpoint, PluginCronDefinition,
-  PluginManifest, PluginManifestWidget, PluginSupportLinks, PluginRegistryEntry, PluginRuntimeStatus,
+  PluginManifest, PluginManifestWidget, PluginSupportLinks, PluginHelp, PluginHelpLink, PluginRegistryEntry, PluginRuntimeStatus,
   // Workspace manifest block (`workspace.read` / `.write` / `.exec`)
   PluginWorkspaceCommandSlot, PluginWorkspaceBinding, PluginWorkspace,
 } from './manifest.js'
