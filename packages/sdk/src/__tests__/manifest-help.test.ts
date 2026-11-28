@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { validateManifest } from '../validators/manifest.js'
-import type { PluginManifest } from '../types/manifest.js'
+import type { PluginHelp, PluginManifest } from '../types/manifest.js'
 
 const baseManifest = {
   plugin: {
@@ -18,7 +18,7 @@ const baseManifest = {
   sdkVersion: '2.0.0',
 } satisfies PluginManifest
 
-const withHelp = (help: unknown) => ({ ...baseManifest, help })
+const withHelp = (help: PluginHelp) => ({ ...baseManifest, help })
 const errorsOf = (manifest: unknown): string => validateManifest(manifest).errors.join('\n')
 
 describe('manifest help block (mirrors the host help schema)', () => {
