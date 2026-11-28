@@ -600,6 +600,9 @@ export interface AgentMC {
     "fetch": (...args: unknown[]) => Promise<unknown>
     "uploadFile": (...args: unknown[]) => Promise<unknown>
   }
+  "humanTestingAiPass": {
+    "start": (...args: unknown[]) => Promise<unknown>
+  }
   "humanTestingCapture": {
     "abandon": (...args: unknown[]) => Promise<unknown>
     "begin": (...args: unknown[]) => Promise<unknown>
