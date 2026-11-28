@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
+import { createRequire } from 'node:module'
 import { spawnSync } from 'node:child_process'
 import {
   FALLBACK_CONFIG_SOURCE,
@@ -12,7 +13,9 @@ import {
 } from '../commands/test.js'
 
 const CLI_PACKAGE_DIR = path.resolve(__dirname, '../..')
-const VITEST_MODULE_DIR = path.join(CLI_PACKAGE_DIR, 'node_modules', 'vitest')
+const VITEST_MODULE_DIR = path.dirname(
+  createRequire(path.join(CLI_PACKAGE_DIR, 'package.json')).resolve('vitest/package.json')
+)
 const VITEST_ENTRY = path.join(VITEST_MODULE_DIR, 'vitest.mjs')
 const NESTED_TEST_TIMEOUT_MS = 60_000
 

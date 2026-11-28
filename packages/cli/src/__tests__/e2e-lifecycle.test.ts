@@ -3,6 +3,7 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 import * as os from 'node:os'
 import { execSync, spawnSync } from 'node:child_process'
+import { createRequire } from 'node:module'
 import * as vm from 'node:vm'
 import { readPackageFiles } from '../lib/package-selection.js'
 import { findPageScriptProblems } from '../lib/page-scripts.js'
@@ -15,7 +16,8 @@ function setupPluginNodeModules(pluginDir: string) {
   fs.cpSync(path.join(sdkPkg, 'dist'), path.join(nmSdk, 'dist'), { recursive: true })
   fs.copyFileSync(path.join(sdkPkg, 'package.json'), path.join(nmSdk, 'package.json'))
 
-  const tsSrc = path.resolve(__dirname, '../../node_modules/typescript')
+  const tsBin = createRequire(path.join(__dirname, '../../package.json')).resolve('typescript/bin/tsc')
+  const tsSrc = path.resolve(path.dirname(tsBin), '..')
   const tsDest = path.join(pluginDir, 'node_modules', 'typescript')
   fs.symlinkSync(tsSrc, tsDest, 'junction')
 
