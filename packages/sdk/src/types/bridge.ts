@@ -1364,12 +1364,19 @@ export type BridgeHandoffMessage =
  * panel, at most 10 times a minute, and opens the receiver with an `idea` (`{ text }`, 1 to 1,000
  * characters) or a `file` (`{ token, caption? }`, caption at most 280). `passFile` takes one PNG
  * (5 MB), GIF (8 MB) or MP4 (12 MB) as base64 and returns the token for that one receiver. A pair
- * that is not both built in is asked once, by Omniscio, before anything passes.
+ * that is not both built in is asked before anything passes, and Omniscio remembers a no as well
+ * as a yes, so a pair you refused is not asked again.
+ *
+ * `revoke(to, what)` withdraws YOUR OWN answer for one `what` (`'idea'`, `'file'`, `'trends'` or
+ * `'accounts'`), so the next attempt asks the person again. It only ever withdraws an answer that
+ * names the calling plugin as the sender, and it cannot grant or read one — `{ ok: false }` with
+ * `not-declared` means there was no answer of yours to withdraw.
  */
 export interface BridgeHandoff extends PluginHandoff {
   open(to: string, kind: 'idea', payload: { text: string }): Promise<{ ok: true } | PluginHandoffRefusal>
   open(to: string, kind: 'file', payload: { token: string; caption?: string }): Promise<{ ok: true } | PluginHandoffRefusal>
   passFile(to: string, base64: string): Promise<{ ok: true; token: string } | PluginHandoffRefusal>
+  revoke(to: string, what: 'idea' | 'file' | 'trends' | 'accounts'): Promise<{ ok: true } | PluginHandoffRefusal>
   onReceive(callback: (message: BridgeHandoffMessage) => void): () => void
 }
 
