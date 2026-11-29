@@ -1252,6 +1252,33 @@ export interface PluginSpend {
   getBreakdown(): Promise<SpendReportBreakdown>
 }
 
+export type MarketingReportPeriod = 'current' | 'previous'
+
+export interface MarketingReportRequest {
+  report: string
+  windowDays: number
+  period: MarketingReportPeriod
+}
+
+export interface MarketingReportWindow {
+  startDay: string
+  endDay: string
+}
+
+export interface MarketingReport {
+  report: string
+  windowDays: number
+  period: MarketingReportPeriod
+  window: MarketingReportWindow | null
+  comparable: boolean
+  generatedAt: string
+  data: unknown
+}
+
+export interface PluginMarketing {
+  getReport(request: MarketingReportRequest): Promise<MarketingReport>
+}
+
 /** Absolute worktree ROOT path. `null` means the main checkout. */
 export type WorktreeRef = string | null
 
@@ -3145,6 +3172,7 @@ export interface PluginContext {
   auth: PluginAuth
   recording: PluginRecording
   spend: PluginSpend
+  marketing?: PluginMarketing
   email?: PluginEmail
   /**
    * Your panel's request channel to this backend — see {@link PluginRpc}. Optional because

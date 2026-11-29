@@ -39,6 +39,11 @@ describe('SDK <-> host permission parity', () => {
       reason:
         'chrome.widget gates the header widget on BOTH surfaces under one name: ctx.widget.set/clear draws it from the backend, and the webview widget namespace draws it in the chrome. Delete this row the moment either surface renames its own.',
     },
+    {
+      key: 'marketing',
+      reason:
+        'the marketing permission gates the same report on BOTH surfaces under one name: ctx.marketing.getReport reads it from a backend, and the bridge marketing namespace reads it in a panel. Delete this row the moment either surface renames its own.',
+    },
   ]
   const namespaceForPermission: Record<
     string,
@@ -69,6 +74,7 @@ describe('SDK <-> host permission parity', () => {
     inbox: { surface: CTX, key: 'inbox' },
     'inbox.read': { surface: CTX, key: 'inbox' },
     spend: { surface: CTX, key: 'spend' },
+    marketing: { surface: BRIDGE, key: 'marketing' },
     'boards.read': null,
     coreRead: { surface: CTX, key: 'core' },
     'chrome.widget': { surface: BRIDGE, key: 'widget' },

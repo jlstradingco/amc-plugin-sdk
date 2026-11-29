@@ -123,6 +123,11 @@ export type {
   SpendCharge,
   SpendReportBreakdown,
   PluginSpend,
+  MarketingReportPeriod,
+  MarketingReportRequest,
+  MarketingReportWindow,
+  MarketingReport,
+  PluginMarketing,
   // Workspace (`workspace.read` / `.write` / `.exec`)
   WorktreeRef,
   WorktreeStatus,

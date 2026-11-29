@@ -886,6 +886,22 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
       },
     },
 
+    // Log-and-answer, so a plugin's panel shows the request it actually made. The
+    // answer carries no totals because the dev shell has no server to ask.
+    marketing: {
+      getReport: (request) => {
+        const asked = { report: request.report, windowDays: request.windowDays, period: request.period }
+        if (shouldLog) console.log(`${prefix} [marketing] getReport`, asked)
+        return Promise.resolve({
+          ...asked,
+          window: null,
+          comparable: false,
+          generatedAt: new Date(0).toISOString(),
+          data: {},
+        })
+      },
+    },
+
     // Read-only sample data. Like the host, an unknown id is `null` / `[]`, not an error.
     core: {
       sessions: {

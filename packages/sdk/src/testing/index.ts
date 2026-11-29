@@ -1236,6 +1236,23 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
       getBreakdown: () => Promise.resolve({ ...emptySpendBreakdown(), ...(opts.spend ?? {}) })
     },
 
+    // Stateful the way the host answers: the report echoes what was asked for, so a
+    // panel that reads `window`/`period` back sees the request it made rather than a
+    // fixed stub. `window` stays null and `comparable` false, which is what the host
+    // returns when it has nothing to compare against.
+    marketing: {
+      getReport: (request) =>
+        Promise.resolve({
+          report: request.report,
+          windowDays: request.windowDays,
+          period: request.period,
+          window: null,
+          comparable: false,
+          generatedAt: new Date(0).toISOString(),
+          data: {}
+        })
+    },
+
     // Mirrors the host's read rules: a missing id is `null` / `[]` rather than an
     // error, and `messages.list` caps at 200, where `window` can only lower it.
     core: {

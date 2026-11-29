@@ -131,6 +131,26 @@
           "maxLength": 128,
           "pattern": "^[A-Za-z0-9_-]+$"
         },
+        "requiresCapability": {
+          "type": "string",
+          "enum": [
+            "manage_users",
+            "manage_org_members",
+            "view_helpdesk_console",
+            "run_recipes",
+            "share_session_live",
+            "cloud_backup",
+            "custom_share_url",
+            "cloud_transcription",
+            "use_company_tts",
+            "use_company_jev_decisions",
+            "use_bundled_api_keys",
+            "use_company_glm_credits",
+            "use_company_email_prescreen",
+            "use_hosted_dictation",
+            "view_marketing_dashboard"
+          ]
+        },
         "platforms": {
           "type": "array",
           "items": {
@@ -1275,6 +1295,7 @@
           "firebase",
           "recording",
           "spend",
+          "marketing",
           "coreRead",
           "oauth",
           "channel",
@@ -1303,7 +1324,7 @@
           "appCloner"
         ]
       },
-      "maxItems": 75
+      "maxItems": 76
     },
     "mobile": {
       "type": "boolean"

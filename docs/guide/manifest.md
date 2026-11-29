@@ -135,6 +135,7 @@ keep them stable once shipped.
 | `screenshots` | string[] | No | Gallery images for the marketplace detail page: up to 8 `http(s)` URLs you host, 2048 characters each. Any other value (a `data:` or `javascript:` URL, a 9th entry) fails validation |
 | `links` | object | No | Support links for the detail page's Support tab: any of `homepage`, `support`, `privacy`, `contact`, `repository`, each an `http(s)` URL of at most 2048 characters |
 | `requiresOrganization` | string | No | Show and enable the plugin only while the signed-in user's active Omniscio workspace is this organization id: letters, digits, `_` and `-`, up to 128 characters. A visibility gate, not a security boundary — lock any data the plugin reads on your own server (`src/main/services/plugin/plugin-org-gate.ts`) |
+| `requiresCapability` | string | No | Show and enable the plugin only while the signed-in account holds this Omniscio capability (for example `view_marketing_dashboard`). Signed-out accounts and unknown roles never see it, and Omniscio refuses a name it does not know at install. A visibility gate, not a security boundary — every number the plugin shows must still be refused by the server to an account without the capability (`src/main/services/plugin/plugin-org-gate.ts`) |
 
 ::: warning
 The `id` field is permanent. It is used as the storage namespace, database prefix, and marketplace identifier. Changing it after publishing creates a new, separate plugin.

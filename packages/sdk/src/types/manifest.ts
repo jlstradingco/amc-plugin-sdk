@@ -481,6 +481,7 @@ export interface PluginManifest {
      * plugin reads on your own server.
      */
     requiresOrganization?: string
+    requiresCapability?: string
     /**
      * Operating systems this plugin runs on. Absent means every platform; an
      * empty list fails validation. Mirrors the host validator's enum in

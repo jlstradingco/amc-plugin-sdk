@@ -54,6 +54,7 @@ export type PluginPermission =
   | "firebase"
   | "recording"
   | "spend"
+  | "marketing"
   | "coreRead"
   | "oauth"
   | "channel"
@@ -105,6 +106,7 @@ export interface PluginManifest {
       "repository"?: string
     }
     "requiresOrganization"?: string
+    "requiresCapability"?: "manage_users" | "manage_org_members" | "view_helpdesk_console" | "run_recipes" | "share_session_live" | "cloud_backup" | "custom_share_url" | "cloud_transcription" | "use_company_tts" | "use_company_jev_decisions" | "use_bundled_api_keys" | "use_company_glm_credits" | "use_company_email_prescreen" | "use_hosted_dictation" | "view_marketing_dashboard"
     "platforms"?: Array<"win32" | "darwin" | "linux">
   }
   "settings"?: Array<{
@@ -306,7 +308,7 @@ export interface PluginManifest {
       "agentReadable"?: boolean
     }>
   }
-  "permissions"?: Array<"storage" | "secrets" | "sessions" | "ai" | "ai.subscription" | "ai.images" | "tts" | "stt" | "microphone" | "network" | "network.upload" | "cron" | "cli" | "notifications" | "system" | "rss" | "auth" | "auth.session" | "auth.sharedSignIn" | "auth.actAsUser" | "sessions.readHistory" | "sessions.images" | "boards.read" | "boards.link" | "boards.write" | "tasks.read" | "tasks.write" | "sessions.launchAny" | "sessions.observeStatus" | "sessions.control" | "vault.read" | "vault.write" | "calendar.read" | "timeTracker.read" | "timeTracker.write" | "storageBackup.read" | "calendar.write" | "teamChat.read" | "teamChat.write" | "inbox" | "inbox.read" | "navigation" | "chrome" | "chrome.widget" | "launch" | "mediaKeys" | "firebase" | "recording" | "spend" | "coreRead" | "oauth" | "channel" | "workspace.read" | "workspace.write" | "workspace.exec" | "documents.read" | "itemFolders" | "print" | "share.images" | "documents.write" | "documents.convert" | "members.read" | "members.manage" | "people.read" | "coaching-profile" | "brands" | "teamChat.emoji" | "handoff" | "reports" | "email.send" | "limits" | "webassembly" | "email.fromName" | "live" | "appCloner">
+  "permissions"?: Array<"storage" | "secrets" | "sessions" | "ai" | "ai.subscription" | "ai.images" | "tts" | "stt" | "microphone" | "network" | "network.upload" | "cron" | "cli" | "notifications" | "system" | "rss" | "auth" | "auth.session" | "auth.sharedSignIn" | "auth.actAsUser" | "sessions.readHistory" | "sessions.images" | "boards.read" | "boards.link" | "boards.write" | "tasks.read" | "tasks.write" | "sessions.launchAny" | "sessions.observeStatus" | "sessions.control" | "vault.read" | "vault.write" | "calendar.read" | "timeTracker.read" | "timeTracker.write" | "storageBackup.read" | "calendar.write" | "teamChat.read" | "teamChat.write" | "inbox" | "inbox.read" | "navigation" | "chrome" | "chrome.widget" | "launch" | "mediaKeys" | "firebase" | "recording" | "spend" | "marketing" | "coreRead" | "oauth" | "channel" | "workspace.read" | "workspace.write" | "workspace.exec" | "documents.read" | "itemFolders" | "print" | "share.images" | "documents.write" | "documents.convert" | "members.read" | "members.manage" | "people.read" | "coaching-profile" | "brands" | "teamChat.emoji" | "handoff" | "reports" | "email.send" | "limits" | "webassembly" | "email.fromName" | "live" | "appCloner">
   "mobile"?: boolean
   "usageActions"?: Array<string>
   "uiAnchors"?: Array<{
@@ -777,6 +779,9 @@ export interface AgentMC {
   "locale": {
     "onChange": (handler: (...args: unknown[]) => void) => () => void
   }
+  "marketing": {
+    "getReport": (...args: unknown[]) => Promise<unknown>
+  }
   "members": {
     "invite": (...args: unknown[]) => Promise<unknown>
     "list": (...args: unknown[]) => Promise<unknown>
@@ -1211,6 +1216,9 @@ export interface PluginContext {
     "error": (...args: unknown[]) => unknown
     "info": (...args: unknown[]) => unknown
     "warn": (...args: unknown[]) => unknown
+  }
+  "marketing": {
+    "getReport": (...args: unknown[]) => Promise<unknown>
   }
   "media": {
     "sendKey": (...args: unknown[]) => Promise<unknown>

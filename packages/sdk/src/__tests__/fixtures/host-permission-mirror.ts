@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url'
 export const HOST_MIRROR_PROVENANCE = {
   hostFile: 'src/shared/plugin-permissions.ts',
   reconciledAt: '2026-11-28',
-  sourceCommit: '3ae8fa3dcd7257ddd835de4d834196a583ddcb68',
-  blobSha: 'a44d52583e3e651928e3639bfd25c2e25f2f6e7c',
+  sourceCommit: 'f2fffe9f70dd77103d38fa9cdcfff47ff136f160',
+  blobSha: '2d37cb84cb6a17d68f2d8e32d0844a525bbce32e',
 } as const
 
 export const VENDORED_HOST_PERMISSIONS_PATH = fileURLToPath(
@@ -88,6 +88,7 @@ export const HOST_PERMISSIONS = [
   'firebase',
   'recording',
   'spend',
+  'marketing',
   'coreRead',
   'oauth',
   'channel',
@@ -118,7 +119,7 @@ export const HOST_PERMISSIONS = [
   'share.images'
 ] as const
 
-export const HOST_UNION_SIZE = 75
+export const HOST_UNION_SIZE = 76
 
 export const SDK_AHEAD_PERMISSIONS = [] as const
 

@@ -163,6 +163,12 @@ const pluginInfoSchema = z.object({
     .max(128)
     .regex(/^[A-Za-z0-9_-]+$/)
     .optional(),
+  requiresCapability: z
+    .string()
+    .min(1)
+    .max(64)
+    .regex(/^[a-z][a-z_]*$/)
+    .optional(),
   platforms: z.array(z.enum(['win32', 'darwin', 'linux'])).min(1).optional(),
 })
 

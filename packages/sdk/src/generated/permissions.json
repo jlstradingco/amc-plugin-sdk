@@ -445,6 +445,15 @@
     ]
   },
   {
+    "name": "marketing",
+    "label": "Marketing Results",
+    "description": "Read the team's marketing reports, such as sign-ups, ad spend and revenue by channel, while you are signed in to an account allowed to see them. Granted only to built-in plugins and to first-party plugins the Marketplace has classified.",
+    "tier": "standard",
+    "namespaces": [
+      "marketing"
+    ]
+  },
+  {
     "name": "coreRead",
     "label": "Core Read",
     "description": "Read your sessions, projects, and the text of their messages (never their secrets)",
