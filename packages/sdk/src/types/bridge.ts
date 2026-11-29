@@ -110,10 +110,13 @@ export interface BridgeAi extends Omit<PluginAi, 'generateMessage' | 'generateTe
     request: BridgeImageRequest,
     opts?: BridgeImageRequestOptions
   ): Promise<BridgeImageResult | BridgeImageRefusal>
-  estimateImageSet(requests: BridgeImageRequest[]): Promise<BridgeImageSetEstimate | BridgeImageRefusal>
+  estimateImageSet(
+    requests: BridgeImageRequest[],
+    opts?: BridgeImageSetOptions
+  ): Promise<BridgeImageSetEstimate | BridgeImageRefusal>
   generateImageSet(
     requests: BridgeImageRequest[],
-    opts?: BridgeImageRequestOptions
+    opts?: BridgeImageSetOptions
   ): Promise<BridgeImageSetResult | BridgeImageRefusal>
   onImageSetItem(callback: (event: BridgeImageSetItemEvent) => void): () => void
   getImageSpend(): Promise<BridgeImageSpend | BridgeImageRefusal>
@@ -198,6 +201,7 @@ export interface BridgeImageRequest {
   style?: string
   imageSize?: '0.5K' | '1K' | '2K' | '4K'
   transparentBackground?: boolean
+  /** This picture's OWN references, at most two. */
   referenceImages?: string[]
 }
 
@@ -211,6 +215,18 @@ export interface BridgeImageLedger {
 
 export interface BridgeImageRequestOptions {
   requestId?: string
+}
+
+/** The whole set's options: its own handle, and the photos every picture in it uses. */
+export interface BridgeImageSetOptions {
+  /** Your own handle for the set, 1 to 64 letters, digits, `-` or `_`. Comes back on every event. */
+  requestId?: string
+  /**
+   * Photos every picture in the set uses, up to 6, as `data:image/png;base64,...` (or `jpeg` /
+   * `webp`) strings, each up to 1,500,000 characters. A picture carries these plus its own
+   * references, up to 6 in total. Sent once for the whole set, not once per picture.
+   */
+  referenceImages?: string[]
 }
 
 export interface BridgeImageSetItemEvent {

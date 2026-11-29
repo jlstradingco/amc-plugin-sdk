@@ -215,7 +215,7 @@ Make **one** picture with Image Studio, paid from the user's Omniscio credit. Ne
 | `style` | `string?` | Optional style notes |
 | `imageSize` | `'0.5K' \| '1K' \| '2K' \| '4K'?` | Optional size |
 | `transparentBackground` | `boolean?` | Ask for a transparent background |
-| `referenceImages` | `string[]?` | Up to 2 reference pictures as `data:image/png;base64,...` (or `jpeg` / `webp`) strings, each up to 1,500,000 characters |
+| `referenceImages` | `string[]?` | This picture's OWN reference pictures, up to 2, as `data:image/png;base64,...` (or `jpeg` / `webp`) strings, each up to 1,500,000 characters. On a set, a picture also uses the set's shared list, up to 6 references in total |
 
 Any other field (a picture count, a price) is refused.
 
@@ -238,7 +238,7 @@ if (caps.includes('ai-images')) {
 }
 ```
 
-### `estimateImageSet(requests): Promise<BridgeImageSetEstimate | BridgeImageRefusal>` (panel only)
+### `estimateImageSet(requests, opts?): Promise<BridgeImageSetEstimate | BridgeImageRefusal>` (panel only)
 
 Omniscio's own price for a **set** of pictures, Omniscio's fee included. Free. Needs the `ai.images` permission.
 
@@ -246,7 +246,9 @@ Omniscio's own price for a **set** of pictures, Omniscio's fee included. Free. N
 
 Make a set of pictures with Image Studio, paid from the user's Omniscio credit, behind **one** confirmation for the whole set. Needs the `ai.images` permission.
 
-**`requests`:** an array of 1 to 8 `request` objects, each shaped as above. The `referenceImages` across the whole set may add up to at most 6,000,000 characters; a set over that, or over 8 pictures, is refused.
+**`requests`:** an array of 1 to 8 `request` objects, each shaped as above. The pictures' own `referenceImages` across the whole set may add up to at most 6,000,000 characters; a set over that, or over 8 pictures, is refused.
+
+**`opts.referenceImages`:** the photos every picture in the set uses, up to 6, as the same data URIs, each up to 1,500,000 characters. You send them ONCE for the whole set, instead of repeating them on every picture. A picture carries these plus its own references, at most 6 in total, and one picture's whole list may add up to at most 6,000,000 characters. Anything over that is refused before anything is priced.
 
 **Returns:** `{ ok: true, items, costUsd }`, where `items` holds one picture result or refusal per request, in order. `estimateImageSet` returns `{ ok: true, items: [{ model, priceUsd }], priceUsd }` instead. A refusal for the whole set is `{ ok: false, code, message }` with the same codes as `generateImage`.
 
@@ -279,7 +281,7 @@ if (spend.ok) showGuard(spend.todayUsd, spend.dailyLimitUsd, spend.monthUsd)
 
 ### `opts.requestId` — name a request
 
-`generateImage(request, opts?)` and `generateImageSet(requests, opts?)` take an optional `{ requestId }`: your own handle for that request, 1 to 64 letters, digits, `-` or `_`. Any other value, or any other field in `opts`, is refused before anything is priced or asked. The person never sees it. On a set it comes back on every `onImageSetItem` event.
+`generateImage(request, opts?)` takes an optional `{ requestId }`, and `generateImageSet(requests, opts?)` an optional `{ requestId, referenceImages }`: your own handle for that request, 1 to 64 letters, digits, `-` or `_`, plus, on a set, the photos every picture in it uses. Any other value, or any other field in `opts`, is refused before anything is priced or asked. The person never sees the id. On a set it comes back on every `onImageSetItem` event.
 
 Every picture made under a `requestId` is kept by Omniscio on this computer for 24 hours, so a panel that closed or lost its answer can get it back with `claimImages`. An id can be used once: a request whose id was already used in the last 24 hours is refused `duplicate-request` before anything is priced or asked, so a resent request never pays twice. A request that was declined or refused before it was paid leaves its id free. Use a new id for every new paid try.
 

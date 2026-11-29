@@ -341,3 +341,19 @@ export type {
   CommandTableFinding,
   CommandTableFindingKind,
 } from './validators/command-tables.js'
+
+export {
+  buildPluginDeepLink,
+  copyPluginDeepLink,
+  normalizeDeepLinkResult,
+  onDeepLink,
+} from './deep-links.js'
+export type {
+  BuildPluginDeepLinkOptions,
+  DeepLinkClipboardHost,
+  DeepLinkHandler,
+  DeepLinkHost,
+  DeepLinkResult,
+  DeepLinkStatus,
+  DeepLinkTarget,
+} from './deep-links.js'

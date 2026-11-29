@@ -327,6 +327,19 @@ export interface PluginManifest {
     "kind": "button" | "link" | "input" | "toggle" | "tab" | "menuitem" | "row" | "region" | "composite" | "dialog" | "panel" | "display" | "select" | "form"
     "when"?: string
   }>
+  "deepLinks"?: Array<{
+    "id": string
+    "label": string
+    "description": string
+    "path": string
+    "params"?: Array<{
+      "name": string
+      "description": string
+      "required"?: boolean
+    }>
+    "mobile"?: boolean
+    "example"?: string
+  }>
   "help"?: {
     "articles"?: Array<{
       "title": string

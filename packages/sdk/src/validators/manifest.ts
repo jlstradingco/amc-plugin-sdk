@@ -1017,6 +1017,87 @@ function anchorDeclarationsBytes(
   ).length
 }
 
+const DEEP_LINKS_MAX = 64
+const DEEP_LINK_ID_MAX = 48
+const DEEP_LINK_LABEL_MAX = 80
+const DEEP_LINK_DESCRIPTION_MAX = 300
+const DEEP_LINK_PATH_MAX = 200
+const DEEP_LINK_EXAMPLE_MAX = 300
+const DEEP_LINK_PARAM_NAME_MAX = 48
+const DEEP_LINK_PARAMS_MAX = 16
+const DEEP_LINK_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const DEEP_LINK_PATH_RE =
+  /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|:[A-Za-z][A-Za-z0-9]*)(?:\/(?:[a-z0-9]+(?:-[a-z0-9]+)*|:[A-Za-z][A-Za-z0-9]*))*$/
+const DEEP_LINK_PARAM_NAME_RE = /^[A-Za-z][A-Za-z0-9]*$/
+
+function deepLinkPathParams(path: string): string[] {
+  return path
+    .split('/')
+    .filter((segment) => segment.startsWith(':'))
+    .map((segment) => segment.slice(1))
+}
+
+const deepLinkParamSchema = z
+  .object({
+    name: z
+      .string()
+      .min(1)
+      .max(DEEP_LINK_PARAM_NAME_MAX)
+      .regex(DEEP_LINK_PARAM_NAME_RE, 'must be a letters-and-digits name that starts with a letter, such as personId'),
+    description: plainLine(DEEP_LINK_DESCRIPTION_MAX),
+    required: z.boolean().optional(),
+  })
+  .strict()
+
+const deepLinkEntrySchema = z
+  .object({
+    id: z
+      .string()
+      .min(1)
+      .max(DEEP_LINK_ID_MAX)
+      .regex(DEEP_LINK_ID_RE, 'must be lowercase letters, digits and single hyphens'),
+    label: plainLine(DEEP_LINK_LABEL_MAX),
+    description: plainLine(DEEP_LINK_DESCRIPTION_MAX),
+    path: z
+      .string()
+      .min(1)
+      .max(DEEP_LINK_PATH_MAX)
+      .regex(DEEP_LINK_PATH_RE, 'must be a path of kebab-case segments or :param placeholders, such as person/:personId'),
+    params: z.array(deepLinkParamSchema).max(DEEP_LINK_PARAMS_MAX).optional(),
+    mobile: z.boolean().optional(),
+    example: plainLine(DEEP_LINK_EXAMPLE_MAX).optional(),
+  })
+  .strict()
+  .superRefine((entry, ctx) => {
+    const inPath = new Set(deepLinkPathParams(entry.path))
+    const declared = new Set((entry.params ?? []).map((param) => param.name))
+    for (const name of declared) {
+      if (!inPath.has(name)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['params'],
+          message: `"${name}" is declared in params but does not appear in path`,
+        })
+      }
+    }
+    for (const name of inPath) {
+      if (!declared.has(name)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['path'],
+          message: `path uses ":${name}" but params does not declare it`,
+        })
+      }
+    }
+  })
+
+const deepLinksSchema = z
+  .array(deepLinkEntrySchema)
+  .max(DEEP_LINKS_MAX)
+  .refine((entries) => new Set(entries.map((entry) => entry.id)).size === entries.length, {
+    message: 'deepLinks may not list the same id twice',
+  })
+
 const LINK_CLAIMS_MAX = 20
 const LINK_CLAIM_HOST_MAX = 253
 const LINK_CLAIM_PATH_MAX = 200
@@ -1144,6 +1225,7 @@ export const manifestSchema = z.object({
   usageActions: usageActionsSchema.optional(),
   uiAnchors: uiAnchorsSchema.optional(),
   uiAnchorsExtra: uiAnchorsExtraSchema.optional(),
+  deepLinks: deepLinksSchema.optional(),
   help: helpSchema.optional(),
   business: businessSchema.optional(),
 })

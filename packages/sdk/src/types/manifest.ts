@@ -204,6 +204,22 @@ export interface PluginUiAnchor {
   when?: string
 }
 
+export interface PluginDeepLinkParam {
+  name: string
+  description: string
+  required?: boolean
+}
+
+export interface PluginDeepLink {
+  id: string
+  label: string
+  description: string
+  path: string
+  params?: PluginDeepLinkParam[]
+  mobile?: boolean
+  example?: string
+}
+
 /**
  * Manifest declaration for the `ctx.workspace` capability.
  *
@@ -756,6 +772,16 @@ export interface PluginManifest {
    * UTF-8.
    */
   uiAnchorsExtra?: PluginUiAnchor[]
+  /**
+   * The internal routes your plugin page answers, for `omniscio://plugin/<your id>/<path>`
+   * links and `GET /deep-link/routes` discovery. At most 64. Each declares an `id`
+   * (lowercase kebab-case, up to 48 characters), a one-line `label`, a one-line
+   * `description`, the `path` it opens (kebab-case segments with optional `:param`
+   * placeholders), and optionally the `params` those placeholders take, whether the route
+   * works on a phone (`mobile`), and a concrete `example` link. The app lists a root route
+   * for your panel automatically. An app older than this key ignores it.
+   */
+  deepLinks?: PluginDeepLink[]
   /**
    * Help shown for your plugin's page in the app's Help drawer (the top-bar help button,
    * Ctrl+J). `articles` are web pages, each a `title` and an `http://` or `https://` `url`,
