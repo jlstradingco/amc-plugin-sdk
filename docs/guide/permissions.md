@@ -506,6 +506,16 @@ See the [Spend API](../api/spend).
 
 ---
 
+### `marketing`
+
+**Grants access to:** `ctx.marketing.getReport(request)` (**backend**) and, in a panel, the bridge's `Omniscio.marketing.getReport(request)` (**webview**)
+
+Read the team's marketing reports while the person is signed in to an account allowed to see them: sign-ups, ad spend and revenue by channel. A request names the report, a window of 1 to 365 days, and whether to answer the `current` window or the `previous` one beside it. Reading is all this does — nothing here writes or sends.
+
+Granted only to built-in plugins and to first-party plugins the Marketplace has classified; a manifest that claims it for itself is refused.
+
+---
+
 ### `boards.read`
 
 **Grants access to:** the webview's `Omniscio.boards` namespace — `requestAccess()` and `list()` — and, from the plugin's background program, `ctx.boards` reads: `list`, `getBoard` and `listItems`
@@ -1259,6 +1269,7 @@ the site.
 | `inbox.read` | `ctx.inbox.listMine()` (**backend**) | See the titles of the person's open inbox items and waiting sessions, never their contents — elevated |
 | `navigation` | *(host-gated; no `ctx` API)* | Navigate Omniscio to sessions, projects, and views |
 | `spend` | `PluginSpend` | Read-only AI cost/usage totals for spend reports |
+| `marketing` | `PluginMarketing` (`ctx.marketing` **backend**; `Omniscio.marketing` **webview**) | Read the team's marketing reports: sign-ups, ad spend and revenue by channel — built-in and classified first-party plugins only |
 | `boards.read` | `Omniscio.boards` (**webview**); `ctx.boards` reads (**backend**) | Read the boards the person grants: items, column values and statuses |
 | `boards.link` | `Omniscio.boardLinks` (**webview**) | Attach and detach your own content on a task the person granted — elevated |
 | `boards.write` | `ctx.boards` changes (**backend**) | Add, move and update items on the boards the person picked; assigning a person and commenting ask first (**requires `boards.read`**) — elevated |
