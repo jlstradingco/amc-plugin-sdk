@@ -823,14 +823,19 @@ export interface DocumentGrant {
  * types can tell you that, and it is not a permission error you can fix from the
  * manifest. Confirm the flag is on for your target build first.
  *
- * ::: Webview-only, and unusually, permission-free :::
+ * ::: Both surfaces, and the picker is the consent :::
  *
- * There is no `ctx.documents` — the host assembles its backend context without
- * one, so this namespace lives on this surface alone. It also needs no manifest
- * permission: `documents` is in the host's `SELF_GATED_NAMESPACES` and appears
- * nowhere in `plugin-permissions.ts`, because the file picker IS the consent.
- * What a plugin gains is NARROWER than the ungated `fs` reach it already had,
- * not wider — one file, in one fixed mode, per user gesture.
+ * This namespace is on both surfaces — `Omniscio.documents` from a panel and
+ * `ctx.documents` from your backend. The methods that open a picker or place a
+ * new file need NO manifest permission: `documents` is in the host's
+ * `SELF_GATED_NAMESPACES`, because the file picker IS the consent. What a plugin
+ * gains is NARROWER than the ungated `fs` reach it already had, not wider — one
+ * file, in one fixed mode, per user gesture.
+ *
+ * Two later groups DO need a permission and take no picker of their own:
+ * {@link pageCount} / {@link pageSize} / {@link renderPage} need
+ * `documents.pages`, and the `upload*` methods need `documents.uploads`. They
+ * work only on a Handle the person already picked.
  *
  * The namespace is a read path, exactly ONE write to a file you were handed
  * ({@link append}), and two ways to place a NEW file the person chooses
@@ -1029,6 +1034,83 @@ export interface BridgeDocuments {
     files: { name: string; base64: string }[]
     title?: string
   }): Promise<{ saved: false } | { saved: true; names: string[] }>
+  /**
+   * How many pages a picked PDF has. Requires `documents.pages`.
+   *
+   * `handleId` is a Handle from {@link open} whose file is a PDF; nothing here
+   * takes a path. Refusals resolve `{ ok: false, code, error }` where `code` is
+   * one of `pdf-empty`, `pdf-locked`, `pdf-too-large`, `pdf-unreadable` — a
+   * locked or empty PDF is an answer, not a thrown error.
+   */
+  pageCount(handleId: string): Promise<PdfPageAnswer<number>>
+  /**
+   * One page's size in POINTS (1/72 inch), 1-based. Requires `documents.pages`.
+   * An out-of-range page resolves `{ ok: false, code: 'page-out-of-range' }`.
+   */
+  pageSize(handleId: string, page: number): Promise<PdfPageAnswer<PdfPageSize>>
+  /**
+   * Draw one page as a PNG picture — a `data:image/png;base64,…` URL. Requires
+   * `documents.pages`.
+   *
+   * `widthPx` is CLAMPED to 120–1600 rather than refused. The host draws it in a
+   * hidden, sandboxed window of its own, so you never receive the PDF's bytes
+   * and cannot draw a file the person did not pick.
+   */
+  renderPage(
+    handleId: string,
+    page: number,
+    widthPx: number
+  ): Promise<PdfPageAnswer<string>>
+  /**
+   * Keep a file's bytes on this computer and get back an opaque reference.
+   * Requires `documents.uploads`.
+   *
+   * The host holds the bytes in its own folder and gives you `{ ref,
+   * byteLength }` — never a path. `base64` is capped so the decoded file is at
+   * most 20 MB (`upload-too-large`), one plugin may hold 500 files at once
+   * (`upload-limit-reached`), and a name is required (`upload-name-invalid`).
+   * Pass the Handle the bytes came from in `sourceHandleId` and the owning
+   * record in `documentId` so the host can drop the file when either goes away.
+   */
+  uploadSave(input: {
+    name: string
+    mime: string
+    base64: string
+    documentId?: string
+    sourceHandleId?: string
+  }): Promise<PdfPageAnswer<StoredUpload>>
+  /**
+   * Read a kept file back as base64. Requires `documents.uploads`.
+   *
+   * Resolves `upload-gone` once the file was removed, and `upload-source-gone`
+   * (deleting it) when the document it came from no longer exists.
+   */
+  uploadOpen(ref: string): Promise<PdfPageAnswer<string>>
+  /** Forget one kept file and delete its bytes. Requires `documents.uploads`. */
+  uploadRemove(ref: string): Promise<PdfPageAnswer<null>>
+  /**
+   * Delete every kept file that belongs to one of your documents, and answer how
+   * many went. Requires `documents.uploads`. Call this where you delete the
+   * document itself.
+   */
+  uploadRemoveForDocument(documentId: string): Promise<PdfPageAnswer<number>>
+}
+
+/** The answer shape of every `documents.*` PDF-page and upload method. */
+export type PdfPageAnswer<T> =
+  | { ok: true; value: T }
+  | { ok: false; code: string; error: string }
+
+/** A page's size in points (1/72 inch). */
+export interface PdfPageSize {
+  width: number
+  height: number
+}
+
+/** What {@link BridgeDocuments.uploadSave} keeps on this computer. */
+export interface StoredUpload {
+  ref: string
+  byteLength: number
 }
 
 /**

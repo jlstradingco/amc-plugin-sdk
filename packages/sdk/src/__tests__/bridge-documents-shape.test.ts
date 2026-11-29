@@ -8,8 +8,8 @@ import { createTestContext } from '../testing/index.js'
 // the shape the AMC host actually exposes on `window.AgentMC.documents`, so a
 // drift fails `pnpm run typecheck` rather than a plugin at runtime.
 //
-// Transcribed from the host at `origin/master` **5e21344351b4**, from the files
-// that together are the real contract:
+// Transcribed from the host at **d37f0b1c3ab5** (the merge of #31560 onto master),
+// from the files that together are the real contract:
 //   - args:    src/shared/plugin-capabilities/args.ts (`DOCUMENTS_SCHEMAS`)
 //   - returns: src/main/ipc/plugin-bridge/document-handles.ts (`DocumentHandle`)
 //              src/main/ipc/plugin-bridge/documents-handler.ts (the per-`case` returns)
@@ -64,6 +64,20 @@ type HostWordToPdfResult = {
   pdf: string | null
 }
 
+type HostPdfPageAnswer<T> =
+  | { ok: true; value: T }
+  | { ok: false; code: string; error: string }
+
+type HostPdfPageSize = {
+  width: number
+  height: number
+}
+
+type HostStoredUpload = {
+  ref: string
+  byteLength: number
+}
+
 type HostDocuments = {
   open(options: {
     mode: 'read' | 'readwrite'
@@ -93,6 +107,19 @@ type HostDocuments = {
     title?: string
   }): Promise<{ saved: false } | { saved: true; names: string[] }>
   forget(grantId: string): Promise<void>
+  pageCount(handleId: string): Promise<HostPdfPageAnswer<number>>
+  pageSize(handleId: string, page: number): Promise<HostPdfPageAnswer<HostPdfPageSize>>
+  renderPage(handleId: string, page: number, widthPx: number): Promise<HostPdfPageAnswer<string>>
+  uploadSave(input: {
+    name: string
+    mime: string
+    base64: string
+    documentId?: string
+    sourceHandleId?: string
+  }): Promise<HostPdfPageAnswer<HostStoredUpload>>
+  uploadOpen(ref: string): Promise<HostPdfPageAnswer<string>>
+  uploadRemove(ref: string): Promise<HostPdfPageAnswer<null>>
+  uploadRemoveForDocument(documentId: string): Promise<HostPdfPageAnswer<number>>
 }
 
 // INVARIANCE, not `extends` — a bidirectional `extends` pair looks strict but

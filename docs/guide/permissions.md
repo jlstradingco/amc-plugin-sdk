@@ -913,6 +913,32 @@ needs to list what it edits.
 
 ---
 
+### `documents.pages`
+
+**Grants access to:** `documents.pageCount`, `documents.pageSize` and `documents.renderPage`
+(**webview** and backend)
+
+Draw the pages of a PDF the person picked, so a quote or an agreement can be shown and filled before
+anyone signs it. Every call takes the Handle the picker returned, never a path, so a plugin can only
+draw a file the person chose in a native window. `pageSize` reports the page in points, and
+`renderPage` returns the page as a PNG picture with its width clamped between 120 and 1600 pixels.
+The drawing happens in a hidden, sandboxed window; a plugin never gets the bytes.
+
+---
+
+### `documents.uploads`
+
+**Grants access to:** `documents.uploadSave`, `documents.uploadOpen`, `documents.uploadRemove` and
+`documents.uploadRemoveForDocument` (**webview** and backend)
+
+Keep the files the person uploads for signing on this computer, in the app's own folder, so a
+signature request can use them later. A save gets back an opaque reference, never a path. A file is
+capped at 20 MB, a plugin may hold 500 at once, and it is deleted when the plugin removes it, when
+the document it belongs to is deleted, or when the plugin's data is purged. There is no retention
+clock.
+
+---
+
 ### `members.read`
 
 **Grants access to:** `Omniscio.members.list()` (**webview** and backend — `ctx.members.list()`)
@@ -989,6 +1015,23 @@ Offer a picture your plugin made, so the person can report it to Omniscio. It is
 - Omniscio sends only that picture, the reason and the note. Nothing else about the person or their computer leaves with it.
 - A plugin can send at most 20 reports a day, and one request can wait for an answer at a time; past that the call resolves a refusal with the code `report-limit` or `busy`.
 - A refusal resolves `{ ok: false, code, message }` instead of rejecting. The codes are `declined`, `report-limit`, `invalid-picture`, `busy`, `no-window` and `unavailable`.
+
+---
+
+### `share.images`
+
+**Grants access to:** `Omniscio.share.publishImage()` (**webview**)
+
+Publish a picture your plugin made as a public link on Omniscio Shares, with comments off. It is
+**elevated**, and the `firebase` permission does not grant it:
+
+- `publishImage` takes one PNG of at most 5,242,880 bytes or one GIF of at most 8,388,608 bytes, as
+  plain base64 with no `data:` prefix. Omniscio reads the type from the bytes and refuses anything
+  else.
+- The link lives 1, 7 or 30 days (30 when `expiresInDays` is omitted), and anyone with the link can
+  see the picture. Only this plugin can take its own links down, with `revokeArtifact`.
+- `publishArtifact` still needs the `firebase` permission; `share.images` adds only
+  `publishImage`.
 
 ---
 
@@ -1193,12 +1236,15 @@ the site.
 | `documents.convert` | `documents.wordToPdf` (**webview**) | Turn a picked Word document into a PDF and report what needs a second look |
 | `documents.read` | Writer namespace, read methods (**webview**) | Open and search the person's documents |
 | `documents.write` | Writer namespace, write methods (**webview**) | Create, change and delete the person's documents — elevated |
+| `documents.pages` | `documents.pageCount` / `pageSize` / `renderPage` (**webview** and backend) | Draw the pages of a PDF the person picked |
+| `documents.uploads` | `documents.uploadSave` / `uploadOpen` / `uploadRemove` / `uploadRemoveForDocument` (**webview** and backend) | Keep the files the person uploads for signing |
 | `members.read` | `Omniscio.members.list()` (webview + backend) | See the names, pictures and roles of the workspace's people |
 | `members.manage` | `Omniscio.members.invite()` / `remove()` (**webview**) | Invite and remove the workspace's people, each change confirmed by the person -- **elevated** (**requires `members.read`**) |
 | `people.read` | `ctx.people.schedules.list()` / `ctx.people.timeOff.list()` (**backend**) | See when the workspace's people work and when they are away, never more than the person could see (**requires `members.read`**) |
 | `handoff` | `Omniscio.handoff` (webview) and `ctx.handoff` (backend) | Hand ideas, pictures and clips to another plugin that names this one back, and read the short lists it shares |
 | `teamChat.emoji` | `Omniscio.teamChat` (**webview**) | Offer a custom emoji to Team Chat (the person confirms every add), list the workspace's custom emoji, and read one emoji's picture |
 | `reports` | `Omniscio.reports` (**webview**) | Offer a picture the plugin made for the person to report to Omniscio (the person confirms every send) |
+| `share.images` | `Omniscio.share.publishImage()` (**webview**) | Publish one PNG or GIF the plugin made as a public link with comments off — elevated |
 | `auth.actAsUser` | `AgentMC.auth.getWebAuth()` (**webview**) | Sign in to the shared account as the person -- **elevated**; reads and sends as them |
 | `chrome` | Toolbar / context-menu / navigation (UI bridge) | Contribute chrome and navigate the app shell |
 | `chrome.widget` | `Omniscio.widget` (**webview**) | A live status widget in the titlebar (**requires `chrome`** as well) |

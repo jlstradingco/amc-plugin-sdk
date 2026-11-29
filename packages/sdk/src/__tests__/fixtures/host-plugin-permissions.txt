@@ -119,6 +119,8 @@ export type PluginPermission =
   | 'documents.read'
   | 'documents.write'
   | 'documents.convert'
+  | 'documents.pages'
+  | 'documents.uploads'
 
   | 'members.read'
   | 'members.manage'
@@ -476,6 +478,18 @@ export const PLUGIN_PERMISSION_INFO: Record<PluginPermission, PluginPermissionIn
     description:
       'Convert a Word document you picked into a PDF so it can be sent for signature, and tell you ' +
       'what in it needs a second look before it goes out. It never changes the original file.'
+  },
+
+  'documents.pages': {
+    label: 'Read PDF pages',
+    description:
+      'Draw the pages of a PDF you pick, so a quote or agreement can be shown and filled before anyone signs it. It reads only the file you pick, never a folder, and a page comes back as a picture.'
+  },
+
+  'documents.uploads': {
+    label: 'Keep uploaded files',
+    description:
+      'Keep the files you upload for signing on this computer, in a folder this app keeps, so a signature request can use them later. It holds a private reference, never a file path, and the files are deleted when it removes them, when the document they belong to is deleted, or when you uninstall the plugin.'
   },
 
   'members.read': {

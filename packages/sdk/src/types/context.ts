@@ -5,6 +5,9 @@ import type {
   BridgeLive,
   BridgeTextCompletionRequest,
   BridgeTextCompletionResult,
+  PdfPageAnswer,
+  PdfPageSize,
+  StoredUpload,
   WidgetSelector,
   WidgetSpec,
 } from './bridge.js'
@@ -3146,6 +3149,28 @@ export interface PluginPin {
   }): Promise<{ ok: true; record: string } | PluginPinRefusal>
 }
 
+/**
+ * The backend half of `documents` — the picked-document namespace, on
+ * `ctx.documents`. The `pageCount` / `pageSize` / `renderPage` trio requires
+ * `documents.pages`, and the `upload*` methods require `documents.uploads`;
+ * both work only on a Handle the person picked, never a path.
+ */
+export interface PluginDocuments {
+  pageCount(handleId: string): Promise<PdfPageAnswer<number>>
+  pageSize(handleId: string, page: number): Promise<PdfPageAnswer<PdfPageSize>>
+  renderPage(handleId: string, page: number, widthPx: number): Promise<PdfPageAnswer<string>>
+  uploadSave(input: {
+    name: string
+    mime: string
+    base64: string
+    documentId?: string
+    sourceHandleId?: string
+  }): Promise<PdfPageAnswer<StoredUpload>>
+  uploadOpen(ref: string): Promise<PdfPageAnswer<string>>
+  uploadRemove(ref: string): Promise<PdfPageAnswer<null>>
+  uploadRemoveForDocument(documentId: string): Promise<PdfPageAnswer<number>>
+}
+
 export interface PluginContext {
   pluginId: string
   pluginVersion: string
@@ -3264,6 +3289,8 @@ export interface PluginContext {
   print?: PluginPrint
   /** Backend only. Requires `oauth`. See {@link PluginOAuth}. Optional for the same reason as `members`. */
   oauth?: PluginOAuth
+  /** Both surfaces, behind the `plugin-documents-io` flag. See {@link PluginDocuments}. Optional for the same reason as `members`. */
+  documents?: PluginDocuments
   /** Requires `rss`. See {@link PluginRss}. Optional for the same reason as `members`. */
   rss?: PluginRss
   boards?: PluginBoards

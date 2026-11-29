@@ -556,6 +556,24 @@
     ]
   },
   {
+    "name": "documents.pages",
+    "label": "Read PDF pages",
+    "description": "Draw the pages of a PDF you pick, so a quote or agreement can be shown and filled before anyone signs it. It reads only the file you pick, never a folder, and a page comes back as a picture.",
+    "tier": "standard",
+    "namespaces": [
+      "documents"
+    ]
+  },
+  {
+    "name": "documents.uploads",
+    "label": "Keep uploaded files",
+    "description": "Keep the files you upload for signing on this computer, in a folder this app keeps, so a signature request can use them later. It holds a private reference, never a file path, and the files are deleted when it removes them, when the document they belong to is deleted, or when you uninstall the plugin.",
+    "tier": "standard",
+    "namespaces": [
+      "documents"
+    ]
+  },
+  {
     "name": "members.read",
     "label": "See your workspace's people",
     "description": "Read the names, pictures and roles of the people in the workspace you are using. Never their email addresses.",

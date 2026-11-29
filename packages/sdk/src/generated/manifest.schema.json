@@ -1308,6 +1308,8 @@
           "share.images",
           "documents.write",
           "documents.convert",
+          "documents.pages",
+          "documents.uploads",
           "members.read",
           "members.manage",
           "people.read",
@@ -1324,7 +1326,7 @@
           "appCloner"
         ]
       },
-      "maxItems": 76
+      "maxItems": 78
     },
     "mobile": {
       "type": "boolean"
