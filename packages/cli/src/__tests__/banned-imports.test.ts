@@ -5,64 +5,20 @@ import * as path from 'node:path'
 import { findBannedImports, scanBannedImports, scannableFiles } from '../lib/banned-imports.js'
 
 describe('findBannedImports', () => {
-  it('flags a CommonJS require of a banned module', () => {
-    expect(findBannedImports(`const e = require('electron')`)).toEqual(['electron'])
-  })
-
-  it('flags an ESM default import — the form tsc emits for an ESM plugin', () => {
-    // This is the gap the extraction closes: better-sqlite3 was previously only
-    // banned via require(), so a compiled ESM plugin sailed through validate.
-    expect(findBannedImports(`import Database from 'better-sqlite3'`)).toEqual(['better-sqlite3'])
-  })
-
-  it('flags a named / re-export from a banned module', () => {
-    expect(findBannedImports(`export { Worker } from 'worker_threads'`)).toEqual(['worker_threads'])
-  })
-
-  it('flags a side-effect import', () => {
-    expect(findBannedImports(`import 'electron'`)).toEqual(['electron'])
-  })
-
-  it('flags a dynamic import', () => {
-    expect(findBannedImports(`await import('electron')`)).toEqual(['electron'])
-  })
-
-  it('flags the node: prefixed worker_threads spelling', () => {
-    expect(findBannedImports(`import { Worker } from 'node:worker_threads'`)).toEqual([
-      'node:worker_threads',
-    ])
-  })
-
-  // child_process is the ban the docs have always promised (README, getting-started,
-  // publishing, cli reference) but the scan never implemented. A plugin backend runs
-  // under Node's --permission, which denies spawning, so shelling out to a CLI is not merely
-  // discouraged — such a plugin can pass review, publish, install, and never run.
-  it('flags the node: prefixed child_process spelling — the form tsc emits', () => {
-    expect(findBannedImports(`import { spawn } from 'node:child_process'`)).toEqual([
-      'node:child_process',
-    ])
-  })
-
-  it('flags the bare child_process spelling', () => {
-    expect(findBannedImports(`import { execFile } from 'child_process'`)).toEqual([
-      'child_process',
-    ])
-  })
-
-  it('flags a CommonJS require of child_process', () => {
-    expect(findBannedImports(`const { spawn } = require('child_process')`)).toEqual([
-      'child_process',
-    ])
-  })
-
-  it('flags a side-effect import of child_process', () => {
-    expect(findBannedImports(`import 'node:child_process'`)).toEqual(['node:child_process'])
-  })
-
-  it('flags a dynamic import of child_process', () => {
-    expect(findBannedImports(`await import('node:child_process')`)).toEqual([
-      'node:child_process',
-    ])
+  it.each([
+    [`const e = require('electron')`, 'electron'],
+    [`import Database from 'better-sqlite3'`, 'better-sqlite3'],
+    [`export { Worker } from 'worker_threads'`, 'worker_threads'],
+    [`import 'electron'`, 'electron'],
+    [`await import('electron')`, 'electron'],
+    [`import { Worker } from 'node:worker_threads'`, 'node:worker_threads'],
+    [`import { spawn } from 'node:child_process'`, 'node:child_process'],
+    [`import { execFile } from 'child_process'`, 'child_process'],
+    [`const { spawn } = require('child_process')`, 'child_process'],
+    [`import 'node:child_process'`, 'node:child_process'],
+    [`await import('node:child_process')`, 'node:child_process'],
+  ])('flags %s as a banned import', (source, expectedModule) => {
+    expect(findBannedImports(source)).toEqual([expectedModule])
   })
 
   it('reports the two child_process spellings as distinct modules, each once', () => {

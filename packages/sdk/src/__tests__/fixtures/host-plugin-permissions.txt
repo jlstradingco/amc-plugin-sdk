@@ -1,0 +1,761 @@
+import { APP_DISPLAY_NAME } from './app-branding'
+import { PLUGIN_EMAIL_SENDS_PER_DAY, FREE_TIER } from './paid-offering'
+import { PLUGIN_PRINT_JOBS_PER_MINUTE } from './plugin-print-limits'
+import { VAULT_SHORT_NAME } from './vault-branding'
+
+/**
+ * @building-block group=shared reuse=pluginEmailSendDailyCap when="enforcing or explaining the daily limit on how much email a plugin may send from the app's agent address"
+ */
+export function pluginEmailSendDailyCap(): number {
+  return PLUGIN_EMAIL_SENDS_PER_DAY[FREE_TIER]
+}
+
+export const PLUGIN_EMAIL_UNSUBSCRIBE_PLACEHOLDER = '{{unsubscribe_url}}'
+
+export const PLUGIN_BACKGROUND_SESSIONS_DAILY_CAP = 20
+
+export const PLUGIN_BACKGROUND_SESSION_DAILY_CAP_BY_PLUGIN: Readonly<Record<string, number>> = {
+  prdstack: 50
+}
+
+export const PLUGIN_BACKGROUND_SESSIONS_DAILY_LIMIT_MAX = 500
+
+export function pluginBackgroundSessionDefaultDailyLimit(pluginId: string): number {
+  const cap = Object.hasOwn(PLUGIN_BACKGROUND_SESSION_DAILY_CAP_BY_PLUGIN, pluginId)
+    ? PLUGIN_BACKGROUND_SESSION_DAILY_CAP_BY_PLUGIN[pluginId]
+    : undefined
+  return cap ?? PLUGIN_BACKGROUND_SESSIONS_DAILY_CAP
+}
+
+export function pluginSessionsPermissionDescription(
+  dailyLimit: number = PLUGIN_BACKGROUND_SESSIONS_DAILY_CAP
+): string {
+  return (
+    'Create and manage Claude Code sessions. It can also run them in the background, where they ' +
+    `do not show in your session list, up to ${dailyLimit} a day.`
+  )
+}
+
+export function pluginBackgroundSessionDailyLimit(
+  limits: Readonly<Record<string, number | undefined>> | undefined,
+  pluginId: string
+): number {
+  const stored = limits?.[pluginId]
+  return typeof stored === 'number' && Number.isFinite(stored) && stored >= 0
+    ? Math.floor(stored)
+    : pluginBackgroundSessionDefaultDailyLimit(pluginId)
+}
+
+export function pluginPermissionDescription(
+  permission: string,
+  sessionDailyLimit?: number
+): string | undefined {
+  if (permission === 'sessions') return pluginSessionsPermissionDescription(sessionDailyLimit)
+  return Object.hasOwn(PLUGIN_PERMISSION_INFO, permission)
+    ? PLUGIN_PERMISSION_INFO[permission as PluginPermission].description
+    : undefined
+}
+
+export type PluginPermission =
+  | 'storage'
+  | 'secrets'
+  | 'sessions'
+  | 'ai'
+  // Widens `ai` onto the user's Claude subscription. A separate NAME (not a reworded `ai`) so a
+  // plugin that consented to its API key alone is asked again before it can use the plan.
+  | 'ai.subscription'
+  | 'ai.images'
+  | 'tts'
+  | 'stt'
+  | 'microphone'
+  | 'network'
+  | 'network.upload'
+  | 'cron'
+  | 'cli'
+  | 'notifications'
+  | 'system'
+  | 'rss'
+  | 'auth'
+  | 'auth.session'
+  | 'auth.sharedSignIn'
+  | 'auth.actAsUser'
+  | 'sessions.readHistory'
+  | 'sessions.images'
+  | 'boards.read'
+  | 'boards.link'
+  | 'boards.write'
+  | 'tasks.read'
+  | 'tasks.write'
+  | 'sessions.launchAny'
+  | 'sessions.observeStatus'
+  | 'sessions.control'
+  | 'vault.read'
+  | 'vault.write'
+  | 'calendar.read'
+  | 'calendar.write'
+  | 'storageBackup.read'
+  | 'timeTracker.read'
+  | 'timeTracker.write'
+  | 'teamChat.read'
+  | 'teamChat.write'
+  | 'inbox'
+  | 'inbox.read'
+  | 'navigation'
+  | 'chrome'
+  | 'chrome.widget'
+  | 'launch'
+  | 'mediaKeys'
+  | 'firebase'
+  | 'recording'
+  | 'spend'
+  | 'coreRead'
+  | 'oauth'
+  | 'channel'
+  | 'workspace.read'
+  | 'workspace.write'
+  | 'workspace.exec'
+
+  | 'documents.read'
+  | 'documents.write'
+  | 'documents.convert'
+
+  | 'members.read'
+  | 'members.manage'
+  | 'people.read'
+
+  | 'coaching-profile'
+
+  | 'brands'
+
+  | 'teamChat.emoji'
+
+  | 'handoff'
+
+  | 'reports'
+
+  | 'email.send'
+
+  | 'limits'
+
+  | 'webassembly'
+  | 'email.fromName'
+
+  | 'live'
+
+  | 'appCloner'
+
+  | 'itemFolders'
+
+  | 'print'
+
+  | 'share.images'
+
+export interface PluginPermissionInfo {
+
+  label: string
+
+  description: string
+
+  tier?: 'standard' | 'elevated'
+}
+
+export const PLUGIN_PERMISSION_INFO: Record<PluginPermission, PluginPermissionInfo> = {
+  storage: {
+    label: 'Storage',
+    description: 'Read and write plugin data, files, and database records'
+  },
+  secrets: {
+    label: 'Secrets',
+    description: "Store and read this plugin's own passwords and keys in your system keychain"
+  },
+  sessions: {
+    label: 'Sessions',
+    description: pluginSessionsPermissionDescription()
+  },
+  ai: { label: 'AI', description: "Generate AI responses using your account's API quota" },
+  'ai.subscription': {
+    label: 'AI on your Claude plan',
+    description:
+      "Lets this plugin use your Claude plan for text generation, even when you have a saved API key. When this plugin uses your Claude plan, requests count toward that plan's usage limits."
+  },
+  'ai.images': {
+    label: 'Make Pictures',
+    description: `Ask to make pictures with Image Studio, paid from your ${APP_DISPLAY_NAME} credit. You confirm the price of every picture, and it has its own daily spending limit.`,
+    tier: 'elevated'
+  },
+  tts: { label: 'Text to Speech', description: 'Read text aloud using your configured voice' },
+
+  stt: {
+    label: 'Speech to Text',
+    description: 'Send recordings to your configured speech service to be turned into text'
+  },
+
+  microphone: {
+    label: 'Microphone',
+    description: 'Record from your microphone at any time while the plugin is open',
+    tier: 'elevated'
+  },
+  network: {
+    label: 'Network',
+    description: 'Make HTTP requests to external services',
+    tier: 'elevated'
+  },
+  'network.upload': {
+    label: 'Upload Files',
+    description:
+      'Upload files from folders you choose for it to the websites it lists. You approve those websites the first time it uploads.',
+    tier: 'elevated'
+  },
+  cron: { label: 'Cron', description: 'Schedule recurring background tasks' },
+  cli: {
+    label: 'CLI Endpoints',
+    description: 'Register CLI endpoints accessible from external tools'
+  },
+  notifications: { label: 'Notifications', description: 'Show toasts and system notifications' },
+  system: {
+    label: 'System',
+    description:
+      "Run approved programs through this app's own launcher, read and replace the clipboard, and open files",
+    tier: 'elevated'
+  },
+  rss: { label: 'RSS', description: 'Read RSS feeds and your curated feed entries' },
+  auth: {
+    label: 'Identity & Sign-In',
+    description: `See who is signed in to ${APP_DISPLAY_NAME} (your name and email), and get a sign-in key that lets it act as you in the app's shared cloud services - it can read and send anything you can, including your private channels and direct messages.`,
+    tier: 'elevated'
+  },
+  'auth.session': {
+    label: 'Account Access',
+    description: 'Request scoped access tokens for Google and GitHub on your behalf.'
+  },
+
+  'auth.sharedSignIn': {
+    label: 'Shared Sign-In',
+    description:
+      'Share one sign-in session with the other plugins you allow this for, so you only sign in once instead of once per plugin. Those plugins can also see each other’s saved sign-in data.',
+    tier: 'elevated'
+  },
+  'auth.actAsUser': {
+    label: 'Act As You',
+    description:
+      'Sign in to ONE shared service as you — Team Chat or the shared spreadsheet — for as long ' +
+      'as that sign-in lasts, and only within that service: read and send messages in your Team ' +
+      'Chat channels and direct messages, change who is in them, or work in a shared ' +
+      'spreadsheet. Every server refuses that sign-in for anything else, so it cannot reach your ' +
+      'other data. It is still a real sign-in to your account, so it can change your sign-in ' +
+      'details or close the account. Only allow this for a plugin you would trust with your ' +
+      'account.',
+    tier: 'elevated'
+  },
+  'sessions.readHistory': {
+    label: 'Session History',
+    description: `Read the full text of past ${APP_DISPLAY_NAME} sessions and projects you grant it`
+  },
+
+  'sessions.images': {
+    label: 'Session Images',
+    description:
+      'Send pictures to its own AI sessions so the AI can look at them. Those sessions cannot use any tools.',
+    tier: 'standard'
+  },
+
+  'boards.read': {
+    label: 'Boards',
+    description:
+      'Read the full contents of boards you grant it, including every item, column value and status'
+  },
+
+  'boards.link': {
+    label: 'Attach to your tasks',
+    description:
+      "Attach and detach this plugin's own content on tasks you have granted it, without changing the tasks themselves",
+    tier: 'elevated'
+  },
+
+  'boards.write': {
+    label: 'Change boards',
+    description:
+      'Add, move and update items and post comments on the boards you choose. Assigning a person or commenting asks you first.',
+    tier: 'elevated'
+  },
+
+  'tasks.read': {
+    label: 'Tasks',
+    description: 'Read the task lists you choose, including their tasks, due dates and status.'
+  },
+
+  'tasks.write': {
+    label: 'Change tasks',
+    description:
+      'Add, edit, complete, move, archive and restore tasks in the task lists you choose. Deleting a task asks you first.',
+    tier: 'elevated'
+  },
+  'sessions.launchAny': {
+    label: 'Launch Any Session',
+    description:
+      'Start sessions in any of your projects, with any model or engine. Granted only to built-in ' +
+      'plugins and to first-party plugins the Marketplace has classified.'
+  },
+  'sessions.observeStatus': {
+    label: 'Session Activity',
+    description: 'See when your sessions start, finish, or need you. It never sees their text.'
+  },
+  'sessions.control': {
+    label: 'Manage your sessions',
+    description:
+      'Send a message to, pause, unpause, snooze, archive and unarchive the sessions and projects you choose. It never sees what they say. It asks you first before messaging, pausing, archiving or reopening one, unless you turn that off in Settings.',
+    tier: 'elevated'
+  },
+  'vault.read': {
+    label: `${VAULT_SHORT_NAME} notes`,
+    description: `Read the ${VAULT_SHORT_NAME} folders you choose.`,
+    tier: 'elevated'
+  },
+  'vault.write': {
+    label: `Change ${VAULT_SHORT_NAME} notes`,
+    description: `Change notes in the ${VAULT_SHORT_NAME} folders you choose. Deleting asks you first.`,
+    tier: 'elevated'
+  },
+  'calendar.read': {
+    label: 'Calendars',
+    description: 'Read events, guests and meeting links on the calendars you choose.',
+    tier: 'elevated'
+  },
+  'timeTracker.read': {
+    label: 'Time Tracker',
+    description: 'Read the projects, clients and recorded rates in your Time Tracker.',
+    tier: 'elevated'
+  },
+  'timeTracker.write': {
+    label: 'Create Time Tracker invoices and clients',
+    description: 'Create a fixed-price invoice from the figures this plugin sends, and find or add a client. Rates are a suggestion and never set a price.',
+    tier: 'elevated'
+  },
+  'storageBackup.read': {
+    label: 'Plugin backup',
+    description: "Backs up this plugin's data off your computer, encrypted.",
+    tier: 'elevated'
+  },
+  'calendar.write': {
+    label: 'Change calendar events',
+    description: 'Change events on the calendars you choose. Inviting people or deleting asks you first.',
+    tier: 'elevated'
+  },
+  'teamChat.read': {
+    label: 'Team Chat',
+    description: 'Read the Team Chat channels and direct messages you pick, and search inside them.',
+    tier: 'elevated'
+  },
+  'teamChat.write': {
+    label: 'Post in Team Chat',
+    description:
+      'Post, reply, react and send direct messages in the channels you pick, after you approve each one.',
+    tier: 'elevated'
+  },
+  inbox: { label: 'Inbox', description: `Add items to your ${APP_DISPLAY_NAME} inbox.` },
+  'inbox.read': {
+    label: 'Inbox',
+    description: 'See the titles of your open inbox items and sessions waiting on you, never their contents.',
+    tier: 'elevated'
+  },
+  navigation: {
+    label: 'Navigation',
+    description: `Navigate ${APP_DISPLAY_NAME} to your sessions, projects, and views`
+  },
+  chrome: { label: 'Interface', description: `Add buttons and menu items to ${APP_DISPLAY_NAME}` },
+  'chrome.widget': {
+    label: 'Header Widget',
+    description: `Show a live status widget in the ${APP_DISPLAY_NAME} header: a number, a short label, and a status color, which it can update at any time`
+  },
+
+  launch: {
+    label: 'Launch',
+    description: 'Open links and files, and run programs you confirm',
+    tier: 'elevated'
+  },
+  mediaKeys: {
+    label: 'Media Keys',
+    description: 'Press play, pause, next and previous for whatever music or video is playing on this computer'
+  },
+  firebase: {
+    label: 'Firebase',
+    description: 'List your signed-in Firebase accounts and projects, and start a Firebase login'
+  },
+
+  recording: {
+    label: 'Screen Recording',
+    description: 'Start and stop screen recordings, with your confirmation each time',
+    tier: 'elevated'
+  },
+  spend: {
+    label: 'AI Spend',
+    description:
+      'Read your AI cost and usage totals across all your accounts, so it can show you spend reports.'
+  },
+
+  coreRead: {
+    label: 'Core Read',
+    description:
+      'Read your sessions, projects, and the text of their messages (never their secrets)',
+    tier: 'elevated'
+  },
+
+  oauth: {
+    label: 'Third-Party Sign-in',
+    description: 'Sign you in to third-party services you choose to connect',
+    tier: 'elevated'
+  },
+
+  channel: {
+    label: 'Live Connection',
+    description: 'Maintain a live connection to an external service you choose',
+    tier: 'elevated'
+  },
+
+  'workspace.read': {
+    label: 'Workspace Files',
+    description: 'Read files in the projects you grant it access to'
+  },
+  'workspace.write': {
+    label: 'Workspace Editing',
+    description:
+      'Create, change, and delete files in the projects you grant it access to',
+    tier: 'elevated'
+  },
+  'workspace.exec': {
+    label: 'Workspace Commands',
+    description:
+      'Run commands you approve, in the projects you grant it access to. Checking which files have changed (git status) is the one command it can run without asking.',
+    tier: 'elevated'
+  },
+
+  'documents.read': {
+    label: 'Read your documents',
+    description:
+      'Open and search everything you have written in the app, and publish a document to a Google account you have connected'
+  },
+
+  itemFolders: {
+    label: 'Item folders',
+    description:
+      'Keep one folder per item in a folder named Omniscio (or Omniscio and a short code) in your ' +
+      "home folder, holding a read-only copy of that item's files. The app writes that copy from " +
+      'its own record, so editing a file in the folder never changes the item.'
+  },
+
+  print: {
+    label: 'Print labels',
+    description:
+      'Print labels on the printers connected to this computer without a print window opening, and see which printers there are. ' +
+      `It prints only what it sends, and no more than ${PLUGIN_PRINT_JOBS_PER_MINUTE} labels a minute.`,
+    tier: 'elevated'
+  },
+  'share.images': {
+    label: 'Share Pictures',
+    description:
+      `Publish a PNG or GIF picture it made as a public link on ${APP_DISPLAY_NAME} Shares, with comments off. ` +
+      'Anyone with the link can see the picture, and only this plugin can take its links down.',
+    tier: 'elevated'
+  },
+
+  'documents.write': {
+    label: 'Create, edit and delete your documents',
+    description:
+      'Change or permanently remove anything you have written in the app, including restoring an older version over your current one',
+    tier: 'elevated'
+  },
+
+  'documents.convert': {
+    label: 'Turn a Word document into a PDF',
+    description:
+      'Convert a Word document you picked into a PDF so it can be sent for signature, and tell you ' +
+      'what in it needs a second look before it goes out. It never changes the original file.'
+  },
+
+  'members.read': {
+    label: "See your workspace's people",
+    description:
+      'Read the names, pictures and roles of the people in the workspace you are using. ' +
+      'Never their email addresses.'
+  },
+  'members.manage': {
+    label: "Add and remove your workspace's people",
+    description:
+      'Invite people to the workspace you are using and remove people from it, only where you ' +
+      'could do it yourself on the People screen, and only after you say yes in a confirmation ' +
+      'dialog for each change.',
+    tier: 'elevated'
+  },
+  'people.read': {
+    label: "People's schedules",
+    description: 'See when the people in your workspace work and when they are away.'
+  },
+
+  'coaching-profile': {
+    label: 'Your Coaching Profile',
+    description:
+      'Read the parts of your coaching profile you have chosen to share with it. It can never change them.',
+    tier: 'elevated'
+  },
+
+  brands: {
+    label: 'Your Brands',
+    description:
+      'Read the brands you accepted and propose changes for you to accept or reject. It can never accept one for you.',
+    tier: 'elevated'
+  },
+
+  'teamChat.emoji': {
+    label: 'Team Chat emoji',
+    description:
+      "Offer custom emoji to Team Chat and see your workspace's custom emoji. You always confirm before anything is added."
+  },
+
+  handoff: {
+    label: 'Hand off to other plugins',
+    description: `Open another plugin you have with an idea or a picture, pass it a file, or read a short list it shares, only between plugins that both name each other. ${APP_DISPLAY_NAME} carries every hand-off and asks you first when the two plugins are not both built in.`
+  },
+
+  reports: {
+    label: 'Report a picture',
+    description: `Lets the plugin offer a picture it made for you to report to ${APP_DISPLAY_NAME}. ${APP_DISPLAY_NAME} asks you first and sends only the picture, the reason and your note.`
+  },
+
+  'email.send': {
+    label: 'Send Email',
+    get description() {
+      return `Send email from your ${APP_DISPLAY_NAME} agent address to people it chooses, up to ${pluginEmailSendDailyCap()} a day. Every email has a one-click unsubscribe, and anyone who unsubscribed is never emailed again.`
+    },
+    tier: 'elevated'
+  },
+
+  limits: {
+    label: 'Check its limits',
+    description:
+      'Ask how much of its own daily allowance this plugin has left, so it can slow down before ' +
+      "it is refused. It never sees your plan's limits or another plugin's usage, and the app's " +
+      'servers still count and enforce anything that costs money.'
+  },
+
+  webassembly: {
+    label: 'WebAssembly',
+    description:
+      'Run fast compiled code (WebAssembly) inside its own panel, for example to process video on your graphics card. It still cannot turn text into code.',
+    tier: 'elevated'
+  },
+
+  'email.fromName': {
+    label: 'Choose the sender name',
+    description: `Show a name of its choosing next to your ${APP_DISPLAY_NAME} agent address on the email it sends, like "Weekly Digest". The address itself never changes, and the name can never be ${APP_DISPLAY_NAME}.`,
+    tier: 'elevated'
+  },
+
+  live: {
+    label: 'Take part in live boards',
+    description:
+      'Join the boards you have chosen to share live, so it can show what the other people are doing and add your edits. It cannot share a board or stop sharing one.'
+  },
+
+  appCloner: {
+    label: 'Study apps in its own browser',
+    description:
+      'Open websites in a separate browser of its own and study how their screens look and work. It never uses your own browser or its saved sign-ins, and it keeps a record of anything it changes on the site.',
+    tier: 'elevated'
+  }
+}
+
+export const SESSION_TOOLS_INFO: PluginPermissionInfo = {
+  label: 'Agent Sessions',
+  description:
+    'Can start AI sessions that run commands and read or change any file on this computer. Each session uses paid AI time.'
+}
+
+export const BACKEND_INFO: PluginPermissionInfo = {
+  label: 'Background Program',
+  description: 'runs a backend with full system access'
+}
+
+export const ALLOWED_COMMANDS_INFO: PluginPermissionInfo = {
+  label: 'Approved Commands',
+  description: 'Run programs from its approved list, and nothing else'
+}
+
+export const PINNED_PROGRAMS_INFO: PluginPermissionInfo = {
+  label: 'Pinned Programs',
+  description:
+    'Run programs it ships, each checked against a fingerprint before every start'
+}
+
+export const AGENT_TOOLS_INFO: PluginPermissionInfo = {
+  label: 'AI Session Tools',
+  description:
+    'Adds tools to your AI sessions. It runs a program from this plugin with full access to your files and network whenever an AI session starts.',
+  tier: 'elevated'
+}
+
+export const LOCAL_PORTS_INFO: PluginPermissionInfo = {
+  label: 'Local Connections',
+  description:
+    'Can connect to programs running on this computer on the ports it lists, including any server or database you run on those ports.',
+  tier: 'elevated'
+}
+
+export function diffPermissions(
+  installed: string[] | undefined,
+  incoming: string[]
+): { added: string[]; unchanged: string[] } {
+  const granted = new Set(installed ?? [])
+  const added: string[] = []
+  const unchanged: string[] = []
+  const seen = new Set<string>()
+  for (const perm of incoming) {
+    if (seen.has(perm)) continue
+    seen.add(perm)
+    if (granted.has(perm)) unchanged.push(perm)
+    else added.push(perm)
+  }
+  return { added, unchanged }
+}
+
+function keysNotCovered(
+  approvedKeys: readonly string[] | undefined,
+  incomingKeys: readonly string[]
+): boolean {
+  const approved = new Set(approvedKeys ?? [])
+  return incomingKeys.some((key) => !approved.has(key))
+}
+
+export function pinnedProgramsNotCovered(
+  approvedKeys: readonly string[] | undefined,
+  incomingKeys: readonly string[]
+): boolean {
+  return keysNotCovered(approvedKeys, incomingKeys)
+}
+
+export function allowedCommandsNotCovered(
+  approvedKeys: readonly string[] | undefined,
+  incomingKeys: readonly string[]
+): boolean {
+  return keysNotCovered(approvedKeys, incomingKeys)
+}
+
+export function cliEndpointsNotCovered(
+  approvedKeys: readonly string[] | undefined,
+  incomingKeys: readonly string[]
+): boolean {
+  return keysNotCovered(approvedKeys, incomingKeys)
+}
+
+export function floorGrantsNotCovered(
+  approvedKeys: readonly string[] | undefined,
+  incomingKeys: readonly string[]
+): boolean {
+  return keysNotCovered(approvedKeys, incomingKeys)
+}
+
+export function agentToolsNotCovered(
+  approvedKeys: readonly string[] | undefined,
+  incomingKeys: readonly string[]
+): boolean {
+  return keysNotCovered(approvedKeys, incomingKeys)
+}
+
+export function localPortsNotCovered(
+  approvedKeys: readonly string[] | undefined,
+  incomingKeys: readonly string[]
+): boolean {
+  return keysNotCovered(approvedKeys, incomingKeys)
+}
+
+export function updateNeedsFreshConsent(input: {
+  grantedPermissions: string[] | undefined
+  incomingPermissions: unknown
+  addsWorkerBackend?: boolean
+  addsSessionTools?: boolean
+  addsPinnedPrograms?: boolean
+  addsAllowedCommands?: boolean
+  addsCliEndpoints?: boolean
+  addsFloor?: boolean
+  addsAgentTools?: boolean
+  addsLocalPorts?: boolean
+}): boolean {
+  if (input.addsWorkerBackend === true) return true
+  if (input.addsSessionTools === true) return true
+  if (input.addsPinnedPrograms === true) return true
+  if (input.addsAllowedCommands === true) return true
+  if (input.addsCliEndpoints === true) return true
+  if (input.addsFloor === true) return true
+  if (input.addsAgentTools === true) return true
+  if (input.addsLocalPorts === true) return true
+  const { added } = diffPermissions(
+    input.grantedPermissions,
+    normalizePluginPermissions(input.incomingPermissions)
+  )
+  return added.length > 0
+}
+
+export interface PluginDeclaredPowers {
+
+  version: string
+  permissions: unknown
+  hasBackend: boolean
+  sessionTools: boolean
+  agentTools?: string[]
+  localPorts?: string[]
+}
+
+export function approvalCoversPackage(
+  approved: {
+    version: string
+    permissions: string[]
+    hasBackend: boolean
+    sessionTools?: boolean
+    agentTools?: string[]
+    localPorts?: string[]
+  },
+  pkg: PluginDeclaredPowers
+): boolean {
+  if (approved.version !== pkg.version) return false
+  return !updateNeedsFreshConsent({
+    grantedPermissions: approved.permissions,
+    incomingPermissions: pkg.permissions,
+    addsWorkerBackend: pkg.hasBackend && !approved.hasBackend,
+    addsSessionTools: pkg.sessionTools && approved.sessionTools !== true,
+    addsAgentTools: agentToolsNotCovered(approved.agentTools, pkg.agentTools ?? []),
+    addsLocalPorts: localPortsNotCovered(approved.localPorts, pkg.localPorts ?? [])
+  })
+}
+
+export const MAX_CONSENT_PERMISSIONS = 256
+export const MAX_PERMISSION_NAME_LENGTH = 256
+
+export function normalizePluginPermissions(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return []
+  const seen = new Set<string>()
+  for (const p of raw) {
+    if (typeof p !== 'string' || p.length === 0 || p.length > MAX_PERMISSION_NAME_LENGTH) continue
+    seen.add(p)
+    if (seen.size >= MAX_CONSENT_PERMISSIONS) break
+  }
+  return Array.from(seen)
+}
+
+export const PLUGIN_PERMISSION_NAMES = Object.keys(
+  PLUGIN_PERMISSION_INFO
+) as unknown as readonly [PluginPermission, ...PluginPermission[]]
+
+export function isPluginPermission(value: unknown): value is PluginPermission {
+  return typeof value === 'string' && (PLUGIN_PERMISSION_NAMES as readonly string[]).includes(value)
+}
+
+export const ACCOUNT_ADDON_PERMISSION = 'auth.accountAddon'
+
+export const ACCOUNT_ADDON_DOOR_OPEN = false as boolean
+
+export function accountAddonDoor(): 'shut' | 'open' {
+  return ACCOUNT_ADDON_DOOR_OPEN ? 'open' : 'shut'
+}
+
+export function declaresAccountAddon(permissions: readonly string[] | undefined): boolean {
+  return permissions?.includes(ACCOUNT_ADDON_PERMISSION) ?? false
+}

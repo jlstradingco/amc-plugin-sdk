@@ -12,46 +12,23 @@ describe('checkSecrets', () => {
     expect(checkSecrets(withPrompt('Summarize yesterday and post it to the channel.'))).toEqual([])
   })
 
-  it('flags an Anthropic-shaped key', () => {
-    expect(codes(withPrompt('use sk-ant-api03-AAAAAAAABBBBBBBB'))).toContain('possible-secret')
-  })
+  const secretInputs = [
+    ['an Anthropic-shaped key', 'use sk-ant-api03-AAAAAAAABBBBBBBB'],
+    ['a GitHub token', 'token ghp_AAAAAAAAAAAAAAAAAAAAAAAA'],
+    ['a GitHub fine-grained token', 'github_pat_AAAAAAAAAAAAAAAAAAAAAA'],
+    ['a Google API key', 'key AIzaSyAAAAAAAAAAAAAAAAAAAAAAAA'],
+    ['a Slack token', 'xoxb-AAAAAAAAAAAA-BBBB'],
+    ['an AWS access key', 'AKIAIOSFODNN7EXAMPLE'],
+    ['a bearer token', 'Bearer abcdefghij0123456789'],
+    ['a key: value secret assignment', 'api_key = "abcdefghijkl1234"'],
+    ['a password: value assignment', 'password: hunter2hunter2hunter2'],
+    ['an absolute Windows user path', 'read C:\\Users\\jeph\\notes.md'],
+    ['an absolute POSIX user path under /home', 'read /home/jeph/notes.md'],
+    ['an absolute POSIX user path under /Users', 'read /Users/jeph/notes.md']
+  ]
 
-  it('flags a GitHub token', () => {
-    expect(codes(withPrompt('token ghp_AAAAAAAAAAAAAAAAAAAAAAAA'))).toContain('possible-secret')
-  })
-
-  it('flags a GitHub fine-grained token', () => {
-    expect(codes(withPrompt('github_pat_AAAAAAAAAAAAAAAAAAAAAA'))).toContain('possible-secret')
-  })
-
-  it('flags a Google API key', () => {
-    expect(codes(withPrompt('key AIzaSyAAAAAAAAAAAAAAAAAAAAAAAA'))).toContain('possible-secret')
-  })
-
-  it('flags a Slack token', () => {
-    expect(codes(withPrompt('xoxb-AAAAAAAAAAAA-BBBB'))).toContain('possible-secret')
-  })
-
-  it('flags an AWS access key', () => {
-    expect(codes(withPrompt('AKIAIOSFODNN7EXAMPLE'))).toContain('possible-secret')
-  })
-
-  it('flags a bearer token', () => {
-    expect(codes(withPrompt('Bearer abcdefghij0123456789'))).toContain('possible-secret')
-  })
-
-  it('flags a key: value secret assignment', () => {
-    expect(codes(withPrompt('api_key = "abcdefghijkl1234"'))).toContain('possible-secret')
-    expect(codes(withPrompt('password: hunter2hunter2hunter2'))).toContain('possible-secret')
-  })
-
-  it('flags an absolute Windows user path', () => {
-    expect(codes(withPrompt('read C:\\Users\\jeph\\notes.md'))).toContain('possible-secret')
-  })
-
-  it('flags an absolute POSIX user path', () => {
-    expect(codes(withPrompt('read /home/jeph/notes.md'))).toContain('possible-secret')
-    expect(codes(withPrompt('read /Users/jeph/notes.md'))).toContain('possible-secret')
+  it.each(secretInputs)('flags %s', (_label, input) => {
+    expect(codes(withPrompt(input))).toContain('possible-secret')
   })
 
   it('scans the description as well as step prompts', () => {

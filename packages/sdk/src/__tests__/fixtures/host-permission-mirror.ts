@@ -1,9 +1,44 @@
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
 export const HOST_MIRROR_PROVENANCE = {
-  reconciledAt: '2026-11-26',
-  sourceCommit: '236822188a01e0138d124c8818d64e2793ad9426',
-  sourceBranch: 'master',
-  onOriginMaster: true,
+  hostFile: 'src/shared/plugin-permissions.ts',
+  reconciledAt: '2026-11-28',
+  sourceCommit: '3ae8fa3dcd7257ddd835de4d834196a583ddcb68',
+  blobSha: 'a44d52583e3e651928e3639bfd25c2e25f2f6e7c',
 } as const
+
+export const VENDORED_HOST_PERMISSIONS_PATH = fileURLToPath(
+  new URL('./host-plugin-permissions.txt', import.meta.url)
+)
+
+export function gitBlobSha(filePath: string): string {
+  const content = Buffer.from(fs.readFileSync(filePath, 'utf-8').replace(/\r\n/g, '\n'), 'utf-8')
+  return createHash('sha1').update(`blob ${content.length}\0`).update(content).digest('hex')
+}
+
+export function parsePluginPermissionUnion(source: string, sourceName: string): string[] {
+  const match = source.match(/export type PluginPermission =\s*([\s\S]*?)\n\s*\n\s*export/)
+  const body = match?.[1]
+  if (body === undefined) {
+    throw new Error(
+      `Could not find "export type PluginPermission = ..." in ${sourceName}. The host file's shape ` +
+        'changed: copy it to fixtures/host-plugin-permissions.txt again and update ' +
+        'parsePluginPermissionUnion, rather than trusting a stale parse.'
+    )
+  }
+  const names = [...body.matchAll(/^\s*\|\s*'([^']+)'/gm)].map((entry) => entry[1])
+  if (names.length === 0) {
+    throw new Error(`"export type PluginPermission" in ${sourceName} lists no permission.`)
+  }
+  return names
+}
+
+export const VENDORED_HOST_PERMISSIONS = parsePluginPermissionUnion(
+  fs.readFileSync(VENDORED_HOST_PERMISSIONS_PATH, 'utf-8'),
+  VENDORED_HOST_PERMISSIONS_PATH
+)
 
 export const HOST_PERMISSIONS = [
   'documents.convert',

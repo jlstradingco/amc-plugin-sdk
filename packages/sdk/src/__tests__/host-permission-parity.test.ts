@@ -18,6 +18,10 @@ function bridgeNamespaceNames(): string[] {
 import {
   HOST_PERMISSIONS,
   HOST_UNION_SIZE,
+  VENDORED_HOST_PERMISSIONS,
+  VENDORED_HOST_PERMISSIONS_PATH,
+  gitBlobSha,
+  parsePluginPermissionUnion,
   SDK_AHEAD_PERMISSIONS,
   HOST_AHEAD_PERMISSIONS,
   BRIDGE_PENDING_PERMISSIONS,
@@ -118,7 +122,7 @@ describe('SDK <-> host permission parity', () => {
   }
 
   const sdk = new Set<string>(PLUGIN_PERMISSIONS)
-  const host = new Set<string>(HOST_PERMISSIONS)
+  const host = new Set<string>(VENDORED_HOST_PERMISSIONS)
   const sdkAhead = new Set<string>(SDK_AHEAD_PERMISSIONS)
   const hostAhead = new Set<string>(HOST_AHEAD_PERMISSIONS)
   const bridgePending = new Set<string>(BRIDGE_PENDING_PERMISSIONS)
@@ -185,9 +189,13 @@ describe('SDK <-> host permission parity', () => {
     expect(bad.success).toBe(false)
   })
 
-  it('pins the host union size so a silent mirror shrink is a reviewed change', () => {
-    expect(HOST_PERMISSIONS.length).toBe(HOST_UNION_SIZE)
-    expect(host.size).toBe(HOST_PERMISSIONS.length)
+  it('pins the host union size so a silent host shrink is a reviewed change', () => {
+    expect(VENDORED_HOST_PERMISSIONS.length).toBe(HOST_UNION_SIZE)
+    expect(host.size).toBe(VENDORED_HOST_PERMISSIONS.length)
+  })
+
+  it('keeps the static HOST_PERMISSIONS the merge gate reads identical to the vendored host file', () => {
+    expect([...new Set(HOST_PERMISSIONS)].sort()).toEqual([...new Set(VENDORED_HOST_PERMISSIONS)].sort())
   })
 
   it('gives every recognized permission a typed namespace on SOME surface', () => {
@@ -233,8 +241,26 @@ describe('SDK <-> host permission parity', () => {
   })
 })
 
-describe('host-permission-mirror freshness (guards the vendored copy itself, not just its contents)', () => {
-  it('fails once HOST_MIRROR_PROVENANCE.reconciledAt is older than the staleness budget', () => {
+describe('the vendored host file, not a pasted list, is the permission reference', () => {
+  const monorepoHostFile = fileURLToPath(
+    new URL('../../../../../src/shared/plugin-permissions.ts', import.meta.url)
+  )
+  const explicitHostPath = process.env.AMC_HOST_PERMISSIONS_PATH
+  const liveHostPath =
+    explicitHostPath ?? (fs.existsSync(monorepoHostFile) ? monorepoHostFile : undefined)
+  const isCi = ['1', 'true'].includes(String(process.env.CI ?? '').toLowerCase())
+
+  it('vendors a byte-identical copy of the host file it was taken from', () => {
+    expect(
+      gitBlobSha(VENDORED_HOST_PERMISSIONS_PATH),
+      `fixtures/host-plugin-permissions.txt no longer hashes to the host blob ` +
+        `${HOST_MIRROR_PROVENANCE.blobSha} (${HOST_MIRROR_PROVENANCE.hostFile} @ ` +
+        `${HOST_MIRROR_PROVENANCE.sourceCommit.slice(0, 10)}). Never edit the copy by hand: ` +
+        're-copy it from the host and update HOST_MIRROR_PROVENANCE.'
+    ).toBe(HOST_MIRROR_PROVENANCE.blobSha)
+  })
+
+  it('fails once the copy has gone unreconciled past the staleness budget', () => {
     const budgetDays = 30
     const reconciledAt = new Date(`${HOST_MIRROR_PROVENANCE.reconciledAt}T00:00:00Z`)
     expect(
@@ -244,51 +270,44 @@ describe('host-permission-mirror freshness (guards the vendored copy itself, not
     const ageDays = (Date.now() - reconciledAt.getTime()) / (1000 * 60 * 60 * 24)
     expect(
       ageDays,
-      `host-permission-mirror.ts was last reconciled ${HOST_MIRROR_PROVENANCE.reconciledAt} ` +
-        `(${Math.round(ageDays)} days ago), past the ${budgetDays}-day staleness budget. Re-derive ` +
-        "HOST_PERMISSIONS from the host's src/shared/plugin-permissions.ts (generation command is " +
-        'at the top of the fixture file), update HOST_MIRROR_PROVENANCE, and bump the pinned count ' +
-        'test in the describe above.'
+      `the vendored host file was last reconciled ${HOST_MIRROR_PROVENANCE.reconciledAt} ` +
+        `(${Math.round(ageDays)} days ago), past the ${budgetDays}-day staleness budget. Re-copy ` +
+        `${HOST_MIRROR_PROVENANCE.hostFile} over fixtures/host-plugin-permissions.txt, update ` +
+        'HOST_MIRROR_PROVENANCE and re-check HOST_UNION_SIZE in the same change.'
     ).toBeLessThanOrEqual(budgetDays)
   })
 
-  const hostPermissionsPath = process.env.AMC_HOST_PERMISSIONS_PATH
-  if (!hostPermissionsPath) {
+  if (!liveHostPath) {
     console.warn(
-      '[host-permission-parity] AMC_HOST_PERMISSIONS_PATH is not set. Skipping the real cross-repo ' +
-        'permission check below, so this run relies only on the hand-maintained mirror plus its ' +
-        "staleness budget above, not a live comparison. Point the var at the host checkout's " +
-        'src/shared/plugin-permissions.ts to run the real check.'
+      '[host-permission-parity] This checkout holds no live host file and AMC_HOST_PERMISSIONS_PATH ' +
+        'is not set, so the copy-is-current check below is skipped. The parity assertions above still ' +
+        'read the vendored, blob-pinned host file. Point the var at a host checkout\'s ' +
+        'src/shared/plugin-permissions.ts to prove that copy is current.'
     )
   }
 
-  it.skipIf(!hostPermissionsPath)(
-    'the HOST_PERMISSIONS mirror matches the REAL host union when AMC_HOST_PERMISSIONS_PATH is set',
+  it('in CI, refuses to certify parity with no live host file in reach', () => {
+    if (!isCi) return
+    expect(
+      liveHostPath,
+      'This CI run can see no host src/shared/plugin-permissions.ts: set ' +
+        'AMC_HOST_PERMISSIONS_PATH, or run the kit from inside the host checkout. With the vendored ' +
+        'copy alone this run would certify parity it never checked.'
+    ).toBeDefined()
+  })
+
+  it.skipIf(!liveHostPath)(
+    'the vendored copy is the live host file and the SDK matches its union',
     () => {
-      const filePath = hostPermissionsPath as string
-      const source = fs.readFileSync(filePath, 'utf-8')
-      const match = source.match(/export type PluginPermission =\s*([\s\S]*?)\n\s*\n\s*export/)
-      const body = match?.[1]
-      if (body === undefined) {
-        throw new Error(
-          `Could not find "export type PluginPermission = ..." in ${filePath}. The host file's ` +
-            'shape changed; update this parser rather than trusting a stale result.'
-        )
-      }
-      const livePermissions = [...body.matchAll(/^\s*\|\s*'([^']+)'/gm)].map((m) => m[1])
-      expect(livePermissions.length).toBeGreaterThan(0)
-      const mirror = new Set<string>(HOST_PERMISSIONS)
-      const live = new Set<string>(livePermissions)
-      const mirrorOnly = [...mirror].filter((p) => !live.has(p)).sort()
-      const hostOnly = [...live].filter((p) => !mirror.has(p)).sort()
-      const detail =
-        `live host union has ${live.size} members, HOST_PERMISSIONS mirror has ${mirror.size}. ` +
-        `Only in mirror: ${JSON.stringify(mirrorOnly)}. Only in host: ${JSON.stringify(hostOnly)}. ` +
-        `Read from: ${filePath}. Mirror reconciled ${HOST_MIRROR_PROVENANCE.reconciledAt} against ` +
-        `${HOST_MIRROR_PROVENANCE.sourceBranch} @ ` +
-        `${HOST_MIRROR_PROVENANCE.sourceCommit.slice(0, 11)} ` +
-        `(onOriginMaster: ${HOST_MIRROR_PROVENANCE.onOriginMaster}).`
-      expect({ mirrorOnly, hostOnly }, detail).toEqual({ mirrorOnly: [], hostOnly: [] })
+      const filePath = liveHostPath as string
+      expect(
+        gitBlobSha(filePath),
+        `the host file at ${filePath} differs from the vendored copy. Re-copy it over ` +
+          'fixtures/host-plugin-permissions.txt and update HOST_MIRROR_PROVENANCE.'
+      ).toBe(HOST_MIRROR_PROVENANCE.blobSha)
+      const live = parsePluginPermissionUnion(fs.readFileSync(filePath, 'utf-8'), filePath)
+      expect(live.length).toBeGreaterThan(0)
+      expect([...new Set(live)].sort()).toEqual([...new Set(PLUGIN_PERMISSIONS)].sort())
     }
   )
 })
