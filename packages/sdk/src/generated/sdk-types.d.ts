@@ -1242,7 +1242,9 @@ export interface PluginContext {
     }
   }
   "pin": {
+    "makeRecord": (...args: unknown[]) => Promise<unknown>
     "redeemProof": (...args: unknown[]) => Promise<unknown>
+    "request": (...args: unknown[]) => Promise<unknown>
   }
   "pluginId": string
   "pluginVersion": string

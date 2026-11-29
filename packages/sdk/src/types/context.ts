@@ -3114,9 +3114,36 @@ export interface PluginFloor {
   handle(method: string, handler: (...args: unknown[]) => unknown): void
 }
 
-/** `ctx.pin` — redeem a single-use proof this floor issued for a person. */
+/** Why {@link PluginPin.request} or {@link PluginPin.makeRecord} gave nothing back. */
+export type PluginPinRefusal = {
+  ok: false
+  code: 'pin-cancelled' | 'pin-locked' | 'pin-unavailable'
+}
+
+/**
+ * `ctx.pin` — the host's own Manager PIN window, for a plugin with a floor.
+ * Omniscio shows the window on the host computer, checks the PIN itself and never hands it over.
+ * Backend only.
+ */
 export interface PluginPin {
-  redeemProof(proof: unknown): Promise<{ ok: true; staffId: string } | { ok: false }>
+  /** Spend a single-use proof. Answers the person only when `method` is the action it was issued for. */
+  redeemProof(input: {
+    proof: unknown
+    method: string
+  }): Promise<{ ok: true; staffId: string } | { ok: false }>
+  /** Ask the named person for their PIN at the host. A right PIN answers a proof good once, for `action`, for two minutes. */
+  request(input: {
+    staffId: string
+    displayName: string
+    record: string
+    reason: string
+    action: string
+  }): Promise<{ ok: true; proof: string } | PluginPinRefusal>
+  /** Ask the host to set a PIN of six digits or more for the named person, and answer the record to store. */
+  makeRecord(input: {
+    staffId: string
+    displayName: string
+  }): Promise<{ ok: true; record: string } | PluginPinRefusal>
 }
 
 export interface PluginContext {

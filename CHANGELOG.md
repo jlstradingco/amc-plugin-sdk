@@ -40,6 +40,12 @@ which are released together.
   and `floor.handle`, plus `pin.redeemProof`. A plugin without an open floor of its own is refused
   and changes nothing. Both are optional on `PluginContext`.
 - The host-union pin moves to 71.
+- `ctx.pin.request({ staffId, displayName, record, reason, action })` and
+  `ctx.pin.makeRecord({ staffId, displayName })` (backend only) open Omniscio's own Manager PIN
+  window on the host computer. Omniscio checks the PIN itself and answers a single-use proof, or
+  the record to store; a refusal carries `pin-cancelled`, `pin-locked` or `pin-unavailable`.
+  `ctx.pin.redeemProof` now takes `{ proof, method }` and answers the person only when `method`
+  is the action the proof was issued for.
 
 ### Added — `members.manage`: invite and remove teammates, with the person's yes
 
