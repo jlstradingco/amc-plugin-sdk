@@ -789,7 +789,7 @@ export interface PluginAuthSession {
 }
 
 export type WorkerTokenResult =
-  | { ok: true; token: string; expiresAt: number; uid: string }
+  | { ok: true; token: string; expiresAt: number; uid: string; origin?: string }
   | {
       ok: false
       reason: 'signed-out' | 'not-allowed' | 'refused' | 'unavailable'
