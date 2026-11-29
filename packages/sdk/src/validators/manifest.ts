@@ -331,7 +331,7 @@ const sidebarWidgetsSchema = z
 const BUSINESS_CONTRACT_ID = /^[a-z][a-z0-9-]*$/
 const BUSINESS_DEFINITION_ID = /^[a-z][a-z0-9_]*$/
 const BUSINESS_VERSION = /^[1-9][0-9]*$/
-const BUSINESS_COMMAND = /^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/
+const BUSINESS_COMMAND = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/
 const BUSINESS_REQUEST_REFERENCE = /^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)*$/
 const BUSINESS_IDENTIFIER_MAX = 64
 const BUSINESS_VERSION_MAX = 12
@@ -457,7 +457,7 @@ const businessSchema = z
           .max(BUSINESS_COMMAND_MAX)
           .regex(
             BUSINESS_COMMAND,
-            'must name a command as "<type>.<verb>", lowercase letters, digits and underscores'
+            'must name a command as "<type>.<verb>", lowercase letters, digits, underscores and dots, with the verb last'
           ),
         businessCommandSchema
       )
@@ -1335,10 +1335,16 @@ export const manifestSchema = z.object({
     }
   })
 
+function businessCommandTypeKey(namespace: string, typeId: string): string {
+  const qualified = `${namespace}.`
+  return typeId.startsWith(qualified) ? typeId.slice(qualified.length) : typeId
+}
+
 function businessBlockProblems(manifest: {
   plugin: { id: string }
   storage: { collections: Record<string, unknown>; kv?: unknown }
   business?: {
+    namespace: string
     requires?: Record<string, string>
     provides?: Record<string, string>
     types?: Record<string, { commitment?: readonly string[] }>
@@ -1373,8 +1379,8 @@ function businessBlockProblems(manifest: {
   }
   for (const [name, command] of Object.entries(business.commands ?? {})) {
     if (command.from === undefined && command.to === undefined) continue
-    const typeId = name.slice(0, name.indexOf('.'))
-    const type = business.types?.[typeId]
+    const typeId = name.slice(0, name.lastIndexOf('.'))
+    const type = business.types?.[businessCommandTypeKey(business.namespace, typeId)]
     if (type === undefined) {
       problems.push(
         `command "${name}" moves a record between commitment states, so "${typeId}" must name one of this module's types`
