@@ -448,7 +448,7 @@ export const PLUGIN_PERMISSION_INFO: Record<PluginPermission, PluginPermissionIn
   itemFolders: {
     label: 'Item folders',
     description:
-      'Keep one folder per item in a folder named Omniscio (or Omniscio and a short code) in your ' +
+      `Keep one folder per item in a folder named ${APP_DISPLAY_NAME} (or ${APP_DISPLAY_NAME} and a short code) in your ` +
       "home folder, holding a read-only copy of that item's files. The app writes that copy from " +
       'its own record, so editing a file in the folder never changes the item.'
   },
