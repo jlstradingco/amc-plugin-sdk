@@ -44,6 +44,11 @@ describe('SDK <-> host permission parity', () => {
       reason:
         'the marketing permission gates the same report on BOTH surfaces under one name: ctx.marketing.getReport reads it from a backend, and the bridge marketing namespace reads it in a panel. Delete this row the moment either surface renames its own.',
     },
+    {
+      key: 'credits',
+      reason:
+        'credits.read gates the same read on BOTH surfaces under one name: ctx.credits.getBalance reads it from a backend, and the bridge credits namespace reads it in a panel. Delete this row the moment either surface renames its own.',
+    },
   ]
   const namespaceForPermission: Record<
     string,
@@ -123,6 +128,7 @@ describe('SDK <-> host permission parity', () => {
     itemFolders: null,
     print: { surface: CTX, key: 'print' },
     limits: { surface: BRIDGE, key: 'limits' },
+    'credits.read': { surface: BRIDGE, key: 'credits' },
     live: { surface: BRIDGE, key: 'live' },
     appCloner: { surface: CTX, key: 'appCloner' },
     'storageBackup.read': { surface: CTX, key: 'storageBackup' },

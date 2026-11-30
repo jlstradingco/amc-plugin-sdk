@@ -28,6 +28,7 @@ export type {
   HistoryProject, HistorySession, HistoryMessage, HistoryGrantResult, PluginSessionHistory,
   FirebaseAccount, FirebaseProject, FirebaseSetupStatus, PluginFirebase,
   SpendWindow, SpendEngineLine, SpendFeatureLine, SpendCharge, SpendReportBreakdown, PluginSpend,
+  PluginCreditBalance, PluginCredits,
   MarketingReportPeriod, MarketingReportRequest, MarketingReportWindow, MarketingReport, PluginMarketing,
   // Workspace (`workspace.read` / `.write` / `.exec`)
   WorktreeRef, WorktreeStatus, WorktreeInfo,

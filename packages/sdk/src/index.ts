@@ -123,6 +123,8 @@ export type {
   SpendCharge,
   SpendReportBreakdown,
   PluginSpend,
+  PluginCreditBalance,
+  PluginCredits,
   MarketingReportPeriod,
   MarketingReportRequest,
   MarketingReportWindow,

@@ -664,6 +664,15 @@
     ]
   },
   {
+    "name": "credits.read",
+    "label": "Credit balance",
+    "description": "See how much Omniscio credit your account has left, so it can show your balance and warn you before you run out.",
+    "tier": "standard",
+    "namespaces": [
+      "credits"
+    ]
+  },
+  {
     "name": "webassembly",
     "label": "WebAssembly",
     "description": "Run fast compiled code (WebAssembly) inside its own panel, for example to process video on your graphics card. It still cannot turn text into code.",

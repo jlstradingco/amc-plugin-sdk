@@ -139,6 +139,7 @@ export type PluginPermission =
   | 'email.send'
 
   | 'limits'
+  | 'credits.read'
 
   | 'webassembly'
   | 'email.fromName'
@@ -557,6 +558,12 @@ export const PLUGIN_PERMISSION_INFO: Record<PluginPermission, PluginPermissionIn
       'Ask how much of its own daily allowance this plugin has left, so it can slow down before ' +
       "it is refused. It never sees your plan's limits or another plugin's usage, and the app's " +
       'servers still count and enforce anything that costs money.'
+  },
+  'credits.read': {
+    label: 'Credit balance',
+    description:
+      `See how much ${APP_DISPLAY_NAME} credit your account has left, so it can show your balance ` +
+      'and warn you before you run out.'
   },
 
   webassembly: {

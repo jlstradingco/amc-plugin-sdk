@@ -506,6 +506,35 @@ See the [Spend API](../api/spend).
 
 ---
 
+### `credits.read`
+
+**Grants access to:** `ctx.credits.getBalance()` (**backend**) and `Omniscio.credits.getBalance()`
+(**webview**) — how much Omniscio credit the account has left
+
+Answers `{ availableMicroUsd }`, a plain number in micro-USD (1 USD = 1,000,000) — the unit the
+host's `formatCostMicro` takes, so divide by 1,000,000 to show dollars. The SDK ships no money
+formatter of its own. Use it to show a balance, or to warn before a spend the person is about to
+make. The figure can be **negative** — the account owes credit — and that is reported as it is.
+
+Read-only, and there is nothing to pass: the host owns the read and its deadline. A read that cannot
+be completed **throws**, with one already-humanized sentence — show it as it is rather than parsing
+it. At most 60 reads a minute per plugin.
+
+This is a different permission from `spend` on purpose: `spend` consents to reading AI **cost** totals
+for a spend report, which is a different ask from showing the balance a plugin is about to draw down.
+### `profile.photo`
+
+**Grants access to:** `Omniscio.profile.setPhoto({ base64, mimeType })` (**webview**)
+
+Change the picture on the person's own account to one this plugin made. Tier-1 **elevated**. It can
+only ever change the person's OWN photo, never anyone else's, and only when they click in the
+plugin's panel — there is no background path.
+
+`setPhoto` takes the picture as plain base64 with no `data:` prefix, plus its `mimeType`, and answers
+`{ photoUrl }` for the picture now in place. The host decides whether the bytes are an acceptable
+image and refuses the rest. Nothing here reads the person's existing photo or any other part of their
+account.
+
 ### `marketing`
 
 **Grants access to:** `ctx.marketing.getReport(request)` (**backend**) and, in a panel, the bridge's `Omniscio.marketing.getReport(request)` (**webview**)
@@ -1269,6 +1298,8 @@ the site.
 | `inbox.read` | `ctx.inbox.listMine()` (**backend**) | See the titles of the person's open inbox items and waiting sessions, never their contents — elevated |
 | `navigation` | *(host-gated; no `ctx` API)* | Navigate Omniscio to sessions, projects, and views |
 | `spend` | `PluginSpend` | Read-only AI cost/usage totals for spend reports |
+| `credits.read` | `PluginCredits` (**backend** and **webview**) | Read how much Omniscio credit the account has left, as micro-USD, for a balance or a pre-spend warning |
+| `profile.photo` | `Omniscio.profile.setPhoto()` (**webview**) | Set the person's own profile photo to one this plugin made — elevated |
 | `marketing` | `PluginMarketing` (`ctx.marketing` **backend**; `Omniscio.marketing` **webview**) | Read the team's marketing reports: sign-ups, ad spend and revenue by channel — built-in and classified first-party plugins only |
 | `boards.read` | `Omniscio.boards` (**webview**); `ctx.boards` reads (**backend**) | Read the boards the person grants: items, column values and statuses |
 | `boards.link` | `Omniscio.boardLinks` (**webview**) | Attach and detach your own content on a task the person granted — elevated |

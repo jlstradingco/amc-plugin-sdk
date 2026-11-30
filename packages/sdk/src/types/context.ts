@@ -1279,6 +1279,14 @@ export interface PluginSpend {
   getBreakdown(): Promise<SpendReportBreakdown>
 }
 
+export interface PluginCreditBalance {
+  availableMicroUsd: number
+}
+
+export interface PluginCredits {
+  getBalance(): Promise<PluginCreditBalance>
+}
+
 export type MarketingReportPeriod = 'current' | 'previous'
 
 export interface MarketingReportRequest {
@@ -3250,6 +3258,7 @@ export interface PluginContext {
   auth: PluginAuth
   recording: PluginRecording
   spend: PluginSpend
+  credits?: PluginCredits
   marketing?: PluginMarketing
   email?: PluginEmail
   /**

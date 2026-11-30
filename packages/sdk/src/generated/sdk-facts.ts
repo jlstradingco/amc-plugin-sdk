@@ -88,6 +88,7 @@ export const PLUGIN_PERMISSIONS = [
   "reports",
   "email.send",
   "limits",
+  "credits.read",
   "webassembly",
   "email.fromName",
   "live",
