@@ -154,6 +154,8 @@ export type PluginPermission =
 
   | 'share.images'
 
+  | 'share.video'
+
   | 'profile.photo'
 
 export interface PluginPermissionInfo {
@@ -466,6 +468,13 @@ export const PLUGIN_PERMISSION_INFO: Record<PluginPermission, PluginPermissionIn
     description:
       `Publish a PNG or GIF picture it made as a public link on ${APP_DISPLAY_NAME} Shares, with comments off. ` +
       'Anyone with the link can see the picture, and only this plugin can take its links down.',
+    tier: 'elevated'
+  },
+  'share.video': {
+    label: 'Share Videos',
+    description:
+      `Publish an H.264 MP4 video it made as a public link on ${APP_DISPLAY_NAME} Shares, with comments off. ` +
+      'It counts against your hosted-video allowance, anyone with the link can watch it, and only this plugin can take its links down.',
     tier: 'elevated'
   },
 

@@ -3,7 +3,6 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 import * as os from 'node:os'
 import { spawnSync } from 'node:child_process'
-import { buildSdkAndCli } from './build-packages.js'
 
 const BUILD_HOOK_TIMEOUT_MS = 120_000
 const INSTALL_FAILURE_TIMEOUT_MS = 60_000
@@ -47,7 +46,6 @@ describe('create: a failed dependency install', () => {
   }
 
   beforeAll(() => {
-    buildSdkAndCli()
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'amc-install-failure-'))
   }, BUILD_HOOK_TIMEOUT_MS)
 

@@ -7,7 +7,6 @@ import { createRequire } from 'node:module'
 import * as vm from 'node:vm'
 import { readPackageFiles } from '../lib/package-selection.js'
 import { findPageScriptProblems } from '../lib/page-scripts.js'
-import { buildSdkAndCli } from './build-packages.js'
 
 function setupPluginNodeModules(pluginDir: string) {
   const sdkPkg = path.resolve(__dirname, '../../../sdk')
@@ -45,8 +44,6 @@ describe('Plugin lifecycle E2E', () => {
   const cliDist = path.resolve(__dirname, '../../dist/index.js')
 
   beforeAll(() => {
-    buildSdkAndCli()
-
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'amc-e2e-'))
     pluginDir = path.join(tmpDir, 'e2e-test-plugin')
   }, BUILD_HOOK_TIMEOUT_MS)

@@ -540,6 +540,15 @@
     ]
   },
   {
+    "name": "share.video",
+    "label": "Share Videos",
+    "description": "Publish an H.264 MP4 video it made as a public link on Omniscio Shares, with comments off. It counts against your hosted-video allowance, anyone with the link can watch it, and only this plugin can take its links down.",
+    "tier": "elevated",
+    "namespaces": [
+      "share"
+    ]
+  },
+  {
     "name": "documents.write",
     "label": "Create, edit and delete your documents",
     "description": "Change or permanently remove anything you have written in the app, including restoring an older version over your current one",

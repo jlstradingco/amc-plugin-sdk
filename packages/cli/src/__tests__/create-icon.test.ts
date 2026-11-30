@@ -3,7 +3,6 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 import * as os from 'node:os'
 import { spawnSync, execSync } from 'node:child_process'
-import { buildSdkAndCli } from './build-packages.js'
 
 /**
  * The scaffold's icon default and `validate`'s icon check, driven through the BUILT CLI the
@@ -44,7 +43,6 @@ describe('plugin icon: scaffold default and validate', () => {
     JSON.parse(fs.readFileSync(path.join(pluginDir, 'manifest.json'), 'utf-8'))
 
   beforeAll(() => {
-    buildSdkAndCli()
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'amc-icon-'))
   }, BUILD_HOOK_TIMEOUT_MS)
 

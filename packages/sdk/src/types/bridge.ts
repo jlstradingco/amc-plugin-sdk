@@ -22,8 +22,9 @@ export type { PluginTeamChatAccessOutcome } from './context.js'
  * The `err.code` a bridge call rejects with when the computer or the share service refuses it.
  * Branch on it instead of matching the message, which never carries a path or an OS error name.
  * `NO_PERMISSION` is the operating system saying no (on Windows also a file another program has
- * locked); a host-policy refusal is `FORBIDDEN`. Any other failure keeps its existing code, so a
- * plugin must treat an unfamiliar code as a generic failure.
+ * locked); a host-policy refusal is `FORBIDDEN`. A publish past the person's hosted-video allowance
+ * is `firebase-quota`. Any other failure keeps its existing code, so a plugin must treat an
+ * unfamiliar code as a generic failure.
  */
 export type BridgeHostFailureCode =
   | 'DISK_FULL'
@@ -31,6 +32,7 @@ export type BridgeHostFailureCode =
   | 'READ_ONLY'
   | 'SHARE_SIGN_IN_REQUIRED'
   | 'SHARE_TOO_LARGE'
+  | 'firebase-quota'
 
 /**
  * What `Omniscio.theme.get()` resolves to.
@@ -1766,6 +1768,21 @@ export interface BridgeSharePublishImageRequest {
   expiresInDays?: 1 | 7 | 30
 }
 
+/** What to publish with `Omniscio.share.publishVideo()`. */
+export interface BridgeSharePublishVideoRequest {
+  /**
+   * One H.264 MP4 video (up to 12,582,912 bytes), as plain base64 with no `data:` prefix. Omniscio
+   * reads the type from the bytes; anything else is refused, whatever the file name says.
+   */
+  base64: string
+  /** Shown as the video's name. Its extension is ignored and replaced by the real type. */
+  fileName?: string
+  /** The page title. */
+  title?: string
+  /** How long the link lives: 1, 7 or 30 days. Omit it for 30 days. */
+  expiresInDays?: 1 | 7 | 30
+}
+
 /** What `Omniscio.share.revokeArtifact()` resolves to. */
 export interface BridgeShareRevokeResult {
   /** `true` once the link no longer works. */
@@ -1775,8 +1792,9 @@ export interface BridgeShareRevokeResult {
 }
 
 /**
- * `Omniscio.share` - publish an HTML page or one picture to Omniscio Shares as a public link. Requires
- * the `firebase` permission, or `share.images` for `publishImage`. Webview only. A refusal arrives with an `err.code`; see {@link BridgeHostFailureCode}
+ * `Omniscio.share` - publish an HTML page, one picture or one video to Omniscio Shares as a public
+ * link. Requires the `firebase` permission, or `share.images` for `publishImage`, or `share.video`
+ * for `publishVideo`. Webview only. A refusal arrives with an `err.code`; see {@link BridgeHostFailureCode}
  * for `SHARE_SIGN_IN_REQUIRED` and `SHARE_TOO_LARGE`.
  */
 export interface BridgeShare {
@@ -1787,6 +1805,12 @@ export interface BridgeShare {
    * permission (`firebase` does not grant it). Webview only.
    */
   publishImage(opts: BridgeSharePublishImageRequest): Promise<BridgeSharePublishResult>
+  /**
+   * Publish one H.264 MP4 as a video page with comments off. Requires the `share.video` permission
+   * (`share.images` and `firebase` do not grant it). It counts against the person's hosted-video
+   * allowance. Webview only.
+   */
+  publishVideo(opts: BridgeSharePublishVideoRequest): Promise<BridgeSharePublishResult>
   /**
    * Take down a link this plugin published. Resolves `{ revoked: false, deferred: false }` for a token
    * that is not one of this plugin's own shares.

@@ -6,7 +6,7 @@ export const HOST_MIRROR_PROVENANCE = {
   hostFile: 'src/shared/plugin-permissions.ts',
   reconciledAt: '2026-11-30',
   sourceCommit: '5d966ff8e3d2f770ae4df5947a4215f3b69d81d7',
-  blobSha: '0e696177366cc19d13ecc0ddd04cee4619417c8c',
+  blobSha: 'c865e068d9fafe3d7dec0973c13f0146bc851212',
 } as const
 
 export const VENDORED_HOST_PERMISSIONS_PATH = fileURLToPath(
@@ -41,12 +41,12 @@ export const VENDORED_HOST_PERMISSIONS = parsePluginPermissionUnion(
 )
 
 export const HOST_PERMISSIONS = [
-  'documents.convert',
   'storage',
   'secrets',
   'sessions',
   'ai',
   'ai.subscription',
+  'ai.images',
   'tts',
   'stt',
   'microphone',
@@ -60,6 +60,7 @@ export const HOST_PERMISSIONS = [
   'auth',
   'auth.session',
   'auth.sharedSignIn',
+  'auth.actAsUser',
   'sessions.readHistory',
   'sessions.images',
   'boards.read',
@@ -72,7 +73,6 @@ export const HOST_PERMISSIONS = [
   'sessions.control',
   'vault.read',
   'vault.write',
-  'inbox.read',
   'calendar.read',
   'calendar.write',
   'storageBackup.read',
@@ -81,10 +81,12 @@ export const HOST_PERMISSIONS = [
   'teamChat.read',
   'teamChat.write',
   'inbox',
+  'inbox.read',
   'navigation',
   'chrome',
   'chrome.widget',
   'launch',
+  'mediaKeys',
   'firebase',
   'recording',
   'spend',
@@ -97,11 +99,14 @@ export const HOST_PERMISSIONS = [
   'workspace.exec',
   'documents.read',
   'documents.write',
+  'documents.convert',
   'documents.pages',
   'documents.uploads',
   'members.read',
   'members.manage',
   'people.read',
+  'coaching-profile',
+  'brands',
   'teamChat.emoji',
   'handoff',
   'reports',
@@ -110,20 +115,16 @@ export const HOST_PERMISSIONS = [
   'credits.read',
   'webassembly',
   'email.fromName',
-  'auth.actAsUser',
-  'ai.images',
-  'coaching-profile',
-  'brands',
   'live',
   'appCloner',
   'itemFolders',
-  'mediaKeys',
   'print',
   'share.images',
+  'share.video',
   'profile.photo'
 ] as const
 
-export const HOST_UNION_SIZE = 80
+export const HOST_UNION_SIZE = 81
 
 export const SDK_AHEAD_PERMISSIONS = [] as const
 

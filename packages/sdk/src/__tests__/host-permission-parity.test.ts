@@ -133,6 +133,7 @@ describe('SDK <-> host permission parity', () => {
     appCloner: { surface: CTX, key: 'appCloner' },
     'storageBackup.read': { surface: CTX, key: 'storageBackup' },
     'share.images': { surface: BRIDGE, key: 'share' },
+    'share.video': { surface: BRIDGE, key: 'share' },
     'profile.photo': { surface: BRIDGE, key: 'profile' },
   }
 
