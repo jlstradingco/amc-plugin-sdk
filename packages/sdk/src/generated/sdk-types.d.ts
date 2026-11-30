@@ -822,14 +822,11 @@ export interface AgentMC {
     "askAi": (...args: unknown[]) => Promise<unknown>
     "cancelManualRuns": (...args: unknown[]) => Promise<unknown>
     "clearHistory": (...args: unknown[]) => Promise<unknown>
-    "confirmCloudSpend": (...args: unknown[]) => Promise<unknown>
     "createCustomAudit": (...args: unknown[]) => Promise<unknown>
     "deleteCustomAudit": (...args: unknown[]) => Promise<unknown>
     "deleteRun": (...args: unknown[]) => Promise<unknown>
     "deleteSubscription": (...args: unknown[]) => Promise<unknown>
     "getApplyInfo": (...args: unknown[]) => Promise<unknown>
-    "getCloudSessionsAvailable": (...args: unknown[]) => Promise<unknown>
-    "getCloudSpendConfirmed": (...args: unknown[]) => Promise<unknown>
     "getCompanyLaneModels": (...args: unknown[]) => Promise<unknown>
     "getCostPreview": (...args: unknown[]) => Promise<unknown>
     "getCycleSummary": (...args: unknown[]) => Promise<unknown>
