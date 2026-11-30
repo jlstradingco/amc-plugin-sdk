@@ -1794,6 +1794,19 @@ export interface BridgeShare {
   revokeArtifact(opts: { token: string }): Promise<BridgeShareRevokeResult>
 }
 
+export interface BridgeProfileSetPhotoRequest {
+  base64: string
+  mimeType: string
+}
+
+export interface BridgeProfileSetPhotoResult {
+  photoUrl: string
+}
+
+export interface BridgeProfile {
+  setPhoto(opts: BridgeProfileSetPhotoRequest): Promise<BridgeProfileSetPhotoResult>
+}
+
 /** A file-type filter for the open and save dialogs, such as `{ name: 'Images', extensions: ['png', 'jpg'] }`. */
 export interface BridgeDialogFilter {
   name: string
@@ -2279,6 +2292,7 @@ export interface Omniscio {
   notifications: BridgeNotifications
   /** Requires `system` and a manifest command list. See {@link BridgeProcess}. */
   process: BridgeProcess
+  profile: BridgeProfile
   /** Requires `firebase`. See {@link BridgeShare}. */
   share: BridgeShare
   /** See {@link BridgeShell}. */

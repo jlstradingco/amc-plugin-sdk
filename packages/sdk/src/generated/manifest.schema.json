@@ -1323,10 +1323,11 @@
           "webassembly",
           "email.fromName",
           "live",
-          "appCloner"
+          "appCloner",
+          "profile.photo"
         ]
       },
-      "maxItems": 78
+      "maxItems": 79
     },
     "mobile": {
       "type": "boolean"

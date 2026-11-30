@@ -91,7 +91,8 @@ export const PLUGIN_PERMISSIONS = [
   "webassembly",
   "email.fromName",
   "live",
-  "appCloner"
+  "appCloner",
+  "profile.photo"
 ] as const
 
 export const PROCESS_INTERPRETER_DENYLIST = [

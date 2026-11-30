@@ -694,5 +694,14 @@
     "namespaces": [
       "appCloner"
     ]
+  },
+  {
+    "name": "profile.photo",
+    "label": "Set your profile photo",
+    "description": "Change the picture on your Omniscio account to one this plugin made. It can only change your own photo, and only when you click in its panel.",
+    "tier": "elevated",
+    "namespaces": [
+      "profile"
+    ]
   }
 ]
