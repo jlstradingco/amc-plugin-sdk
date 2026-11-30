@@ -16,6 +16,7 @@ The Omniscio Plugin SDK exposes 41 APIs to plugins. Some are available on both t
 | [Cron](./cron) | Schedule recurring tasks | Backend only | `cron` |
 | [CLI Endpoints](./cli) | Register REST endpoints | Backend only | `cli` |
 | [Sidebar](./sidebar) | Badge count and item list | Both | None |
+| [Tray](./tray) | Rows in the system tray menu, and their clicks | Both | None |
 | [Toast](./toast) | In-app and OS notifications | Both | `notifications` (for `notify`) |
 | [Settings](./settings) | Read plugin settings | Both | None |
 | [Events](./events) | Messaging between your UI and backend | Both | None |

@@ -83,6 +83,7 @@ export default defineConfig({
             { text: 'Cron', link: '/api/cron' },
             { text: 'CLI Endpoints', link: '/api/cli' },
             { text: 'Sidebar', link: '/api/sidebar' },
+            { text: 'Tray', link: '/api/tray' },
             { text: 'Toast', link: '/api/toast' },
             { text: 'Settings', link: '/api/settings' },
             { text: 'Events', link: '/api/events' },

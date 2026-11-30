@@ -720,6 +720,30 @@ export interface PluginCli {
   removeHandler(path: string): void
 }
 
+/** A row this plugin shows in the person's system tray menu, under the plugin's name. */
+export interface PluginTrayMenuItem {
+  id: string
+  label: string
+  icon?: string
+  position?: 'top' | 'bottom'
+}
+
+/**
+ * `ctx.tray` - the backend's rows in the system tray menu. Rows belong to the plugin and
+ * disappear when it is disabled; adding a row with an id you already used replaces it.
+ * A click reaches `onMenuItemClick` without opening Omniscio's main window.
+ */
+export interface PluginTray {
+  addMenuItem(item: PluginTrayMenuItem): Promise<void>
+  removeMenuItem(itemId: string): Promise<void>
+  updateMenuItem(
+    itemId: string,
+    fields: { label?: string; enabled?: boolean; checked?: boolean }
+  ): Promise<void>
+  /** Fires when the person clicks one of your rows. Returns the unsubscribe function. */
+  onMenuItemClick(callback: (itemId: string) => void): () => void
+}
+
 export interface PluginSidebar {
   /**
    * `null` CLEARS the badge, and a short string is allowed for a non-numeric
@@ -3212,6 +3236,8 @@ export interface PluginContext {
   cron: PluginCron
   cli: PluginCli
   sidebar: PluginSidebar
+  /** See {@link PluginTray}. Optional because an older Omniscio has none. */
+  tray?: PluginTray
   /**
    * Updates this plugin's widgets from the backend — see {@link PluginBackendWidget}. Optional
    * because an older Omniscio has none: check for it rather than assuming it.
