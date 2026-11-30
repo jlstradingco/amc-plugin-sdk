@@ -362,6 +362,7 @@ export interface PluginManifest {
       "kind": "master" | "document"
       "version": string
       "commitment"?: Array<"draft" | "issued" | "posted" | "reversed" | "voided">
+      "implements"?: Array<string>
       "fields"?: Record<string, {
         "visibility": "public" | "masked"
         "disclosure": "none" | "summary" | "full"

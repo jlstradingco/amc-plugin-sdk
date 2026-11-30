@@ -423,6 +423,8 @@ export interface PluginBusinessType {
   kind: 'master' | 'document'
   version: string
   commitment?: PluginBusinessCommitmentState[]
+  /** The contracts this type implements, each `<id>@<major>` such as `sales.document@1`; a later version may add one and never drops one. */
+  implements?: string[]
   fields?: Record<string, PluginBusinessField>
 }
 

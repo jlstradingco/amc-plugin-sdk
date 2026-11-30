@@ -333,6 +333,9 @@ const BUSINESS_DEFINITION_ID = /^[a-z][a-z0-9_]*$/
 const BUSINESS_VERSION = /^[1-9][0-9]*$/
 const BUSINESS_COMMAND = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/
 const BUSINESS_REQUEST_REFERENCE = /^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)*$/
+const BUSINESS_CONTRACT_REFERENCE = /^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)*@[1-9][0-9]{0,8}$/
+const BUSINESS_CONTRACT_REFERENCE_MAX = 100
+const BUSINESS_IMPLEMENTS_MAX = 20
 const BUSINESS_IDENTIFIER_MAX = 64
 const BUSINESS_VERSION_MAX = 12
 const BUSINESS_COMMAND_MAX = 120
@@ -351,6 +354,19 @@ const businessContract = z
   .string()
   .max(BUSINESS_IDENTIFIER_MAX)
   .regex(BUSINESS_CONTRACT_ID, 'must be lowercase letters, digits or hyphens, starting with a letter')
+
+const businessImplements = z
+  .array(
+    z
+      .string()
+      .max(BUSINESS_CONTRACT_REFERENCE_MAX)
+      .regex(
+        BUSINESS_CONTRACT_REFERENCE,
+        'must name a contract as "<id>@<major>", such as "sales.document@1"'
+      )
+  )
+  .min(1)
+  .max(BUSINESS_IMPLEMENTS_MAX)
 
 const businessDefinitionKey = z
   .string()
@@ -372,6 +388,7 @@ const businessTypeSchema = z
     kind: z.enum(['master', 'document']),
     version: businessVersion,
     commitment: z.array(z.enum(BUSINESS_COMMITMENT_STATES)).min(2).max(5).optional(),
+    implements: businessImplements.optional(),
     fields: z.record(businessDefinitionKey, businessFieldSchema).optional(),
   })
   .strict()
