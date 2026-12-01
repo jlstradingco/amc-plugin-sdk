@@ -312,9 +312,37 @@ const kept = await AgentMC.ai.claimImages('batch-7')
 if (kept.ok) kept.items.forEach(({ index, item }) => placePicture(index, item.base64 ?? item.url))
 ```
 
+### `estimateImagePolish(polish): Promise<BridgeImagePolishEstimate | BridgeImageRefusal>` (panel only)
+
+Omniscio's own price for enlarging one of this plugin's pictures, or removing its background. Free. Needs the `ai.images` permission.
+
+**Parameters:** one object — `{ op: 'upscale', imageId, scaleFactor? }` with `scaleFactor` `2` or `4`, or `{ op: 'remove-background', imageId, provider? }` with `provider` `'bria'` or `'851-labs'`. Omit the option and the picture service applies its own default. Any other field, or the other op's option, is refused before anything is priced.
+
+**Returns:** `{ ok: true, op, priceUsd }`, the most the person's credit can be charged, Omniscio's fee included. A refusal is `{ ok: false, code, message }` with the same codes as `generateImage`.
+
+```typescript
+const quote = await AgentMC.ai.estimateImagePolish({ op: 'upscale', imageId, scaleFactor: 4 })
+if (quote.ok) showPrice(quote.priceUsd)
+```
+
+### `polishImage(polish): Promise<BridgeImageResult | BridgeImageRefusal>` (panel only)
+
+Enlarge one of this plugin's pictures, or remove its background, through Image Studio. The picture's own pixels are kept — it is transformed, never redrawn, and the original is untouched. Paid from the person's Omniscio credit: Omniscio prices it, shows the person its own confirmation and spends only on their yes, inside this plugin's daily picture limit. Needs the `ai.images` permission.
+
+**Only a picture THIS plugin made can be polished.** Omniscio records every picture your plugin makes; any other id — another plugin's, or one nobody made — answers `{ ok: false, code: 'not-found', message }` before anything is priced or asked.
+
+**Returns:** the same picture result `generateImage` returns — `{ ok: true, imageId, base64, model, costUsd }` — where `imageId` is the NEW picture. Polish it again and the result is itself polishable.
+
+**Retries:** Omniscio never retries a paid polish by itself, because a re-run of a billable change re-bills. The picture service's own key means a retry of the identical request is one charge, and asking again after a picture was delivered is a new paid call. A polish that fails charges nothing.
+
+```typescript
+const polished = await AgentMC.ai.polishImage({ op: 'remove-background', imageId })
+if (polished.ok) drawOnTransparency(polished.base64)
+```
+
 ## Notes
 
-- `estimateImage` / `generateImage` / `estimateImageSet` / `generateImageSet` / `onImageSetItem` work only from the plugin's panel, and their spend has its own per-plugin daily limit (Cost Control → **Plugin pictures**, $2 unless changed), separate from the text-AI limit.
+- `estimateImage` / `generateImage` / `estimateImageSet` / `generateImageSet` / `onImageSetItem` / `estimateImagePolish` / `polishImage` work only from the plugin's panel, and their spend has its own per-plugin daily limit (Cost Control → **Plugin pictures**, $2 unless changed), separate from the text-AI limit. A polish counts toward the same limit as the pictures it edits.
 - `generateTextViaSubscription` runs on the person's Claude plan; every other method here goes through Omniscio's AI service on a stored key.
 - These key calls go through Omniscio's AI service, which requires an API key account. OAuth/login accounts cannot make direct AI calls. If no API key account is available, the call will fail with a descriptive error.
 - Call `isConfigured` first when you are about to show a Generate control — it is the difference between a disabled button and a failed click.

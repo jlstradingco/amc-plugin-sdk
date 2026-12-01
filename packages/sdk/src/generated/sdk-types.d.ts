@@ -389,6 +389,7 @@ export interface AgentMC {
     "claimImages": (...args: unknown[]) => Promise<unknown>
     "completeText": (...args: unknown[]) => Promise<unknown>
     "estimateImage": (...args: unknown[]) => Promise<unknown>
+    "estimateImagePolish": (...args: unknown[]) => Promise<unknown>
     "estimateImageSet": (...args: unknown[]) => Promise<unknown>
     "generateImage": (...args: unknown[]) => Promise<unknown>
     "generateImageSet": (...args: unknown[]) => Promise<unknown>
@@ -402,6 +403,7 @@ export interface AgentMC {
     "onImageSetItem": (handler: (...args: unknown[]) => void) => () => void
     "openAddCredit": (...args: unknown[]) => Promise<unknown>
     "openSetup": (...args: unknown[]) => Promise<unknown>
+    "polishImage": (...args: unknown[]) => Promise<unknown>
   }
   "appCloner": {
     "act": (...args: unknown[]) => Promise<unknown>

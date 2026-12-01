@@ -129,6 +129,21 @@ export interface BridgeAi extends Omit<PluginAi, 'generateMessage' | 'generateTe
    */
   claimImages(requestId: string): Promise<BridgeImageClaim | BridgeImageRefusal>
   /**
+   * Omniscio's own price for enlarging one of this plugin's pictures, or removing its
+   * background. Free. Needs the `ai.images` permission; panel only (the worker is refused).
+   */
+  estimateImagePolish(
+    polish: BridgeImagePolish
+  ): Promise<BridgeImagePolishEstimate | BridgeImageRefusal>
+  /**
+   * Enlarge one of this plugin's pictures, or remove its background, through Image Studio.
+   * The picture's own pixels are kept — it is transformed, never redrawn. Omniscio prices it,
+   * shows the user its own confirmation (unless this plugin is built in) and spends only on
+   * their yes, inside this plugin's daily picture limit. Needs the `ai.images` permission;
+   * panel only. Only a picture THIS plugin made can be polished; any other answers `not-found`.
+   */
+  polishImage(polish: BridgeImagePolish): Promise<BridgeImageResult | BridgeImageRefusal>
+  /**
    * Open Settings → Plan & Usage at Buy credit, for a button beside an
    * `insufficient-credit` refusal. Needs the `ai.images` permission; panel
    * only. Resolves with no value; at most once a second, so a burst is harmless.
@@ -293,6 +308,24 @@ export interface BridgeImageRefusal {
 export interface BridgeImageClaim {
   ok: true
   items: { index: number; item: BridgeImageResult }[]
+}
+
+/**
+ * What {@link BridgeAi.polishImage} and {@link BridgeAi.estimateImagePolish} take: exactly one
+ * `op`, the picture's own id, and only the option that op allows — `scaleFactor` with
+ * `'upscale'`, `provider` with `'remove-background'`. Any other field, or the other op's
+ * option, is refused before anything is priced.
+ */
+export type BridgeImagePolish =
+  | { op: 'upscale'; imageId: string; scaleFactor?: 2 | 4 }
+  | { op: 'remove-background'; imageId: string; provider?: 'bria' | '851-labs' }
+
+export interface BridgeImagePolishEstimate extends BridgeImageLedger {
+  ok: true
+  /** The operation being priced: `'upscale'` or `'remove-background'`. */
+  op: string
+  /** What the user's credit would be charged at most, Omniscio's fee included. */
+  priceUsd: number
 }
 
 export interface BridgeEmojiOffer {
