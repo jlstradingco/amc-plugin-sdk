@@ -1054,6 +1054,9 @@ Phone Simulator.
   own throwaway origin: it cannot see Omniscio's sign-in, storage or page, and it can reach only its
   own files under the folder of `ui.entryPoint`. Every `Omniscio` call keeps the permissions you
   declared, minus the actions a phone always refuses (native dialogs, the file system, spawning).
+- **Your backend can tell a phone call apart.** Inside a `ctx.rpc` handler, `ctx.rpc.callOrigin()`
+  answers `{ where: 'phone', device }` for a call a phone made and `{ where: 'desktop' }` in the app,
+  so a step that only makes sense on the phone (or only on the desktop) can answer for itself.
 - **Browser storage is temporary.** `localStorage` and `sessionStorage` work but are cleared when the
   page closes, and `indexedDB` is unavailable — keep anything that must last in `Omniscio.storage`.
 - **No outside network.** The page may fetch only its own files; call your backend through the bridge.

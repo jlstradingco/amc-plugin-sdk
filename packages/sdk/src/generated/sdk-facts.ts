@@ -12,6 +12,8 @@
 // WIDGET_* text, icon, progress, series, list, note and title bounds, WIDGET_PANEL_MODES ← src/shared/push-event-schemas/plugin-rich-widgets.ts, plugin.ts
 // SIDEBAR_ITEM_* / SIDEBAR_ITEMS_MAX ← src/shared/push-event-schemas/plugin.ts
 // SIDEBAR_WIDGET_* / WIDGET_FACE_NAMES ← src/shared/plugin-manifest-widgets.ts, src/shared/widget-sidebar/
+// MANIFEST_VALUE_BOUNDS        ← src/shared/plugin-manifest-schema.ts (via the generated manifest schema)
+// PERMISSION_PARTNER_RULES     ← src/shared/plugin-permission-partners.ts
 
 export const PLUGIN_PERMISSIONS = [
   "storage",
@@ -310,3 +312,71 @@ export const SIDEBAR_ITEM_GRADE_MAX = 5
 export const SIDEBAR_ITEM_SCORE_MIN = 0
 export const SIDEBAR_ITEM_SCORE_MAX = 100
 export const SIDEBAR_ITEM_LAST_SCAN_DATE_MAX = 100
+
+export const MANIFEST_VALUE_BOUNDS = {
+  pluginIdMax: 100,
+  pluginIconMax: 50,
+  pluginNameMax: 200,
+  pluginVersionMax: 50,
+  pluginAuthorMax: 200,
+  pluginDescriptionMax: 500,
+  pluginMinAppVersionMax: 50,
+  pluginTagMax: 30,
+  pluginTagsMax: 10,
+  screenshotsMax: 8,
+  listingUrlMax: 2048,
+  requiresOrganizationMax: 128,
+  settingKeyMax: 100,
+  settingLabelMax: 200,
+  settingDescriptionMax: 500,
+  cliReadOnlyColumnsMax: 64,
+  cliEndpointsMax: 200,
+  cliEndpointPathMax: 200,
+  cliEndpointDescriptionMax: 500,
+  settingsSearchMax: 20,
+  settingsSearchLabelMax: 200,
+  settingsSearchDescriptionMax: 500,
+  settingsSearchKeywordsMax: 10,
+  settingsSearchKeywordMax: 40,
+  settingsSearchRouteMax: 200,
+  uiSidebarTitleMax: 50,
+  uiSidebarIconMax: 50,
+  contextTemplateMax: 5000,
+  sessionsLabelMax: 100,
+  noContextTextMax: 200,
+  suggestedPromptsMax: 4,
+  suggestedPromptLabelMax: 60,
+  suggestedPromptTextMax: 2000,
+  windowKeyMax: 40,
+  windowTitleMax: 120,
+  windowSizeMin: 200,
+  windowSizeMax: 10000,
+  businessVersionMax: 12,
+  businessIdentifierMax: 64,
+  businessContractReferenceMax: 100,
+  businessImplementsMax: 20,
+  businessRequestsPerKindMax: 200,
+  businessRequestReferenceMax: 200,
+  businessCommandMax: 120,
+  windowsMax: 4
+} as const
+
+export type ManifestValueBound = keyof typeof MANIFEST_VALUE_BOUNDS
+
+export const PERMISSION_PARTNER_RULES = [
+  { permission: "timeTracker.write", requires: "timeTracker.read" },
+  { permission: "workspace.write", requires: "workspace.read" },
+  { permission: "workspace.exec", requires: "workspace.read" },
+  { permission: "chrome.widget", requires: "chrome" },
+  { permission: "sessions.images", requires: "sessions" },
+  { permission: "email.fromName", requires: "email.send" },
+  { permission: "boards.link", requires: "boards.read" },
+  { permission: "ai.subscription", requires: "ai" },
+  { permission: "boards.write", requires: "boards.read" },
+  { permission: "tasks.write", requires: "tasks.read" },
+  { permission: "vault.write", requires: "vault.read" },
+  { permission: "people.read", requires: "members.read" },
+  { permission: "members.manage", requires: "members.read" },
+  { permission: "calendar.write", requires: "calendar.read" },
+  { permission: "teamChat.write", requires: "teamChat.read" }
+] as const

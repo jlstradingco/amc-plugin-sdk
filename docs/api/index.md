@@ -97,9 +97,11 @@ const count = await Omniscio.backend?.invoke('notes:count')
 |---|---|
 | `ctx.rpc.handle(method, handler)` | Register (or replace) the handler for `method` |
 | `ctx.rpc.removeHandler(method)` | Remove it |
+| `ctx.rpc.callOrigin()` | Where the current handler call came from: `{ where: 'desktop' }`, `{ where: 'phone', device }`, or `null` |
 | `Omniscio.backend.invoke(method, ...args)` | Call it from your panel |
 
 - Needs Omniscio v0.1.92. Both members are `undefined` on older hosts, so check before you call.
+- Read `ctx.rpc.callOrigin()` at the top of the handler and pass it down: it is reset on every call, and a timer or interval started inside a phone call keeps the phone origin when it fires. Call it as `ctx.rpc.callOrigin?.()`; it is `undefined` on older hosts.
 - Arguments and the result travel as JSON, and a thrown error reaches the panel as its message only.
 - The host gives up on a call after 240 seconds, and refuses more than 100 calls in flight per plugin.
 - For anything that changes data, use the [command channel](../guide/commands) instead: it checks input, runs changes one at a time and reports honest outcomes on top of these calls.

@@ -1,6 +1,9 @@
 import { z } from 'zod'
 import {
+  MANIFEST_VALUE_BOUNDS,
+  PERMISSION_PARTNER_RULES,
   PLUGIN_PERMISSIONS,
+  type PluginPermission,
   PROCESS_INTERPRETER_DENYLIST,
   SHARE_HOSTING_ORIGINS,
   SIDEBAR_GRID_COLUMNS,
@@ -22,26 +25,11 @@ import {
   type ManifestEntryPathProblem,
 } from './manifest-entry-path.js'
 
-export const REQUIRED_PERMISSION_PARTNERS = [
-  ['workspace.write', 'workspace.read'],
-  ['workspace.exec', 'workspace.read'],
-  ['chrome.widget', 'chrome'],
-  ['sessions.images', 'sessions'],
-  ['email.fromName', 'email.send'],
-  ['ai.subscription', 'ai'],
-  ['boards.link', 'boards.read'],
-  ['boards.write', 'boards.read'],
-  ['tasks.write', 'tasks.read'],
-  ['vault.write', 'vault.read'],
-  ['people.read', 'members.read'],
-  ['members.manage', 'members.read'],
-  ['calendar.write', 'calendar.read'],
-  ['timeTracker.write', 'timeTracker.read'],
-  ['teamChat.write', 'teamChat.read'],
-] as const
+export const REQUIRED_PERMISSION_PARTNERS: ReadonlyArray<
+  readonly [PluginPermission, PluginPermission]
+> = PERMISSION_PARTNER_RULES.map(({ permission, requires }) => [permission, requires] as const)
 
 const pluginIdRegex = /^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$/
-const PLUGIN_ID_MAX = 100
 
 const SIDEBAR_GROUP_IDS = [
   'creative',
@@ -58,7 +46,7 @@ const SIDEBAR_GROUP_IDS = [
 const pluginIcon = z
   .string()
   .min(1)
-  .max(50)
+  .max(MANIFEST_VALUE_BOUNDS.pluginIconMax)
   .refine((value) => classifyPluginIcon(value) !== 'unsafe-path', {
     message:
       'icon must be a Lucide icon name or a plain relative path inside the package ' +
@@ -83,15 +71,6 @@ const sqlIdentMessage =
 const sqlIdent = (): z.ZodString =>
   z.string().min(1).regex(sqlIdentRegex, sqlIdentMessage)
 
-// Marketplace listing bounds — ONE URL cap shared by screenshots and links. Kept in
-// sync with the AMC host validator (plugin-manifest-validator.ts: PLUGIN_SCREENSHOTS_MAX,
-// plus PLUGIN_SCREENSHOT_URL_MAX and PLUGIN_LINK_URL_MAX, which are both 2048) and the
-// marketplace's sanitizeScreenshotUrls (upload-plugin.ts). The host-parity test reads the
-// same numbers from __tests__/fixtures/host-mirror.ts (HOST_LISTING_BOUNDS), so a host
-// cap change fails there instead of drifting silently.
-const LISTING_URL_MAX = 2048
-const SCREENSHOTS_MAX = 8
-
 const isHttpUrl = (value: string): boolean => {
   try {
     const { protocol } = new URL(value)
@@ -101,7 +80,10 @@ const isHttpUrl = (value: string): boolean => {
   }
 }
 
-const listingUrl = z.string().max(LISTING_URL_MAX).refine(isHttpUrl, 'must be an http:// or https:// URL')
+const listingUrl = z
+  .string()
+  .max(MANIFEST_VALUE_BOUNDS.listingUrlMax)
+  .refine(isHttpUrl, 'must be an http:// or https:// URL')
 
 // A path a manifest declares must name a file INSIDE the plugin's own package. The rule is the
 // host's own module, copied byte-for-byte into manifest-entry-path.ts and pinned to the host by
@@ -130,24 +112,26 @@ const pluginInfoSchema = z.object({
   id: z
     .string()
     .min(1)
-    .max(PLUGIN_ID_MAX)
+    .max(MANIFEST_VALUE_BOUNDS.pluginIdMax)
     .regex(pluginIdRegex, 'Plugin ID must be lowercase alphanumeric and hyphens, and must start and end with one'),
-  name: z.string().min(1).max(200),
-  version: z.string().min(1).max(50),
-  author: z.string().min(1).max(200),
-  description: z.string().min(1).max(500),
+  name: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.pluginNameMax),
+  version: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.pluginVersionMax),
+  author: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.pluginAuthorMax),
+  description: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.pluginDescriptionMax),
   icon: pluginIcon,
   category: z.enum(['planning', 'development', 'testing', 'devops', 'productivity', 'other']),
   sidebarGroup: z.enum(SIDEBAR_GROUP_IDS).optional(),
   license: z.object({ type: z.enum(['free', 'paid', 'trial']) }),
-  minAppVersion: z.string().max(50).optional(),
+  minAppVersion: z.string().max(MANIFEST_VALUE_BOUNDS.pluginMinAppVersionMax).optional(),
   // Discoverability keywords surfaced in marketplace search + card chips.
-  // Bounded (≤10 tags, ≤30 chars each) so a manifest can't flood search/UI.
-  // Kept in sync with PluginManifest.plugin.tags and the AMC host validator.
-  tags: z.array(z.string().min(1).max(30)).max(10).optional(),
-  // Marketplace listing fields — bounds and host citations live at
-  // LISTING_URL_MAX / SCREENSHOTS_MAX above.
-  screenshots: z.array(listingUrl).max(SCREENSHOTS_MAX).optional(),
+  // Bounded so a manifest cannot flood search/UI; the caps are the host's, generated
+  // into MANIFEST_VALUE_BOUNDS.
+  tags: z
+    .array(z.string().min(1).max(MANIFEST_VALUE_BOUNDS.pluginTagMax))
+    .max(MANIFEST_VALUE_BOUNDS.pluginTagsMax)
+    .optional(),
+  // Marketplace listing fields — the URL cap is shared with links below.
+  screenshots: z.array(listingUrl).max(MANIFEST_VALUE_BOUNDS.screenshotsMax).optional(),
   links: z
     .object({
       homepage: listingUrl.optional(),
@@ -160,7 +144,7 @@ const pluginInfoSchema = z.object({
   requiresOrganization: z
     .string()
     .min(1)
-    .max(128)
+    .max(MANIFEST_VALUE_BOUNDS.requiresOrganizationMax)
     .regex(/^[A-Za-z0-9_-]+$/)
     .optional(),
   requiresCapability: z
@@ -178,9 +162,9 @@ const settingOptionSchema = z.object({
 })
 
 const settingSchema = z.object({
-  key: z.string().min(1).max(100),
-  label: z.string().min(1).max(200),
-  description: z.string().max(500).optional(),
+  key: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.settingKeyMax),
+  label: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.settingLabelMax),
+  description: z.string().max(MANIFEST_VALUE_BOUNDS.settingDescriptionMax).optional(),
   type: z.enum(['toggle', 'select', 'text', 'number', 'password']),
   options: z.array(settingOptionSchema).optional(),
   optionsSource: z.enum(['ai-engines']).optional(),
@@ -230,7 +214,7 @@ const collectionSchema = z
     // depends on the tuple existing (plugin-storage.ts:511-513, :528-538).
     uniqueIndexes: z.array(z.array(sqlIdent()).min(1)).optional(),
     cliAccess: z.enum(['none', 'read', 'read-write']).optional(),
-    cliReadOnlyColumns: z.array(sqlIdent()).max(64).optional(),
+    cliReadOnlyColumns: z.array(sqlIdent()).max(MANIFEST_VALUE_BOUNDS.cliReadOnlyColumnsMax).optional(),
     // Host `z.boolean().optional()` (plugin-manifest-validator.ts, storage.collections):
     // opts the table IN to control-server writes. See PluginCollectionSchema.agentWritable.
     agentWritable: z.boolean().optional(),
@@ -268,15 +252,7 @@ const collectionSchema = z
   })
 
 // Mirrors the host's op enum exactly (plugin-manifest-validator.ts:199).
-// `ui.windows` bounds, from the host's shared/types/plugins.ts (PLUGIN_WINDOWS_MAX,
-// PLUGIN_WINDOW_KEY_MAX) and its validator's window schema.
 const NATIVE_PANEL_IDS = ['workspace-hub'] as const
-const PLUGIN_WINDOWS_MAX = 4
-const PLUGIN_WINDOW_KEY_MAX = 40
-const PLUGIN_WINDOW_TITLE_MAX = 120
-const PLUGIN_WINDOW_SIZE_MIN = 200
-const PLUGIN_WINDOW_SIZE_MAX = 10000
-const NO_CONTEXT_TEXT_MAX = 200
 const pluginWindowKeyRegex = /^[a-z0-9][a-z0-9-]*$/
 
 const sidebarWidgetSchema = z
@@ -334,12 +310,6 @@ const BUSINESS_VERSION = /^[1-9][0-9]*$/
 const BUSINESS_COMMAND = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/
 const BUSINESS_REQUEST_REFERENCE = /^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)*$/
 const BUSINESS_CONTRACT_REFERENCE = /^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)*@[1-9][0-9]{0,8}$/
-const BUSINESS_CONTRACT_REFERENCE_MAX = 100
-const BUSINESS_IMPLEMENTS_MAX = 20
-const BUSINESS_IDENTIFIER_MAX = 64
-const BUSINESS_VERSION_MAX = 12
-const BUSINESS_COMMAND_MAX = 120
-const BUSINESS_REQUESTS_PER_KIND_MAX = 200
 const BUSINESS_COMMITMENT_STATES = ['draft', 'issued', 'posted', 'reversed', 'voided'] as const
 const BUSINESS_FIELD_VISIBILITIES = ['public', 'masked'] as const
 const BUSINESS_DISCLOSURE_CLASSES = ['none', 'summary', 'full'] as const
@@ -347,30 +317,30 @@ const BUSINESS_PLUGIN_PREFIX = 'biz-'
 
 const businessVersion = z
   .string()
-  .max(BUSINESS_VERSION_MAX)
+  .max(MANIFEST_VALUE_BOUNDS.businessVersionMax)
   .regex(BUSINESS_VERSION, 'must be a whole version number such as "1"')
 
 const businessContract = z
   .string()
-  .max(BUSINESS_IDENTIFIER_MAX)
+  .max(MANIFEST_VALUE_BOUNDS.businessIdentifierMax)
   .regex(BUSINESS_CONTRACT_ID, 'must be lowercase letters, digits or hyphens, starting with a letter')
 
 const businessImplements = z
   .array(
     z
       .string()
-      .max(BUSINESS_CONTRACT_REFERENCE_MAX)
+      .max(MANIFEST_VALUE_BOUNDS.businessContractReferenceMax)
       .regex(
         BUSINESS_CONTRACT_REFERENCE,
         'must name a contract as "<id>@<major>", such as "sales.document@1"'
       )
   )
   .min(1)
-  .max(BUSINESS_IMPLEMENTS_MAX)
+  .max(MANIFEST_VALUE_BOUNDS.businessImplementsMax)
 
 const businessDefinitionKey = z
   .string()
-  .max(BUSINESS_IDENTIFIER_MAX)
+  .max(MANIFEST_VALUE_BOUNDS.businessIdentifierMax)
   .regex(
     BUSINESS_DEFINITION_ID,
     'must be lowercase letters, digits or underscores, starting with a letter'
@@ -444,7 +414,7 @@ const businessSchema = z
     schema: z.literal(1),
     namespace: z
       .string()
-      .max(BUSINESS_IDENTIFIER_MAX)
+      .max(MANIFEST_VALUE_BOUNDS.businessIdentifierMax)
       .regex(BUSINESS_CONTRACT_ID, 'must be lowercase letters, digits or hyphens, starting with a letter'),
     requires: z.record(businessContract, businessVersion).optional(),
     provides: z.record(businessContract, businessVersion).optional(),
@@ -456,14 +426,14 @@ const businessSchema = z
             z
               .string()
               .min(1)
-              .max(200)
+              .max(MANIFEST_VALUE_BOUNDS.businessRequestReferenceMax)
               .regex(
                 BUSINESS_REQUEST_REFERENCE,
                 'must name a contract, type or field as dotted lowercase segments, such as "party.person"'
               )
           )
           .min(1)
-          .max(BUSINESS_REQUESTS_PER_KIND_MAX)
+          .max(MANIFEST_VALUE_BOUNDS.businessRequestsPerKindMax)
       )
       .optional(),
     types: z.record(businessDefinitionKey, businessTypeSchema).optional(),
@@ -471,7 +441,7 @@ const businessSchema = z
       .record(
         z
           .string()
-          .max(BUSINESS_COMMAND_MAX)
+          .max(MANIFEST_VALUE_BOUNDS.businessCommandMax)
           .regex(
             BUSINESS_COMMAND,
             'must name a command as "<type>.<verb>", lowercase letters, digits, underscores and dots, with the verb last'
@@ -487,7 +457,7 @@ const uiSchema = z.object({
   entryPoint: pluginRelativeEntryPath.optional(),
   sidebar: z
     .object({
-      title: z.string().min(1).max(50),
+      title: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.uiSidebarTitleMax),
       icon: pluginIcon,
       newItem: z.boolean().optional(),
     })
@@ -504,35 +474,38 @@ const uiSchema = z.object({
   settingsSearch: z
     .array(
       z.object({
-        label: z.string().min(1).max(200),
-        description: z.string().max(500).optional(),
-        keywords: z.array(z.string().min(1).max(40)).max(10).optional(),
+        label: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.settingsSearchLabelMax),
+        description: z.string().max(MANIFEST_VALUE_BOUNDS.settingsSearchDescriptionMax).optional(),
+        keywords: z
+          .array(z.string().min(1).max(MANIFEST_VALUE_BOUNDS.settingsSearchKeywordMax))
+          .max(MANIFEST_VALUE_BOUNDS.settingsSearchKeywordsMax)
+          .optional(),
         route: z
           .string()
           .min(1)
-          .max(200)
+          .max(MANIFEST_VALUE_BOUNDS.settingsSearchRouteMax)
           .refine((value) => !/\p{Cc}/u.test(value), {
             message: 'route must not contain control characters',
           })
       })
     )
-    .max(20)
+    .max(MANIFEST_VALUE_BOUNDS.settingsSearchMax)
     .optional(),
   widget: z.object({ entryPoint: pluginRelativeEntryPath }).optional(),
   widgets: sidebarWidgetsSchema.optional(),
   windows: z
     .record(
-      z.string().min(1).max(PLUGIN_WINDOW_KEY_MAX).regex(pluginWindowKeyRegex),
+      z.string().min(1).max(MANIFEST_VALUE_BOUNDS.windowKeyMax).regex(pluginWindowKeyRegex),
       z.object({
         entryPoint: pluginRelativeEntryPath,
-        title: z.string().min(1).max(PLUGIN_WINDOW_TITLE_MAX).optional(),
-        width: z.number().int().min(PLUGIN_WINDOW_SIZE_MIN).max(PLUGIN_WINDOW_SIZE_MAX).optional(),
-        height: z.number().int().min(PLUGIN_WINDOW_SIZE_MIN).max(PLUGIN_WINDOW_SIZE_MAX).optional(),
+        title: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.windowTitleMax).optional(),
+        width: z.number().int().min(MANIFEST_VALUE_BOUNDS.windowSizeMin).max(MANIFEST_VALUE_BOUNDS.windowSizeMax).optional(),
+        height: z.number().int().min(MANIFEST_VALUE_BOUNDS.windowSizeMin).max(MANIFEST_VALUE_BOUNDS.windowSizeMax).optional(),
       })
     )
     .refine(
-      (windows) => Object.keys(windows).length <= PLUGIN_WINDOWS_MAX,
-      `at most ${PLUGIN_WINDOWS_MAX} windows may be declared`
+      (windows) => Object.keys(windows).length <= MANIFEST_VALUE_BOUNDS.windowsMax,
+      `at most ${MANIFEST_VALUE_BOUNDS.windowsMax} windows may be declared`
     )
     .optional(),
   hideProjectPanel: z.boolean().optional(),
@@ -550,23 +523,23 @@ const uiSchema = z.object({
       // max(5000) but deliberately NO min(1): the host accepts an empty
       // template and treats a whitespace-only one as absent at runtime
       // (plugin-provider.ts:229).
-      contextTemplate: z.string().max(5000).optional(),
-      label: z.string().min(1).max(100).optional(),
+      contextTemplate: z.string().max(MANIFEST_VALUE_BOUNDS.contextTemplateMax).optional(),
+      label: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.sessionsLabelMax).optional(),
       showDivider: z.boolean().optional(),
       realProjectContext: z.boolean().optional(),
       perContext: z.boolean().optional(),
       lockDown: z.boolean().optional(),
       chatPlacement: z.enum(['replace', 'beside']).optional(),
       sidePanel: z.boolean().optional(),
-      noContextText: z.string().min(1).max(NO_CONTEXT_TEXT_MAX).optional(),
+      noContextText: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.noContextTextMax).optional(),
       suggestedPrompts: z
         .array(
           z.object({
-            label: z.string().min(1).max(60),
-            prompt: z.string().min(1).max(2000),
+            label: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.suggestedPromptLabelMax),
+            prompt: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.suggestedPromptTextMax),
           })
         )
-        .max(4)
+        .max(MANIFEST_VALUE_BOUNDS.suggestedPromptsMax)
         .optional(),
     })
     .optional(),
@@ -587,8 +560,8 @@ const uiSchema = z.object({
 // and it had no `requiresConfirmation` at all.
 const cliEndpointSchema = z.object({
   method: z.enum(['GET', 'POST', 'PUT', 'DELETE', 'PATCH']),
-  path: z.string().min(1).max(200),
-  description: z.string().max(500).optional(),
+  path: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.cliEndpointPathMax),
+  description: z.string().max(MANIFEST_VALUE_BOUNDS.cliEndpointDescriptionMax).optional(),
   auth: z
     .boolean()
     .optional()
@@ -647,7 +620,7 @@ function previewPathProblem(
 
 const cliEndpointsSchema = z
   .array(cliEndpointSchema)
-  .max(200)
+  .max(MANIFEST_VALUE_BOUNDS.cliEndpointsMax)
   .superRefine((endpoints, ctx) => {
     endpoints.forEach((endpoint, index) => {
       const message = previewPathProblem(endpoints, endpoint)
@@ -938,7 +911,10 @@ const usageActionsSchema = z
 const HANDOFF_ROWS_MAX = 20
 const HANDOFF_KINDS = ['idea', 'file'] as const
 const HANDOFF_READS = ['trends', 'accounts'] as const
-const handoffPluginId = z.string().max(PLUGIN_ID_MAX).regex(pluginIdRegex, 'handoffs must name plugins by their id')
+const handoffPluginId = z
+  .string()
+  .max(MANIFEST_VALUE_BOUNDS.pluginIdMax)
+  .regex(pluginIdRegex, 'handoffs must name plugins by their id')
 
 function handoffRows<T extends z.ZodRawShape>(shape: T, key: (row: Record<string, string>) => string) {
   return z
@@ -1176,7 +1152,7 @@ const helpSchema = z.object({
         title: helpTitle,
         url: z
           .string()
-          .max(LISTING_URL_MAX)
+          .max(MANIFEST_VALUE_BOUNDS.listingUrlMax)
           .refine(isSharesVideoUrl, 'help videos must be Omniscio Shares video links (https://shares.omniscio.com/s/<token>)'),
       }),
     )

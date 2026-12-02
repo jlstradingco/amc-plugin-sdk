@@ -71,6 +71,7 @@ export type {
   PluginBackendWidget,
   // The panel-to-backend request channel (`ctx.rpc`) and feature detection (`ctx.host`)
   PluginRpc,
+  PluginCallOrigin,
   PluginHost,
   PluginUsage,
   PluginAuthUser,

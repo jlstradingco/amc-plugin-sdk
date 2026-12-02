@@ -17,7 +17,7 @@ export type {
   PluginSessions, PluginSessionImage, PluginSessionCreateOptions, PluginSessionCreateResult, PluginSessionFanoutOptions, PluginSessionFanoutResult,
   PluginPullRequestLink, PluginSessionLinkPullRequestInput, PluginSessionLinkPullRequestResult,
   SessionStatus, SessionStatusInfo, SessionStatusDetail, SessionPendingAction, SessionMessage, PluginAi, PluginAiStructuredRequest, PluginEngineCatalog, PluginFs, PluginFileEncoding, PluginHttp, PluginHttpInit, PluginHttpResponse, PluginCron, PluginCli,
-  PluginSidebar, PluginBackendWidget, PluginToast, PluginContext, PluginRpc, PluginHost, PluginUsage,
+  PluginSidebar, PluginBackendWidget, PluginToast, PluginContext, PluginRpc, PluginCallOrigin, PluginHost, PluginUsage,
   PluginMemberRole, PluginLaunchKind,
   PluginAuthUser, PluginAuthSession, PluginAuth, WorkerTokenResult, WorkerTokenOptions, InboxItem, InboxDismissal, PluginMyInboxItem, PluginMyInboxQuery, PluginMyInboxPage, PluginInbox, PluginAlertAck, PluginAlertResolveAck,
   RecordingStartResult, RecordingStopResult, Recording, PluginRecording,

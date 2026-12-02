@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest'
 import { validateManifest } from '../validators/manifest.js'
+import { MANIFEST_ENTRY_PATH_MAX } from '../validators/manifest-entry-path.js'
+import { MANIFEST_VALUE_BOUNDS } from '../generated/sdk-facts.js'
 import type { PluginSettingDefinition } from '../types/manifest.js'
 import {
   HOST_AGENT_WRITABLE,
-  HOST_LISTING_BOUNDS,
   HOST_RESERVED_COLUMNS,
   HOST_SETTINGS_KEYS,
   HOST_SOURCES,
-  HOST_UI_BOUNDS,
 } from './fixtures/host-mirror.js'
 
 /**
@@ -16,9 +16,23 @@ import {
  * message — so a failure tells you WHICH host behaviour this SDK has drifted
  * from, not merely that a schema changed.
  *
- * Every expectation here was verified against the host source at
- * `origin/master` 9a95c573fa, never against this SDK's own mock.
+ * The VALUE bounds are read from `MANIFEST_VALUE_BOUNDS`, generated from the host schema by
+ * `plugin-kit:generate`, so a host cap change reaches this test by regeneration rather than by a
+ * hand edit. The session-shape and settings-key expectations still come from the vendored fixture.
  */
+
+const HOST_UI_BOUNDS = {
+  entryPointMax: MANIFEST_ENTRY_PATH_MAX,
+  widgetEntryPointMax: MANIFEST_ENTRY_PATH_MAX,
+  sidebarTitleMax: MANIFEST_VALUE_BOUNDS.uiSidebarTitleMax,
+  contextTemplateMax: MANIFEST_VALUE_BOUNDS.contextTemplateMax,
+} as const
+
+const HOST_LISTING_BOUNDS = {
+  screenshotsMax: MANIFEST_VALUE_BOUNDS.screenshotsMax,
+  listingUrlMax: MANIFEST_VALUE_BOUNDS.listingUrlMax,
+  linkKeys: ['homepage', 'support', 'privacy', 'contact', 'repository'],
+} as const
 
 const baseManifest = {
   plugin: {

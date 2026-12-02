@@ -1320,6 +1320,7 @@ export interface PluginContext {
     "stop": (...args: unknown[]) => Promise<unknown>
   }
   "rpc": {
+    "callOrigin": (...args: unknown[]) => unknown
     "emit": (...args: unknown[]) => Promise<unknown>
     "handle": (...args: unknown[]) => unknown
     "removeHandler": (...args: unknown[]) => unknown

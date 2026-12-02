@@ -172,6 +172,16 @@ export interface PluginSettings {
 }
 
 /**
+ * Where a `ctx.rpc` handler call came from. `'desktop'` is the app itself; `'phone'` is a phone
+ * with full access, and `device` is an opaque handle stable for one plugin, account and phone
+ * (it cannot be reversed to a device or account id). A call that did not come through this
+ * plugin's own screen reads `null`.
+ */
+export type PluginCallOrigin =
+  | { readonly where: 'desktop' }
+  | { readonly where: 'phone'; readonly device: string }
+
+/**
  * The backend half of your plugin's own panel-to-backend request channel: your panel calls
  * `Omniscio.backend.invoke(method, ...args)` and awaits what your handler returns. Only your own
  * panel (and, where Omniscio relays it, the person's approved phone) can reach it — the local
@@ -192,6 +202,8 @@ export interface PluginRpc {
   handle(method: string, handler: (...args: unknown[]) => unknown): void
   removeHandler(method: string): void
   emit(channel: string, data: unknown): Promise<void>
+  /** Where the current handler call came from — read it at the top of the handler. */
+  callOrigin?(): PluginCallOrigin | null
 }
 
 /**
