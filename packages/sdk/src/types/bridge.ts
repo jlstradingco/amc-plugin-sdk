@@ -23,7 +23,8 @@ export type { PluginTeamChatAccessOutcome } from './context.js'
  * Branch on it instead of matching the message, which never carries a path or an OS error name.
  * `NO_PERMISSION` is the operating system saying no (on Windows also a file another program has
  * locked); a host-policy refusal is `FORBIDDEN`. A publish past the person's hosted-video allowance
- * is `firebase-quota`. Any other failure keeps its existing code, so a plugin must treat an
+ * is `firebase-quota`. A workspace-only publish without a workspace (or signed out) is
+ * `SHARE_NO_WORKSPACE`. Any other failure keeps its existing code, so a plugin must treat an
  * unfamiliar code as a generic failure.
  */
 export type BridgeHostFailureCode =
@@ -32,6 +33,7 @@ export type BridgeHostFailureCode =
   | 'READ_ONLY'
   | 'SHARE_SIGN_IN_REQUIRED'
   | 'SHARE_TOO_LARGE'
+  | 'SHARE_NO_WORKSPACE'
   | 'firebase-quota'
 
 /**
@@ -1866,6 +1868,13 @@ export interface BridgeSharePublishRequest {
   /** Who may read and post comments: anyone with the link (the default), or workspace members only. */
   commentAudience?: 'link' | 'workspace'
   /**
+   * Who can open the link: anyone with it (the default), or only signed-in members of the person's
+   * workspace. Check `host.getCapabilities()` for `share-view-audience` first: an older Omniscio
+   * ignores this field here and the link opens for anyone. The person can still change it later in
+   * Shares.
+   */
+  viewAudience?: 'link' | 'workspace'
+  /**
    * A SHORTER life than the 30-day default, in whole days from 1 to 30. Omit it for 30 days.
    * A value outside that range is refused rather than clamped.
    */
@@ -1893,6 +1902,12 @@ export interface BridgeSharePublishImageRequest {
   fileName?: string
   /** The page title. */
   title?: string
+  /**
+   * Who can open the link: anyone with it (the default), or only signed-in members of the person's
+   * workspace. Check `host.getCapabilities()` for `share-view-audience` first: an older Omniscio
+   * refuses the call when this field is present. The person can still change it later in Shares.
+   */
+  viewAudience?: 'link' | 'workspace'
   /** How long the link lives: 1, 7 or 30 days. Omit it for 30 days. */
   expiresInDays?: 1 | 7 | 30
 }
@@ -1920,11 +1935,23 @@ export interface BridgeShareRevokeResult {
   deferred: boolean
 }
 
+/** What `Omniscio.share.getArtifactViews()` resolves to. */
+export interface BridgeShareViews {
+  /** How many times people opened the link. */
+  viewCount: number
+  /** When the link was last opened, as an ISO timestamp, or `null` if it never was. */
+  lastViewedAt: string | null
+  /** `false` once the link expired or was taken down. */
+  live: boolean
+}
+
 /**
  * `Omniscio.share` - publish an HTML page, one picture or one video to Omniscio Shares as a public
- * link. Requires the `firebase` permission, or `share.images` for `publishImage`, or `share.video`
- * for `publishVideo`. Webview only. A refusal arrives with an `err.code`; see {@link BridgeHostFailureCode}
- * for `SHARE_SIGN_IN_REQUIRED` and `SHARE_TOO_LARGE`.
+ * or workspace-only link, and read how often a link this plugin published was opened. Requires the
+ * `firebase` permission, or `share.images` for `publishImage`, or `share.video` for `publishVideo`;
+ * `getArtifactViews` needs `firebase`. Webview only. A refusal arrives with an `err.code`; see
+ * {@link BridgeHostFailureCode} for `SHARE_SIGN_IN_REQUIRED`, `SHARE_TOO_LARGE` and
+ * `SHARE_NO_WORKSPACE`.
  */
 export interface BridgeShare {
   /** Publish a page and resolve its link. */
@@ -1945,6 +1972,11 @@ export interface BridgeShare {
    * that is not one of this plugin's own shares.
    */
   revokeArtifact(opts: { token: string }): Promise<BridgeShareRevokeResult>
+  /**
+   * How often a link this plugin published was opened. `null` for any token that is not one of this
+   * plugin's links. Needs `firebase`. Check for `share-artifact-views`.
+   */
+  getArtifactViews(opts: { token: string }): Promise<BridgeShareViews | null>
 }
 
 export interface BridgeProfileSetPhotoRequest {

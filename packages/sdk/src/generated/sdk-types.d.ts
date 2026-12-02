@@ -994,6 +994,7 @@ export interface AgentMC {
     "set": (...args: unknown[]) => Promise<unknown>
   }
   "share": {
+    "getArtifactViews": (...args: unknown[]) => Promise<unknown>
     "publishArtifact": (...args: unknown[]) => Promise<unknown>
     "publishImage": (...args: unknown[]) => Promise<unknown>
     "publishVideo": (...args: unknown[]) => Promise<unknown>
