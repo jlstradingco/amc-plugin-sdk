@@ -31,7 +31,7 @@ Pass `openPlugin: true` to give the card an "Open the plugin" button that opens 
 
 **`openPlugin` keys are host-built.** The key becomes `plugin-open:<yourPluginId>:<dedupKey>`; you cannot point the button at another plugin.
 
-Pass `ownerNeedsToSee: true` to declare THIS card one the person should see now: the host also sends it to their phone, the same page an owner-critical alert gets. Everything else stays a quiet inbox card. Use it sparingly and cap your own use — it spends the person's attention. The host still applies its own push ceilings (a routine push ceiling per hour and a per-card re-page window) and the person's notification silence.
+Pass `ownerNeedsToSee: true` to declare THIS card one the person should see now: the host also sends it to their phone, the same page an owner-critical alert gets. Everything else stays a quiet inbox card. Use it sparingly and cap your own use — it spends the person's attention. The host still applies its own push ceilings (a routine push ceiling per hour and a per-card re-page window) and the person's notification silence. On the phone, the page shows your app's name first, then your title cut to 80 characters and your body as one plain-text line cut to 200 characters (markdown is not rendered). When the person hides content in mobile notifications, the page says only that an app sent a notification.
 
 | Name | Type | Description |
 |---|---|---|

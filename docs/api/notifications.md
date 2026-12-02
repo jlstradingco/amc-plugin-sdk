@@ -78,4 +78,5 @@ async function reportExport(done: boolean, fileName: string) {
 
 - A backend calls the same two methods as `ctx.notifications.fire` and `ctx.notifications.clear` (options type `PluginNotificationOptions`). The simpler [`ctx.toast.notify`](./toast) has no tag, no category, no click link and no `clear`.
 - `fire` and `clear` resolve with no value, so there is nothing to read back from them.
+- A notification from your plugin also reaches the person's paired phone only after they switch it on for your plugin (Settings → Plugins → your app's card → "Send its notifications to my phone"). It is then rate limited to 5 per 10 minutes and 20 a day for your plugin, and shared with every other app at 3 a minute, 10 per 10 minutes and 40 a day. The phone shows your app's name first, then your title cut to 80 characters and your body as one plain-text line cut to 200 characters (markdown is not rendered). When the person hides content in mobile notifications, the phone says only that an app sent a notification.
 - `@omniscio/plugin-sdk/browser` exports `BridgeNotifications` and `BridgeNotification`.

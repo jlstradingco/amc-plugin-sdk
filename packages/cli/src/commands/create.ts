@@ -110,13 +110,17 @@ export function buildWidgetPageHtml(displayName: string): string {
     body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding: 16px; background: var(--surface-50, #fafafa); color: var(--surface-900, #111); }
     h1 { font-size: 1rem; margin-bottom: 8px; }
     p { color: var(--surface-500, #666); font-size: 0.875rem; margin-bottom: 12px; }
-    button { padding: 6px 12px; font: inherit; font-size: 0.875rem; margin-bottom: 12px; }
+    .panel__button { padding: 6px 12px; font: inherit; font-size: 0.875rem; margin-bottom: 12px; border: 1px solid var(--surface-300, #d4d4d4); border-radius: 6px; background: var(--surface-100, #f5f5f5); color: var(--surface-900, #111); cursor: pointer; }
+    .panel__button:hover { background: var(--surface-200, #e5e5e5); }
+    .panel__button:active { background: var(--surface-300, #d4d4d4); }
+    .panel__button:focus-visible { outline: 2px solid var(--surface-900, #111); outline-offset: 2px; }
+    .panel__button:disabled { opacity: 0.6; cursor: not-allowed; }
   </style>
 </head>
 <body>
   <h1>${escapeHtml(displayName)}</h1>
   <p>This page is the panel widget. The Status tile in the sidebar shows what plugin.js sends it.</p>
-  <button id="toggle">Switch the tile between a list and a number</button>
+  <button class="panel__button" id="toggle">Switch the tile between a list and a number</button>
   <p id="status"></p>
   <script src="plugin.js"></script>
 </body>
