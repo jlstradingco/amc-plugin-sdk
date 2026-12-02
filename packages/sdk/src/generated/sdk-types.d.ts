@@ -112,7 +112,7 @@ export interface PluginManifest {
       "repository"?: string
     }
     "requiresOrganization"?: string
-    "requiresCapability"?: "manage_users" | "manage_org_members" | "view_helpdesk_console" | "run_recipes" | "share_session_live" | "cloud_backup" | "custom_share_url" | "cloud_transcription" | "use_company_tts" | "use_company_jev_decisions" | "use_bundled_api_keys" | "use_company_glm_credits" | "use_company_email_prescreen" | "use_hosted_dictation" | "view_marketing_dashboard"
+    "requiresCapability"?: "manage_users" | "manage_org_members" | "view_helpdesk_console" | "run_helpdesk_desk_services" | "run_recipes" | "share_session_live" | "cloud_backup" | "custom_share_url" | "cloud_transcription" | "use_company_tts" | "use_company_jev_decisions" | "use_bundled_api_keys" | "use_company_glm_credits" | "use_company_email_prescreen" | "use_hosted_dictation" | "view_marketing_dashboard"
     "platforms"?: Array<"win32" | "darwin" | "linux">
   }
   "settings"?: Array<{

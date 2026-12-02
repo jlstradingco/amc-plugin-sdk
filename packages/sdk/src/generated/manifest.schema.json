@@ -137,6 +137,7 @@
             "manage_users",
             "manage_org_members",
             "view_helpdesk_console",
+            "run_helpdesk_desk_services",
             "run_recipes",
             "share_session_live",
             "cloud_backup",
