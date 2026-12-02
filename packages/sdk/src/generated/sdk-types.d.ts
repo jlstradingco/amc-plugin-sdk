@@ -1223,6 +1223,10 @@ export interface PluginContext {
     "readFile": (...args: unknown[]) => Promise<unknown>
     "writeFile": (...args: unknown[]) => Promise<unknown>
   }
+  "handoff": {
+    "read": (...args: unknown[]) => Promise<unknown>
+    "readFile": (...args: unknown[]) => Promise<unknown>
+  }
   "host": {
     "accountNamespace": (...args: unknown[]) => Promise<unknown>
     "canMergeOnGitHub": (...args: unknown[]) => Promise<unknown>
@@ -1413,6 +1417,12 @@ export interface PluginContext {
   "toast": {
     "notify": (...args: unknown[]) => Promise<unknown>
     "show": (...args: unknown[]) => Promise<unknown>
+  }
+  "tray": {
+    "addMenuItem": (...args: unknown[]) => Promise<unknown>
+    "onMenuItemClick": (...args: unknown[]) => unknown
+    "removeMenuItem": (...args: unknown[]) => Promise<unknown>
+    "updateMenuItem": (...args: unknown[]) => Promise<unknown>
   }
   "usage": {
     "record": (...args: unknown[]) => Promise<unknown>
