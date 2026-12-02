@@ -739,6 +739,7 @@ export interface AgentMC {
     "getImportStatus": (...args: unknown[]) => Promise<unknown>
     "getLearnerCourse": (...args: unknown[]) => Promise<unknown>
     "getLearnerLessonPage": (...args: unknown[]) => Promise<unknown>
+    "getLessonDrip": (...args: unknown[]) => Promise<unknown>
     "getLessonPage": (...args: unknown[]) => Promise<unknown>
     "getLibraryListing": (...args: unknown[]) => Promise<unknown>
     "getLmsSettings": (...args: unknown[]) => Promise<unknown>
@@ -794,9 +795,11 @@ export interface AgentMC {
     "retireWorkspaceCourse": (...args: unknown[]) => Promise<unknown>
     "rewriteBlock": (...args: unknown[]) => Promise<unknown>
     "search": (...args: unknown[]) => Promise<unknown>
+    "setLessonDrip": (...args: unknown[]) => Promise<unknown>
     "setLmsRoles": (...args: unknown[]) => Promise<unknown>
     "setMemberManagers": (...args: unknown[]) => Promise<unknown>
     "startImport": (...args: unknown[]) => Promise<unknown>
+    "stopLessonDrip": (...args: unknown[]) => Promise<unknown>
     "submitQuizAttempt": (...args: unknown[]) => Promise<unknown>
     "turnOffCourseShareLink": (...args: unknown[]) => Promise<unknown>
     "unpublishLibraryListing": (...args: unknown[]) => Promise<unknown>
