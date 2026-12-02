@@ -420,12 +420,14 @@ export interface AgentMC {
     "navigate": (...args: unknown[]) => Promise<unknown>
     "openSignIn": (...args: unknown[]) => Promise<unknown>
     "probeErrors": (...args: unknown[]) => Promise<unknown>
+    "runBehaviour": (...args: unknown[]) => Promise<unknown>
     "screenshot": (...args: unknown[]) => Promise<unknown>
     "snapshot": (...args: unknown[]) => Promise<unknown>
     "startStudy": (...args: unknown[]) => Promise<unknown>
     "status": (...args: unknown[]) => Promise<unknown>
     "stopStudy": (...args: unknown[]) => Promise<unknown>
     "undo": (...args: unknown[]) => Promise<unknown>
+    "writeKit": (...args: unknown[]) => Promise<unknown>
   }
   "assets": {
     "listFiles": (...args: unknown[]) => Promise<unknown>
@@ -1103,12 +1105,14 @@ export interface PluginContext {
     "navigate": (...args: unknown[]) => Promise<unknown>
     "openSignIn": (...args: unknown[]) => Promise<unknown>
     "probeErrors": (...args: unknown[]) => Promise<unknown>
+    "runBehaviour": (...args: unknown[]) => Promise<unknown>
     "screenshot": (...args: unknown[]) => Promise<unknown>
     "snapshot": (...args: unknown[]) => Promise<unknown>
     "startStudy": (...args: unknown[]) => Promise<unknown>
     "status": (...args: unknown[]) => Promise<unknown>
     "stopStudy": (...args: unknown[]) => Promise<unknown>
     "undo": (...args: unknown[]) => Promise<unknown>
+    "writeKit": (...args: unknown[]) => Promise<unknown>
   }
   "auth": {
     "getGoogleIdToken": (...args: unknown[]) => Promise<unknown>

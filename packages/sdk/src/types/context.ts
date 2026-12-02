@@ -2884,7 +2884,6 @@ export interface AppClonerStudyConfig {
   studyId: string
   startUrl: string
   allowedHosts: string[]
-  binding: { workspaceId: string; routePrefix: string } | null
   workers: number
   loopbackTarget: boolean
   headless: boolean
@@ -2923,6 +2922,8 @@ export interface PluginAppCloner {
   screenshot(studyId: string, captureId: string): Promise<{ dataUrl: string } | null>
   /** Delete a study and everything Omniscio holds for it. Optional: absent on an Omniscio that predates it. */
   deleteStudy?(studyId: string): Promise<void>
+  runBehaviour?(studyId: string, behaviour: AppClonerRecord, login: AppClonerRecord): Promise<AppClonerRecord>
+  writeKit?(studyId: string, files: AppClonerRecord[]): Promise<{ folder: string }>
 }
 
 /**
