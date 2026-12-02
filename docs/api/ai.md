@@ -270,7 +270,7 @@ if (result.ok) {
 
 What **this plugin** has spent on pictures today and this calendar month, and its daily picture limit, all in US dollars. Free. Needs the `ai.images` permission and takes no arguments (any argument is refused).
 
-**Returns:** `{ ok: true, todayUsd, monthUsd, dailyLimitUsd }`. `todayUsd` is the exact figure the daily limit is judged against, so `dailyLimitUsd - todayUsd` is what the plugin can still spend today; `dailyLimitUsd` is `0` when the person turned plugin pictures off. Only this plugin's own pictures count: never another plugin, its text-AI spend, or the credit balance. At most 60 reads a minute; a faster call answers `{ ok: false, code: 'busy', message }`.
+**Returns:** `{ ok: true, todayUsd, monthUsd, dailyLimitUsd }`. `todayUsd` is the exact figure the daily limit is judged against, so `dailyLimitUsd - todayUsd` is what the plugin can still spend today; `dailyLimitUsd` is `0` when the person turned plugin pictures off. Only this plugin's own pictures count: never another plugin, its text-AI spend, or the credit balance. A plugin that also holds `ai.clips` gets three more fields beside them — `clipTodayUsd`, `clipMonthUsd` and `clipDailyLimitUsd` — summed the same way from its own clip spend; one without `ai.clips` gets the picture figures alone. At most 60 reads a minute; a faster call answers `{ ok: false, code: 'busy', message }`.
 
 **Example:**
 
@@ -338,6 +338,41 @@ Enlarge one of this plugin's pictures, or remove its background, through Image S
 ```typescript
 const polished = await AgentMC.ai.polishImage({ op: 'remove-background', imageId })
 if (polished.ok) drawOnTransparency(polished.base64)
+```
+
+### Clips — `estimateClip`, `generateClip`, `onClipProgress`, `claimClip` (panel only)
+
+One short silent clip at a time, paid from the user's Omniscio credit, behind the separate **elevated** `ai.clips` permission. Holding `ai` or `ai.images` grants nothing here, and `ai.clips` grants no pictures. Check `host.getCapabilities()` for `ai-clips` before you offer a clip button.
+
+**`estimateClip(request)`** is free and answers `{ ok: true, model, priceUsd, spentTodayUsd?, capUsd? }` — Omniscio's own price, its service fee included.
+
+**`generateClip(request, opts?)`** prices the clip, checks the user's balance and this plugin's own daily clip limit, and — for any plugin Omniscio does not ship — shows the user its own confirmation; only their **Generate** spends. A built-in plugin's panel shows the price itself and no host dialog opens.
+
+**`request`:**
+
+| Field | Type | Description |
+|---|---|---|
+| `prompt` | `string` | What the clip shows, 1 to 2,000 characters |
+| `durationSec` | `number` | A whole number of seconds from 4 to 8 |
+| `aspectRatio` | `'1:1' \| '16:9' \| '4:5'` | The clip's shape |
+| `referenceImage` | `string?` | At most ONE first-frame picture, a small `data:image/png;base64,...` (or `jpeg` / `webp`) string |
+
+Any other field is refused before anything is priced or asked. `opts` accepts only `{ requestId }`, with the same rules as a picture's.
+
+**Returns:** `{ ok: true, clipId, base64, model, costUsd }` — a silent H.264 MP4 at most 720p and 12 MB, always as `base64` bytes — or a refusal `{ ok: false, code, message }`. `code` is `plugin-images-off`, `signed-out`, `plugin-clip-daily-cap`, `insufficient-credit`, `declined`, `busy`, `clip-service-error`, `duplicate-request` or `not-found`. The clip shares the plugin's one waiting-request slot and its five confirmations a minute with its pictures, so a picture already waiting makes a clip `busy` and the other way round. A charge is recorded before the bytes are checked; a download or check that fails answers `clip-service-error` and refunds it. An outcome the clip service cannot confirm is never retried on its own.
+
+**`onClipProgress(callback)`** reports `{ requestId, state, elapsedSec }` at least every 15 seconds while the clip is being made, where `state` is `queued`, `making`, `made` or `failed`. Only the panel that asked receives them. Closing the panel never stops a confirmed clip: the app finishes it, checks it, records or refunds the charge, and keeps it for 24 hours.
+
+**`claimClip(requestId)`** gets a kept clip back for 24 hours after it was made, free. An unknown id, an expired id and another plugin's id all answer `not-found`.
+
+```typescript
+const off = AgentMC.ai.onClipProgress(({ state, elapsedSec }) => showClipProgress(state, elapsedSec))
+const result = await AgentMC.ai.generateClip(
+  { prompt: 'A paper fox running through snow, stop-motion', durationSec: 6, aspectRatio: '16:9' },
+  { requestId: 'clip-7' }
+)
+off()
+if (result.ok) playClip(result.base64)
 ```
 
 ## Notes

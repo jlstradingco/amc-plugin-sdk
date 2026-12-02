@@ -65,6 +65,7 @@ export type PluginPermission =
   // plugin that consented to its API key alone is asked again before it can use the plan.
   | 'ai.subscription'
   | 'ai.images'
+  | 'ai.clips'
   | 'tts'
   | 'stt'
   | 'microphone'
@@ -191,6 +192,11 @@ export const PLUGIN_PERMISSION_INFO: Record<PluginPermission, PluginPermissionIn
     description: `Ask to make pictures with Image Studio, paid from your ${APP_DISPLAY_NAME} credit. You confirm the price of every picture, and it has its own daily spending limit.`,
     tier: 'elevated'
   },
+  'ai.clips': {
+    label: 'Make Clips',
+    description: `Ask to make short silent video clips, paid from your ${APP_DISPLAY_NAME} credit. You confirm the price of every clip, and it has its own daily spending limit.`,
+    tier: 'elevated'
+  },
   tts: { label: 'Text to Speech', description: 'Read text aloud using your configured voice' },
 
   stt: {
@@ -246,7 +252,7 @@ export const PLUGIN_PERMISSION_INFO: Record<PluginPermission, PluginPermissionIn
   'auth.actAsUser': {
     label: 'Act As You',
     description:
-      'Sign in to ONE shared service as you — Team Chat or the shared spreadsheet — for as long ' +
+      'Sign in to ONE shared service as you (Team Chat or the shared spreadsheet) for as long ' +
       'as that sign-in lasts, and only within that service: read and send messages in your Team ' +
       'Chat channels and direct messages, change who is in them, or work in a shared ' +
       'spreadsheet. Every server refuses that sign-in for anything else, so it cannot reach your ' +

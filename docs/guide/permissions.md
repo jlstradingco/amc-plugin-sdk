@@ -460,6 +460,21 @@ Make pictures with Image Studio, paid from the user's own Omniscio credit. It is
 
 ---
 
+### `ai.clips`
+
+**Grants access to:** `AgentMC.ai.estimateClip`, `AgentMC.ai.generateClip`, `AgentMC.ai.onClipProgress` and `AgentMC.ai.claimClip` (**panel only**)
+
+Make one short silent video clip at a time, paid from the user's own Omniscio credit. It is a separate, **elevated** permission: holding `ai` or `ai.images` grants nothing here, and `ai.clips` grants no pictures.
+
+- One clip per request, 4 to 8 whole seconds, shape `1:1`, `16:9` or `4:5`, with at most one first-frame picture. The worker backend is refused.
+- Omniscio prices the clip with its own estimate (its service fee included) and, for any plugin it does not ship, shows the user its own confirmation before every spend. A built-in plugin's panel shows the price itself. You cannot pass a price.
+- Each plugin has its own daily clip limit on the user's computer, $4 unless the user changes it in Cost Control; $0 turns clips off. A clip shares the plugin's one waiting-request slot and its five confirmations a minute with its pictures.
+- A clip takes as long as it takes: follow it with `onClipProgress` (an event at least every 15 seconds, `queued`, `making`, `made` or `failed`). Closing the panel never stops a confirmed clip — a named request's clip is kept for 24 hours and `claimClip(requestId)` gets it back.
+- A refusal resolves `{ ok: false, code, message }` instead of rejecting — see the [AI API](../api/ai).
+- Check `AgentMC.host.getCapabilities()` for `ai-clips` before you offer a clip button.
+
+---
+
 ### `sessions.readHistory`
 
 **Grants access to:** `PluginSessionHistory` (read past sessions and projects)
@@ -1074,6 +1089,24 @@ Publish a picture your plugin made as a public link on Omniscio Shares, with com
 
 ---
 
+### `share.video`
+
+**Grants access to:** `Omniscio.share.publishVideo()` (**webview**)
+
+Publish an H.264 MP4 video your plugin made as a public link on Omniscio Shares, with comments off.
+It is **elevated**, and the `firebase` permission does not grant it:
+
+- `publishVideo` takes one H.264 MP4 of at most 12,582,912 bytes, as plain base64 with no `data:`
+  prefix. Omniscio reads the type from the bytes and refuses anything else, whatever the file name
+  says.
+- The link lives 1, 7 or 30 days (30 when `expiresInDays` is omitted), and anyone with the link can
+  watch the video. Only this plugin can take its own links down, with `revokeArtifact`.
+- Every published video counts against the person's hosted-video allowance.
+- `publishArtifact` still needs the `firebase` permission; `share.video` adds only
+  `publishVideo`.
+
+---
+
 ### `workspace.read`, `workspace.write`, `workspace.exec`
 
 **Grants access to:** `ctx.workspace` (**backend**) — three separate grants over the projects the
@@ -1236,6 +1269,7 @@ the site.
 | `sessions` | `PluginSessions` | Create/manage Claude Code sessions |
 | `sessions.images` | `PluginSessions.sendMessage` `images` option | Send pictures to your own tool-less AI session (needs `sessions` too) |
 | `ai.images` | `AgentMC.ai.estimateImage` / `generateImage` (**webview**) | Make one Image Studio picture per request on the user's credit, after Omniscio's own price confirmation (**elevated**) |
+| `ai.clips` | `AgentMC.ai.estimateClip` / `generateClip` / `onClipProgress` / `claimClip` (**webview**) | Make one short silent video clip per request on the user's credit, with its own daily clip limit and a 24-hour claim (**elevated**) |
 | `sessions.readHistory` | `PluginSessionHistory` (**webview**) | Read PAST sessions/projects the user explicitly grants |
 | `sessions.launchAny` | `ctx.sessions.fanout` (**backend**) | Start a batch of sessions across any project — built-in and first-party plugins only, and it does not need `sessions` |
 | `sessions.observeStatus` | *(session-status feed; no namespace)* | See when sessions start, finish or need the person — never their text |
@@ -1284,6 +1318,7 @@ the site.
 | `teamChat.emoji` | `Omniscio.teamChat` (**webview**) | Offer a custom emoji to Team Chat (the person confirms every add), list the workspace's custom emoji, and read one emoji's picture |
 | `reports` | `Omniscio.reports` (**webview**) | Offer a picture the plugin made for the person to report to Omniscio (the person confirms every send) |
 | `share.images` | `Omniscio.share.publishImage()` (**webview**) | Publish one PNG or GIF the plugin made as a public link with comments off — elevated |
+| `share.video` | `Omniscio.share.publishVideo()` (**webview**) | Publish one H.264 MP4 the plugin made as a public link with comments off, counting against the person's hosted-video allowance — elevated |
 | `auth.actAsUser` | `AgentMC.auth.getWebAuth()` (**webview**) | Sign in to the shared account as the person -- **elevated**; reads and sends as them |
 | `chrome` | Toolbar / context-menu / navigation (UI bridge) | Contribute chrome and navigate the app shell |
 | `chrome.widget` | `Omniscio.widget` (**webview**) | A live status widget in the titlebar (**requires `chrome`** as well) |

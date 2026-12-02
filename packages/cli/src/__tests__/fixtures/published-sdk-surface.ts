@@ -6,6 +6,7 @@ export const PUBLISHED_PERMISSIONS: string[] = [
   'sessions',
   'ai',
   'ai.images',
+  'ai.clips',
   'tts',
   'stt',
   'microphone',

@@ -144,6 +144,28 @@ export interface BridgeAi extends Omit<PluginAi, 'generateMessage' | 'generateTe
    */
   polishImage(polish: BridgeImagePolish): Promise<BridgeImageResult | BridgeImageRefusal>
   /**
+   * Omniscio's own price for ONE short silent clip. Free. Needs the `ai.clips` permission;
+   * panel only (the worker is refused).
+   */
+  estimateClip(request: BridgeClipRequest): Promise<BridgeClipEstimate | BridgeClipRefusal>
+  /**
+   * Make ONE short silent clip, paid from the user's Omniscio credit. Omniscio prices it,
+   * shows the user its own confirmation (for any plugin that is not built in) and spends only
+   * on their yes, inside this plugin's own daily clip limit. Needs the `ai.clips` permission;
+   * panel only. Check `host.getCapabilities()` for `ai-clips` before offering the action.
+   */
+  generateClip(
+    request: BridgeClipRequest,
+    opts?: BridgeClipRequestOptions
+  ): Promise<BridgeClipResult | BridgeClipRefusal>
+  /** Follow a clip while it is being made; the return value unsubscribes. */
+  onClipProgress(callback: (event: BridgeClipProgressEvent) => void): () => void
+  /**
+   * Get back the clip already made and paid for under a `requestId`, for 24 hours after it was
+   * made. Free: it never prices, asks or charges. Needs the `ai.clips` permission; panel only.
+   */
+  claimClip(requestId: string): Promise<BridgeClipClaim | BridgeClipRefusal>
+  /**
    * Open Settings → Plan & Usage at Buy credit, for a button beside an
    * `insufficient-credit` refusal. Needs the `ai.images` permission; panel
    * only. Resolves with no value; at most once a second, so a burst is harmless.
@@ -271,6 +293,12 @@ export interface BridgeImageSpend {
   todayUsd: number
   monthUsd: number
   dailyLimitUsd: number
+  /** Present only when this plugin holds `ai.clips`: its clip spend today. */
+  clipTodayUsd?: number
+  /** Present only when this plugin holds `ai.clips`: its clip spend this calendar month. */
+  clipMonthUsd?: number
+  /** Present only when this plugin holds `ai.clips`: its daily clip limit. */
+  clipDailyLimitUsd?: number
 }
 
 export interface BridgeImageEstimate extends BridgeImageLedger {
@@ -326,6 +354,74 @@ export interface BridgeImagePolishEstimate extends BridgeImageLedger {
   op: string
   /** What the user's credit would be charged at most, Omniscio's fee included. */
   priceUsd: number
+}
+
+/** What `AgentMC.ai.estimateClip` / `generateClip` take. Extra fields are refused. */
+export interface BridgeClipRequest {
+  /** What the clip shows, 1 to 2,000 characters. */
+  prompt: string
+  /** Length in whole seconds, 4 to 8. */
+  durationSec: number
+  aspectRatio: '1:1' | '16:9' | '4:5'
+  /** At most ONE first-frame picture, as a small `data:image/png|jpeg|webp;base64,...` string. */
+  referenceImage?: string
+}
+
+export interface BridgeClipRequestOptions {
+  /** Your own handle, 1 to 64 letters, digits, `-` or `_`. Comes back on every progress event. */
+  requestId?: string
+}
+
+/** What this plugin has spent on clips today, and its daily clip limit. */
+export interface BridgeClipLedger {
+  spentTodayUsd?: number
+  capUsd?: number
+}
+
+export interface BridgeClipEstimate extends BridgeClipLedger {
+  ok: true
+  model: string
+  /** What the user's credit would be charged at most, Omniscio's fee included. */
+  priceUsd: number
+}
+
+export interface BridgeClip {
+  ok: true
+  clipId: string
+  /** The clip's bytes, a silent H.264 MP4 at most 720p and 12 MB. */
+  base64: string
+  model: string
+  costUsd: number
+}
+
+export interface BridgeClipResult extends BridgeClip, BridgeClipLedger {}
+
+/** Why a clip was not made. Branch on `code`; `message` is a sentence for the user. */
+export interface BridgeClipRefusal {
+  ok: false
+  code:
+    | 'plugin-images-off'
+    | 'signed-out'
+    | 'plugin-clip-daily-cap'
+    | 'insufficient-credit'
+    | 'declined'
+    | 'busy'
+    | 'clip-service-error'
+    | 'duplicate-request'
+    | 'not-found'
+  message: string
+}
+
+export interface BridgeClipClaim {
+  ok: true
+  clip: BridgeClip
+}
+
+export interface BridgeClipProgressEvent {
+  /** Your own `requestId`, or `null` when you gave none. */
+  requestId: string | null
+  state: 'queued' | 'making' | 'made' | 'failed'
+  elapsedSec: number
 }
 
 export interface BridgeEmojiOffer {

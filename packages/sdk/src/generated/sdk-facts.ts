@@ -20,6 +20,7 @@ export const PLUGIN_PERMISSIONS = [
   "ai",
   "ai.subscription",
   "ai.images",
+  "ai.clips",
   "tts",
   "stt",
   "microphone",

@@ -1252,6 +1252,7 @@
           "ai",
           "ai.subscription",
           "ai.images",
+          "ai.clips",
           "tts",
           "stt",
           "microphone",
@@ -1329,7 +1330,7 @@
           "profile.photo"
         ]
       },
-      "maxItems": 81
+      "maxItems": 82
     },
     "mobile": {
       "type": "boolean"
