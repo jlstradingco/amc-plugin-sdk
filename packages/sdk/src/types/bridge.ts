@@ -1,4 +1,4 @@
-import type { PluginHandoff, PluginHandoffRefusal, PluginAppCloner, PluginStorage, PluginDb, PluginSettings, PluginEvents, PluginSidebar, PluginToast, PluginAi, PluginLimits, PluginInbox, PluginTts, PluginSessionHistory, PluginFirebase, PluginSpend, PluginCredits, PluginMarketing, PluginUsage, SessionStatus, SessionPendingAction, PluginSessionImage, PluginMember, PluginTaskListView, PluginTaskAccessOutcome, PluginSessionControlAccessOutcome, PluginVaultAccessOutcome, PluginCalendarAccessOutcome, PluginTeamChatAccessOutcome, PluginProcessOptions, PluginProcessExecOptions, PluginProcessOutput, PluginProcessExit } from './context.js'
+import type { PluginHandoff, PluginHandoffRefusal, PluginAppCloner, PluginStorage, PluginDb, PluginSettings, PluginEvents, PluginSidebar, PluginToast, PluginAi, PluginLimits, PluginInbox, PluginTts, PluginSessionHistory, PluginFirebase, PluginSpend, PluginCredits, PluginMarketing, PluginUsage, SessionStatus, SessionPendingAction, PluginSessionImage, PluginSubjectIdentifiers, PluginMember, PluginTaskListView, PluginTaskAccessOutcome, PluginSessionControlAccessOutcome, PluginVaultAccessOutcome, PluginCalendarAccessOutcome, PluginTeamChatAccessOutcome, PluginProcessOptions, PluginProcessExecOptions, PluginProcessOutput, PluginProcessExit } from './context.js'
 
 /**
  * Re-exported so a webview author can NAME the types they now receive.
@@ -600,7 +600,7 @@ export interface BridgeSession {
   /** Resolves the new message id, or `{ resumed: true }` if it woke an idle session. */
   sendMessage(
     sessionId: string,
-    opts: { text: string; images?: PluginSessionImage[] }
+    opts: { text: string; images?: PluginSessionImage[]; subject?: PluginSubjectIdentifiers }
   ): Promise<{ messageId: string } | { resumed: true }>
   /**
    * The transcript, with still-streaming rows dropped.
@@ -1281,7 +1281,7 @@ export interface BridgeStt {
    */
   transcribe(
     audioBase64: string,
-    opts?: { mimeType?: string; language?: string }
+    opts?: { mimeType?: string; language?: string; prompt?: string; model?: string }
   ): Promise<{ text: string }>
   /** False when the user has no speech provider configured. */
   isConfigured(): Promise<boolean>

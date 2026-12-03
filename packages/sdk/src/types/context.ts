@@ -364,6 +364,13 @@ export interface PluginSessionImage {
   mimeType: 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif'
 }
 
+export interface PluginSubjectIdentifiers {
+  email?: string
+  phone?: string
+  handle?: string
+  uid?: string
+}
+
 export interface PluginSessionCreateOptions {
   prompt?: string
   userInitiated?: boolean
@@ -421,7 +428,7 @@ export interface PluginSessions {
   sendMessage(
     sessionId: string,
     text: string,
-    options?: { images?: PluginSessionImage[] }
+    options?: { images?: PluginSessionImage[]; subject?: PluginSubjectIdentifiers }
   ): Promise<void>
   /**
    * Resolves a bare status string.

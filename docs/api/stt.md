@@ -21,7 +21,7 @@ Turn a recording into text with the speech service the user has set up in Omnisc
 
 ## Methods
 
-### `transcribe(audioBase64: string, opts?: { mimeType?: string; language?: string }): Promise<{ text: string }>`
+### `transcribe(audioBase64: string, opts?: { mimeType?: string; language?: string; prompt?: string; model?: string }): Promise<{ text: string }>`
 
 Send a recording to the user's configured speech service and get the text back.
 
@@ -32,6 +32,8 @@ Send a recording to the user's configured speech service and get the text back.
 | `audioBase64` | `string` | The recording, base64 encoded. Up to 10 MB once decoded |
 | `opts.mimeType` | `string` | Optional. Advisory only: Omniscio reads the real format from the bytes, so a wrong or missing value does not break transcription |
 | `opts.language` | `string` | Optional language |
+| `opts.prompt` | `string` | Optional. Words that help the speech service hear the recording right, such as the scene and the last few lines said. Up to 400 characters, about 60 words of ordinary English or Spanish; Whisper reads only about 224 tokens of it. A longer prompt is refused, never cut, so trim it yourself and keep the end. Never logged. Only Groq uses it; other speech services ignore it |
+| `opts.model` | `string` | Optional. The speech model. With Groq: `whisper-large-v3-turbo` (the default) or `whisper-large-v3` (about 2.8 times the price, often better for languages other than English). A model the user's speech service does not offer is refused. Each model counts against the daily voice cap at its own price |
 
 **Returns:** `Promise<{ text: string }>`. An empty `text` means the recording was silent. That is a success, not an error.
 
@@ -40,7 +42,7 @@ Send a recording to the user's configured speech service and get the text back.
 | `err.code` | Meaning |
 |---|---|
 | `SERVICE_UNAVAILABLE` | The user has no speech provider set up |
-| `VALIDATION_FAILED` | The audio is empty or over the 10 MB decoded limit |
+| `VALIDATION_FAILED` | The audio is empty or over the 10 MB decoded limit, the prompt is over 400 characters, or the model is not one the user's speech service offers |
 | `RATE_LIMITED` | The daily voice spending cap has been reached |
 
 ---
@@ -92,3 +94,4 @@ async function dictate(recording: Blob): Promise<string> {
 - Webview only. A backend that needs the text should receive it from its webview with [`ctx.events`](./events).
 - For the reverse direction, see [Text to Speech](./tts).
 - `@omniscio/plugin-sdk/browser` exports `BridgeStt`.
+- Hosts before this release ignore `prompt` and `model`: the call still succeeds, with the default model and no prompt. A plugin that needs `whisper-large-v3` must check the SDK version it runs against; there is no runtime probe.

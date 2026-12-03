@@ -11,6 +11,16 @@ which are released together.
 
 ## [Unreleased]
 
+### Added — `stt.transcribe` takes a `prompt` and a `model`
+
+- `stt.transcribe(audio, { prompt, model })`. `prompt` is up to 400 characters of context, such as the
+  scene and the last lines said, and is refused past that rather than cut; only Groq uses it, and other
+  speech services ignore it. `model` picks the speech model: with Groq, `whisper-large-v3-turbo` (the
+  default) or `whisper-large-v3`. A model the user's speech service does not offer is refused with
+  `VALIDATION_FAILED`, and each model counts against the daily voice cap at its own price.
+- Hosts before this release ignore `prompt` and `model`: the call succeeds with the default model and no
+  prompt. A plugin that needs `whisper-large-v3` must check the SDK version; there is no runtime probe.
+
 ### Added — `ctx.floor.listDevices`
 
 - `ctx.floor.listDevices()` (backend only) lists the devices paired to your plugin's own floor as

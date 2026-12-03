@@ -43,6 +43,7 @@ export type {
   PluginEvents,
   PluginSessions,
   PluginSessionImage,
+  PluginSubjectIdentifiers,
   PluginSessionCreateOptions,
   PluginSessionCreateResult,
   PluginSessionFanoutOptions,
