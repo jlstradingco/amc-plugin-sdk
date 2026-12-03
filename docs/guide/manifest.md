@@ -578,6 +578,7 @@ Declares the frontend entry point, sidebar appearance, and how Omniscio frames y
 | `settingsPanel.entryPoint` | string | No | 500 | Your own settings screen, opened from a "Settings" button on your plugin's card. The `settings` fields still render |
 | `widget.entryPoint` | string | No | 500 | The 320 x 256 popover Omniscio opens when your titlebar widget is clicked. Needs `chrome` and `chrome.widget`. **Plugin-relative only**, see below |
 | `windows.<key>.entryPoint` | string | No | 500 | A pop-out surface you open with `window.open(key)`. Up to 4; keys are lowercase letters, digits and hyphens (≤ 40); optional `title` (≤ 120), `width` and `height` (200–10000 px) |
+| `trayPopup.entryPoint` | string | No | 500 | A small window beside the system tray showing this page, opened with `tray.openPopup()`. Optional `title` (≤ 120), `width` and `height` (200–900 px). **See "Tray popup" below** |
 | `presentation` | `"popup"` \| `"full"` | No | — | How your plugin opens from the top bar. Defaults to `full`. **See "Popup or full" below** |
 | `hideProjectPanel` | boolean | No | — | Suppress Omniscio's project panel while your view is open. **Half of "full width" — see below** |
 | `hideSessionsPane` | boolean | No | — | Suppress the plugin sessions pane. **The other half — set it alongside `hideProjectPanel`** |
@@ -589,7 +590,7 @@ Declares the frontend entry point, sidebar appearance, and how Omniscio frames y
 
 ::: warning Every entry point must stay inside your package
 `omniscio-plugin validate` applies Omniscio's own entry-path rule to `ui.entryPoint` and the
-`overlay`, `settingsPanel`, `widget`, `windows` and `backend` entry points. A path fails if it:
+`overlay`, `settingsPanel`, `widget`, `windows`, `trayPopup` and `backend` entry points. A path fails if it:
 
 - is blank, longer than 500 characters, or contains a tab or line break;
 - starts with `/` or `\`, a drive letter (`C:`) or a URL scheme (`file:`, `https:`…);
@@ -640,6 +641,40 @@ Only popup apps can be newly pinned to the top bar. A `full` plugin stays reacha
 ```json
 { "ui": { "entryPoint": "index.html", "presentation": "popup" } }
 ```
+
+### Tray popup (`ui.trayPopup`)
+
+`ui.trayPopup` declares a small page Omniscio can show in a window beside the system tray, without
+opening the main window. Declare the page in the manifest and ask for it at the moment you want it:
+
+```json
+{ "ui": { "entryPoint": "index.html", "trayPopup": { "entryPoint": "card.html", "width": 360, "height": 440 } } }
+```
+
+```js
+await AgentMC.tray.openPopup()
+await AgentMC.tray.closePopup()
+```
+
+What Omniscio guarantees:
+
+- **Only the page you declared.** The window loads `trayPopup.entryPoint` and nothing else; a path that
+  resolves outside your package is refused and no window appears.
+- **One at a time.** Asking again while your popup is open brings the existing window forward instead of
+  opening a second one.
+- **It closes itself.** The window goes away when the user clicks elsewhere (after it has taken focus),
+  presses Escape, or your plugin is switched off. It is not restored when the app restarts, so open it
+  again from your own code each time.
+- **A dead end.** The page cannot open another window or navigate away from itself, and it runs
+  sandboxed with context isolation on and Node off — the same protection your panel gets.
+- **Nothing you show is read.** Omniscio logs your plugin's id and a failed load, never the page's
+  words: your page's `console` output is not mirrored anywhere. Do not put anything in a popup that
+  you would not show on screen.
+- **Sizes.** `width` and `height` are optional, whole pixels, between 200 and 900; the defaults are
+  360 x 440. The popup is clamped on screen, so it is never larger than the display's work area.
+
+`title` (≤ 120) sets the window title. A phone never gets a tray popup, and the method is refused
+there.
 
 ### The Sessions pane and the `[list | Sessions]` toggle
 

@@ -158,6 +158,12 @@ export interface PluginManifest {
     "overlay"?: {
       "entryPoint": string
     }
+    "trayPopup"?: {
+      "entryPoint": string
+      "title"?: string
+      "width"?: number
+      "height"?: number
+    }
     "settingsPanel"?: {
       "entryPoint": string
     }
@@ -1063,7 +1069,9 @@ export interface AgentMC {
   }
   "tray": {
     "addMenuItem": (...args: unknown[]) => Promise<unknown>
+    "closePopup": (...args: unknown[]) => Promise<unknown>
     "onMenuItemClick": (handler: (...args: unknown[]) => void) => () => void
+    "openPopup": (...args: unknown[]) => Promise<unknown>
     "removeMenuItem": (...args: unknown[]) => Promise<unknown>
     "updateMenuItem": (...args: unknown[]) => Promise<unknown>
   }

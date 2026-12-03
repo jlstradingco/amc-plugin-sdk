@@ -508,6 +508,14 @@ const uiSchema = z.object({
       `at most ${MANIFEST_VALUE_BOUNDS.windowsMax} windows may be declared`
     )
     .optional(),
+  trayPopup: z
+    .object({
+      entryPoint: pluginRelativeEntryPath,
+      title: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.trayPopupTitleMax).optional(),
+      width: z.number().int().min(MANIFEST_VALUE_BOUNDS.trayPopupSizeMin).max(MANIFEST_VALUE_BOUNDS.trayPopupSizeMax).optional(),
+      height: z.number().int().min(MANIFEST_VALUE_BOUNDS.trayPopupSizeMin).max(MANIFEST_VALUE_BOUNDS.trayPopupSizeMax).optional(),
+    })
+    .optional(),
   hideProjectPanel: z.boolean().optional(),
   // The sibling opt-out. Host-real and host-validated (plugin-manifest-validator
   // ts, alongside hideProjectPanel), and it was absent here — so a full-width

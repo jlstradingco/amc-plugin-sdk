@@ -584,6 +584,13 @@ export interface PluginManifest {
      * 200-10000 px.
      */
     windows?: Record<string, { entryPoint: string; title?: string; width?: number; height?: number }>
+    /**
+     * A small window beside the system tray, opened by the plugin's own code with
+     * `tray.openPopup()` and closed again on blur or Escape. `entryPoint` must be
+     * plugin-relative; `width` and `height` are 200-900 px (360x440 by default)
+     * and `title` is up to 120 characters. The host never reads what the page shows.
+     */
+    trayPopup?: { entryPoint: string; title?: string; width?: number; height?: number }
     /** Hide AMC's project panel while this plugin's view is open, for a plugin that owns the full width. */
     hideProjectPanel?: boolean
     /**

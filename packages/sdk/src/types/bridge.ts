@@ -2252,6 +2252,10 @@ export interface BridgeTrayMenuItem {
 /**
  * `Omniscio.tray` — add rows to the person's tray menu, shown under this
  * plugin's name. Items belong to the plugin and disappear when it is disabled.
+ *
+ * It also opens the small window beside the tray that shows the page you
+ * declared as `ui.trayPopup` in your manifest. The window closes itself when the
+ * person looks away or presses Escape, and it never reopens at launch.
  */
 export interface BridgeTray {
   addMenuItem(item: BridgeTrayMenuItem): Promise<void>
@@ -2260,6 +2264,10 @@ export interface BridgeTray {
     itemId: string,
     fields: { label?: string; enabled?: boolean; checked?: boolean }
   ): Promise<void>
+  /** Opens your declared popup beside the tray, or brings it forward if it is already open. */
+  openPopup(): Promise<void>
+  /** Closes your popup if it is open. */
+  closePopup(): Promise<void>
   /** Fires when the person clicks one of your rows. Returns the unsubscribe function. */
   onMenuItemClick(callback: (itemId: string) => void): () => void
 }
