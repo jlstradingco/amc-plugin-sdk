@@ -69,6 +69,13 @@ export type {
   PluginLaunchRequest, PluginLaunchResult, PluginLaunch,
   PluginAgentToolState, PluginAgentToolStatus, PluginAgentTools,
   PluginOAuthRequest, PluginOAuthTokens, PluginOAuthResult, PluginOAuth,
+  PluginAccountRefusalReason, PluginAccountCredential, PluginAccountAnswer,
+  PluginAccountEventKind, PluginAccountEventAnswer, PluginAccountReadiness,
+  PluginAccountHandleHealth, PluginAccountHandle, PluginAccountStatus, PluginAccountEvent,
+  PluginAccountSwitchInput, PluginAccountSwitchAnswer, PluginAccountCredentialRequest,
+  PluginAccountCredentialProvider, PluginAccountReleaseHandler, PluginAccountReconcileHandler,
+  PluginAccountEventHandler, PluginAccountStatusProvider, PluginAccountSwitchHandler,
+  PluginAccountReadinessProvider, PluginAccounts,
   PluginRssParsedEntry, PluginRssFeedResult, PluginRssFeed, PluginRssEntry, PluginRssRecentOptions, PluginRss,
   // The floor abilities and the proof a plugin with a floor block redeems
   PluginFloorPinAnswer, PluginFloor, PluginPin,

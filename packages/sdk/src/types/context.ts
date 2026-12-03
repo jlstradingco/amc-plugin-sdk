@@ -2769,6 +2769,8 @@ export interface PluginOAuthRequest {
   scopes?: string | string[]
   /** Extra query parameters for the authorization page. The host never lets these replace its own. */
   extraAuthParams?: Record<string, string>
+  /** How the token request is encoded when it is sent: `'form'` (the default) or `'json'`. */
+  tokenExchangeFormat?: 'form' | 'json'
 }
 
 /** The token set a successful `ctx.oauth.authorize` hands back. Store it in `ctx.secrets`. */
@@ -2799,6 +2801,127 @@ export type PluginOAuthResult =
 export interface PluginOAuth {
   /** Only one sign-in per plugin can be in progress; a second call resolves `ok: false`. */
   authorize(request: PluginOAuthRequest): Promise<PluginOAuthResult>
+}
+
+/** Why an account add-on could not answer a credential request. */
+export type PluginAccountRefusalReason =
+  | 'no-account'
+  | 'not-signed-in'
+  | 'busy'
+  | 'provider-error'
+  | 'unsupported'
+
+/**
+ * The one credential an account add-on hands over for a session start. `subscription-oauth` carries
+ * a token; `api-key` carries a key. Omniscio maps whichever it receives to the single credential the
+ * session runs on and never accepts a second one.
+ */
+export type PluginAccountCredential =
+  | { kind: 'subscription-oauth'; token: string }
+  | { kind: 'api-key'; key: string }
+
+/**
+ * What a credential request resolves to: the chosen handle, one credential and the moment it stops
+ * being usable (`expiresAt`, in epoch milliseconds, at least a minute ahead), or a plain refusal.
+ */
+export type PluginAccountAnswer =
+  | { handle: string; credential: PluginAccountCredential; expiresAt: number }
+  | { reason: PluginAccountRefusalReason }
+
+/** The usage or authentication problem Omniscio reports about a running session. */
+export type PluginAccountEventKind = 'usage-limit' | 'model-limit' | 'auth-error'
+
+/** What the add-on tells Omniscio to do about an event: start a fresh attempt now, or wait. */
+export type PluginAccountEventAnswer = 'retry-now' | 'wait'
+
+/** How ready the add-on is to hand over a credential. */
+export type PluginAccountReadiness = 'ready' | 'starting' | 'not-signed-in' | 'error'
+
+/** The health of one account the add-on knows about, as it appears on a status card. */
+export type PluginAccountHandleHealth = 'ok' | 'limited' | 'error'
+
+/** One account in the add-on's status; `handle` is redacted before it reaches any display. */
+export interface PluginAccountHandle {
+  handle: string
+  label: string
+  health: PluginAccountHandleHealth
+}
+
+/** The state the add-on reports when Omniscio asks, for a status card and a switch picker. */
+export interface PluginAccountStatus {
+  readiness: PluginAccountReadiness
+  activeHandle: string | null
+  handles: PluginAccountHandle[]
+}
+
+/** The account and problem Omniscio reports to the add-on so it may answer for a running session. */
+export interface PluginAccountEvent {
+  kind: PluginAccountEventKind
+  handle: string
+}
+
+/** The account the person chose to switch to, confirmed on the desktop before it reaches the add-on. */
+export interface PluginAccountSwitchInput {
+  targetHandle: string
+}
+
+/** Whether the add-on switched to the requested account, or why it did not. */
+export type PluginAccountSwitchAnswer = { ok: true } | { ok: false; reason?: string }
+
+/** One request from Omniscio to the add-on for the credential a new session should use. */
+export interface PluginAccountCredentialRequest {
+  /** Identifies this launch attempt, so a release or reconcile names the same attempt. */
+  attemptId: string
+  /** Set when the person pinned one account for this session: answer with that handle or refuse. */
+  pinnedHandle?: string
+}
+
+export type PluginAccountCredentialProvider = (
+  request: PluginAccountCredentialRequest
+) => PluginAccountAnswer | Promise<PluginAccountAnswer>
+
+export type PluginAccountReleaseHandler = (attemptId: string) => void | Promise<void>
+
+export type PluginAccountReconcileHandler = (liveAttemptIds: string[]) => void | Promise<void>
+
+export type PluginAccountEventHandler = (
+  event: PluginAccountEvent
+) => PluginAccountEventAnswer | Promise<PluginAccountEventAnswer>
+
+export type PluginAccountStatusProvider = () => PluginAccountStatus | Promise<PluginAccountStatus>
+
+export type PluginAccountSwitchHandler = (
+  input: PluginAccountSwitchInput
+) => PluginAccountSwitchAnswer | Promise<PluginAccountSwitchAnswer>
+
+export type PluginAccountReadinessProvider = () => PluginAccountReadiness | Promise<PluginAccountReadiness>
+
+/**
+ * `ctx.accounts` - the surface an account add-on's background worker registers its handlers on. It
+ * exists only in a worker started for an account add-on (a plugin whose manifest declares
+ * `auth.accountAddon`), on the computer that runs it, and never on the webview. Register a handler
+ * for each thing Omniscio asks: a credential per session start, the release and reconcile notices,
+ * the usage and auth events, and the status, switch and readiness questions.
+ *
+ * Loop guards are the host's: a `retry-now` answer starts one fresh attempt, and the host parks on a
+ * repeated handle, caps attempts per session in a rolling window, cools down, and treats a missing
+ * answer as `wait`. Answering `wait` never fails or restarts anything.
+ */
+export interface PluginAccounts {
+  /** The credential a new session should run on. Omniscio asks fresh for each session start. */
+  provideCredential(fn: PluginAccountCredentialProvider): void
+  /** A launch attempt ended without starting; free anything held for that attempt. */
+  onRelease(fn: PluginAccountReleaseHandler): void
+  /** The attempts still live; free every other reservation the add-on holds. */
+  onReconcile(fn: PluginAccountReconcileHandler): void
+  /** A running session reported a usage limit, a model limit or an authentication error. */
+  onEvent(fn: PluginAccountEventHandler): void
+  /** The add-on's accounts and readiness, for the status card and the switch picker. */
+  provideStatus(fn: PluginAccountStatusProvider): void
+  /** Switch the active account; the person confirms on the desktop before this is asked. */
+  onSwitch(fn: PluginAccountSwitchHandler): void
+  /** Whether the add-on can hand over a credential right now. */
+  provideReadiness(fn: PluginAccountReadinessProvider): void
 }
 
 /** One entry of a feed fetched by `ctx.rss.fetchFeed`. Fields the feed did not carry are absent. */
@@ -3386,6 +3509,12 @@ export interface PluginContext {
   print?: PluginPrint
   /** Backend only. Requires `oauth`. See {@link PluginOAuth}. Optional for the same reason as `members`. */
   oauth?: PluginOAuth
+  /**
+   * Backend only. Present only in the worker started for an account add-on (a plugin whose manifest
+   * declares `auth.accountAddon`), on the computer that runs it. See {@link PluginAccounts}.
+   * Optional so a `PluginContext` double written before the SDK typed it still compiles.
+   */
+  accounts?: PluginAccounts
   /** Both surfaces, behind the `plugin-documents-io` flag. See {@link PluginDocuments}. Optional for the same reason as `members`. */
   documents?: PluginDocuments
   /** Requires `rss`. See {@link PluginRss}. Optional for the same reason as `members`. */
