@@ -1189,6 +1189,8 @@ export const manifestSchema = z.object({
           agentHidden: z.array(z.string().min(1).max(256)).max(64).optional(),
         })
         .optional(),
+      // Host `z.boolean().optional()` (plugin-manifest-schema.ts, storage.files).
+      files: z.boolean().optional(),
     })
     .default({ collections: {} }),
   migrations: z.unknown().optional(),

@@ -533,6 +533,12 @@ export interface PluginManifest {
        */
       agentHidden?: string[]
     }
+    /**
+     * Declare that the plugin keeps files in its own files folder — the folder its `fs` calls
+     * read and write. Omniscio then includes that folder in the person's backups and puts it
+     * back in a restore. Absent or `false`, the folder is not carried.
+     */
+    files?: boolean
   }
   /**
    * Kept optional here even though the host requires the block, so this SDK

@@ -344,6 +344,9 @@
               "maxItems": 64
             }
           }
+        },
+        "files": {
+          "type": "boolean"
         }
       },
       "required": [

@@ -146,6 +146,7 @@ export interface PluginManifest {
       "agentReadable"?: boolean
       "agentHidden"?: Array<string>
     }
+    "files"?: boolean
   }
   "ui": {
     "entryPoint"?: string

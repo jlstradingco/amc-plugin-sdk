@@ -494,6 +494,21 @@ computer can reach the read routes. Two keys keep that data to the person:
   and the values are served to agents anyway. `ctx.secrets` remains the encrypted store for a real
   secret.
 
+### The files folder: `storage.files`
+
+If your plugin keeps files with `ctx.fs` (its own files folder, not the database), say so:
+
+```json
+"storage": { "collections": {}, "files": true }
+```
+
+- **A backup carries the folder.** Omniscio's backups (the backup mirror, the portable backup and
+  the cloud backup) include the files folder of every plugin that declares it, including one that was
+  uninstalled with its files kept.
+- **A restore puts the files back** into the plugin's own folder at once, whether or not the plugin is installed yet. A file already there is kept when the restore merges and overwritten (after a snapshot) when it replaces. If the plugin is not installed on that computer, its files wait in its folder: later backups keep carrying them, Omniscio's Backups screen names them with their size, and they are there as soon as the person installs the plugin. An installed plugin that does not declare `storage.files` is left alone and the restore says so. Files the person erased after a backup was made are not brought back from that backup.
+- Absent or `false`, the folder is not carried. The Books plugin has its own backup entry and
+  does not use this field.
+
 ### Command tables: `commandTableWaiver`
 
 `omniscio-plugin validate`, `preflight` and `publish` fail when a table can hold a runnable command — an
