@@ -322,7 +322,7 @@ export interface PluginManifest {
       "agentReadable"?: boolean
     }>
   }
-  "permissions"?: Array<"storage" | "secrets" | "sessions" | "ai" | "ai.subscription" | "ai.images" | "ai.clips" | "tts" | "stt" | "microphone" | "network" | "network.upload" | "cron" | "cli" | "notifications" | "system" | "rss" | "auth" | "auth.session" | "auth.sharedSignIn" | "auth.actAsUser" | "sessions.readHistory" | "sessions.images" | "boards.read" | "boards.link" | "boards.write" | "tasks.read" | "tasks.write" | "sessions.launchAny" | "sessions.observeStatus" | "sessions.control" | "vault.read" | "vault.write" | "calendar.read" | "timeTracker.read" | "timeTracker.write" | "storageBackup.read" | "calendar.write" | "teamChat.read" | "teamChat.write" | "inbox" | "inbox.read" | "navigation" | "chrome" | "chrome.widget" | "launch" | "mediaKeys" | "youtubeKeySetup" | "firebase" | "recording" | "spend" | "marketing" | "coreRead" | "oauth" | "channel" | "workspace.read" | "workspace.write" | "workspace.exec" | "documents.read" | "itemFolders" | "print" | "share.images" | "share.video" | "documents.write" | "documents.convert" | "documents.pages" | "documents.uploads" | "members.read" | "members.manage" | "people.read" | "coaching-profile" | "brands" | "teamChat.emoji" | "handoff" | "reports" | "email.send" | "limits" | "credits.read" | "webassembly" | "email.fromName" | "live" | "appCloner" | "profile.photo">
+  "permissions"?: Array<"storage" | "secrets" | "sessions" | "ai" | "ai.subscription" | "ai.images" | "ai.clips" | "tts" | "stt" | "microphone" | "network" | "network.upload" | "cron" | "cli" | "notifications" | "system" | "rss" | "auth" | "auth.session" | "auth.sharedSignIn" | "auth.actAsUser" | "sessions.readHistory" | "sessions.images" | "boards.read" | "boards.link" | "boards.write" | "tasks.read" | "tasks.write" | "sessions.launchAny" | "sessions.observeStatus" | "sessions.control" | "vault.read" | "vault.write" | "calendar.read" | "timeTracker.read" | "timeTracker.write" | "storageBackup.read" | "calendar.write" | "teamChat.read" | "teamChat.write" | "inbox" | "inbox.read" | "navigation" | "chrome" | "chrome.widget" | "launch" | "mediaKeys" | "youtubeKeySetup" | "firebase" | "recording" | "spend" | "marketing" | "coreRead" | "oauth" | "channel" | "workspace.read" | "workspace.write" | "workspace.exec" | "documents.read" | "itemFolders" | "print" | "share.images" | "share.video" | "documents.write" | "documents.convert" | "documents.pages" | "documents.uploads" | "members.read" | "members.manage" | "people.read" | "coaching-profile" | "brands" | "teamChat.emoji" | "handoff" | "reports" | "email.send" | "limits" | "credits.read" | "webassembly" | "email.fromName" | "live" | "appCloner" | "profile.photo" | "auth.accountAddon">
   "mobile"?: boolean
   "usageActions"?: Array<string>
   "uiAnchors"?: Array<{
@@ -520,6 +520,33 @@ export interface AgentMC {
     "renderHtml": (...args: unknown[]) => Promise<unknown>
     "researchTopic": (...args: unknown[]) => Promise<unknown>
     "videoExportStatus": (...args: unknown[]) => Promise<unknown>
+  }
+  "docsSops": {
+    "askQuestion": (...args: unknown[]) => Promise<unknown>
+    "createPage": (...args: unknown[]) => Promise<unknown>
+    "deleteConversation": (...args: unknown[]) => Promise<unknown>
+    "deletePage": (...args: unknown[]) => Promise<unknown>
+    "exportPage": (...args: unknown[]) => Promise<unknown>
+    "getHostReservedKeys": (...args: unknown[]) => Promise<unknown>
+    "getPage": (...args: unknown[]) => Promise<unknown>
+    "getPrefs": (...args: unknown[]) => Promise<unknown>
+    "getSpace": (...args: unknown[]) => Promise<unknown>
+    "importFromSource": (...args: unknown[]) => Promise<unknown>
+    "listConversations": (...args: unknown[]) => Promise<unknown>
+    "listImportRuns": (...args: unknown[]) => Promise<unknown>
+    "listPages": (...args: unknown[]) => Promise<unknown>
+    "listProposals": (...args: unknown[]) => Promise<unknown>
+    "listSpaces": (...args: unknown[]) => Promise<unknown>
+    "movePage": (...args: unknown[]) => Promise<unknown>
+    "pollAnswer": (...args: unknown[]) => Promise<unknown>
+    "proposeUpdate": (...args: unknown[]) => Promise<unknown>
+    "readConversation": (...args: unknown[]) => Promise<unknown>
+    "resolveDeepLink": (...args: unknown[]) => Promise<unknown>
+    "resolveProposal": (...args: unknown[]) => Promise<unknown>
+    "searchPages": (...args: unknown[]) => Promise<unknown>
+    "setPrefs": (...args: unknown[]) => Promise<unknown>
+    "stopAnswer": (...args: unknown[]) => Promise<unknown>
+    "updatePage": (...args: unknown[]) => Promise<unknown>
   }
   "documents": {
     "append": (...args: unknown[]) => Promise<unknown>

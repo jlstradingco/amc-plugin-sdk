@@ -27,6 +27,10 @@ export const UNTYPED_BRIDGE_GAPS: readonly UntypedBridgeNamespace[] = [
     reason: 'Reserved to the Decks plugin (ownerPlugin: decks) — only that plugin may measure and render its own decks'
   },
   {
+    namespace: 'docsSops',
+    reason: 'Reserved to the Docs & SOPs plugin (ownerPlugin: docs-sops) — only that plugin may reach its own workspace documents'
+  },
+  {
     namespace: 'flashcards',
     reason: 'Reserved to the Flashcards plugin (ownerPlugin: flashcards) — only that plugin may reach its own study data'
   },
