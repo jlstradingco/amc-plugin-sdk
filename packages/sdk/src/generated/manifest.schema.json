@@ -1332,6 +1332,7 @@
           "chrome.widget",
           "launch",
           "mediaKeys",
+          "youtubeKeySetup",
           "firebase",
           "recording",
           "spend",
@@ -1369,7 +1370,7 @@
           "profile.photo"
         ]
       },
-      "maxItems": 82
+      "maxItems": 83
     },
     "mobile": {
       "type": "boolean"

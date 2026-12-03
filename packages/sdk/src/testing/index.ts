@@ -65,6 +65,7 @@ import type {
   PluginLabelImageJob,
   PluginMediaKey,
   PluginMediaKeyResult,
+  PluginYouTubeKeySetupStatus,
   PluginPrintJobResult,
   PluginPrinter,
   PluginPullRequestLink,
@@ -176,6 +177,8 @@ export interface TestContextOptions {
   launch?: (request: PluginLaunchRequest) => PluginLaunchResult | Promise<PluginLaunchResult>
   /** Without an override every media key press answers `{ ok: true }`. */
   media?: (key: PluginMediaKey) => PluginMediaKeyResult | Promise<PluginMediaKeyResult>
+  /** What `ctx.youtube.keySetupStatus()` answers, in order; the last one repeats. Without it the setup is idle. */
+  youtubeKeySetup?: PluginYouTubeKeySetupStatus[]
   agentTools?: PluginAgentToolStatus[]
   /** Seed `ctx.print.listPrinters()`. Without it the computer has no printers. */
   printers?: PluginPrinter[]
@@ -234,6 +237,10 @@ export interface TestHarness {
   launches: PluginLaunchRequest[]
   /** Captured ctx.media.sendKey calls, in order. */
   mediaKeys: PluginMediaKey[]
+  /** Captured ctx.youtube.startKeySetup options, in order. */
+  youtubeKeySetupStarts: Array<{ projectIdHint?: string | null } | undefined>
+  /** How many times ctx.youtube.cancelKeySetup ran. */
+  youtubeKeySetupCancels: number
   agentToolRetries: number
   /** Captured ctx.print jobs, in order, with the method that sent each one. */
   printJobs: Array<{ kind: 'labelImage'; job: PluginLabelImageJob } | { kind: 'raw'; job: PluginRawJob }>
@@ -574,6 +581,8 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
     scheduledEmails: [],
     launches: [],
     mediaKeys: [],
+    youtubeKeySetupStarts: [],
+    youtubeKeySetupCancels: 0,
     agentToolRetries: 0,
     printJobs: [],
     appClonerCalls: [],
@@ -794,6 +803,22 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
         harness.mediaKeys.push(key)
         if (opts.media) return Promise.resolve(opts.media(key))
         return Promise.resolve({ ok: true })
+      }
+    },
+
+    youtube: {
+      startKeySetup: (options) => {
+        harness.youtubeKeySetupStarts.push(options)
+        return Promise.resolve({ alreadyRunning: harness.youtubeKeySetupStarts.length > 1 })
+      },
+      keySetupStatus: () => {
+        const queue = opts.youtubeKeySetup ?? []
+        const next = queue.length > 1 ? queue.shift() : queue[0]
+        return Promise.resolve(next ?? { phase: 'idle' as const })
+      },
+      cancelKeySetup: () => {
+        harness.youtubeKeySetupCancels += 1
+        return Promise.resolve()
       }
     },
 

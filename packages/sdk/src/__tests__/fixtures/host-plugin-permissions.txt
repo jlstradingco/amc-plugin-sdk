@@ -106,6 +106,7 @@ export type PluginPermission =
   | 'chrome.widget'
   | 'launch'
   | 'mediaKeys'
+  | 'youtubeKeySetup'
   | 'firebase'
   | 'recording'
   | 'spend'
@@ -391,6 +392,11 @@ export const PLUGIN_PERMISSION_INFO: Record<PluginPermission, PluginPermissionIn
     label: 'Media Keys',
     description: 'Press play, pause, next and previous for whatever music or video is playing on this computer'
   },
+  youtubeKeySetup: {
+    label: 'YouTube Key Setup',
+    description: 'Open a Google sign-in window and create a YouTube-only API key in your own Google Cloud account',
+    tier: 'elevated'
+  },
   firebase: {
     label: 'Firebase',
     description: 'List your signed-in Firebase accounts and projects, and start a Firebase login'
@@ -649,6 +655,24 @@ export const LOCAL_PORTS_INFO: PluginPermissionInfo = {
     'Can connect to programs running on this computer on the ports it lists, including any server or database you run on those ports.',
   tier: 'elevated'
 }
+
+export const ACCOUNT_ADDON_PERMISSION_INFO: PluginPermissionInfo = {
+  label: 'Your Claude accounts',
+  description:
+    'Start sessions on the Claude accounts you sign in to inside this app. It picks which account each session uses, and gives Omniscio one sign-in each time a session starts. The app never falls back to a saved key, your credits or another sign-in method for these sessions.',
+  tier: 'elevated'
+}
+
+export const ACCOUNT_ADDON_TRUSTED_EXTENSION_CONSENT = {
+  title: 'Trusted third-party code',
+  lines: [
+    'This app is trusted third-party code: someone other than Omniscio wrote it, and you are choosing to trust it.',
+    'Omniscio keeps the sign-ins you give it in encrypted storage on this computer, and hands one to Claude when a session starts.',
+    'The app itself can see those sign-ins: its background program and its own panel both have them.',
+    "Installing it does not give you the account provider's permission to use that account, and it is not legal clearance. Only use accounts you are allowed to use this way.",
+    'Until you approve, no session starts on your Claude accounts.'
+  ]
+} as const
 
 export function diffPermissions(
   installed: string[] | undefined,

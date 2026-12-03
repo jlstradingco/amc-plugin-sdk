@@ -21,6 +21,15 @@ which are released together.
 - Hosts before this release ignore `prompt` and `model`: the call succeeds with the default model and no
   prompt. A plugin that needs `whisper-large-v3` must check the SDK version; there is no runtime probe.
 
+### Added — `ctx.youtube`, one-tap YouTube key setup
+
+- A worker plugin with the new `youtubeKeySetup` permission can call `ctx.youtube.startKeySetup()`,
+  poll `ctx.youtube.keySetupStatus()` and stop with `ctx.youtube.cancelKeySetup()`. The host opens a
+  sealed Google window; the person signs in, and the host makes or reuses a project, turns on the
+  YouTube Data API v3 and makes a key restricted to it. A finished status carries the key once.
+- The host-union mirror carries `youtubeKeySetup`, and the test harness fakes `ctx.youtube`
+  (`youtubeKeySetup` statuses in, `youtubeKeySetupStarts` and `youtubeKeySetupCancels` out).
+
 ### Added — `ctx.floor.listDevices`
 
 - `ctx.floor.listDevices()` (backend only) lists the devices paired to your plugin's own floor as

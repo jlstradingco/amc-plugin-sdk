@@ -1151,6 +1151,21 @@ Tier-1 standard. The person sees: *Press play, pause, next and previous for what
 
 ---
 
+### `youtubeKeySetup`
+
+**Grants access to:** `ctx.youtube.startKeySetup(options)`, `ctx.youtube.keySetupStatus()` and
+`ctx.youtube.cancelKeySetup()` (**backend**) — open a Google sign-in window that makes a YouTube-only API key in the person's own Google Cloud account
+
+Tier-1 **elevated**. The person sees: *Signs you in to Google and makes a YouTube-only key in your own Google Cloud account.*
+The window is sealed: it opens only Google sign-in and Google Cloud pages, and it is wiped when the run ends. The person
+signs in and accepts Google's terms themselves; the app makes or reuses one project, turns on the YouTube Data API v3,
+and makes one key restricted to that API. Only one run happens at a time across the app. `startKeySetup` returns at once;
+poll `keySetupStatus()` for the phase (`opening`, `waiting-for-sign-in`, `creating-project`, `turning-on-youtube`,
+`making-key`, then `done` or `failed` with a reason). A `done` status carries the key exactly once, to the plugin that
+started the run, and the host forgets the run five minutes after it ends. Store the key in `ctx.secrets`.
+
+---
+
 ### `print`
 
 **Grants access to:** `ctx.print.listPrinters()`, `ctx.print.labelImage(job)` and `ctx.print.raw(job)`
@@ -1328,6 +1343,7 @@ the site.
 | `email.fromName` | `PluginEmail` (`fromName` on `send`) | Put a display name beside the agent address; cleaned, capped at 64 characters, never the app's own name; needs `email.send` (backend only) |
 | `limits` | `ctx.limits.status` / `ctx.limits.count` (**backend**); `Omniscio.limits` (**webview**) | Ask how much of your own registered daily allowance is left, by name; advisory only for anything that costs Omniscio money, which its servers count and cap |
 | `mediaKeys` | `ctx.media.sendKey` (**backend**) | Press play, pause, next and previous for whatever is playing on the person's computer |
+| `youtubeKeySetup` | `ctx.youtube.startKeySetup` / `keySetupStatus` / `cancelKeySetup` (**backend**) | Sign the person in to Google in a sealed window and make a YouTube-only key in their own Google Cloud account; the key is handed over once — elevated |
 | `print` | `ctx.print.listPrinters` / `ctx.print.labelImage` / `ctx.print.raw` (**backend only**) | Print labels on the person's printers with no print window, at most 30 jobs a minute; answers *spooled*, which is not *printed* — elevated |
 | `inbox` | `PluginInbox.setItems()` | Contribute rows to the Omniscio inbox |
 | `inbox.read` | `ctx.inbox.listMine()` (**backend**) | See the titles of the person's open inbox items and waiting sessions, never their contents — elevated |

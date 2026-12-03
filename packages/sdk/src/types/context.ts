@@ -2634,6 +2634,46 @@ export interface PluginMedia {
   sendKey(key: PluginMediaKey): Promise<PluginMediaKeyResult>
 }
 
+/** Where a YouTube key setup run is. `done` carries the key once; `failed` carries a reason. */
+export type PluginYouTubeKeySetupPhase =
+  | 'idle'
+  | 'opening'
+  | 'waiting-for-sign-in'
+  | 'creating-project'
+  | 'turning-on-youtube'
+  | 'making-key'
+  | 'done'
+  | 'failed'
+
+/** Why a YouTube key setup run stopped without a key. */
+export type PluginYouTubeKeySetupFailure =
+  | 'cancelled'
+  | 'timed-out'
+  | 'could-not-load'
+  | 'page-changed'
+  | 'quota'
+  | 'signin-blocked'
+
+/** What `ctx.youtube.keySetupStatus` resolves to. `key` is present once, on the first read after `done`. */
+export interface PluginYouTubeKeySetupStatus {
+  phase: PluginYouTubeKeySetupPhase
+  reason?: PluginYouTubeKeySetupFailure
+  key?: string
+  projectId?: string
+}
+
+/**
+ * `ctx.youtube` - opens a sealed Google sign-in window; once the person signs in, the host creates or
+ * reuses a Google Cloud project, switches on the YouTube Data API and makes a key restricted to it.
+ * Requires the `youtubeKeySetup` permission. Backend only. Start returns at once:
+ * read `keySetupStatus` until `done` or `failed`.
+ */
+export interface PluginYouTube {
+  startKeySetup(options?: { projectIdHint?: string | null }): Promise<{ alreadyRunning: boolean }>
+  keySetupStatus(): Promise<PluginYouTubeKeySetupStatus>
+  cancelKeySetup(): Promise<void>
+}
+
 export type PluginAgentToolState = 'ready' | 'installing' | 'needs-node' | 'failed'
 
 export interface PluginAgentToolStatus {
@@ -3339,6 +3379,8 @@ export interface PluginContext {
   launch?: PluginLaunch
   /** Backend only. Requires `mediaKeys`. See {@link PluginMedia}. Optional for the same reason as `members`. */
   media?: PluginMedia
+  /** Backend only. Requires `youtubeKeySetup`. See {@link PluginYouTube}. Optional for the same reason as `members`. */
+  youtube?: PluginYouTube
   agentTools?: PluginAgentTools
   /** Backend only. Requires `print`. See {@link PluginPrint}. Optional for the same reason as `members`. */
   print?: PluginPrint

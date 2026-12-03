@@ -426,6 +426,15 @@
     ]
   },
   {
+    "name": "youtubeKeySetup",
+    "label": "YouTube Key Setup",
+    "description": "Open a Google sign-in window and create a YouTube-only API key in your own Google Cloud account",
+    "tier": "elevated",
+    "namespaces": [
+      "youtube"
+    ]
+  },
+  {
     "name": "firebase",
     "label": "Firebase",
     "description": "List your signed-in Firebase accounts and projects, and start a Firebase login",
