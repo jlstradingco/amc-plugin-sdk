@@ -46,6 +46,13 @@
             "testing",
             "devops",
             "productivity",
+            "writing",
+            "education",
+            "design-media",
+            "finance",
+            "security",
+            "fun",
+            "wellbeing",
             "other"
           ]
         },
@@ -60,7 +67,9 @@
             "productivity",
             "communication",
             "prompt-tools",
-            "insights-group"
+            "insights-group",
+            "fun",
+            "wellbeing"
           ]
         },
         "license": {
