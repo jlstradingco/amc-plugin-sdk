@@ -99,7 +99,7 @@ export interface PluginManifest {
     "author": string
     "description": string
     "icon": string
-    "category": "planning" | "development" | "testing" | "devops" | "productivity" | "writing" | "education" | "design-media" | "finance" | "security" | "fun" | "wellbeing" | "other"
+    "category": "planning" | "development" | "testing" | "devops" | "productivity" | "writing" | "education" | "design-media" | "finance" | "security" | "fun" | "wellbeing" | "business" | "other"
     "sidebarGroup"?: "creative" | "developer-tools-group" | "ai-tools" | "automation-group" | "agent-tools" | "productivity" | "communication" | "prompt-tools" | "insights-group" | "fun" | "wellbeing"
     "license": {
       "type": "free" | "paid" | "trial"

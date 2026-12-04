@@ -339,6 +339,7 @@ export type { WidgetSpecProblem } from './validators/widget-spec.js'
 export { validateSidebarItems } from './validators/sidebar-items.js'
 export type { DroppedSidebarRow, SidebarItemsCheck } from './validators/sidebar-items.js'
 export {
+  PLUGIN_CATEGORIES,
   PLUGIN_EMAIL_UNSUBSCRIBE_PLACEHOLDER,
   SIDEBAR_WIDGET_TITLE_MAX,
   WIDGET_ACTION_IDS,

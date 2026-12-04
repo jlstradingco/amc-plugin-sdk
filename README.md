@@ -159,7 +159,7 @@ Every plugin requires a `manifest.json` at the project root:
     "author": "Your Name",
     "description": "What it does",
     "icon": "icon.png",           // Image file (png/jpg/svg/webp) or Lucide icon name
-    "category": "productivity",   // planning | development | testing | devops | productivity | other
+    "category": "productivity",   // planning | development | testing | devops | productivity | writing | education | design-media | finance | security | fun | wellbeing | business | other
     "license": { "type": "free" } // free | paid | trial
   },
   "settings": [],

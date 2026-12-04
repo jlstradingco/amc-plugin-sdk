@@ -1,16 +1,8 @@
-import type { PluginPermission, SidebarWidgetKind, WidgetFaceName } from '../generated/sdk-facts.js'
+import type { PluginCategory, PluginPermission, SidebarWidgetKind, WidgetFaceName } from '../generated/sdk-facts.js'
 
-export type { PluginPermission }
+export type { PluginCategory, PluginPermission }
 
 export type PluginLicenseType = 'free' | 'paid' | 'trial'
-
-export type PluginCategory =
-  | 'planning'
-  | 'development'
-  | 'testing'
-  | 'devops'
-  | 'productivity'
-  | 'other'
 
 /** `'dev'` is a Developer-Mode load-unpacked folder — a real host source the SDK
  *  omitted, so a consumer switching on this union hit an unhandled variant. */

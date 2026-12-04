@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import {
   MANIFEST_VALUE_BOUNDS,
+  PLUGIN_CATEGORIES,
   PERMISSION_PARTNER_RULES,
   PLUGIN_PERMISSIONS,
   type PluginPermission,
@@ -119,7 +120,7 @@ const pluginInfoSchema = z.object({
   author: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.pluginAuthorMax),
   description: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.pluginDescriptionMax),
   icon: pluginIcon,
-  category: z.enum(['planning', 'development', 'testing', 'devops', 'productivity', 'other']),
+  category: z.enum(PLUGIN_CATEGORIES),
   sidebarGroup: z.enum(SIDEBAR_GROUP_IDS).optional(),
   license: z.object({ type: z.enum(['free', 'paid', 'trial']) }),
   minAppVersion: z.string().max(MANIFEST_VALUE_BOUNDS.pluginMinAppVersionMax).optional(),

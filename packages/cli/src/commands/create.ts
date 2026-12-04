@@ -4,7 +4,7 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
-import { classifyPluginIcon, SIDEBAR_WIDGET_TITLE_MAX } from '@omniscio/plugin-sdk'
+import { classifyPluginIcon, PLUGIN_CATEGORIES, SIDEBAR_WIDGET_TITLE_MAX } from '@omniscio/plugin-sdk'
 import { ok, fail, info, actionableError } from '../lib/output.js'
 
 const CLI_VERSION: string = createRequire(import.meta.url)('../../package.json').version
@@ -22,7 +22,7 @@ const SHIPPED_ICON_ROOTS: Record<Template, string[]> = {
   widget: ['assets', 'ui', 'prompts'],
 }
 
-const CATEGORIES = ['planning', 'development', 'testing', 'devops', 'productivity', 'other'] as const
+const CATEGORIES = PLUGIN_CATEGORIES
 type Category = typeof CATEGORIES[number]
 
 const isCategory = (value: string): value is Category => (CATEGORIES as readonly string[]).includes(value)
