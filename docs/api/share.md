@@ -102,8 +102,12 @@ interface BridgeSharePublishRequest {
   title?: string
   /** Show the page edge to edge. Defaults to `false`. */
   fullBleed?: boolean
-  /** Who may read and post comments: anyone with the link (the default), or workspace members only. */
-  commentAudience?: 'link' | 'workspace'
+  /**
+   * Who may read comments: anyone who can open the page without signing in (`public`), anyone with
+   * the link after signing in (the default), or workspace members only. Posting a comment always
+   * needs the reader's own sign-in.
+   */
+  commentAudience?: 'link' | 'workspace' | 'public'
   /**
    * Who can open the link: anyone with it (the default), or only signed-in members of the person's
    * workspace. Check `host.getCapabilities()` for `share-view-audience` first: an older Omniscio
