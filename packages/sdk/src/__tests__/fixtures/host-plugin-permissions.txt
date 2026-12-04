@@ -65,6 +65,7 @@ export type PluginPermission =
   // plugin that consented to its API key alone is asked again before it can use the plan.
   | 'ai.subscription'
   | 'ai.images'
+  | 'ai.imageDelete'
   | 'ai.clips'
   | 'tts'
   | 'stt'
@@ -193,6 +194,11 @@ export const PLUGIN_PERMISSION_INFO: Record<PluginPermission, PluginPermissionIn
   'ai.images': {
     label: 'Make Pictures',
     description: `Ask to make pictures with Image Studio, paid from your ${APP_DISPLAY_NAME} credit. You confirm the price of every picture, and it has its own daily spending limit.`,
+    tier: 'elevated'
+  },
+  'ai.imageDelete': {
+    label: 'Delete Its Pictures',
+    description: `Delete pictures this plugin made with Image Studio, permanently and without asking you again. It can only delete pictures it made itself, in the last 30 days.`,
     tier: 'elevated'
   },
   'ai.clips': {

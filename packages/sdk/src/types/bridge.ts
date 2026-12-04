@@ -168,6 +168,20 @@ export interface BridgeAi extends Omit<PluginAi, 'generateMessage' | 'generateTe
    */
   claimClip(requestId: string): Promise<BridgeClipClaim | BridgeClipRefusal>
   /**
+   * Delete one picture THIS plugin made, from Image Studio's stored library and from the
+   * 24-hour copy Omniscio kept of it. Free: it never prices, asks or charges, and a picture
+   * already gone counts as done. Needs its own `ai.imageDelete` permission — `ai.images`
+   * alone is refused; panel only. Any other id — another plugin's, or one nobody made —
+   * answers `not-found`.
+   */
+  deleteImage(imageId: string): Promise<BridgeImageCleanup | BridgeImageRefusal>
+  /**
+   * Delete every 24-hour kept picture copy of this plugin. The pictures in Image Studio's
+   * stored library, the plugin's paid-once request markers and its kept clips are left alone.
+   * Free. Needs its own `ai.imageDelete` permission — `ai.images` alone is refused; panel only.
+   */
+  clearTemporaryCopies(): Promise<BridgeImageCleanup | BridgeImageRefusal>
+  /**
    * Open Settings → Plan & Usage at Buy credit, for a button beside an
    * `insufficient-credit` refusal. Needs the `ai.images` permission; panel
    * only. Resolves with no value; at most once a second, so a burst is harmless.
@@ -424,6 +438,11 @@ export interface BridgeClipProgressEvent {
   requestId: string | null
   state: 'queued' | 'making' | 'made' | 'failed'
   elapsedSec: number
+}
+
+/** What {@link BridgeAi.deleteImage} and {@link BridgeAi.clearTemporaryCopies} answer on success. */
+export interface BridgeImageCleanup {
+  ok: true
 }
 
 export interface BridgeEmojiOffer {

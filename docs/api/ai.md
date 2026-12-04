@@ -375,9 +375,32 @@ off()
 if (result.ok) playClip(result.base64)
 ```
 
+### `deleteImage(imageId): Promise<BridgeImageCleanup | BridgeImageRefusal>` (panel only)
+
+Delete one picture THIS plugin made: Image Studio's stored copy of it and the 24-hour copy Omniscio kept of it. Free: it never prices, asks or charges. Needs its own `ai.imageDelete` permission — `ai.images`, which lets a plugin make pictures, does not grant it.
+
+**Only a picture THIS plugin made can be deleted.** Omniscio records every picture your plugin makes; any other id — another plugin's, or one nobody made — answers `{ ok: false, code: 'not-found', message }`, and nothing is deleted. A picture already gone from Image Studio counts as done.
+
+**Returns:** `{ ok: true }`.
+
+```typescript
+const gone = await AgentMC.ai.deleteImage(imageId)
+if (gone.ok) forgetInLibrary(imageId)
+```
+
+### `clearTemporaryCopies(): Promise<BridgeImageCleanup | BridgeImageRefusal>` (panel only)
+
+Delete every 24-hour kept picture copy of this plugin. The pictures in Image Studio's stored library, your paid-once request markers and any clips you kept are left alone — delete stored pictures one at a time with `deleteImage`. Free. Needs its own `ai.imageDelete` permission — `ai.images` alone is refused.
+
+**Returns:** `{ ok: true }`.
+
+```typescript
+await AgentMC.ai.clearTemporaryCopies()
+```
+
 ## Notes
 
-- `estimateImage` / `generateImage` / `estimateImageSet` / `generateImageSet` / `onImageSetItem` / `estimateImagePolish` / `polishImage` work only from the plugin's panel, and their spend has its own per-plugin daily limit (Cost Control → **Plugin pictures**, $2 unless changed), separate from the text-AI limit. A polish counts toward the same limit as the pictures it edits.
+- `estimateImage` / `generateImage` / `estimateImageSet` / `generateImageSet` / `onImageSetItem` / `claimImages` / `estimateImagePolish` / `polishImage` / `deleteImage` / `clearTemporaryCopies` work only from the plugin's panel, and their spend has its own per-plugin daily limit (Cost Control → **Plugin pictures**, $2 unless changed), separate from the text-AI limit. A polish counts toward the same limit as the pictures it edits. Deleting is free and does not count toward that limit.
 - `generateTextViaSubscription` runs on the person's Claude plan; every other method here goes through Omniscio's AI service on a stored key.
 - These key calls go through Omniscio's AI service, which requires an API key account. OAuth/login accounts cannot make direct AI calls. If no API key account is available, the call will fail with a descriptive error.
 - Call `isConfigured` first when you are about to show a Generate control — it is the difference between a disabled button and a failed click.

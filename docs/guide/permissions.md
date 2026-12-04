@@ -475,6 +475,20 @@ Make one short silent video clip at a time, paid from the user's own Omniscio cr
 
 ---
 
+### `ai.imageDelete`
+
+**Grants access to:** `AgentMC.ai.deleteImage` and `AgentMC.ai.clearTemporaryCopies` (**panel only**)
+
+Delete the pictures this plugin made with Image Studio, and the short-lived copies it kept. It is a separate, **elevated** permission: holding `ai` or `ai.images` grants nothing here, and `ai.imageDelete` makes no pictures.
+
+- Only pictures this plugin made itself, recorded when Image Studio made them in the last 30 days. Another plugin's picture, or the user's own, is refused.
+- `deleteImage(imageId, requestId)` deletes one kept picture permanently. `clearTemporaryCopies()` removes only the 24-hour kept copies: the stored library, the paid-once markers and kept clips stay.
+- Deleting never charges and never refunds. The worker backend and the phone relay are refused.
+- A refusal resolves `{ ok: false, code, message }` instead of rejecting — see the [AI API](../api/ai).
+- Check `AgentMC.host.getCapabilities()` for the `ai` namespace before you offer a delete button.
+
+---
+
 ### `sessions.readHistory`
 
 **Grants access to:** `PluginSessionHistory` (read past sessions and projects)
@@ -1307,6 +1321,7 @@ the site.
 | `sessions.images` | `PluginSessions.sendMessage` `images` option | Send pictures to your own tool-less AI session (needs `sessions` too) |
 | `ai.images` | `AgentMC.ai.estimateImage` / `generateImage` (**webview**) | Make one Image Studio picture per request on the user's credit, after Omniscio's own price confirmation (**elevated**) |
 | `ai.clips` | `AgentMC.ai.estimateClip` / `generateClip` / `onClipProgress` / `claimClip` (**webview**) | Make one short silent video clip per request on the user's credit, with its own daily clip limit and a 24-hour claim (**elevated**) |
+| `ai.imageDelete` | `AgentMC.ai.deleteImage` / `clearTemporaryCopies` (**webview**) | Delete the pictures it made with Image Studio, and the 24-hour kept copies, without asking again — only its own, in the last 30 days (**elevated**) |
 | `sessions.readHistory` | `PluginSessionHistory` (**webview**) | Read PAST sessions/projects the user explicitly grants |
 | `sessions.launchAny` | `ctx.sessions.fanout` (**backend**) | Start a batch of sessions across any project — built-in and first-party plugins only, and it does not need `sessions` |
 | `sessions.observeStatus` | *(session-status feed; no namespace)* | See when sessions start, finish or need the person — never their text |

@@ -56,6 +56,15 @@
     ]
   },
   {
+    "name": "ai.imageDelete",
+    "label": "Delete Its Pictures",
+    "description": "Delete pictures this plugin made with Image Studio, permanently and without asking you again. It can only delete pictures it made itself, in the last 30 days.",
+    "tier": "elevated",
+    "namespaces": [
+      "ai"
+    ]
+  },
+  {
     "name": "ai.clips",
     "label": "Make Clips",
     "description": "Ask to make short silent video clips, paid from your Omniscio credit. You confirm the price of every clip, and it has its own daily spending limit.",

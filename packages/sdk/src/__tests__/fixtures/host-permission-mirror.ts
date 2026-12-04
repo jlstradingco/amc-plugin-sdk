@@ -6,7 +6,7 @@ export const HOST_MIRROR_PROVENANCE = {
   hostFile: 'src/shared/plugin-permissions.ts',
   reconciledAt: '2026-12-03',
   sourceCommit: '28e1cf94cdc97fd6f6616feb29a45bac4f3b1d51',
-  blobSha: '242b9338b7b9a20618b9be28bdc3b7655a0aa2be',
+  blobSha: '3f45c4ee5f78044ed57252ed79fbf16b890acb27',
 } as const
 
 export const VENDORED_HOST_PERMISSIONS_PATH = fileURLToPath(
@@ -47,6 +47,7 @@ export const HOST_PERMISSIONS = [
   'ai',
   'ai.subscription',
   'ai.images',
+  'ai.imageDelete',
   'ai.clips',
   'tts',
   'stt',
@@ -88,6 +89,7 @@ export const HOST_PERMISSIONS = [
   'chrome.widget',
   'launch',
   'mediaKeys',
+  'youtubeKeySetup',
   'firebase',
   'recording',
   'spend',
@@ -119,7 +121,6 @@ export const HOST_PERMISSIONS = [
   'live',
   'appCloner',
   'itemFolders',
-  'youtubeKeySetup',
   'print',
   'share.images',
   'share.video',
@@ -127,7 +128,7 @@ export const HOST_PERMISSIONS = [
   'film'
 ] as const
 
-export const HOST_UNION_SIZE = 84
+export const HOST_UNION_SIZE = 85
 
 export const SDK_AHEAD_PERMISSIONS = [] as const
 
