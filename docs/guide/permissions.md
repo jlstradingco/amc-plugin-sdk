@@ -550,6 +550,28 @@ plugin's panel — there is no background path.
 image and refuses the rest. Nothing here reads the person's existing photo or any other part of their
 account.
 
+### `film`
+
+**Grants access to:** the webview's `Omniscio.film` namespace — `start()`, `status()` and `cancel()`
+
+Make MP4 videos from a film page the plugin builds. The page runs in a sealed window: it cannot reach
+the internet, and it can read only the page and the asset files the plugin names, all by a path
+relative to the plugin's own data folder. One video is made at a time per plugin: a second request
+for the same plugin is refused while the first runs or waits, and films from different plugins wait
+in a queue of up to four.
+
+`start()` takes the page path, its assets, up to eight soundtrack tracks (`.wav` or `.mp3`, each with
+a volume and a start delay), the film's length in seconds (0.5 to 900), the most bytes the share copy
+may weigh, an optional folder inside the data folder (created if it does not exist yet), and a name. It answers at once with a job id.
+`status()` reports `queued`, `rendering`, `encoding`, `sharing`, `done`, `failed` or `cancelled`, with
+progress from 0 to 1; on `done` it names the two files it saved (`<name>-1080p.mp4` and
+`<name>-share.mp4`, both relative to the data folder) and their sizes. `cancel()` stops a job.
+
+The film page must be 1920 x 1080 or 1080 x 1920. The first video may download this computer's video
+tools, and making one can keep the computer busy for several minutes.
+
+---
+
 ### `marketing`
 
 **Grants access to:** `ctx.marketing.getReport(request)` (**backend**) and, in a panel, the bridge's `Omniscio.marketing.getReport(request)` (**webview**)
@@ -1351,6 +1373,7 @@ the site.
 | `spend` | `PluginSpend` | Read-only AI cost/usage totals for spend reports |
 | `credits.read` | `PluginCredits` (**backend** and **webview**) | Read how much Omniscio credit the account has left, as micro-USD, for a balance or a pre-spend warning |
 | `profile.photo` | `Omniscio.profile.setPhoto()` (**webview**) | Set the person's own profile photo to one this plugin made — elevated |
+| `film` | `Omniscio.film.start()`, `status()`, `cancel()` (**webview**) | Make MP4 videos from a film page, saved in the plugin's own folder |
 | `marketing` | `PluginMarketing` (`ctx.marketing` **backend**; `Omniscio.marketing` **webview**) | Read the team's marketing reports: sign-ups, ad spend and revenue by channel — built-in and classified first-party plugins only |
 | `boards.read` | `Omniscio.boards` (**webview**); `ctx.boards` reads (**backend**) | Read the boards the person grants: items, column values and statuses |
 | `boards.link` | `Omniscio.boardLinks` (**webview**) | Attach and detach your own content on a task the person granted — elevated |

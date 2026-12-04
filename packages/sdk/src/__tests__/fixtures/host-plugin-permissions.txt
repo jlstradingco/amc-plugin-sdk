@@ -160,6 +160,8 @@ export type PluginPermission =
 
   | 'profile.photo'
 
+  | 'film'
+
 export interface PluginPermissionInfo {
 
   label: string
@@ -617,6 +619,12 @@ export const PLUGIN_PERMISSION_INFO: Record<PluginPermission, PluginPermissionIn
     label: 'Set your profile photo',
     description: `Change the picture on your ${APP_DISPLAY_NAME} account to one this plugin made. It can only change your own photo, and only when you click in its panel.`,
     tier: 'elevated'
+  },
+
+  film: {
+    label: 'Make videos',
+    description:
+      "Make MP4 videos from a film it builds, saved only in its own folder. The film cannot reach the internet or read your other files. The first video may download this computer's video tools, and making one can keep the computer busy for several minutes."
   }
 }
 

@@ -98,7 +98,8 @@ export const PLUGIN_PERMISSIONS = [
   "email.fromName",
   "live",
   "appCloner",
-  "profile.photo"
+  "profile.photo",
+  "film"
 ] as const
 
 export const PROCESS_INTERPRETER_DENYLIST = [

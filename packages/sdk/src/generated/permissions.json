@@ -739,5 +739,14 @@
     "namespaces": [
       "profile"
     ]
+  },
+  {
+    "name": "film",
+    "label": "Make videos",
+    "description": "Make MP4 videos from a film it builds, saved only in its own folder. The film cannot reach the internet or read your other files. The first video may download this computer's video tools, and making one can keep the computer busy for several minutes.",
+    "tier": "standard",
+    "namespaces": [
+      "film"
+    ]
   }
 ]

@@ -137,6 +137,7 @@ describe('SDK <-> host permission parity', () => {
     'share.images': { surface: BRIDGE, key: 'share' },
     'share.video': { surface: BRIDGE, key: 'share' },
     'profile.photo': { surface: BRIDGE, key: 'profile' },
+    film: { surface: BRIDGE, key: 'film' },
   }
 
   const sdk = new Set<string>(PLUGIN_PERMISSIONS)

@@ -6,7 +6,7 @@ export const HOST_MIRROR_PROVENANCE = {
   hostFile: 'src/shared/plugin-permissions.ts',
   reconciledAt: '2026-12-03',
   sourceCommit: '28e1cf94cdc97fd6f6616feb29a45bac4f3b1d51',
-  blobSha: '331d8db875688225a1b328bf0656286ecdcb2e9d',
+  blobSha: '242b9338b7b9a20618b9be28bdc3b7655a0aa2be',
 } as const
 
 export const VENDORED_HOST_PERMISSIONS_PATH = fileURLToPath(
@@ -123,10 +123,11 @@ export const HOST_PERMISSIONS = [
   'print',
   'share.images',
   'share.video',
-  'profile.photo'
+  'profile.photo',
+  'film'
 ] as const
 
-export const HOST_UNION_SIZE = 83
+export const HOST_UNION_SIZE = 84
 
 export const SDK_AHEAD_PERMISSIONS = [] as const
 

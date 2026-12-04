@@ -116,6 +116,7 @@ export default defineConfig({
             { text: 'Share', link: '/api/share' },
             { text: 'Shell', link: '/api/shell' },
             { text: 'Speech to Text', link: '/api/stt' },
+            { text: 'Film', link: '/api/film' },
             { text: 'Tasks', link: '/api/tasks' },
             { text: 'Team Chat', link: '/api/team-chat' },
             { text: 'Vault', link: '/api/vault' }

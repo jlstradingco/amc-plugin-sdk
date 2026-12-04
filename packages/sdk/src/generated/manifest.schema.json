@@ -1368,10 +1368,11 @@
           "live",
           "appCloner",
           "profile.photo",
+          "film",
           "auth.accountAddon"
         ]
       },
-      "maxItems": 84
+      "maxItems": 85
     },
     "mobile": {
       "type": "boolean"

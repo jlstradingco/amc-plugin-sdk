@@ -54,6 +54,7 @@ The Omniscio Plugin SDK exposes 41 APIs to plugins. Some are available on both t
 | [Share](./share) | Publish an HTML page as a public link | Webview only | `firebase` |
 | [Shell](./shell) | Open links and files, system dialogs | Webview only | None for links and dialogs; `system` for `openPath` and `showItemInFolder` |
 | [Speech to Text](./stt) | Transcribe a recording | Webview only | `stt` |
+| [Film](./film) | Make MP4 videos from a film page, in the plugin's own folder | Webview only | `film` |
 
 ## Access Patterns
 

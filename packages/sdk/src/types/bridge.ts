@@ -2427,6 +2427,80 @@ export interface BridgeRelease {
  * and has no webview counterpart at all, so the `Omniscio.recording` this
  * interface used to declare was `undefined` — a `TypeError`, not a bridge error.
  */
+/** A file one plugin film produced, named relative to the plugin's own data folder. */
+export interface BridgeFilmFile {
+  name: string
+  bytes: number
+}
+
+/** One soundtrack track of a plugin film, named relative to the plugin's own data folder. */
+export interface BridgeFilmAudioTrack {
+  path: string
+  /** 0 to 4; 1 leaves the track at its own level. */
+  volume?: number
+  /** Seconds to wait before the track starts. */
+  startSeconds?: number
+}
+
+/** Everything `film.start` needs. Every path is relative to the plugin's own data folder. */
+export interface BridgeFilmStartRequest {
+  /** The film page: a `.html` or `.htm` file that defines `window.__deckFilm`. */
+  page: string
+  /** Files the page loads, by relative path. */
+  assets?: string[]
+  audio?: BridgeFilmAudioTrack[]
+  /** 0.5 to 900 seconds. */
+  durationSeconds: number
+  /** The most the share copy may weigh, in bytes. */
+  shareMaxBytes: number
+  /** Where inside the plugin's data folder the videos are saved. Defaults to its root. */
+  outputDir?: string
+  /** The saved files are `<name>-1080p.mp4` and `<name>-share.mp4`. */
+  name: string
+}
+
+export interface BridgeFilmRefusal {
+  ok: false
+  /** A sentence a person can read; it never names a host path. */
+  reason: string
+}
+
+export type BridgeFilmStartResult =
+  | { ok: true; jobId: string; queuePosition: number }
+  | BridgeFilmRefusal
+
+export type BridgeFilmState =
+  | 'queued'
+  | 'rendering'
+  | 'encoding'
+  | 'sharing'
+  | 'done'
+  | 'failed'
+  | 'cancelled'
+
+export type BridgeFilmStatusResult =
+  | {
+      ok: true
+      state: BridgeFilmState
+      /** 0 to 1. */
+      progress: number
+      queuePosition?: number
+      files?: BridgeFilmFile[]
+      reason?: string
+    }
+  | BridgeFilmRefusal
+
+/**
+ * Make MP4 videos from a film page. Requires `film`. The page runs in a sealed window: it
+ * cannot reach the internet, and it can only read the page and the assets named here.
+ * One video per plugin at a time; a second job is refused while the first runs or waits.
+ */
+export interface BridgeFilm {
+  start(request: BridgeFilmStartRequest): Promise<BridgeFilmStartResult>
+  status(request: { jobId: string }): Promise<BridgeFilmStatusResult>
+  cancel(request: { jobId: string }): Promise<{ ok: true } | BridgeFilmRefusal>
+}
+
 export interface Omniscio {
   storage: PluginStorage
   db: PluginDb
@@ -2528,6 +2602,8 @@ export interface Omniscio {
   rpc?: BridgeRpc
   /** See {@link BridgeLocale}. */
   locale: BridgeLocale
+  /** Requires `film`. See {@link BridgeFilm}. */
+  film: BridgeFilm
 }
 
 /** @deprecated Renamed to {@link Omniscio} in 3.4.0. The same type; kept so existing plugins compile. */
