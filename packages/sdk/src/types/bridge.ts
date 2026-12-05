@@ -2435,6 +2435,81 @@ export interface BridgeRelease {
   read(input: { lane: BridgeReleaseLane }): Promise<BridgeReleaseLaneResult>
 }
 
+/** One lane a tracked pull request can sit in. */
+export type BridgePrMergingLane =
+  | 'evaluating'
+  | 'ready'
+  | 'in-train'
+  | 'needs-fix'
+  | 'needs-you'
+  | 'landed'
+  | 'closed'
+
+/** Which authority owns the trunk (local, GitHub, unenrolled, or unknown). */
+export type BridgePrMergingTrunkAuthority = 'local' | 'github' | 'unenrolled' | 'unknown'
+
+/** How merging executes: never, on a cloud box, or read-only shadow. */
+export type BridgePrMergingExecutionMode = 'always-on-cloud' | 'desktop-only' | 'read-only-shadow'
+
+/** One tracked pull request, as {@link BridgePrMerging.read} answers. */
+export interface BridgePrMergingRow {
+  prNumber: number
+  title: string
+  author: string
+  headSha: string
+  baseRef: string
+  lane: BridgePrMergingLane
+  rawStage: string
+  waitingOn: string
+  updatedAt: string
+  ageMs: number
+  url: string
+  riskFlags: string[]
+  overlapCount: number
+}
+
+/** The merge policy the repository states, or that none is configured. */
+export interface BridgePrMergingPolicySummary {
+  configured: boolean
+  source: string
+  mergingEnabled: boolean | null
+}
+
+/** One page of the read-only PR merging snapshot. */
+export interface BridgePrMergingSnapshot {
+  asOf: string
+  repoLabel: string
+  trunkAuthority: BridgePrMergingTrunkAuthority
+  executionMode: BridgePrMergingExecutionMode
+  readOnlyShadow: true
+  countsByLane: Record<BridgePrMergingLane, number>
+  oldestEligibleAgeMs: number | null
+  oldestUnresolvedAgeMs: number | null
+  rows: BridgePrMergingRow[]
+  totalCount: number
+  nextCursor: string | null
+  stale: boolean
+  lastTickAt: string | null
+  policySummary: BridgePrMergingPolicySummary
+}
+
+/** What {@link BridgePrMerging.read} may ask for. */
+export interface BridgePrMergingQuery {
+  lane?: BridgePrMergingLane
+  search?: string
+  cursor?: string
+  limit?: number
+}
+
+/**
+ * `Omniscio.prMerging` — read one page of the read-only PR merging snapshot.
+ * Only the bundled `pr-merging` plugin may call it; every other plugin is
+ * refused. Optional: absent on an Omniscio that predates PR Merging.
+ */
+export interface BridgePrMerging {
+  read(input?: BridgePrMergingQuery): Promise<BridgePrMergingSnapshot>
+}
+
 /**
  * `window.Omniscio` — the surface a plugin WEBVIEW gets. The same object is
  * also installed as `window.AgentMC`, its name before 3.4.0, so existing
@@ -2599,6 +2674,8 @@ export interface Omniscio {
   appCloner?: BridgeAppCloner
   /** Only the bundled `release-center` plugin may call this. See {@link BridgeRelease}. */
   release?: BridgeRelease
+  /** Only the bundled `pr-merging` plugin may call this. See {@link BridgePrMerging}. */
+  prMerging?: BridgePrMerging
   /** Requires `limits`. See {@link PluginLimits}. */
   limits: PluginLimits
   /** See {@link BridgeFs}. */

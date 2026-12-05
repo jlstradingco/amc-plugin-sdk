@@ -940,6 +940,9 @@ export interface AgentMC {
     "onVisibilityChange": (handler: (...args: unknown[]) => void) => () => void
     "setClickable": (...args: unknown[]) => void
   }
+  "prMerging": {
+    "read": (...args: unknown[]) => Promise<unknown>
+  }
   "process": {
     "exec": (...args: unknown[]) => Promise<unknown>
     "kill": (...args: unknown[]) => Promise<unknown>
