@@ -147,6 +147,7 @@
             "manage_users",
             "manage_org_members",
             "view_helpdesk_console",
+            "view_own_desk_console",
             "run_helpdesk_desk_services",
             "run_recipes",
             "share_session_live",
