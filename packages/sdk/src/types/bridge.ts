@@ -2271,6 +2271,14 @@ export interface BridgeCron {
 /**
  * `Omniscio.commands` — receive the manifest commands the person invokes
  * (keyboard shortcut, command palette or a menu row).
+ *
+ * The host also sends a few commands of its own here. `panelVisibility`
+ * carries `{ visible: boolean }`: Omniscio keeps a plugin screen loaded while
+ * another view is in front, and your page cannot see that from
+ * `document.visibilityState`, so pause timers and animations while `visible`
+ * is false. It arrives on every page load and on every change, from a host
+ * that knows whether your screen is on view; a host that does not know sends
+ * nothing, so keep your own checks as the fallback.
  */
 export interface BridgeCommands {
   /** Returns the unsubscribe function. */
