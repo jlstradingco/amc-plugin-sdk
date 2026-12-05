@@ -62,7 +62,7 @@ Omniscio sends each of these only when it can resolve it, and drops one that is 
 | `--font-family-body` | font stack | Body text |
 | `--font-family-brand` | font stack | Headings that carry the Omniscio look |
 | `--font-family-mono` | font stack | Code, ids, numbers in tables |
-| `--app-font-size` | length | The user's base font size |
+| `--app-font-size` | `16px` (fixed) | The base size the panel is authored against. The host scales the whole panel to the user's Text size, so never multiply your own sizes by it |
 | `--panel-radius` | length | Corner radius of cards and panels |
 | `--on-accent-color` | colour | Text drawn on top of the accent colour |
 | `--on-accent-text-shadow` | shadow | Text shadow for text on the accent colour |
@@ -136,6 +136,12 @@ code {
   font-family: var(--font-family-mono, ui-monospace, monospace);
 }
 ```
+
+## Text size and zoom
+
+Your panel follows the user's Text size without any code: the host applies a native page zoom to the whole panel, so px, rem, images and canvas all scale together. Author against the fixed 16px base and size in whatever unit you like; do not read `--app-font-size` and multiply sizes by it, or the panel scales twice. A zoomed panel has less room, exactly like a zoomed web page.
+
+Ctrl+= / Ctrl+- / Ctrl+0 and Ctrl+scroll pressed inside your panel reach the app's own shortcut unless your page calls `preventDefault()` on the gesture first — an editor with its own zoom keeps it, everything else passes through.
 
 ## Buttons and form fields
 
