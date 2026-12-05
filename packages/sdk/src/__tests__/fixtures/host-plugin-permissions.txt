@@ -81,6 +81,7 @@ export type PluginPermission =
   | 'auth.session'
   | 'auth.sharedSignIn'
   | 'auth.actAsUser'
+  | 'auth.accountAddon'
   | 'sessions.readHistory'
   | 'sessions.images'
   | 'boards.read'
@@ -172,7 +173,24 @@ export interface PluginPermissionInfo {
   tier?: 'standard' | 'elevated'
 }
 
-export const PLUGIN_PERMISSION_INFO: Record<PluginPermission, PluginPermissionInfo> = {
+export const ACCOUNT_ADDON_PERMISSION = 'auth.accountAddon'
+
+export const ACCOUNT_ADDON_DOOR_OPEN = true as boolean
+
+export function accountAddonDoor(): 'shut' | 'open' {
+  return ACCOUNT_ADDON_DOOR_OPEN ? 'open' : 'shut'
+}
+
+export const ACCOUNT_ADDON_PERMISSION_INFO: PluginPermissionInfo = {
+  label: 'Your Claude accounts',
+  description:
+    'Start sessions on the Claude accounts you sign in to inside this app. It picks which account each session uses, and gives Omniscio one sign-in each time a session starts. The app never falls back to a saved key, your credits or another sign-in method for these sessions.',
+  tier: 'elevated'
+}
+
+type CorePluginPermission = Exclude<PluginPermission, typeof ACCOUNT_ADDON_PERMISSION>
+
+const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> = {
   storage: {
     label: 'Storage',
     description: 'Read and write plugin data, files, and database records'
@@ -634,6 +652,11 @@ export const PLUGIN_PERMISSION_INFO: Record<PluginPermission, PluginPermissionIn
   }
 }
 
+export const PLUGIN_PERMISSION_INFO: Record<PluginPermission, PluginPermissionInfo> = {
+  ...CORE_PERMISSION_INFO,
+  ...(accountAddonDoor() === 'open' ? { [ACCOUNT_ADDON_PERMISSION]: ACCOUNT_ADDON_PERMISSION_INFO } : {})
+} as Record<PluginPermission, PluginPermissionInfo>
+
 export const SESSION_TOOLS_INFO: PluginPermissionInfo = {
   label: 'Agent Sessions',
   description:
@@ -667,13 +690,6 @@ export const LOCAL_PORTS_INFO: PluginPermissionInfo = {
   label: 'Local Connections',
   description:
     'Can connect to programs running on this computer on the ports it lists, including any server or database you run on those ports.',
-  tier: 'elevated'
-}
-
-export const ACCOUNT_ADDON_PERMISSION_INFO: PluginPermissionInfo = {
-  label: 'Your Claude accounts',
-  description:
-    'Start sessions on the Claude accounts you sign in to inside this app. It picks which account each session uses, and gives Omniscio one sign-in each time a session starts. The app never falls back to a saved key, your credits or another sign-in method for these sessions.',
   tier: 'elevated'
 }
 
@@ -834,14 +850,6 @@ export const PLUGIN_PERMISSION_NAMES = Object.keys(
 
 export function isPluginPermission(value: unknown): value is PluginPermission {
   return typeof value === 'string' && (PLUGIN_PERMISSION_NAMES as readonly string[]).includes(value)
-}
-
-export const ACCOUNT_ADDON_PERMISSION = 'auth.accountAddon'
-
-export const ACCOUNT_ADDON_DOOR_OPEN = true as boolean
-
-export function accountAddonDoor(): 'shut' | 'open' {
-  return ACCOUNT_ADDON_DOOR_OPEN ? 'open' : 'shut'
 }
 
 export function declaresAccountAddon(permissions: readonly string[] | undefined): boolean {

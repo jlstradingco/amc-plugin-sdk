@@ -758,5 +758,12 @@
     "namespaces": [
       "film"
     ]
+  },
+  {
+    "name": "auth.accountAddon",
+    "label": "Your Claude accounts",
+    "description": "Start sessions on the Claude accounts you sign in to inside this app. It picks which account each session uses, and gives Omniscio one sign-in each time a session starts. The app never falls back to a saved key, your credits or another sign-in method for these sessions.",
+    "tier": "elevated",
+    "namespaces": []
   }
 ]

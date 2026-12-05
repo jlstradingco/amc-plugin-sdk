@@ -90,6 +90,7 @@ export type PluginPermission =
   | "appCloner"
   | "profile.photo"
   | "film"
+  | "auth.accountAddon"
 
 export interface PluginManifest {
   "plugin": {

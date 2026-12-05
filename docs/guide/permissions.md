@@ -381,6 +381,21 @@ sign in as the person, and say so in your listing so the consent screen's warnin
 
 ---
 
+### `auth.accountAddon`
+
+**Grants access to:** `ctx.accounts` (**backend only**)
+
+Make your plugin an account add-on: a plugin that signs the person in to a Claude account and can
+start sessions on it. Your backend registers the handlers Omniscio calls -- `provideCredential`,
+`onEvent`, `provideStatus`, `provideReadiness` and the rest of `PluginAccounts` -- and Omniscio asks
+it for one sign-in each time a session starts on an account the person connected.
+
+This is **elevated**: the add-on can see the sign-ins the person gives it. Only a `sideload` or
+Marketplace install is admitted (a developer copy is never offered), and installing the plugin does
+not switch a sign-in method on by itself -- the person picks it in the Auth Pathway picker.
+
+---
+
 ### `navigation`
 
 **Grants:** the ability to navigate Omniscio to your sessions, projects, and views
@@ -1372,6 +1387,7 @@ the site.
 | `auth` | `PluginAuth` (identity) + `AgentMC.auth.getWebAuth()` (**webview**) | See who is signed in, and take a real sign-in credential the plugin can use to read and send Team Chat as that person, still valid after Omniscio closes — elevated |
 | `auth.session` | `PluginAuth.getSession()` | Scoped Google/GitHub access tokens on the user's behalf |
 | `auth.sharedSignIn` | *(shared webview sign-in session)* | Sign in once across the plugins the person grouped — elevated |
+| `auth.accountAddon` | `ctx.accounts` handlers (**backend**) | Run a Claude account add-on: sign-in, session starts and status for the accounts the person connects — elevated |
 | `oauth` | `ctx.oauth.authorize` (**backend**) | Sign the person in to another service they choose — elevated |
 | `channel` | `ctx.channel.connect` / `send` / `close` (**backend**) | Hold a live connection to an external service — elevated |
 | `launch` | `ctx.launch.open` (**backend**) | Open a link or file, or run a program the person confirms — elevated |

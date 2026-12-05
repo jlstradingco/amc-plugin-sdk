@@ -102,7 +102,8 @@ export const PLUGIN_PERMISSIONS = [
   "live",
   "appCloner",
   "profile.photo",
-  "film"
+  "film",
+  "auth.accountAddon"
 ] as const
 
 export const PROCESS_INTERPRETER_DENYLIST = [

@@ -93,6 +93,7 @@ describe('SDK <-> host permission parity', () => {
     'sessions.observeStatus': { surface: CTX, key: 'sessions' },
     'auth.sharedSignIn': { surface: CTX, key: 'auth' },
     'auth.actAsUser': { surface: BRIDGE, key: 'auth' },
+    'auth.accountAddon': null,
     'documents.read': { surface: BRIDGE, key: 'documents' },
     'documents.write': { surface: BRIDGE, key: 'documents' },
     'documents.convert': { surface: BRIDGE, key: 'documents' },
