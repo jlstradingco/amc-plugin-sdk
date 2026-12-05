@@ -592,6 +592,7 @@ export interface AgentMC {
   }
   "film": {
     "cancel": (...args: unknown[]) => Promise<unknown>
+    "reveal": (...args: unknown[]) => Promise<unknown>
     "start": (...args: unknown[]) => Promise<unknown>
     "status": (...args: unknown[]) => Promise<unknown>
   }

@@ -2630,6 +2630,9 @@ export interface BridgeFilm {
   start(request: BridgeFilmStartRequest): Promise<BridgeFilmStartResult>
   status(request: { jobId: string }): Promise<BridgeFilmStatusResult>
   cancel(request: { jobId: string }): Promise<{ ok: true } | BridgeFilmRefusal>
+  /** Show the finished 1080p copy in the person's file manager. Resolves `false`-shaped until the
+   *  job is done; the host finds the file itself, so no path is ever named here. */
+  reveal(request: { jobId: string }): Promise<{ ok: true } | BridgeFilmRefusal>
 }
 
 export interface Omniscio {

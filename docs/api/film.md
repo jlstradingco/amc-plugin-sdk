@@ -93,6 +93,26 @@ Stop a queued or running job. A queued job answers `cancelled` immediately; a ru
 as soon as it can be. Cancelling a job that already finished changes nothing and leaves its files
 alone.
 
+---
+
+### `reveal(request: { jobId: string }): Promise<{ ok: true } | { ok: false, reason }>`
+
+Show the finished 1080p video in the person's file manager, with the file already selected, so they
+can open, copy or send it. Use it after `status()` says `done` — a job that is still running, failed,
+or cancelled answers `{ ok: false, reason }`, and so does a video whose file has since been deleted.
+
+You never name a path: Omniscio looks the file up from the job's own result, inside your data folder,
+and nothing outside it can be shown. Pair it with `export.saveDataFile` when the person should choose
+where a copy goes, and use `reveal` when they only need to see the file they already have.
+
+## Sleeping and restarting
+
+Omniscio holds the computer awake while a film renders, so an idle machine does not stop the work.
+If the computer nevertheless sleeps or hibernates, the job ends as `failed` with a reason that says
+the computer slept and the film should be started again — the files it had already written are left
+untouched. A job that was running when Omniscio restarts is not resumed: `status()` for it reads
+`{ ok: false, reason }`, and `start()` makes a new one.
+
 ## Saving the full video
 
 `files` from `status()` is ready to hand to `export.saveDataFile`:
