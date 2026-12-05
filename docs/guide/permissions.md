@@ -26,7 +26,7 @@ Settings are read-only from the plugin's perspective. The user configures them t
 
 ### `storage`
 
-**Grants access to:** `PluginStorage`, `PluginDb`, `PluginFs`
+**Grants access to:** `PluginStorage`, `PluginDb`, `PluginFs`, `PluginExport`
 
 Three related APIs for persisting data:
 
@@ -73,9 +73,28 @@ const files = await ctx.fs.listDir('output')
 await ctx.fs.deleteFile('output/report.md')
 ```
 
+A file bigger than one call allows (20 MiB) is written in pieces: send the first without `append`, then each later piece with `{ append: true }`. The whole file may reach 64 MiB; await each piece, because pieces sent without waiting may land in any order (each one still lands whole). If a later piece fails, write the file again from its first piece.
+
+```typescript
+await ctx.fs.writeFile('scans/letter.bin', firstPieceBase64, { encoding: 'base64' })
+await ctx.fs.writeFile('scans/letter.bin', nextPieceBase64, { encoding: 'base64', append: true })
+```
+
 ::: warning
 All filesystem paths are relative to the plugin's data directory. Plugins cannot access files outside this sandbox.
 :::
+
+**PluginExport** -- PDFs made by the background worker, with no dialog, into a folder inside the plugin's data directory:
+
+```typescript
+await ctx.export?.writePdfs({
+  directory: 'packets/2026',
+  files: [
+    { name: 'attendance.pdf', html: attendanceHtml },
+    { name: 'work-log.pdf', html: workLogHtml, landscape: true }
+  ]
+})
+```
 
 ---
 
@@ -1315,7 +1334,7 @@ the site.
 
 | Permission | APIs Granted | Use Case |
 |---|---|---|
-| `storage` | `PluginStorage`, `PluginDb`, `PluginFs` | Persist data, query collections, read/write files |
+| `storage` | `PluginStorage`, `PluginDb`, `PluginFs`, `PluginExport` | Persist data, query collections, read/write files, make PDFs |
 | `secrets` | `PluginSecrets` | Store credentials encrypted by the OS keychain |
 | `sessions` | `PluginSessions` | Create/manage Claude Code sessions |
 | `sessions.images` | `PluginSessions.sendMessage` `images` option | Send pictures to your own tool-less AI session (needs `sessions` too) |

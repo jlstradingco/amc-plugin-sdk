@@ -60,6 +60,7 @@ export type {
   PluginAiStructuredRequest,
   PluginEngineCatalog,
   PluginFs,
+  PluginExport,
   PluginFileEncoding,
   PluginHttp,
   PluginHttpInit,

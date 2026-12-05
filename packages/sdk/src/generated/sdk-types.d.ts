@@ -587,6 +587,7 @@ export interface AgentMC {
     "savePdf": (...args: unknown[]) => Promise<unknown>
     "verifyFiles": (...args: unknown[]) => Promise<unknown>
     "writeFiles": (...args: unknown[]) => Promise<unknown>
+    "writePdfs": (...args: unknown[]) => Promise<unknown>
   }
   "film": {
     "cancel": (...args: unknown[]) => Promise<unknown>
@@ -1262,6 +1263,9 @@ export interface PluginContext {
   "events": {
     "emit": (...args: unknown[]) => Promise<unknown>
     "on": (...args: unknown[]) => unknown
+  }
+  "export": {
+    "writePdfs": (...args: unknown[]) => Promise<unknown>
   }
   "floor": {
     "checkPin": (...args: unknown[]) => Promise<unknown>

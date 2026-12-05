@@ -6,6 +6,7 @@
     "tier": "standard",
     "namespaces": [
       "db",
+      "export",
       "fs",
       "storage"
     ]

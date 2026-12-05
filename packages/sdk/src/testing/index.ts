@@ -1088,7 +1088,17 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
           ? Promise.reject(new Error(`No such file: ${relativePath}`))
           : Promise.resolve(content)
       },
-      writeFile: (relativePath, content) => { fsFiles.set(relativePath, content); return Promise.resolve() },
+      writeFile: (relativePath, content, writeOpts) => {
+        const held = fsFiles.get(relativePath)
+        const joined =
+          writeOpts?.append && held !== undefined
+            ? writeOpts.encoding === 'base64'
+              ? btoa(atob(held) + atob(content))
+              : held + content
+            : content
+        fsFiles.set(relativePath, joined)
+        return Promise.resolve()
+      },
       exists: (relativePath) => Promise.resolve(fsFiles.has(relativePath)),
       listDir: (relativePath) => Promise.resolve(
         [...fsFiles.keys()].filter((k) => !relativePath || k.startsWith(relativePath))

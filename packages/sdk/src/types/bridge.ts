@@ -770,6 +770,23 @@ export interface BridgeExport {
     directory: string
     files: { name: string; content: string; encoding?: 'utf8' | 'base64' }[]
   }): Promise<{ written: number; directory: string }>
+  /**
+   * Renders each file's `html` to a PDF and writes it into `directory`, with no dialog: the
+   * folder you picked with {@link pickFolder} is the consent. 1-32 files, each `name` ending in
+   * `.pdf` and distinct; all of them are checked before any is rendered, so one refused name
+   * writes nothing. The files are made one after another; if one fails, the files before it stay
+   * written and the message says how many. Each PDF may be up to 20,000,000 bytes. A background
+   * worker can make the same call with `ctx.export.writePdfs`, into its own data folder.
+   */
+  writePdfs(opts: {
+    directory: string
+    files: {
+      name: string
+      html: string
+      preferCSSPageSize?: boolean
+      landscape?: boolean
+    }[]
+  }): Promise<{ files: { name: string; bytes: number }[] }>
   /** The whole point is the result — `verified`, plus which files were `missing`. */
   verifyFiles(opts: {
     directory: string
@@ -2172,10 +2189,18 @@ export type BridgeFileEncoding = 'utf8' | 'base64'
 export interface BridgeFs {
   /** Text by default; `{ encoding: 'base64' }` returns the raw bytes. */
   readFile(path: string, opts?: { encoding?: BridgeFileEncoding }): Promise<string>
+  /**
+   * Writes a file. `{ append: true }` adds `content` to the end of the file (creating it if it
+   * is not there) instead of replacing it, so a file bigger than one call's 20 MiB can be sent
+   * in pieces: the first piece without `append`, the rest with it. The whole file is capped at
+   * 64 MiB, and a piece that would pass the cap is refused whole. A failed later piece leaves
+   * the earlier ones on disk, so write the file again from its first piece. Await each piece:
+   * pieces sent without waiting may land in any order.
+   */
   writeFile(
     path: string,
     content: string,
-    opts?: { encoding?: BridgeFileEncoding }
+    opts?: { encoding?: BridgeFileEncoding; append?: boolean }
   ): Promise<void>
   exists(path: string): Promise<boolean>
   /** Entry NAMES, not paths. Capped — very large folders are truncated. */

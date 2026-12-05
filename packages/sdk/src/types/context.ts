@@ -685,15 +685,49 @@ export interface PluginFs {
    * With `{ encoding: 'base64' }`, `content` is decoded and the raw bytes are written. A
    * malformed base64 string, or one that decodes to over 20 MiB, is refused and nothing is
    * written. Without it, `content` is written as UTF-8 text, as before.
+   *
+   * A file bigger than 20 MiB is written in pieces: send the first piece without `append`
+   * (it starts the file, replacing any earlier one), then each later piece with
+   * `{ append: true }` (it is added to the end; the file is created if it is not there). Each
+   * piece is at most 20 MiB and the whole file at most 64 MiB; a piece that would take the file
+   * past 64 MiB is refused and nothing of it is written. If a later piece fails, the earlier
+   * pieces stay on disk: write the file again from its first piece. Pieces sent at the same moment
+   * are written one at a time and each lands whole, but await each piece: pieces sent without
+   * waiting may land in any order. Split text on whole
+   * characters, and prefer `base64` for anything that is not plain text.
    */
   writeFile(
     relativePath: string,
     content: string,
-    opts?: { encoding?: PluginFileEncoding }
+    opts?: { encoding?: PluginFileEncoding; append?: boolean }
   ): Promise<void>
   exists(relativePath: string): Promise<boolean>
   listDir(relativePath?: string): Promise<string[]>
   deleteFile(relativePath: string): Promise<void>
+}
+
+/**
+ * `ctx.export` — the one export call a background worker may make. Every other export call
+ * opens a native dialog and stays on a screen (`AgentMC.export`).
+ */
+export interface PluginExport {
+  /**
+   * Renders each file's `html` to a PDF and writes it under `directory`, a folder inside the
+   * plugin's own data folder (a relative path is taken from its root). 1-32 files, each `name`
+   * ending in `.pdf` and distinct; all of them are checked before any is rendered, so one
+   * refused name writes nothing. The files are made one after another; if one fails, the files
+   * before it stay written and the message says how many. Each PDF may be up to 20,000,000
+   * bytes. Needs the `storage` permission, like `ctx.fs`.
+   */
+  writePdfs(opts: {
+    directory: string
+    files: {
+      name: string
+      html: string
+      preferCSSPageSize?: boolean
+      landscape?: boolean
+    }[]
+  }): Promise<{ files: { name: string; bytes: number }[] }>
 }
 
 export type PluginHttpInit = RequestInit
@@ -3423,6 +3457,8 @@ export interface PluginContext {
   sessions: PluginSessions
   ai: PluginAi
   fs: PluginFs
+  /** See {@link PluginExport}. Optional because an older Omniscio has none. */
+  export?: PluginExport
   http: PluginHttp
   cron: PluginCron
   cli: PluginCli
