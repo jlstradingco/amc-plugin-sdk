@@ -1,6 +1,6 @@
 # Navigation
 
-Move the user to another part of Omniscio: one of their sessions, or a conversation with a teammate.
+Move the user to another part of Omniscio: one of their sessions, a conversation with a teammate, a built-in guided tour, or a setting.
 
 **Availability:** Webview only (`Omniscio.navigation`). There is no `ctx.navigation`.
 **Required Permission:** `navigation`
@@ -47,6 +47,25 @@ Open the direct-message conversation with a teammate. This only opens the conver
 
 **Returns:** `Promise<void>`
 
+---
+
+### `showInApp(place: BridgeAppPlace): Promise<void>`
+
+Show the user a place in Omniscio itself. Use it to let a lesson, a help page or an onboarding step say "show me where this is".
+
+- `{ kind: 'tour', id }` starts one of Omniscio's built-in guided tours, such as `core-workflow` or `settings-tour`. A tour id this version of Omniscio does not have starts nothing.
+- `{ kind: 'setting', query }` opens Settings and highlights the setting with that on-screen name, such as `Plain Speak`.
+
+This only moves the user. It never starts a session, changes a setting or sends anything.
+
+**Parameters:**
+
+| Name | Type | Description |
+|---|---|---|
+| `place` | `BridgeAppPlace` | `{ kind: 'tour', id: string }` (lowercase letters, digits and hyphens, up to 64) or `{ kind: 'setting', query: string }` (1 to 200 characters) |
+
+**Returns:** `Promise<void>`
+
 ## Example
 
 ```typescript
@@ -61,10 +80,12 @@ openButton.addEventListener('click', async () => {
 })
 
 messageButton.addEventListener('click', () => omniscio.navigation.openTeamChat(teammateUid))
+
+tourButton.addEventListener('click', () => omniscio.navigation.showInApp({ kind: 'tour', id: 'core-workflow' }))
 ```
 
 ## Notes
 
 - Webview only.
 - To get a session id to navigate to, create one with [Sessions](./sessions) or read a granted one with [Session History](./session-history).
-- `@omniscio/plugin-sdk/browser` exports `BridgeNavigation`.
+- `@omniscio/plugin-sdk/browser` exports `BridgeNavigation` and `BridgeAppPlace`.

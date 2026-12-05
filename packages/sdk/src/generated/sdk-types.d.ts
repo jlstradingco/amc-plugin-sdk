@@ -878,6 +878,7 @@ export interface AgentMC {
   "navigation": {
     "goToSession": (...args: unknown[]) => Promise<unknown>
     "openTeamChat": (...args: unknown[]) => Promise<unknown>
+    "showInApp": (...args: unknown[]) => Promise<unknown>
   }
   "nightytidy2": {
     "archiveOldRuns": (...args: unknown[]) => Promise<unknown>

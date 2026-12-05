@@ -1808,7 +1808,15 @@ export interface BridgeNavigation {
   goToSession(sessionId: string): Promise<void>
   /** Open the direct-message conversation with a teammate, given their user id. Sends nothing. */
   openTeamChat(uid: string): Promise<void>
+  /**
+   * Show the person a place in Omniscio itself: start one of its built-in guided tours by id, or
+   * open Settings at a setting by its on-screen name. Navigation only; an unknown tour starts nothing.
+   */
+  showInApp(place: BridgeAppPlace): Promise<void>
 }
+
+/** A place `Omniscio.navigation.showInApp()` can show: a built-in tour, or a setting by name. */
+export type BridgeAppPlace = { kind: 'tour'; id: string } | { kind: 'setting'; query: string }
 
 /** What to show for `Omniscio.notifications.fire()`. */
 export interface BridgeNotification {
