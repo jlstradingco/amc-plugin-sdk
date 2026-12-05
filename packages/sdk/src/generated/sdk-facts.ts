@@ -15,6 +15,7 @@
 // SIDEBAR_WIDGET_* / WIDGET_FACE_NAMES ← src/shared/plugin-manifest-widgets.ts, src/shared/widget-sidebar/
 // MANIFEST_VALUE_BOUNDS        ← src/shared/plugin-manifest-schema.ts (via the generated manifest schema)
 // PERMISSION_PARTNER_RULES     ← src/shared/plugin-permission-partners.ts
+// SIDEBAR_GROUP_IDS            ← src/shared/sidebar-icon-families.ts
 
 export const PLUGIN_PERMISSIONS = [
   "storage",
@@ -185,6 +186,20 @@ export const PLUGIN_CATEGORIES = [
 ] as const
 
 export type PluginCategory = (typeof PLUGIN_CATEGORIES)[number]
+
+export const SIDEBAR_GROUP_IDS = [
+  "creative",
+  "developer-tools-group",
+  "ai-tools",
+  "automation-group",
+  "agent-tools",
+  "productivity",
+  "communication",
+  "prompt-tools",
+  "insights-group",
+  "fun",
+  "wellbeing"
+] as const
 
 export const AMC_PLUGIN_SDK_VERSION = "3.6.0"
 

@@ -7,6 +7,7 @@ import {
   type PluginPermission,
   PROCESS_INTERPRETER_DENYLIST,
   SHARE_HOSTING_ORIGINS,
+  SIDEBAR_GROUP_IDS,
   SIDEBAR_GRID_COLUMNS,
   SIDEBAR_MAX_WIDGET_ROWS,
   SIDEBAR_MAX_WIDGET_SIZE,
@@ -31,18 +32,6 @@ export const REQUIRED_PERMISSION_PARTNERS: ReadonlyArray<
 > = PERMISSION_PARTNER_RULES.map(({ permission, requires }) => [permission, requires] as const)
 
 const pluginIdRegex = /^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$/
-
-const SIDEBAR_GROUP_IDS = [
-  'creative',
-  'developer-tools-group',
-  'ai-tools',
-  'automation-group',
-  'agent-tools',
-  'productivity',
-  'communication',
-  'prompt-tools',
-  'insights-group',
-] as const
 
 const pluginIcon = z
   .string()
