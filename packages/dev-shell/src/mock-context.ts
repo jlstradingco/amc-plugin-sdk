@@ -540,6 +540,19 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
         const status = sessionStatus.get(sid) ?? 'running'
         return Promise.resolve(opts?.detail === true ? { status, pendingAction: null, recoveryTerminal: false } : status)
       }) as PluginContext['sessions']['getStatus'],
+      getUsage: (sid) =>
+        Promise.resolve({ ok: true, kind: 'unknown', sessionId: sid, cumulativeUSD: null }),
+      getDailyBudget: () =>
+        Promise.resolve({
+          ok: true,
+          advisory: true,
+          limit: 20,
+          used: 0,
+          reserved: 0,
+          remaining: 20,
+          nextFreeAt: null,
+          nextFreeReason: null
+        }),
       getMessages: (sid) => Promise.resolve([...(sessionMessages.get(sid) ?? [])]),
       stop: (sid) => {
         if (shouldLog) console.log(`${prefix} [sessions] stop(${sid})`)

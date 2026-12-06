@@ -685,6 +685,15 @@ export interface BridgeSession {
   reregisterLaunched(sessionId: string): Promise<void>
   /** Accrued cost of one session, in USD. */
   getCost(sessionId: string): Promise<{ costUsd: number }>
+  /**
+   * Ask the host to place `draftText` (at most 32,768 characters) in a session, letting the person
+   * pick which one. Nothing is sent: the text is put in the chosen composer, above whatever they had
+   * already typed. No session id is returned, and the host never reveals a session title.
+   *
+   * Rejects `too-large`, `no-sessions` or `cancelled`; the last one is also the answer when nobody
+   * chooses within five minutes.
+   */
+  prefillDraft(opts: { draftText: string }): Promise<{ ok: true; opened: true }>
 }
 
 export interface BridgeSessionsPane {

@@ -401,6 +401,42 @@ export interface SessionStatusInfo {
 /** What `getStatus(sessionId, { detail: true })` resolves to. */
 export interface SessionStatusDetail extends SessionStatusInfo {
   status: SessionStatus
+  /** The engine the session actually runs on (the host's default chain may have decided it). */
+  provider?: string | null
+  /** The model the session actually runs on, or null when the engine default was used. */
+  model?: string | null
+}
+
+export type PluginSessionUsageKind = 'known' | 'estimated' | 'unknown'
+
+/** What `ctx.sessions.getUsage(sessionId)` resolves to. `cumulativeUSD` is null exactly when `kind` is 'unknown'. */
+export interface PluginSessionUsage {
+  ok: true
+  kind: PluginSessionUsageKind
+  sessionId: string
+  cumulativeUSD: number | null
+}
+
+export type PluginSessionNextFreeReason =
+  | 'rolling-window'
+  | 'in-flight-reservations'
+  | 'cap-lowered'
+
+/** What `ctx.sessions.getDailyBudget()` resolves to: the same source admission reads, advisory. */
+export interface PluginSessionDailyBudget {
+  ok: true
+  advisory: true
+  limit: number
+  used: number
+  reserved: number
+  remaining: number
+  nextFreeAt: string | null
+  nextFreeReason: PluginSessionNextFreeReason | null
+}
+
+export interface PluginSessionDailyBudgetUnavailable {
+  ok: false
+  code: 'unavailable'
 }
 
 export interface PluginSessions {
@@ -443,6 +479,21 @@ export interface PluginSessions {
    * host ignores the option and resolves the bare string.
    */
   getStatus(sessionId: string, opts: { detail: true }): Promise<SessionStatusDetail>
+  /**
+   * What one of YOUR sessions has cost so far, with the confidence the engine allows.
+   *
+   * `kind: 'known'` is a price the engine reports exactly; `'estimated'` is an engine the host
+   * prices from its own table; `'unknown'` is an engine that reports no dollar figure at all
+   * (subscription-billed), and then `cumulativeUSD` is null - never a made-up zero.
+   */
+  getUsage(sessionId: string): Promise<PluginSessionUsage>
+  /**
+   * The hidden background-session budget this plugin's daily starts are checked against.
+   *
+   * Advisory: it reads the SAME limit and 24-hour count admission reads, so a plugin can tell
+   * how many starts it has left and when the next one frees up, without attempting a spawn.
+   */
+  getDailyBudget(): Promise<PluginSessionDailyBudget | PluginSessionDailyBudgetUnavailable>
   /**
    * The full transcript, unfiltered.
    *

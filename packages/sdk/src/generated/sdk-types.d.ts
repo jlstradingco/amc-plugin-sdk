@@ -1032,6 +1032,7 @@ export interface AgentMC {
     "getStatus": (...args: unknown[]) => Promise<unknown>
     "launchBuild": (...args: unknown[]) => Promise<unknown>
     "launchWithDraft": (...args: unknown[]) => Promise<unknown>
+    "prefillDraft": (...args: unknown[]) => Promise<unknown>
     "rename": (...args: unknown[]) => Promise<unknown>
     "reregisterLaunched": (...args: unknown[]) => Promise<unknown>
     "sendMessage": (...args: unknown[]) => Promise<unknown>
@@ -1418,8 +1419,10 @@ export interface PluginContext {
     "create": (...args: unknown[]) => Promise<unknown>
     "delete": (...args: unknown[]) => Promise<unknown>
     "fanout": (...args: unknown[]) => Promise<unknown>
+    "getDailyBudget": (...args: unknown[]) => Promise<unknown>
     "getMessages": (...args: unknown[]) => Promise<unknown>
     "getStatus": (...args: unknown[]) => Promise<unknown>
+    "getUsage": (...args: unknown[]) => Promise<unknown>
     "linkPullRequest": (...args: unknown[]) => Promise<unknown>
     "onStatusChange": (...args: unknown[]) => unknown
     "reveal": (...args: unknown[]) => Promise<unknown>

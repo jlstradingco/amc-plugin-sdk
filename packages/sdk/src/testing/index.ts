@@ -961,6 +961,19 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
         const status = sessionStatus.get(sessionId) ?? 'running'
         return Promise.resolve(opts?.detail === true ? { status, pendingAction: null, recoveryTerminal: false } : status)
       }) as PluginContext['sessions']['getStatus'],
+      getUsage: (sessionId) =>
+        Promise.resolve({ ok: true, kind: 'unknown', sessionId, cumulativeUSD: null }),
+      getDailyBudget: () =>
+        Promise.resolve({
+          ok: true,
+          advisory: true,
+          limit: 20,
+          used: 0,
+          reserved: 0,
+          remaining: 20,
+          nextFreeAt: null,
+          nextFreeReason: null
+        }),
       getMessages: (sessionId) => Promise.resolve([...(sessionMessages.get(sessionId) ?? [])]),
       // 'ended' is a real AMC status; 'stopped' — which this mock used to
       // invent — is not one of the eleven the host can report.
