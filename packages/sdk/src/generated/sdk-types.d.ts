@@ -955,6 +955,7 @@ export interface AgentMC {
     "setClickable": (...args: unknown[]) => void
   }
   "prMerging": {
+    "decide": (...args: unknown[]) => Promise<unknown>
     "read": (...args: unknown[]) => Promise<unknown>
   }
   "process": {

@@ -2542,13 +2542,37 @@ export interface BridgePrMergingQuery {
   limit?: number
 }
 
+/** One decision a person can record for a pull request. */
+export type BridgePrMergingDecisionKind = 'approve' | 'hold' | 'withdraw'
+
+/** What {@link BridgePrMerging.decide} may ask for. */
+export interface BridgePrMergingDecisionRequest {
+  prNumber: number
+  headSha: string
+  targetBranch: string
+  kind: BridgePrMergingDecisionKind
+  reason?: string
+}
+
+/** What {@link BridgePrMerging.decide} answers. */
+export interface BridgePrMergingDecisionResult {
+  ok: boolean
+  decisionId?: string
+  kind?: BridgePrMergingDecisionKind
+  replayed?: boolean
+  code?: string
+  message: string
+}
+
 /**
- * `Omniscio.prMerging` — read one page of the read-only PR merging snapshot.
- * Only the bundled `pr-merging` plugin may call it; every other plugin is
- * refused. Optional: absent on an Omniscio that predates PR Merging.
+ * `Omniscio.prMerging` — read one page of the read-only PR merging snapshot,
+ * and record one host-confirmed approve, hold or withdraw decision for a pull
+ * request. Only the bundled `pr-merging` plugin may call it; every other plugin
+ * is refused. Optional: absent on an Omniscio that predates PR Merging.
  */
 export interface BridgePrMerging {
   read(input?: BridgePrMergingQuery): Promise<BridgePrMergingSnapshot>
+  decide(input: BridgePrMergingDecisionRequest): Promise<BridgePrMergingDecisionResult>
 }
 
 /**
