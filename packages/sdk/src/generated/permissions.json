@@ -683,6 +683,13 @@
     ]
   },
   {
+    "name": "feedback",
+    "label": "Send Feedback",
+    "description": "Send a short message about something this plugin shows you, only after Omniscio shows you the exact words and you agree to send them. It never sends your name, your email or your account details with it.",
+    "tier": "standard",
+    "namespaces": []
+  },
+  {
     "name": "email.send",
     "label": "Send Email",
     "description": "Send email from your Omniscio agent address to people it chooses, up to 500 a day. Every email has a one-click unsubscribe, and anyone who unsubscribed is never emailed again.",

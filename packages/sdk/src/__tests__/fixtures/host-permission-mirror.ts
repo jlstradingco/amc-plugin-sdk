@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url'
 
 export const HOST_MIRROR_PROVENANCE = {
   hostFile: 'src/shared/plugin-permissions.ts',
-  reconciledAt: '2026-12-04',
-  sourceCommit: '6080c7a4f780d1691b428725fd5755d7a71d301a',
-  blobSha: '3f7118d355d79a639b1a3af23f5008f2846ac195',
+  reconciledAt: '2026-12-05',
+  sourceCommit: 'bf952867c285bc1b7b2e50938ab7462ee90ea46a',
+  blobSha: '390c17695cd850d8742ff624872ce915474e0862',
 } as const
 
 export const VENDORED_HOST_PERMISSIONS_PATH = fileURLToPath(
@@ -113,6 +113,7 @@ export const HOST_PERMISSIONS = [
   'teamChat.emoji',
   'handoff',
   'reports',
+  'feedback',
   'email.send',
   'limits',
   'credits.read',
@@ -129,7 +130,7 @@ export const HOST_PERMISSIONS = [
   'auth.accountAddon'
 ] as const
 
-export const HOST_UNION_SIZE = 86
+export const HOST_UNION_SIZE = 87
 
 export const SDK_AHEAD_PERMISSIONS = [] as const
 

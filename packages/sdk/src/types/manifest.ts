@@ -755,6 +755,7 @@ export interface PluginManifest {
   uploadHosts?: string[]
   /** Plugin hand-off pairs. See {@link PluginHandoffs}. */
   handoffs?: PluginHandoffs
+  feedbackTypes?: string[]
   floor?: PluginFloor
   /**
    * The feature actions this plugin counts with `usage.record(action)`: at most

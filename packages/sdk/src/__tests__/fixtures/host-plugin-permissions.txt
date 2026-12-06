@@ -15,7 +15,8 @@ export const PLUGIN_EMAIL_UNSUBSCRIBE_PLACEHOLDER = '{{unsubscribe_url}}'
 export const PLUGIN_BACKGROUND_SESSIONS_DAILY_CAP = 20
 
 export const PLUGIN_BACKGROUND_SESSION_DAILY_CAP_BY_PLUGIN: Readonly<Record<string, number>> = {
-  prdstack: 50
+  prdstack: 50,
+  'book-summaries': 20
 }
 
 export const PLUGIN_BACKGROUND_SESSIONS_DAILY_LIMIT_MAX = 500
@@ -139,6 +140,8 @@ export type PluginPermission =
   | 'handoff'
 
   | 'reports'
+
+  | 'feedback'
 
   | 'email.send'
 
@@ -589,6 +592,11 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
   reports: {
     label: 'Report a picture',
     description: `Lets the plugin offer a picture it made for you to report to ${APP_DISPLAY_NAME}. ${APP_DISPLAY_NAME} asks you first and sends only the picture, the reason and your note.`
+  },
+
+  feedback: {
+    label: 'Send Feedback',
+    description: `Send a short message about something this plugin shows you, only after ${APP_DISPLAY_NAME} shows you the exact words and you agree to send them. It never sends your name, your email or your account details with it.`
   },
 
   'email.send': {

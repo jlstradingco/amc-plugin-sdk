@@ -94,6 +94,7 @@ export const PLUGIN_PERMISSIONS = [
   "teamChat.emoji",
   "handoff",
   "reports",
+  "feedback",
   "email.send",
   "limits",
   "credits.read",

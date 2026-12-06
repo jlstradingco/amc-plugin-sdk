@@ -906,6 +906,17 @@ const usageActionsSchema = z
     message: 'usageActions may not list the same action twice',
   })
 
+const FEEDBACK_TYPES_MAX = 20
+const FEEDBACK_TYPE_MAX_CHARS = 64
+
+const feedbackTypesSchema = z
+  .array(z.string().min(1).max(FEEDBACK_TYPE_MAX_CHARS))
+  .min(1)
+  .max(FEEDBACK_TYPES_MAX)
+  .refine((list) => new Set(list).size === list.length, {
+    message: 'feedbackTypes may not list the same type twice',
+  })
+
 const HANDOFF_ROWS_MAX = 20
 const HANDOFF_KINDS = ['idea', 'file'] as const
 const HANDOFF_READS = ['trends', 'accounts'] as const
@@ -1214,6 +1225,7 @@ export const manifestSchema = z.object({
   linkClaims: z.array(linkClaimSchema).min(1).max(LINK_CLAIMS_MAX).optional(),
   uploadHosts: z.array(uploadHostSchema).min(1).max(10).optional(),
   handoffs: handoffsSchema.optional(),
+  feedbackTypes: feedbackTypesSchema.optional(),
   floor: buildFloorSchema(pluginRelativeEntryPath).optional(),
   usageActions: usageActionsSchema.optional(),
   uiAnchors: uiAnchorsSchema.optional(),
