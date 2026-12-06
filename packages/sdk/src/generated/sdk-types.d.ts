@@ -538,6 +538,7 @@ export interface AgentMC {
     "getHostReservedKeys": (...args: unknown[]) => Promise<unknown>
     "getPage": (...args: unknown[]) => Promise<unknown>
     "getPrefs": (...args: unknown[]) => Promise<unknown>
+    "getQuota": (...args: unknown[]) => Promise<unknown>
     "getSpace": (...args: unknown[]) => Promise<unknown>
     "heartbeatDraft": (...args: unknown[]) => Promise<unknown>
     "importFromSource": (...args: unknown[]) => Promise<unknown>
