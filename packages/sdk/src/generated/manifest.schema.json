@@ -627,7 +627,8 @@
         "nativePanel": {
           "type": "string",
           "enum": [
-            "workspace-hub"
+            "workspace-hub",
+            "performance"
           ]
         },
         "presentation": {
