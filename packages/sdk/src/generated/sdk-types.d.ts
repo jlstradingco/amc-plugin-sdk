@@ -540,12 +540,15 @@ export interface AgentMC {
     "getPrefs": (...args: unknown[]) => Promise<unknown>
     "getQuota": (...args: unknown[]) => Promise<unknown>
     "getSpace": (...args: unknown[]) => Promise<unknown>
+    "getSpaceAccess": (...args: unknown[]) => Promise<unknown>
+    "grantSpaceMember": (...args: unknown[]) => Promise<unknown>
     "heartbeatDraft": (...args: unknown[]) => Promise<unknown>
     "importFromSource": (...args: unknown[]) => Promise<unknown>
     "listConversations": (...args: unknown[]) => Promise<unknown>
     "listImportRuns": (...args: unknown[]) => Promise<unknown>
     "listPages": (...args: unknown[]) => Promise<unknown>
     "listProposals": (...args: unknown[]) => Promise<unknown>
+    "listSpaceMembers": (...args: unknown[]) => Promise<unknown>
     "listSpaces": (...args: unknown[]) => Promise<unknown>
     "listVersions": (...args: unknown[]) => Promise<unknown>
     "movePage": (...args: unknown[]) => Promise<unknown>
@@ -557,11 +560,13 @@ export interface AgentMC {
     "resolveDeepLink": (...args: unknown[]) => Promise<unknown>
     "resolveProposal": (...args: unknown[]) => Promise<unknown>
     "restoreVersion": (...args: unknown[]) => Promise<unknown>
+    "revokeSpaceMember": (...args: unknown[]) => Promise<unknown>
     "saveDraft": (...args: unknown[]) => Promise<unknown>
     "searchPages": (...args: unknown[]) => Promise<unknown>
     "setPrefs": (...args: unknown[]) => Promise<unknown>
     "stopAnswer": (...args: unknown[]) => Promise<unknown>
     "updatePage": (...args: unknown[]) => Promise<unknown>
+    "updateSpaceSwitches": (...args: unknown[]) => Promise<unknown>
   }
   "documents": {
     "append": (...args: unknown[]) => Promise<unknown>
