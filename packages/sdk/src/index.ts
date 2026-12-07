@@ -103,6 +103,11 @@ export type {
   PluginEmailScheduleRefusal,
   PluginEmailScheduleResult,
   PluginEmailSender,
+  PluginSmsMessage,
+  PluginSmsFailureReason,
+  PluginSmsSendResult,
+  PluginSmsStatus,
+  PluginSms,
   PluginMemberRole,
   PluginLaunchKind,
   // Text to speech (`tts`)

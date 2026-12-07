@@ -699,6 +699,15 @@
     ]
   },
   {
+    "name": "sms.send",
+    "label": "Send Text Messages",
+    "description": "Send text messages from your paired phone to people it chooses. Omniscio applies its own monthly text limit and a per-plugin rate limit too, so a plugin cannot flood your phone.",
+    "tier": "elevated",
+    "namespaces": [
+      "sms"
+    ]
+  },
+  {
     "name": "limits",
     "label": "Check its limits",
     "description": "Ask how much of its own daily allowance this plugin has left, so it can slow down before it is refused. It never sees your plan's limits or another plugin's usage, and the app's servers still count and enforce anything that costs money.",

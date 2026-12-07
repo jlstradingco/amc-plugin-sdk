@@ -145,6 +145,8 @@ export type PluginPermission =
 
   | 'email.send'
 
+  | 'sms.send'
+
   | 'limits'
   | 'credits.read'
 
@@ -604,6 +606,15 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
     get description() {
       return `Send email from your ${APP_DISPLAY_NAME} agent address to people it chooses, up to ${pluginEmailSendDailyCap()} a day. Every email has a one-click unsubscribe, and anyone who unsubscribed is never emailed again.`
     },
+    tier: 'elevated'
+  },
+
+  'sms.send': {
+    label: 'Send Text Messages',
+    description:
+      `Send text messages from your paired phone to people it chooses. ${APP_DISPLAY_NAME} ` +
+      'applies its own monthly text limit and a per-plugin rate limit too, so a plugin cannot ' +
+      'flood your phone.',
     tier: 'elevated'
   },
 

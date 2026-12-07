@@ -1192,6 +1192,48 @@ export interface PluginEmail {
   sender(): Promise<PluginEmailSender>
 }
 
+/**
+ * One text message `ctx.sms.send()` sends from the user's paired phone.
+ *
+ * `to` is one phone number, never a list. `idempotencyKey` is optional and
+ * namespaced to your plugin before it reaches the phone, so a retry sends once.
+ */
+export interface PluginSmsMessage {
+  to: string
+  message: string
+  idempotencyKey?: string
+}
+
+export type PluginSmsFailureReason =
+  | 'invalid-input'
+  | 'not-paired'
+  | 'rate-limited'
+  | 'monthly-limit-reached'
+  | 'send-failed'
+
+export type PluginSmsSendResult =
+  | { ok: true; guid: string }
+  | { ok: false; reason: PluginSmsFailureReason }
+
+/** What `ctx.sms.status()` reports about the paired phone and the monthly ceiling. */
+export interface PluginSmsStatus {
+  ok: true
+  paired: boolean
+  monthlySent: number
+  monthlyLimit: number | null
+  monthlyRemaining: number | null
+}
+
+/**
+ * Send a text through the user's paired phone. Requires the elevated `sms.send`
+ * permission. Backend only; the host owns the phone, the monthly ceiling and a
+ * per-plugin rate limit.
+ */
+export interface PluginSms {
+  send(message: PluginSmsMessage): Promise<PluginSmsSendResult>
+  status(): Promise<PluginSmsStatus>
+}
+
 /** Base64 MP3 returned by `ctx.tts.synthesize()`. Play it in the webview via a data: URL. */
 export interface SynthesizedSpeech {
   audioBase64: string
@@ -3531,6 +3573,8 @@ export interface PluginContext {
   credits?: PluginCredits
   marketing?: PluginMarketing
   email?: PluginEmail
+  /** Requires `sms.send`. See {@link PluginSms}. Optional so an older host still compiles. */
+  sms?: PluginSms
   /**
    * Your panel's request channel to this backend — see {@link PluginRpc}. Optional because
    * Omniscio before v0.1.92 has none: check for it rather than assuming it.

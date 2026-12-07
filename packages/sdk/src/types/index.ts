@@ -24,6 +24,7 @@ export type {
   PluginEmailMessage, PluginEmailFailureReason, PluginEmailSendResult, PluginEmail,
   PluginEmailIssue, PluginEmailScheduleReason, PluginEmailSchedule, PluginEmailScheduleRefusal,
   PluginEmailScheduleResult, PluginEmailSender,
+  PluginSmsMessage, PluginSmsFailureReason, PluginSmsSendResult, PluginSmsStatus, PluginSms,
   SynthesizedSpeech, PluginTts,
   HistoryProject, HistorySession, HistoryMessage, HistoryGrantResult, PluginSessionHistory,
   FirebaseAccount, FirebaseProject, FirebaseSetupStatus, PluginFirebase,

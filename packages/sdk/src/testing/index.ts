@@ -42,6 +42,9 @@ import type {
   PluginEmailSendResult,
   PluginEmailSchedule,
   PluginEmailSender,
+  PluginSmsMessage,
+  PluginSmsSendResult,
+  PluginSmsStatus,
   PluginMember,
   PluginLaunchRequest,
   PluginLaunchResult,
@@ -171,6 +174,8 @@ export interface TestContextOptions {
   }
   email?: (message: PluginEmailMessage) => PluginEmailSendResult | Promise<PluginEmailSendResult>
   emailSender?: PluginEmailSender
+  sms?: (message: PluginSmsMessage) => PluginSmsSendResult | Promise<PluginSmsSendResult>
+  smsStatus?: PluginSmsStatus
   members?: PluginMember[]
   /** Seed `ctx.brands.list()`. Every other brands call answers the empty, not-ready shape. */
   brands?: PluginBrandRef[]
@@ -233,6 +238,7 @@ export interface TestHarness {
   /** Latest ctx.inbox.setItems value. */
   inboxItems: InboxItem[]
   sentEmails: PluginEmailMessage[]
+  sentTexts: PluginSmsMessage[]
   scheduledEmails: PluginEmailSchedule[]
   launches: PluginLaunchRequest[]
   /** Captured ctx.media.sendKey calls, in order. */
@@ -578,6 +584,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
     inboxResolved: [],
     pullRequestLinks: [],
     sentEmails: [],
+    sentTexts: [],
     scheduledEmails: [],
     launches: [],
     mediaKeys: [],
@@ -1277,6 +1284,24 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
       sender: () =>
         Promise.resolve(
           opts.emailSender ?? { ok: true as const, state: 'ready' as const, address: 'agent@test.example' }
+        )
+    },
+
+    sms: {
+      send: (message) => {
+        harness.sentTexts.push(message)
+        if (opts.sms) return Promise.resolve(opts.sms(message))
+        return Promise.resolve({ ok: true as const, guid: `test-sms-${harness.sentTexts.length}` })
+      },
+      status: () =>
+        Promise.resolve(
+          opts.smsStatus ?? {
+            ok: true as const,
+            paired: true,
+            monthlySent: 0,
+            monthlyLimit: 100,
+            monthlyRemaining: 100
+          }
         )
     },
 
