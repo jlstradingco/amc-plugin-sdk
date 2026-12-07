@@ -9,6 +9,10 @@ Ask the user which of their boards your plugin may use, then read those boards a
 Declaring `boards.read` grants nothing by itself. Your plugin sees no boards until the user picks specific ones in the picker that `requestAccess()` opens. A board that is not shared, and a board that does not exist, answer the same way, so a plugin cannot probe for boards it was not given. Once a board is shared, the backend can read its items and the values in its columns, except for columns the user cannot see.
 :::
 
+::: tip Boards are Mission Control projects
+A board is a Mission Control project. A project the user shared before Mission Control changed its storage has to be picked again: until then it is not listed, cannot be read and cannot be changed. A column's `type` is the Mission Control kind, for example `connect-boards` or `long-text`. While Mission Control is switched off the plugin sees no boards at all: `list()` is empty, a read rejects with "Board not found", a change resolves `{ ok: false, code: 'FEATURE_OFF' }` and a pick records nothing.
+:::
+
 ::: tip Available when the person turns it on
 Reading board content and changing boards from the backend are available when the person has turned on **Plugin access to boards and tasks** in Labs. Until then, a read rejects with "This feature is not available." and a change resolves `{ ok: false, code: 'FEATURE_OFF' }`.
 :::
@@ -57,7 +61,7 @@ The boards this plugin may currently use. The same list the webview sees.
 
 ### `getBoard(boardId: string): Promise<PluginBoardView>`
 
-One shared board: its name, its groups and its columns. Columns the user cannot see are left out.
+One shared board: its name, its groups and its columns. Columns the user cannot see are left out. Each column's `type` is the Mission Control kind, for example `connect-boards` or `long-text`.
 
 **Rejects** with "Board not found" when the board is not shared with your plugin, does not exist, or is not visible to the user.
 
