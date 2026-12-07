@@ -561,6 +561,7 @@ export interface AgentMC {
     "resolveProposal": (...args: unknown[]) => Promise<unknown>
     "restoreVersion": (...args: unknown[]) => Promise<unknown>
     "revokeSpaceMember": (...args: unknown[]) => Promise<unknown>
+    "rewriteBlock": (...args: unknown[]) => Promise<unknown>
     "saveDraft": (...args: unknown[]) => Promise<unknown>
     "searchPages": (...args: unknown[]) => Promise<unknown>
     "setPrefs": (...args: unknown[]) => Promise<unknown>
