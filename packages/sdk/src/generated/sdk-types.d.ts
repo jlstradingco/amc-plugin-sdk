@@ -454,8 +454,12 @@ export interface AgentMC {
   }
   "autohotkey": {
     "generateIndex": (...args: unknown[]) => Promise<unknown>
+    "getStatus": (...args: unknown[]) => Promise<unknown>
     "regenerateManagedFile": (...args: unknown[]) => Promise<unknown>
+    "runSetup": (...args: unknown[]) => Promise<unknown>
     "saveScriptFile": (...args: unknown[]) => Promise<unknown>
+    "setAutostart": (...args: unknown[]) => Promise<unknown>
+    "startScript": (...args: unknown[]) => Promise<unknown>
   }
   "backend": {
     "invoke": (...args: unknown[]) => Promise<unknown>
@@ -675,6 +679,11 @@ export interface AgentMC {
     "trashRestore": (...args: unknown[]) => Promise<unknown>
     "trickleDismiss": (...args: unknown[]) => Promise<unknown>
     "trickleEnqueue": (...args: unknown[]) => Promise<unknown>
+  }
+  "focusScenes": {
+    "file": (...args: unknown[]) => Promise<unknown>
+    "remove": (...args: unknown[]) => Promise<unknown>
+    "status": (...args: unknown[]) => Promise<unknown>
   }
   "fs": {
     "deleteFile": (...args: unknown[]) => Promise<unknown>
@@ -1123,6 +1132,7 @@ export interface AgentMC {
   }
   "theme": {
     "get": (...args: unknown[]) => Promise<unknown>
+    "getFull": (...args: unknown[]) => Promise<unknown>
     "onChange": (handler: (...args: unknown[]) => void) => () => void
   }
   "toast": {

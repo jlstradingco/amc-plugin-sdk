@@ -147,6 +147,10 @@ const theme = await Omniscio.theme.get()
 // theme: { mode: string; accent: string; surfaces: Record<string, unknown> }
 // NOTE: static placeholder host-side — mode is always 'dark' today.
 
+// The whole active theme, both modes, every custom-theme key (null until the app reports it)
+const full = await Omniscio.theme.getFull()
+// full: { id: string; mode: 'dark' | 'light'; dark: Record<string, string>; light: Record<string, string> } | null
+
 // Listen for theme changes
 const unsubscribe = Omniscio.theme.onChange((theme) => {
   document.body.className = theme.mode

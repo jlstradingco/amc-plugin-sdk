@@ -8,6 +8,21 @@ Your panel runs in its own document, so it cannot read Omniscio's stylesheet. In
 `Omniscio.theme.get()` is a fixed placeholder (it always answers `mode: 'dark'`). The CSS tokens on this page are the real, live theme.
 :::
 
+## Reading the whole theme
+
+`await Omniscio.theme.getFull()` returns the person's active theme in full, for a plugin that needs exact values rather than styling, such as one that writes a `.theme.json` custom theme file:
+
+```typescript
+const theme = await Omniscio.theme.getFull()
+// { id: 'glassmorphism' | 'custom:<id>' | ..., mode: 'dark' | 'light',
+//   dark: { surface50, panelBg, panelBgActive, panelBlur, panelShadow, accent, ... },
+//   light: { ...the same keys for light mode } }
+```
+
+- `dark` and `light` use the keys of a custom theme file's `dark` / `light` blocks, holding the values the app actually paints in each mode, including keys a custom theme leaves to the app's defaults.
+- It is read-only and needs no permission, the same as `theme.get()`.
+- It resolves `null` until Omniscio has reported its theme once since it started; call it again when your panel opens rather than caching the first answer.
+
 ## Always present
 
 These are set on every plugin page, in every theme.

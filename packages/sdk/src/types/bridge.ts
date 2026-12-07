@@ -64,12 +64,29 @@ export interface BridgeThemeValue {
   surfaces: Record<string, unknown>
 }
 
+/**
+ * What `Omniscio.theme.getFull()` resolves to: the active theme id (a built-in id or
+ * `custom:<id>`), the mode painted now, and each mode's values keyed exactly like the
+ * `dark` / `light` blocks of a `.theme.json` custom theme file.
+ */
+export interface BridgeFullTheme {
+  id: string
+  mode: 'dark' | 'light'
+  dark: Record<string, string>
+  light: Record<string, string>
+}
+
 export interface BridgeTheme {
   /**
    * Returns a PROMISE. This was typed synchronous, so `theme.get().mode` type
    * -checked and was `undefined` at runtime.
    */
   get(): Promise<BridgeThemeValue>
+  /**
+   * The person's whole active theme, both modes, every custom-theme key the theme paints.
+   * Resolves `null` until the app has reported its theme once since it started.
+   */
+  getFull(): Promise<BridgeFullTheme | null>
   /**
    * Subscribes to `plugin-theme-change` — a channel with NO emitter anywhere in
    * the host, so this callback never fires. Kept because the subscription is

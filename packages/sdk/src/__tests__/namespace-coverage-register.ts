@@ -35,6 +35,10 @@ export const UNTYPED_BRIDGE_GAPS: readonly UntypedBridgeNamespace[] = [
     reason: 'Reserved to the Flashcards plugin (ownerPlugin: flashcards) — only that plugin may reach its own study data'
   },
   {
+    namespace: 'focusScenes',
+    reason: 'Reserved to the Media plugin (ownerPlugin: media) — only that plugin may download and play its own focus scenes'
+  },
+  {
     namespace: 'humanTestingAiPass',
     reason: 'Reserved to the Human Testing plugin (ownerPlugin: human-testing) — no general AgentMC type, and none may be added for anyone else'
   },
