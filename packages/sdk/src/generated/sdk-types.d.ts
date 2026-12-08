@@ -725,6 +725,7 @@ export interface AgentMC {
     "accountNamespace": (...args: unknown[]) => Promise<unknown>
     "getCapabilities": (...args: unknown[]) => Promise<unknown>
     "openSettings": (...args: unknown[]) => Promise<unknown>
+    "openTraining": (...args: unknown[]) => Promise<unknown>
     "setSurfaceTab": (...args: unknown[]) => Promise<unknown>
   }
   "http": {

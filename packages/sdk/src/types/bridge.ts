@@ -1619,6 +1619,7 @@ export interface BridgeHost {
    */
   setSurfaceTab(input: { tab: 'items' | 'sessions' }): Promise<void>
   openSettings?(): Promise<void>
+  openTraining?(): Promise<void>
   /**
    * A stable, opaque string for the signed-in Omniscio account, the same every time that account is
    * active and different for every other account and every other plugin. It carries nothing about
