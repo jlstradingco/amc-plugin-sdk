@@ -921,6 +921,7 @@ export interface AgentMC {
     "showInApp": (...args: unknown[]) => Promise<unknown>
   }
   "nightytidy2": {
+    "actOnLinkedRun": (...args: unknown[]) => Promise<unknown>
     "archiveOldRuns": (...args: unknown[]) => Promise<unknown>
     "archiveRun": (...args: unknown[]) => Promise<unknown>
     "askAi": (...args: unknown[]) => Promise<unknown>
