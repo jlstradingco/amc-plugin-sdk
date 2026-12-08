@@ -1345,6 +1345,89 @@ Open websites in a separate browser of its own and study how their screens look 
 uses the person's own browser or its saved sign-ins, and it keeps a record of anything it changes on
 the site.
 
+### `image`
+
+**Grants access to:** `ctx.image` (**backend** - `decode`, `resize`, `fingerprint`)
+
+Open, shrink and fingerprint pictures the plugin already has, on this computer. Nothing is sent anywhere. The work runs on the worker, never on the screen, and a picture is capped in size before it is read.
+
+- **Formats:** PNG, JPEG, WebP, GIF and HEIC. A GIF or an animated WebP is read as its first frame.
+- **`decode({ data })`** answers `{ format, width, height }`.
+- **`resize({ data, maxWidth, maxHeight, format? })`** answers `{ data, format, width, height }` - the copy fits inside the box with its shape kept and is never enlarged. `format` is `png`, `jpeg` or `webp`; leave it out and a PNG, JPEG or WebP stays itself while a GIF or HEIC becomes a PNG.
+- **`fingerprint({ data })`** answers `{ exact, resizeProof }`. Both are strings tagged with the algorithm that made them. `exact` is the same for two copies with identical pixels at identical size, so the same picture saved again is caught. `resizeProof` is a perceptual hash: two pictures are the same picture resized when their values differ in at most 40 of 255 bits, and the SDK's `imageFingerprintDistance(a, b)` and `imageFingerprintsMatch(a, b)` answer that for you instead of comparing strings yourself.
+- **A resemblance is only a hint.** Treat a `resizeProof` match as "looks like one you already have" and show it beside the new picture. Never skip, merge or delete a picture because of it - only an `exact` match identifies two copies of one picture.
+- **Caps:** about 24 MB of picture per call (the plugin bridge's own argument limit), 50 million pixels once opened, and an encoded copy that must fit the same bridge limit. Anything over a cap is refused with a plain reason; nothing is quietly shrunk behind your back.
+- **Fingerprints of private content should be keyed.** A perceptual hash is a stable identifier, so a plugin that stores fingerprints of private pictures should keep them with a key it holds (for example an HMAC keyed by a value from `ctx.secrets`), not as bare values.
+
+### `presence`
+
+**Grants access to:** `ctx.presence` (**backend** - `watch`, `unwatch`)
+
+Hear when this computer locks, unlocks, sleeps, wakes or sits idle for a time you choose (one minute to one day). It never sees what the person is doing.
+
+### `overlayCards`
+
+**Grants access to:** `Omniscio.overlayCards` (**webview**); `ctx.overlayCards` (**backend** - `pin`, `unpin`, `offer`, `dismissOffer`)
+
+Pin one card over the screen and offer short-lived cards the person can close. The person can move or close them at any time, and an offered card never shows as a toast or a notification.
+
+### `snip`
+
+**Grants access to:** `Omniscio.snip.capture` (**webview**)
+
+Ask the person to snip part of their screen and receive the picture they choose. Nothing is captured unless they make the snip.
+
+### `quickClip`
+
+**Grants access to:** `ctx.quickClip` (**backend** - `register`, `unregister`)
+
+Register one keyboard shortcut that hands the plugin what is on the clipboard at the moment the person presses it, even when its panel is closed.
+
+### `phoneUpload`
+
+**Grants access to:** `Omniscio.phoneUpload.send` (**webview**, also on the phone)
+
+Receive a photo the person uploads from the plugin screen on their phone. Only PNG, JPEG and WebP pictures are accepted.
+
+### `sprintSignals`
+
+**Grants access to:** `ctx.sprintSignals` (**backend** - `watch`, `unwatch`)
+
+Hear when a Writer Studio focus sprint starts, when typing begins and when it ends. It never sees the writing itself.
+
+### `share.images`
+
+**Grants access to:** `Omniscio.share.publishImage` (**webview**)
+
+Publish a PNG or GIF picture the plugin made as a public link on Omniscio Shares, with comments off.
+Anyone with the link can see the picture, and only this plugin can take its links down.
+
+### `share.video`
+
+**Grants access to:** `Omniscio.share.publishVideo` (**webview**)
+
+Publish an H.264 MP4 video the plugin made as a public link on Omniscio Shares, with comments off.
+It counts against the person's hosted-video allowance, anyone with the link can watch it, and only this plugin can take its links down.
+
+### `profile.photo`
+
+**Grants access to:** `Omniscio.profile.setPhoto` (**webview**)
+
+Change the picture on the person's Omniscio account to one the plugin made. It can only change their own
+photo, and only when they click in its panel.
+
+### `ocr`
+
+**Grants access to:** `Omniscio.ocr` (**webview**); `ctx.ocr` (**backend** - `recognize`). No permission is required: the picture never leaves this computer and nothing is spent.
+
+Read the words out of a picture with the text reader built into this computer.
+
+- **`recognize({ base64, mediaType })`** answers `{ text, reason }`. A picture with no words is a success with `text: null` and a reason you can show; only a malformed argument throws.
+- **Formats:** PNG, JPEG, WebP, GIF, HEIC and HEIF (`image/png`, `image/jpeg`, `image/webp`, `image/gif`, `image/heic`, `image/heif`). Anything that is not a PNG or a JPEG is converted to a PNG on this computer before it is read.
+- **Nothing is uploaded, and nothing is left behind.** The picture is staged inside YOUR plugin's own folder for the length of the read and deleted the moment it ends; a start-up sweep removes anything a crash left behind. It never goes to the shared temporary folder, and the staged file is always named `page.png` or `page.jpg`, never after the picture or its text.
+- **Every reason is a code, not a sentence:** `not-mac` (no reader on this computer yet), `unsupported-os`, `helper-missing`, `unreadable`, `no-text`, `recognition-failed`, `timeout`.
+- **Caps:** about 24 MB of picture per call (the plugin bridge's own argument limit). A picture past the cap is refused by the bridge before anything is staged.
+
 ## Summary Table
 
 | Permission | APIs Granted | Use Case |
@@ -1371,6 +1454,13 @@ the site.
 | `live` | `ctx.live` (**backend**) | Join boards shared live and add edits to them; cannot share or stop sharing a board |
 | `itemFolders` | item-folder copies in the person's home folder | Read-only per-item copies the app writes; editing them never changes the item |
 | `brands` | `ctx.brands` (**backend**) | Read the brands the person accepted and propose changes for them to accept — bundled studios only, and nothing here accepts |
+| `image` | `ctx.image` (**backend**) | Open, shrink and fingerprint pictures on this computer |
+| `presence` | `ctx.presence` (**backend**) | Hear lock, unlock, sleep, wake and idle |
+| `overlayCards` | `Omniscio.overlayCards` (**webview**); `ctx.overlayCards` (**backend**) | Pin one card over the screen and offer cards the person can close |
+| `snip` | `Omniscio.snip.capture` (**webview**) | Receive a screen snip the person chooses to take |
+| `quickClip` | `ctx.quickClip` (**backend**) | Get the clipboard when the person presses the plugin shortcut |
+| `phoneUpload` | `Omniscio.phoneUpload.send` (**webview**, also on the phone) | Receive a photo uploaded from the phone |
+| `sprintSignals` | `ctx.sprintSignals` (**backend**) | Hear Writer Studio sprint start, typing and end |
 | `teamChat.read` | `Omniscio.teamChat` (**webview**); `ctx.teamChat` reads (**backend**) | Read and search the Team Chat channels and direct messages the person picked, as the person — elevated |
 | `teamChat.write` | `ctx.teamChat` posting (**backend**) | Post in the picked conversations after the person approves each one (**requires `teamChat.read`**) — elevated |
 | `ai` | `PluginAi` | Direct AI text generation |
@@ -1393,6 +1483,9 @@ the site.
 | `launch` | `ctx.launch.open` (**backend**) | Open a link or file, or run a program the person confirms — elevated |
 | `storageBackup.read` | `ctx.storageBackup.backup` / `restore` (**backend**) | Seal this plugin's data into one encrypted backup and restore it from one, using the person's recovery code — elevated |
 | `appCloner` | a separate browser the plugin runs itself (**backend**) | Study how a site's screens look and work without touching the person's own browser or sign-ins — elevated |
+| `share.images` | `Omniscio.share.publishImage` (**webview**) | Publish a PNG or GIF the plugin made as a public Shares link with comments off — elevated |
+| `share.video` | `Omniscio.share.publishVideo` (**webview**) | Publish an H.264 MP4 video the plugin made as a public Shares link with comments off — elevated |
+| `profile.photo` | `Omniscio.profile.setPhoto` (**webview**) | Set the person's profile photo to a picture the plugin made, only when they click — elevated |
 | `documents.convert` | `documents.wordToPdf` (**webview**) | Turn a picked Word document into a PDF and report what needs a second look |
 | `documents.read` | Writer namespace, read methods (**webview**) | Open and search the person's documents |
 | `documents.write` | Writer namespace, write methods (**webview**) | Create, change and delete the person's documents — elevated |

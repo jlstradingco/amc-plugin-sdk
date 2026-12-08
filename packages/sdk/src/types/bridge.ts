@@ -1,4 +1,4 @@
-import type { PluginHandoff, PluginHandoffRefusal, PluginAppCloner, PluginStorage, PluginDb, PluginSettings, PluginEvents, PluginSidebar, PluginToast, PluginAi, PluginLimits, PluginInbox, PluginTts, PluginSessionHistory, PluginFirebase, PluginSpend, PluginCredits, PluginMarketing, PluginUsage, SessionStatus, SessionPendingAction, PluginSessionImage, PluginSubjectIdentifiers, PluginMember, PluginTaskListView, PluginTaskAccessOutcome, PluginSessionControlAccessOutcome, PluginVaultAccessOutcome, PluginCalendarAccessOutcome, PluginTeamChatAccessOutcome, PluginProcessOptions, PluginProcessExecOptions, PluginProcessOutput, PluginProcessExit } from './context.js'
+import type { PluginHandoff, PluginOverlayCards, PluginHandoffRefusal, PluginAppCloner, PluginStorage, PluginDb, PluginSettings, PluginEvents, PluginSidebar, PluginToast, PluginAi, PluginLimits, PluginInbox, PluginTts, PluginSessionHistory, PluginFirebase, PluginSpend, PluginCredits, PluginMarketing, PluginUsage, SessionStatus, SessionPendingAction, PluginSessionImage, PluginSubjectIdentifiers, PluginMember, PluginTaskListView, PluginTaskAccessOutcome, PluginSessionControlAccessOutcome, PluginVaultAccessOutcome, PluginCalendarAccessOutcome, PluginTeamChatAccessOutcome, PluginProcessOptions, PluginProcessExecOptions, PluginProcessOutput, PluginProcessExit } from './context.js'
 
 /**
  * Re-exported so a webview author can NAME the types they now receive.
@@ -2009,6 +2009,18 @@ export interface BridgeShareRevokeResult {
   deferred: boolean
 }
 
+export interface BridgeSnip {
+  capture(): Promise<unknown>
+}
+
+export interface BridgePhoneUpload {
+  send(request: {
+    name: string
+    mediaType: 'image/png' | 'image/jpeg' | 'image/webp'
+    data: string
+  }): Promise<unknown>
+}
+
 /** What `Omniscio.share.getArtifactViews()` resolves to. */
 export interface BridgeShareViews {
   /** How many times people opened the link. */
@@ -2755,6 +2767,9 @@ export interface Omniscio {
   profile: BridgeProfile
   /** Requires `firebase`. See {@link BridgeShare}. */
   share: BridgeShare
+  overlayCards?: PluginOverlayCards
+  snip?: BridgeSnip
+  phoneUpload?: BridgePhoneUpload
   /** See {@link BridgeShell}. */
   shell: BridgeShell
   /** Optional: absent on hosts that predate plugin usage counts. See {@link PluginUsage}. */

@@ -1384,11 +1384,18 @@
           "live",
           "appCloner",
           "profile.photo",
+          "image",
+          "presence",
+          "overlayCards",
+          "snip",
+          "quickClip",
+          "phoneUpload",
+          "sprintSignals",
           "film",
           "auth.accountAddon"
         ]
       },
-      "maxItems": 88
+      "maxItems": 95
     },
     "mobile": {
       "type": "boolean"

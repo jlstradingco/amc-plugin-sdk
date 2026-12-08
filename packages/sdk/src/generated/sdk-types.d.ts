@@ -91,6 +91,13 @@ export type PluginPermission =
   | "live"
   | "appCloner"
   | "profile.photo"
+  | "image"
+  | "presence"
+  | "overlayCards"
+  | "snip"
+  | "quickClip"
+  | "phoneUpload"
+  | "sprintSignals"
   | "film"
   | "auth.accountAddon"
 
@@ -328,7 +335,7 @@ export interface PluginManifest {
       "agentReadable"?: boolean
     }>
   }
-  "permissions"?: Array<"storage" | "secrets" | "sessions" | "ai" | "ai.subscription" | "ai.images" | "ai.imageDelete" | "ai.clips" | "tts" | "stt" | "microphone" | "network" | "network.upload" | "cron" | "cli" | "notifications" | "system" | "rss" | "auth" | "auth.session" | "auth.sharedSignIn" | "auth.actAsUser" | "sessions.readHistory" | "sessions.images" | "boards.read" | "boards.link" | "boards.write" | "tasks.read" | "tasks.write" | "sessions.launchAny" | "sessions.observeStatus" | "sessions.control" | "vault.read" | "vault.write" | "calendar.read" | "timeTracker.read" | "timeTracker.write" | "storageBackup.read" | "calendar.write" | "teamChat.read" | "teamChat.write" | "inbox" | "inbox.read" | "navigation" | "chrome" | "chrome.widget" | "launch" | "mediaKeys" | "youtubeKeySetup" | "firebase" | "recording" | "spend" | "marketing" | "coreRead" | "oauth" | "channel" | "workspace.read" | "workspace.write" | "workspace.exec" | "documents.read" | "itemFolders" | "print" | "share.images" | "share.video" | "documents.write" | "documents.convert" | "documents.pages" | "documents.uploads" | "members.read" | "members.manage" | "people.read" | "coaching-profile" | "brands" | "teamChat.emoji" | "handoff" | "reports" | "feedback" | "email.send" | "sms.send" | "limits" | "credits.read" | "webassembly" | "email.fromName" | "live" | "appCloner" | "profile.photo" | "film" | "auth.accountAddon">
+  "permissions"?: Array<"storage" | "secrets" | "sessions" | "ai" | "ai.subscription" | "ai.images" | "ai.imageDelete" | "ai.clips" | "tts" | "stt" | "microphone" | "network" | "network.upload" | "cron" | "cli" | "notifications" | "system" | "rss" | "auth" | "auth.session" | "auth.sharedSignIn" | "auth.actAsUser" | "sessions.readHistory" | "sessions.images" | "boards.read" | "boards.link" | "boards.write" | "tasks.read" | "tasks.write" | "sessions.launchAny" | "sessions.observeStatus" | "sessions.control" | "vault.read" | "vault.write" | "calendar.read" | "timeTracker.read" | "timeTracker.write" | "storageBackup.read" | "calendar.write" | "teamChat.read" | "teamChat.write" | "inbox" | "inbox.read" | "navigation" | "chrome" | "chrome.widget" | "launch" | "mediaKeys" | "youtubeKeySetup" | "firebase" | "recording" | "spend" | "marketing" | "coreRead" | "oauth" | "channel" | "workspace.read" | "workspace.write" | "workspace.exec" | "documents.read" | "itemFolders" | "print" | "share.images" | "share.video" | "documents.write" | "documents.convert" | "documents.pages" | "documents.uploads" | "members.read" | "members.manage" | "people.read" | "coaching-profile" | "brands" | "teamChat.emoji" | "handoff" | "reports" | "feedback" | "email.send" | "sms.send" | "limits" | "credits.read" | "webassembly" | "email.fromName" | "live" | "appCloner" | "profile.photo" | "image" | "presence" | "overlayCards" | "snip" | "quickClip" | "phoneUpload" | "sprintSignals" | "film" | "auth.accountAddon">
   "mobile"?: boolean
   "usageActions"?: Array<string>
   "uiAnchors"?: Array<{
@@ -970,6 +977,15 @@ export interface AgentMC {
     "onVisibilityChange": (handler: (...args: unknown[]) => void) => () => void
     "setClickable": (...args: unknown[]) => void
   }
+  "overlayCards": {
+    "dismissOffer": (...args: unknown[]) => Promise<unknown>
+    "offer": (...args: unknown[]) => Promise<unknown>
+    "pin": (...args: unknown[]) => Promise<unknown>
+    "unpin": (...args: unknown[]) => Promise<unknown>
+  }
+  "phoneUpload": {
+    "send": (...args: unknown[]) => Promise<unknown>
+  }
   "prMerging": {
     "decide": (...args: unknown[]) => Promise<unknown>
     "read": (...args: unknown[]) => Promise<unknown>
@@ -1107,6 +1123,9 @@ export interface AgentMC {
     "history": (...args: unknown[]) => Promise<unknown>
     "list": (...args: unknown[]) => Promise<unknown>
     "settings": (...args: unknown[]) => Promise<unknown>
+  }
+  "snip": {
+    "capture": (...args: unknown[]) => Promise<unknown>
   }
   "spend": {
     "getBreakdown": (...args: unknown[]) => Promise<unknown>
@@ -1325,6 +1344,11 @@ export interface PluginContext {
   "http": {
     "fetch": (...args: unknown[]) => Promise<unknown>
   }
+  "image": {
+    "decode": (...args: unknown[]) => Promise<unknown>
+    "fingerprint": (...args: unknown[]) => Promise<unknown>
+    "resize": (...args: unknown[]) => Promise<unknown>
+  }
   "inbox": {
     "listMine": (...args: unknown[]) => Promise<unknown>
     "onDismiss": (...args: unknown[]) => unknown
@@ -1370,6 +1394,15 @@ export interface PluginContext {
   "oauth": {
     "authorize": (...args: unknown[]) => Promise<unknown>
   }
+  "ocr": {
+    "recognize": (...args: unknown[]) => Promise<unknown>
+  }
+  "overlayCards": {
+    "dismissOffer": (...args: unknown[]) => Promise<unknown>
+    "offer": (...args: unknown[]) => Promise<unknown>
+    "pin": (...args: unknown[]) => Promise<unknown>
+    "unpin": (...args: unknown[]) => Promise<unknown>
+  }
   "people": {
     "schedules": {
       "list": (...args: unknown[]) => Promise<unknown>
@@ -1385,6 +1418,10 @@ export interface PluginContext {
   }
   "pluginId": string
   "pluginVersion": string
+  "presence": {
+    "unwatch": (...args: unknown[]) => Promise<unknown>
+    "watch": (...args: unknown[]) => Promise<unknown>
+  }
   "print": {
     "labelImage": (...args: unknown[]) => Promise<unknown>
     "listPrinters": (...args: unknown[]) => Promise<unknown>
@@ -1398,6 +1435,10 @@ export interface PluginContext {
     "onOutput": (...args: unknown[]) => unknown
     "spawn": (...args: unknown[]) => Promise<unknown>
     "write": (...args: unknown[]) => Promise<unknown>
+  }
+  "quickClip": {
+    "register": (...args: unknown[]) => Promise<unknown>
+    "unregister": (...args: unknown[]) => Promise<unknown>
   }
   "recording": {
     "get": (...args: unknown[]) => Promise<unknown>
@@ -1461,6 +1502,10 @@ export interface PluginContext {
   }
   "spend": {
     "getBreakdown": (...args: unknown[]) => Promise<unknown>
+  }
+  "sprintSignals": {
+    "unwatch": (...args: unknown[]) => Promise<unknown>
+    "watch": (...args: unknown[]) => Promise<unknown>
   }
   "storage": {
     "delete": (...args: unknown[]) => Promise<unknown>
@@ -1558,5 +1603,10 @@ export interface PluginContext {
     "stat": (...args: unknown[]) => Promise<unknown>
     "writeFile": (...args: unknown[]) => Promise<unknown>
     "writeFiles": (...args: unknown[]) => Promise<unknown>
+  }
+  "youtube": {
+    "cancelKeySetup": (...args: unknown[]) => Promise<unknown>
+    "keySetupStatus": (...args: unknown[]) => Promise<unknown>
+    "startKeySetup": (...args: unknown[]) => Promise<unknown>
   }
 }

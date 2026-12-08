@@ -141,6 +141,13 @@ describe('SDK <-> host permission parity', () => {
     'share.images': { surface: BRIDGE, key: 'share' },
     'share.video': { surface: BRIDGE, key: 'share' },
     'profile.photo': { surface: BRIDGE, key: 'profile' },
+    image: null,
+    presence: null,
+    overlayCards: null,
+    snip: null,
+    quickClip: null,
+    phoneUpload: null,
+    sprintSignals: null,
     film: { surface: BRIDGE, key: 'film' },
   }
 

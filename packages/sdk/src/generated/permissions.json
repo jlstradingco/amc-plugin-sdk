@@ -767,6 +767,69 @@
     ]
   },
   {
+    "name": "image",
+    "label": "Work with pictures",
+    "description": "Open, shrink and fingerprint pictures it already has, on this computer. Nothing is sent anywhere.",
+    "tier": "standard",
+    "namespaces": [
+      "image"
+    ]
+  },
+  {
+    "name": "presence",
+    "label": "Know when you step away",
+    "description": "Hear when this computer locks, unlocks, sleeps, wakes or sits idle. It never sees what you are doing.",
+    "tier": "standard",
+    "namespaces": [
+      "presence"
+    ]
+  },
+  {
+    "name": "overlayCards",
+    "label": "Show cards on your screen",
+    "description": "Pin one card over your screen and offer short-lived cards you can close. You can move or close them at any time.",
+    "tier": "standard",
+    "namespaces": [
+      "overlayCards"
+    ]
+  },
+  {
+    "name": "snip",
+    "label": "Screen snips you take",
+    "description": "Ask you to snip part of your screen and receive the picture you choose. Nothing is captured unless you make the snip.",
+    "tier": "standard",
+    "namespaces": [
+      "snip"
+    ]
+  },
+  {
+    "name": "quickClip",
+    "label": "Quick-clip shortcut",
+    "description": "Use a keyboard shortcut that hands it what is on your clipboard when you press it, even when its panel is closed.",
+    "tier": "standard",
+    "namespaces": [
+      "quickClip"
+    ]
+  },
+  {
+    "name": "phoneUpload",
+    "label": "Photos from your phone",
+    "description": "Receive a photo you upload from its screen on your phone.",
+    "tier": "standard",
+    "namespaces": [
+      "phoneUpload"
+    ]
+  },
+  {
+    "name": "sprintSignals",
+    "label": "Writer Studio sprints",
+    "description": "Hear when a Writer Studio focus sprint starts, when typing begins and when it ends. It never sees your writing.",
+    "tier": "standard",
+    "namespaces": [
+      "sprintSignals"
+    ]
+  },
+  {
     "name": "film",
     "label": "Make videos",
     "description": "Make MP4 videos from a film it builds, saved only in its own folder. The film cannot reach the internet or read your other files. The first video may download this computer's video tools, and making one can keep the computer busy for several minutes.",

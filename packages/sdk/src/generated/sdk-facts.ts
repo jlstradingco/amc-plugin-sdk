@@ -104,6 +104,13 @@ export const PLUGIN_PERMISSIONS = [
   "live",
   "appCloner",
   "profile.photo",
+  "image",
+  "presence",
+  "overlayCards",
+  "snip",
+  "quickClip",
+  "phoneUpload",
+  "sprintSignals",
   "film",
   "auth.accountAddon"
 ] as const

@@ -3411,6 +3411,46 @@ export interface PluginHandoffFile {
  * `ctx.rpc.handle`: it receives `{ from, name }` and returns an array. `readFile` reads a file
  * passed to YOU; anyone else gets `not-found`, and the file is gone 24 hours after it was passed.
  */
+export interface PluginImage {
+  decode(request: { data: string }): Promise<unknown>
+  resize(request: {
+    data: string
+    maxWidth: number
+    maxHeight: number
+    format?: 'png' | 'jpeg' | 'webp'
+  }): Promise<unknown>
+  fingerprint(request: { data: string }): Promise<unknown>
+}
+
+export interface PluginOcr {
+  recognize(request: { base64: string; mediaType: string }): Promise<{
+    text: string | null
+    reason: string | null
+  }>
+}
+
+export interface PluginPresence {
+  watch(request: { idleSeconds: number }): Promise<unknown>
+  unwatch(): Promise<unknown>
+}
+
+export interface PluginOverlayCards {
+  pin(request: { cardId: string }): Promise<unknown>
+  unpin(): Promise<unknown>
+  offer(request: { cardId: string }): Promise<unknown>
+  dismissOffer(request: { offerId: string }): Promise<unknown>
+}
+
+export interface PluginQuickClip {
+  register(request: { accelerator: string }): Promise<unknown>
+  unregister(): Promise<unknown>
+}
+
+export interface PluginSprintSignals {
+  watch(): Promise<unknown>
+  unwatch(): Promise<unknown>
+}
+
 export interface PluginHandoff {
   read(from: string, name: 'trends'): Promise<{ ok: true; items: PluginHandoffTrend[] } | PluginHandoffRefusal>
   read(from: string, name: 'accounts'): Promise<{ ok: true; items: PluginHandoffAccount[] } | PluginHandoffRefusal>
@@ -3627,6 +3667,12 @@ export interface PluginContext {
   members?: PluginMembers
   /** Requires `handoff`. See {@link PluginHandoff}. Optional for the same reason as `members`. */
   handoff?: PluginHandoff
+  image?: PluginImage
+  ocr?: PluginOcr
+  presence?: PluginPresence
+  overlayCards?: PluginOverlayCards
+  quickClip?: PluginQuickClip
+  sprintSignals?: PluginSprintSignals
   /** Backend only. Requires `channel`. See {@link PluginChannel}. Optional for the same reason as `members`. */
   channel?: PluginChannel
   /** Backend only. Requires `launch`. See {@link PluginLaunch}. Optional for the same reason as `members`. */

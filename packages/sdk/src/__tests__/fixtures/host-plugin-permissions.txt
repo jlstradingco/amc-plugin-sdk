@@ -167,6 +167,20 @@ export type PluginPermission =
 
   | 'profile.photo'
 
+  | 'image'
+
+  | 'presence'
+
+  | 'overlayCards'
+
+  | 'snip'
+
+  | 'quickClip'
+
+  | 'phoneUpload'
+
+  | 'sprintSignals'
+
   | 'film'
 
 export interface PluginPermissionInfo {
@@ -662,6 +676,55 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
     label: 'Set your profile photo',
     description: `Change the picture on your ${APP_DISPLAY_NAME} account to one this plugin made. It can only change your own photo, and only when you click in its panel.`,
     tier: 'elevated'
+  },
+
+  image: {
+    label: 'Work with pictures',
+    description:
+      'Open, shrink and fingerprint pictures it already has, on this computer. Nothing is sent anywhere.',
+    tier: 'standard'
+  },
+
+  presence: {
+    label: 'Know when you step away',
+    description:
+      'Hear when this computer locks, unlocks, sleeps, wakes or sits idle. It never sees what you are doing.',
+    tier: 'standard'
+  },
+
+  overlayCards: {
+    label: 'Show cards on your screen',
+    description:
+      'Pin one card over your screen and offer short-lived cards you can close. You can move or close them at any time.',
+    tier: 'standard'
+  },
+
+  snip: {
+    label: 'Screen snips you take',
+    description:
+      'Ask you to snip part of your screen and receive the picture you choose. Nothing is captured unless you make the snip.',
+    tier: 'standard'
+  },
+
+  quickClip: {
+    label: 'Quick-clip shortcut',
+    description:
+      'Use a keyboard shortcut that hands it what is on your clipboard when you press it, even when its panel is closed.',
+    tier: 'standard'
+  },
+
+  phoneUpload: {
+    label: 'Photos from your phone',
+    description:
+      'Receive a photo you upload from its screen on your phone.',
+    tier: 'standard'
+  },
+
+  sprintSignals: {
+    label: 'Writer Studio sprints',
+    description:
+      'Hear when a Writer Studio focus sprint starts, when typing begins and when it ends. It never sees your writing.',
+    tier: 'standard'
   },
 
   film: {
