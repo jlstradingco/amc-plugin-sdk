@@ -1,5 +1,6 @@
 import type {
   BridgeAiAvailability,
+  BridgeAiUsage,
   BridgeImageRefusal,
   BridgeImageSpend,
   BridgeLive,
@@ -706,6 +707,14 @@ export interface PluginAi {
    * run.
    */
   availability(): Promise<BridgeAiAvailability>
+  /**
+   * This plugin's own AI use for the local calendar month so far. Read-only; it takes no argument, so a
+   * plugin can only read its own use.
+   *
+   * Tokens and dollars are exact for calls billed to an API key. A call billed to the person's
+   * Claude plan counts as a request and an estimated dollar figure, never as tokens.
+   */
+  usage(): Promise<BridgeAiUsage>
   /**
    * One text completion, on the person's API key when there is one, else their
    * Claude subscription (only if the manifest declares `ai.subscription`).

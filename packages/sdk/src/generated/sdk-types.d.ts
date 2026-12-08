@@ -434,6 +434,7 @@ export interface AgentMC {
     "openAddCredit": (...args: unknown[]) => Promise<unknown>
     "openSetup": (...args: unknown[]) => Promise<unknown>
     "polishImage": (...args: unknown[]) => Promise<unknown>
+    "usage": (...args: unknown[]) => Promise<unknown>
   }
   "appCloner": {
     "act": (...args: unknown[]) => Promise<unknown>
@@ -621,6 +622,9 @@ export interface AgentMC {
     "verifyFiles": (...args: unknown[]) => Promise<unknown>
     "writeFiles": (...args: unknown[]) => Promise<unknown>
     "writePdfs": (...args: unknown[]) => Promise<unknown>
+  }
+  "feedback": {
+    "submit": (...args: unknown[]) => Promise<unknown>
   }
   "film": {
     "cancel": (...args: unknown[]) => Promise<unknown>
@@ -1211,6 +1215,7 @@ export interface PluginContext {
     "getImageSpend": (...args: unknown[]) => Promise<unknown>
     "isConfigured": (...args: unknown[]) => Promise<unknown>
     "listEngines": (...args: unknown[]) => Promise<unknown>
+    "usage": (...args: unknown[]) => Promise<unknown>
   }
   "appCloner": {
     "act": (...args: unknown[]) => Promise<unknown>

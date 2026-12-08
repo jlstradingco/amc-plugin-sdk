@@ -645,6 +645,16 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
           billed: true,
           limits: { maxConcurrent: 1, maxRowsPerRun: null }
         }),
+      usage: () =>
+        Promise.resolve({
+          month: new Date().toISOString().slice(0, 7),
+          requests: 0,
+          inputTokens: 0,
+          outputTokens: 0,
+          costUsd: 0,
+          billedTo: 'api-key',
+          monthlyCapUsd: null
+        }),
       completeText: (request) =>
         Promise.resolve({
           ok: true,

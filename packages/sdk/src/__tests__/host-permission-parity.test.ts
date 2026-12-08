@@ -110,7 +110,7 @@ describe('SDK <-> host permission parity', () => {
     'teamChat.emoji': { surface: BRIDGE, key: 'teamChat' },
     handoff: { surface: BRIDGE, key: 'handoff' },
     reports: null,
-    feedback: null,
+    feedback: { surface: BRIDGE, key: 'feedback' },
     'email.send': { surface: CTX, key: 'email' },
     'sms.send': { surface: CTX, key: 'sms' },
     'pickedItem.read': { surface: CTX, key: 'pickedItem' },

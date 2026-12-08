@@ -696,7 +696,9 @@
     "label": "Send Feedback",
     "description": "Send a short message about something this plugin shows you, only after Omniscio shows you the exact words and you agree to send them. It never sends your name, your email or your account details with it.",
     "tier": "standard",
-    "namespaces": []
+    "namespaces": [
+      "feedback"
+    ]
   },
   {
     "name": "email.send",

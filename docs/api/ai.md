@@ -197,6 +197,36 @@ if (!model) {
 
 ---
 
+### `usage(): Promise<BridgeAiUsage>`
+
+Your plugin's own AI use for the local calendar month so far. It reads only; it takes no argument, so a plugin can only ever read its own use, never another
+plugin's. It needs only the `ai` permission and works from the panel and from the worker.
+
+**Returns:** `Promise<BridgeAiUsage>`
+
+| Field | Type | Meaning |
+|---|---|---|
+| `month` | `string` | The local calendar month, `YYYY-MM`. It starts at local midnight on the 1st. |
+| `requests` | `number` | Every AI call your plugin made this month, on an API key or on the person's Claude plan, even one that cost nothing. |
+| `inputTokens`, `outputTokens` | `number` | Tokens of calls billed to an API key. |
+| `costUsd` | `number` | Dollars of calls billed to an API key, plus an estimated figure for calls billed to the Claude plan. |
+| `billedTo` | `'subscription' | 'api-key'` | Where your next call is billed. With no route set up, where most of this month's calls were billed. |
+| `monthlyCapUsd` | `number | null` | The monthly dollar limit that applies to your plugin; `null` means none. |
+
+**What is exact and what is an estimate.** Tokens and dollars are exact for calls billed to an API key;
+they come from Omniscio's spend ledger. A call billed to the person's Claude plan counts as a request
+and an estimated dollar figure, never as tokens: `inputTokens` and `outputTokens` never include a plan
+call. The estimate is the API-equivalent value of the plan call and is not a charge.
+
+**Example:**
+
+```typescript
+const use = await Omniscio.ai.usage()
+Omniscio.toast.show({ type: 'info', message: `This month: ${use.requests} AI calls, about $${use.costUsd.toFixed(2)}.` })
+```
+
+---
+
 ### `estimateImage(request): Promise<BridgeImageEstimate | BridgeImageRefusal>` (panel only)
 
 Omniscio's own price for **one** Image Studio picture, its service fee included. Free. Needs the `ai.images` permission.

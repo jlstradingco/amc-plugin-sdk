@@ -1408,13 +1408,24 @@ Ask the person to snip part of their screen and receive the picture they choose.
 
 **Grants access to:** `ctx.quickClip` (**backend** - `register`, `unregister`)
 
-Register one keyboard shortcut that hands the plugin what is on the clipboard at the moment the person presses it, even when its panel is closed.
+Register one keyboard shortcut that hands the plugin what is on the clipboard at the moment the person presses it, even when its panel is closed. The clip arrives in the backend as a `quickClip.clip` event, so listen with `ctx.events.on('quickClip.clip', ({ text, imageDataUrl, tooLarge }) => ...)`; either field is `null` when the clipboard holds nothing of that kind, and `tooLarge` is `true` when the copied picture is bigger than the bridge allows, in which case you get the text alone. `register` answers `{ registered: true }`, or `{ registered: false, reason }` when the combination cannot be bound (`taken`, with `heldBy` naming what holds it, `modifier-only`, or `unavailable`).
 
 ### `phoneUpload`
 
 **Grants access to:** `Omniscio.phoneUpload.send` (**webview**, also on the phone)
 
-Receive a photo the person uploads from the plugin screen on their phone. Only PNG, JPEG and WebP pictures are accepted.
+Receive a photo the person uploads from the plugin screen on their phone. PNG, JPEG, WebP and HEIC pictures are accepted, up to 10 MB each; above that the person is asked to send a screenshot or a smaller copy instead. Only a plugin whose screen the app also serves on a phone can receive one.
+
+`send({ name, mediaType, data })` takes the file's name, its picture type and its bytes as base64, and resolves once the photo has been handed to your background worker. Your backend hears it on its own event channel:
+
+```typescript
+ctx.events.on('phone-upload', (photo) => {
+  const { name, mediaType, data } = photo as { name: string; mediaType: string; data: string }
+  savePhoto({ name, mediaType, base64: data })
+})
+```
+
+The photo is refused, never silently dropped, when your plugin has no running backend or your backend has not subscribed to `phone-upload`.
 
 ### `sprintSignals`
 

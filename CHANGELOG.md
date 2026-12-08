@@ -30,6 +30,14 @@ which are released together.
 - The host-union mirror carries `youtubeKeySetup`, and the test harness fakes `ctx.youtube`
   (`youtubeKeySetup` statuses in, `youtubeKeySetupStarts` and `youtubeKeySetupCancels` out).
 
+### Added — `ctx.ai.usage`
+
+- `ctx.ai.usage()` (backend) and `Omniscio.ai.usage()` (panel) answer your plugin's own AI use for the
+  local calendar month: `{ month, requests, inputTokens, outputTokens, costUsd, billedTo, monthlyCapUsd }`.
+  It needs only the `ai` permission and takes no argument, so a plugin reads only its own use. Tokens and
+  dollars are exact for calls billed to an API key; a call billed to the person's Claude plan counts as a
+  request (even one that cost nothing) and an estimated dollar figure, never as tokens.
+
 ### Added — `ctx.floor.listDevices`
 
 - `ctx.floor.listDevices()` (backend only) lists the devices paired to your plugin's own floor as

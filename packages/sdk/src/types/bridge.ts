@@ -226,6 +226,23 @@ export interface BridgeAiAvailability {
   limits: { maxConcurrent: number; maxRowsPerRun: number | null }
 }
 
+/** What {@link PluginAi.usage} answers: this plugin's own AI use for the local calendar month. */
+export interface BridgeAiUsage {
+  /** The local calendar month, `YYYY-MM`. */
+  month: string
+  /** Every AI call this plugin made this month, on a key or on the person's plan, even one that cost nothing. */
+  requests: number
+  /** Tokens of calls billed to an API key: exact. A plan-billed call adds none. */
+  inputTokens: number
+  outputTokens: number
+  /** Dollars of key calls (exact) plus an estimate for plan-billed calls. */
+  costUsd: number
+  /** Where the next call is billed; with no route set up, where most of this month's calls were. */
+  billedTo: 'subscription' | 'api-key'
+  /** The monthly dollar limit that applies to this plugin, or `null` for none. */
+  monthlyCapUsd: number | null
+}
+
 /** The one argument {@link BridgeAi.completeText} takes. Extra fields are refused. */
 export interface BridgeTextCompletionRequest {
   /** The system prompt, up to 32 KB. */
@@ -528,6 +545,31 @@ export type BridgeReportResult =
 
 export interface BridgeReports {
   submit(report: BridgeReportRequest): Promise<BridgeReportResult>
+}
+
+/** A flat feedback payload: string, number, boolean or null values only. */
+export type BridgeFeedbackPayload = Record<string, string | number | boolean | null>
+
+export type BridgeFeedbackRefusalCode =
+  | 'undeclared-type'
+  | 'too-large'
+  | 'nested'
+  | 'declined'
+  | 'egress-disabled'
+  | 'unavailable'
+  | 'rate-limit'
+
+export type BridgeFeedbackResult =
+  | { ok: true }
+  | { ok: false; code: BridgeFeedbackRefusalCode }
+
+/**
+ * `Omniscio.feedback` - send a small, flat, previewed text feedback to the host. Requires the
+ * `feedback` permission, which only first-party plugins are granted. Webview only. The host shows
+ * the exact payload before anything leaves the computer.
+ */
+export interface BridgeFeedback {
+  submit(request: { typeId: string; payload: BridgeFeedbackPayload }): Promise<BridgeFeedbackResult>
 }
 
 export type BridgeInbox = Pick<PluginInbox, 'setItems' | 'postAlert'>
@@ -2801,6 +2843,8 @@ export interface Omniscio {
   /** Optional: absent on hosts without the 'model-picker' token. See {@link BridgeModelPicker}. */
   modelPicker?: BridgeModelPicker
   reports?: BridgeReports
+  /** Requires `feedback`. See {@link BridgeFeedback}. */
+  feedback: BridgeFeedback
   /** Requires `live`. See {@link BridgeLive}. */
   live: BridgeLive
   /** Requires `appCloner`, which only the bundled App Cloner plugin is granted. See {@link PluginAppCloner}. */

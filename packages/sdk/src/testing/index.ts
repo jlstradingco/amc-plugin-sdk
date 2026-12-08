@@ -56,6 +56,7 @@ import type {
 } from '../types/index.js'
 import type {
   BridgeAiAvailability,
+  BridgeAiUsage,
   BridgeImageRefusal,
   BridgeImageSpend,
   BridgeTextCompletionRequest,
@@ -140,6 +141,8 @@ export interface TestContextOptions {
     generateStructured?: (opts: PluginAiStructuredRequest) => Promise<unknown> | unknown
     /** Defaults to the API-key route with a zero price, so a plugin that checks first goes on to ask. */
     availability?: () => Promise<BridgeAiAvailability> | BridgeAiAvailability
+    /** Defaults to an empty month on the API-key route with no limit. */
+    usage?: () => Promise<BridgeAiUsage> | BridgeAiUsage
     /** Without an override the harness answers `ok: true` with an echo of the prompt. */
     completeText?: (request: BridgeTextCompletionRequest) => Promise<BridgeTextCompletionResult> | BridgeTextCompletionResult
     getImageSpend?: () => Promise<BridgeImageSpend | BridgeImageRefusal> | BridgeImageSpend | BridgeImageRefusal
@@ -1080,6 +1083,20 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
                 pricing: { inUsdPerMTok: 0, outUsdPerMTok: 0 },
                 billed: true,
                 limits: { maxConcurrent: 1, maxRowsPerRun: null }
+              }
+        ),
+      usage: () =>
+        Promise.resolve(
+          opts.ai?.usage
+            ? opts.ai.usage()
+            : {
+                month: new Date().toISOString().slice(0, 7),
+                requests: 0,
+                inputTokens: 0,
+                outputTokens: 0,
+                costUsd: 0,
+                billedTo: 'api-key',
+                monthlyCapUsd: null
               }
         ),
       completeText: (request) =>
