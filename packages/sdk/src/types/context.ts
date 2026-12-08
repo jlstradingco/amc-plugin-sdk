@@ -2927,13 +2927,57 @@ export interface PluginMediaKeyResult {
   error?: string
 }
 
+/** Whether `ctx.media.like` can add the song now: ready to add, already liked, unsure, or no session read. */
+export type PluginMediaLikeState = 'ready' | 'liked' | 'unknown' | 'unavailable'
+
+/** The media session `ctx.media.nowPlaying` read, as plain data the panel can draw. */
+export interface PluginMediaSession {
+  /** The app's friendly name, such as Spotify. */
+  app: string
+  title: string
+  artist: string
+  album: string
+  playing: boolean
+  /** Seconds into the song. */
+  position: number
+  /** Seconds long, or null when the player reports no end (a live stream). */
+  duration: number | null
+  canNext: boolean
+  canPrevious: boolean
+  /** A data URL for the cover art, or null when it was too large or unreadable. */
+  art: string | null
+}
+
+/** What `ctx.media.nowPlaying` resolves to. `session` is null when nothing is playing. */
+export interface PluginMediaNowPlaying {
+  /** True on a system that supports the read; false where the remote is not supported yet. */
+  supported: boolean
+  session: PluginMediaSession | null
+  like: PluginMediaLikeState
+  /** Milliseconds since the epoch of the read, so the panel can age its progress line. */
+  updatedAt: number
+  error?: string
+}
+
+/** What `ctx.media.like` resolves to. A refusal is `ok: false` with a `reason`, never a throw. */
+export interface PluginMediaLikeResult {
+  ok: boolean
+  liked?: boolean
+  already?: boolean
+  reason?: PluginMediaLikeState
+}
+
 /**
- * `ctx.media` - press the computer's play/pause, next and previous media keys, so whatever app is
- * playing (a music app, a browser tab) responds. Requires the `mediaKeys` permission. Backend only;
- * Windows only for now (other systems answer `ok: false`).
+ * `ctx.media` - read and control the computer's media session: what is playing (app, title,
+ * artist, cover art, progress) and play/pause, next and previous, sent straight to that session;
+ * `like` adds the matching song to Liked Songs and never removes it. `sendKey` falls back to the
+ * system media key when no session is read. Requires the `mediaKeys` permission. Backend only;
+ * Windows only for now (other systems answer `supported: false` and `ok: false`).
  */
 export interface PluginMedia {
   sendKey(key: PluginMediaKey): Promise<PluginMediaKeyResult>
+  nowPlaying(): Promise<PluginMediaNowPlaying>
+  like(): Promise<PluginMediaLikeResult>
 }
 
 /** Where a YouTube key setup run is. `done` carries the key once; `failed` carries a reason. */

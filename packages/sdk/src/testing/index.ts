@@ -819,7 +819,9 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
         harness.mediaKeys.push(key)
         if (opts.media) return Promise.resolve(opts.media(key))
         return Promise.resolve({ ok: true })
-      }
+      },
+      nowPlaying: () => Promise.resolve({ supported: true, session: null, like: 'unavailable', updatedAt: 0 }),
+      like: () => Promise.resolve({ ok: false, reason: 'unavailable' })
     },
 
     youtube: {

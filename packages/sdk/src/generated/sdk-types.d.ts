@@ -1408,6 +1408,8 @@ export interface PluginContext {
     "getReport": (...args: unknown[]) => Promise<unknown>
   }
   "media": {
+    "like": (...args: unknown[]) => Promise<unknown>
+    "nowPlaying": (...args: unknown[]) => Promise<unknown>
     "sendKey": (...args: unknown[]) => Promise<unknown>
   }
   "members": {

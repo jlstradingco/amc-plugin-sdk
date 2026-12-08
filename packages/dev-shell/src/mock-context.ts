@@ -729,6 +729,8 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
         if (shouldLog) console.log(`${prefix} [media] sendKey(${key})`)
         return Promise.resolve({ ok: true })
       },
+      nowPlaying: () => Promise.resolve({ supported: true, session: null, like: 'unavailable', updatedAt: 0 }),
+      like: () => Promise.resolve({ ok: false, reason: 'unavailable' }),
     },
 
     agentTools: {
