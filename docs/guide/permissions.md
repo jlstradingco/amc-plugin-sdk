@@ -1423,6 +1423,8 @@ Pin one card over the screen and offer short-lived cards the person can close. T
 
 Ask the person to snip part of their screen and receive the picture they choose. Nothing is captured unless they make the snip.
 
+`capture()` resolves to `{ data, mediaType: 'image/png', width, height }` — `data` is the PNG as base64 — or to `null` when the person cancels. Nothing is added to Omniscio's screenshot library, and the call waits as long as the person needs to draw the region.
+
 ### `quickClip`
 
 **Grants access to:** `ctx.quickClip` (**backend** - `register`, `unregister`)

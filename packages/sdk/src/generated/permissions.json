@@ -15,7 +15,7 @@
     "name": "secrets",
     "label": "Secrets",
     "description": "Store and read this plugin's own passwords and keys in your system keychain",
-    "tier": "standard",
+    "tier": "elevated",
     "namespaces": [
       "secrets"
     ]
@@ -24,7 +24,7 @@
     "name": "sessions",
     "label": "Sessions",
     "description": "Create and manage Claude Code sessions. It can also run them in the background, where they do not show in your session list, up to 20 a day.",
-    "tier": "standard",
+    "tier": "outside-sandbox",
     "namespaces": [
       "session"
     ]
@@ -33,7 +33,7 @@
     "name": "ai",
     "label": "AI",
     "description": "Generate AI responses using your account's API quota",
-    "tier": "standard",
+    "tier": "elevated",
     "namespaces": [
       "ai",
       "decks",
@@ -44,7 +44,7 @@
     "name": "ai.subscription",
     "label": "AI on your Claude plan",
     "description": "Lets this plugin use your Claude plan for text generation, even when you have a saved API key. When this plugin uses your Claude plan, requests count toward that plan's usage limits.",
-    "tier": "standard",
+    "tier": "elevated",
     "namespaces": []
   },
   {
@@ -130,7 +130,7 @@
     "name": "cli",
     "label": "CLI Endpoints",
     "description": "Register CLI endpoints accessible from external tools",
-    "tier": "standard",
+    "tier": "elevated",
     "namespaces": [
       "cli"
     ]
@@ -150,7 +150,7 @@
     "name": "system",
     "label": "System",
     "description": "Run approved programs through this app's own launcher, read and replace the clipboard, and open files",
-    "tier": "elevated",
+    "tier": "outside-sandbox",
     "namespaces": [
       "clipboard",
       "process",
@@ -180,7 +180,7 @@
     "name": "auth.session",
     "label": "Account Access",
     "description": "Request scoped access tokens for Google and GitHub on your behalf.",
-    "tier": "standard",
+    "tier": "elevated",
     "namespaces": [
       "auth"
     ]
@@ -205,7 +205,7 @@
     "name": "sessions.readHistory",
     "label": "Session History",
     "description": "Read the full text of past Omniscio sessions and projects you grant it",
-    "tier": "standard",
+    "tier": "elevated",
     "namespaces": [
       "decks",
       "sessionHistory"
@@ -268,7 +268,7 @@
     "name": "sessions.launchAny",
     "label": "Launch Any Session",
     "description": "Start sessions in any of your projects, with any model or engine. Granted only to built-in plugins and to first-party plugins the Marketplace has classified.",
-    "tier": "standard",
+    "tier": "outside-sandbox",
     "namespaces": [
       "session"
     ]
@@ -421,7 +421,7 @@
     "name": "launch",
     "label": "Launch",
     "description": "Open links and files, and run programs you confirm",
-    "tier": "elevated",
+    "tier": "outside-sandbox",
     "namespaces": [
       "launch"
     ]
@@ -521,7 +521,7 @@
     "name": "workspace.read",
     "label": "Workspace Files",
     "description": "Read files in the projects you grant it access to",
-    "tier": "standard",
+    "tier": "elevated",
     "namespaces": [
       "workspace"
     ]
@@ -548,7 +548,7 @@
     "name": "documents.read",
     "label": "Read your documents",
     "description": "Open and search everything you have written in the app, and publish a document to a Google account you have connected",
-    "tier": "standard",
+    "tier": "elevated",
     "namespaces": []
   },
   {
@@ -772,7 +772,7 @@
     "name": "live",
     "label": "Take part in live boards",
     "description": "Join the boards you have chosen to share live, so it can show what the other people are doing and add your edits. It cannot share a board or stop sharing one.",
-    "tier": "standard",
+    "tier": "elevated",
     "namespaces": [
       "live"
     ]
@@ -862,7 +862,7 @@
     "name": "film",
     "label": "Make videos",
     "description": "Make MP4 videos from a film it builds, saved only in its own folder. The film cannot reach the internet or read your other files. The first video may download this computer's video tools, and making one can keep the computer busy for several minutes.",
-    "tier": "standard",
+    "tier": "elevated",
     "namespaces": [
       "film"
     ]
