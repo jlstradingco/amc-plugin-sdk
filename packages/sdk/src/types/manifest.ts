@@ -682,6 +682,7 @@ export interface PluginManifest {
   sdkVersion?: string
   backend?: {
     entryPoint: string
+    activation?: 'boot' | 'on-demand'
     resourceLimits?: {
       memoryMb?: number
     }

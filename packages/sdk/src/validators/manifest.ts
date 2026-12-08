@@ -1211,6 +1211,7 @@ export const manifestSchema = z.object({
   sdkVersion: z.string().min(1).max(50).optional(),
   backend: z.object({
     entryPoint: pluginRelativeEntryPath,
+    activation: z.enum(['boot', 'on-demand']).optional(),
     resourceLimits: resourceLimitsSchema.optional(),
     timeouts: backendTimeoutsSchema.optional(),
   }).optional(),
