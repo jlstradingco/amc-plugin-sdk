@@ -627,3 +627,32 @@ describe('createTestContext — email.sender', () => {
     expect(h.scheduledEmails).toEqual([])
   })
 })
+
+describe('createTestContext — encryption.status', () => {
+  it('answers not enabled by default, like a user who has not turned encryption on', async () => {
+    const { ctx } = createTestContext()
+    expect(await ctx.encryption!.status()).toEqual({ enabled: false })
+  })
+
+  it('answers the value the test seeds', async () => {
+    const { ctx } = createTestContext({ encryptionStatus: { enabled: true } })
+    expect(await ctx.encryption!.status()).toEqual({ enabled: true })
+  })
+
+  it('answers what a seeded function returns, awaiting an async one, read fresh on every call', async () => {
+    let enabled = false
+    const { ctx } = createTestContext({ encryptionStatus: async () => ({ enabled }) })
+    expect(await ctx.encryption!.status()).toEqual({ enabled: false })
+    enabled = true
+    expect(await ctx.encryption!.status()).toEqual({ enabled: true })
+  })
+
+  it('rejects when the seeded function throws, so a test can simulate the user turning the switch off', async () => {
+    const { ctx } = createTestContext({
+      encryptionStatus: () => {
+        throw new Error('Encryption status is turned off')
+      }
+    })
+    await expect(ctx.encryption!.status()).rejects.toThrow('Encryption status is turned off')
+  })
+})

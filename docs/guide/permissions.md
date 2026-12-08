@@ -447,6 +447,25 @@ characters, and refuses a name that reads as the app's own. See the
 
 ---
 
+### `encryption.read`
+
+**Grants access to:** `ctx.encryption.status()` (**backend** only) — whether the user's Omniscio
+data is encrypted right now
+
+Answers exactly `{ enabled }`. It is `true` only when the database open right now is encrypted and
+stays that way; while a restart is still pending in either direction it is `false`. It never returns
+the encryption mode, a key, the recovery code or the passphrase, and it cannot change the setting.
+Standard tier.
+
+The person can turn this off for every plugin in Settings → Plugins → "Let apps see if encryption is
+on" (on by default). Then the call **throws** one plain sentence instead of answering `false`, so
+show the message as it is. `ctx.encryption` is optional on the type, so an older Omniscio without it
+still compiles: check for it before calling. In tests, seed the answer with
+`createTestContext({ encryptionStatus: { enabled: true } })`, or pass a function that throws to
+simulate the switch being off.
+
+---
+
 ### `pickedItem.read`
 
 **Grants access to:** `PluginPickedItemNamespace` (`ctx.pickedItem.pick`, backend only)

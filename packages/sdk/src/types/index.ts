@@ -25,6 +25,7 @@ export type {
   PluginEmailIssue, PluginEmailScheduleReason, PluginEmailSchedule, PluginEmailScheduleRefusal,
   PluginEmailScheduleResult, PluginEmailSender,
   PluginSmsMessage, PluginSmsFailureReason, PluginSmsSendResult, PluginSmsStatus, PluginSms,
+  PluginEncryptionStatus, PluginEncryption,
   PluginPickedItemKind, PluginPickedTranscriptProvider, PluginPickedItemChoice,
   PluginPickedTranscript, PluginPickedEmailMessage, PluginPickedEmailThread, PluginPickedItem,
   PluginPickedItemRefusal, PluginPickedItemResult, PluginPickedItemNamespace,

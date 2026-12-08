@@ -45,6 +45,7 @@ import type {
   PluginSmsMessage,
   PluginSmsSendResult,
   PluginSmsStatus,
+  PluginEncryptionStatus,
   PluginPickedItemResult,
   PluginMember,
   PluginLaunchRequest,
@@ -180,6 +181,7 @@ export interface TestContextOptions {
   emailSender?: PluginEmailSender
   sms?: (message: PluginSmsMessage) => PluginSmsSendResult | Promise<PluginSmsSendResult>
   smsStatus?: PluginSmsStatus
+  encryptionStatus?: PluginEncryptionStatus | (() => PluginEncryptionStatus | Promise<PluginEncryptionStatus>)
   pickedItem?: (request: { kind: 'transcript' | 'email-thread' }) => PluginPickedItemResult | Promise<PluginPickedItemResult>
   members?: PluginMember[]
   /** Seed `ctx.brands.list()`. Every other brands call answers the empty, not-ready shape. */
@@ -1348,6 +1350,13 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
                   messages: []
                 }
         })
+      }
+    },
+
+    encryption: {
+      status: async () => {
+        const provided = opts.encryptionStatus
+        return typeof provided === 'function' ? provided() : (provided ?? { enabled: false })
       }
     },
 

@@ -108,6 +108,8 @@ export type {
   PluginSmsSendResult,
   PluginSmsStatus,
   PluginSms,
+  PluginEncryptionStatus,
+  PluginEncryption,
   PluginPickedItemKind,
   PluginPickedTranscriptProvider,
   PluginPickedItemChoice,

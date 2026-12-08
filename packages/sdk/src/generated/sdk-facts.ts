@@ -98,6 +98,7 @@ export const PLUGIN_PERMISSIONS = [
   "feedback",
   "email.send",
   "sms.send",
+  "encryption.read",
   "pickedItem.read",
   "limits",
   "credits.read",

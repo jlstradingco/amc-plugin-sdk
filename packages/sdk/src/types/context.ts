@@ -1243,6 +1243,19 @@ export interface PluginSms {
   status(): Promise<PluginSmsStatus>
 }
 
+/** What `ctx.encryption.status()` answers: `enabled` is true only when the user's Omniscio data is encrypted right now. */
+export interface PluginEncryptionStatus {
+  enabled: boolean
+}
+
+/**
+ * Ask whether Database Encryption is on. Requires the `encryption.read` permission.
+ * Backend only. Throws when the user has turned off "Let apps see if encryption is on".
+ */
+export interface PluginEncryption {
+  status(): Promise<PluginEncryptionStatus>
+}
+
 export type PluginPickedItemKind = 'transcript' | 'email-thread'
 
 export type PluginPickedTranscriptProvider = 'fathom' | 'fireflies' | 'granola'
@@ -3824,6 +3837,10 @@ export interface PluginContext {
   email?: PluginEmail
   /** Requires `sms.send`. See {@link PluginSms}. Optional so an older host still compiles. */
   sms?: PluginSms
+  /** Requires `encryption.read`. See {@link PluginEncryption}. Optional so an older host still compiles. */
+  encryption?: PluginEncryption
+}
+
   pickedItem?: PluginPickedItemNamespace
   /**
    * Your panel's request channel to this backend — see {@link PluginRpc}. Optional because

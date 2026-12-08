@@ -149,6 +149,8 @@ export type PluginPermission =
   | 'sms.send'
   | 'pickedItem.read'
 
+  | 'encryption.read'
+
   | 'limits'
   | 'credits.read'
 
@@ -637,6 +639,13 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
       'applies its own monthly text limit and a per-plugin rate limit too, so a plugin cannot ' +
       'flood your phone.',
     tier: 'elevated'
+  },
+
+  'encryption.read': {
+    label: 'See if your data is encrypted',
+    description:
+      `See only whether Database Encryption is on for your ${APP_DISPLAY_NAME} data. It never ` +
+      'sees your keys, recovery code or passphrase, and cannot change the setting.'
   },
 
   'pickedItem.read': {

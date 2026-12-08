@@ -719,6 +719,15 @@
     ]
   },
   {
+    "name": "encryption.read",
+    "label": "See if your data is encrypted",
+    "description": "See only whether Database Encryption is on for your Omniscio data. It never sees your keys, recovery code or passphrase, and cannot change the setting.",
+    "tier": "standard",
+    "namespaces": [
+      "encryption"
+    ]
+  },
+  {
     "name": "pickedItem.read",
     "label": "Read an item you pick",
     "description": "Read one meeting transcript or email thread, but only the one you pick in a Omniscio picker. It cannot read your other meetings or emails.",
