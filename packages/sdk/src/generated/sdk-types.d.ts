@@ -304,11 +304,11 @@ export interface PluginManifest {
   "handoffs"?: {
     "sends"?: Array<{
       "to": string
-      "kind": "idea" | "file"
+      "kind": "idea" | "file" | "book-extract" | "flashcards-pack"
     }>
     "accepts"?: Array<{
       "from": string
-      "kind": "idea" | "file"
+      "kind": "idea" | "file" | "book-extract" | "flashcards-pack"
     }>
     "answers"?: Array<{
       "to": string

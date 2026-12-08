@@ -3551,10 +3551,27 @@ export interface PluginLimits {
   count(name: string): Promise<PluginLimitCount>
 }
 
-/** Why a hand-off was refused. Every pairing problem reads `not-declared`, so no plugin learns what another accepts. */
+/**
+ * Why a hand-off was refused. Every pairing problem reads `not-declared`, so no plugin learns what another accepts.
+ * The book and flashcard kinds add their own answers: `consent-declined` (the person said no), `stale-click`
+ * (the open came more than five seconds after the click), `bad-payload`, `too-many-cards` and `too-large`
+ * (the pack broke its declared limits), and `target-unavailable` (the book copy could not be read).
+ */
 export interface PluginHandoffRefusal {
   ok: false
-  code: 'not-declared' | 'bad-shape' | 'busy' | 'not-found' | 'not-showing' | 'bad-answer'
+  code:
+    | 'not-declared'
+    | 'bad-shape'
+    | 'busy'
+    | 'not-found'
+    | 'not-showing'
+    | 'bad-answer'
+    | 'consent-declined'
+    | 'stale-click'
+    | 'too-many-cards'
+    | 'too-large'
+    | 'bad-payload'
+    | 'target-unavailable'
 }
 
 /** One trend another plugin shares, as Omniscio reshapes it. */
@@ -3839,8 +3856,6 @@ export interface PluginContext {
   sms?: PluginSms
   /** Requires `encryption.read`. See {@link PluginEncryption}. Optional so an older host still compiles. */
   encryption?: PluginEncryption
-}
-
   pickedItem?: PluginPickedItemNamespace
   /**
    * Your panel's request channel to this backend — see {@link PluginRpc}. Optional because

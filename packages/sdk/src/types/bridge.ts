@@ -1714,6 +1714,15 @@ export interface ModelPickRequest {
 export type BridgeHandoffMessage =
   | { from: string; kind: 'idea'; text: string }
   | { from: string; kind: 'file'; token: string; caption?: string }
+  | { from: string; kind: 'book-extract'; bookId: string; sourceId: string; contentHash: string | null }
+  | {
+      from: string
+      kind: 'flashcards-pack'
+      packName: string
+      provenance: string
+      sourceBookId: string
+      cards: Array<{ front: string; back: string; cardId: string; tags?: string[] }>
+    }
 
 /**
  * Plugin hand-off from a panel. Requires `handoff`, and both manifests must name the pair under
@@ -1732,8 +1741,22 @@ export type BridgeHandoffMessage =
 export interface BridgeHandoff extends PluginHandoff {
   open(to: string, kind: 'idea', payload: { text: string }): Promise<{ ok: true } | PluginHandoffRefusal>
   open(to: string, kind: 'file', payload: { token: string; caption?: string }): Promise<{ ok: true } | PluginHandoffRefusal>
+  open(to: string, kind: 'book-extract', payload: { bookId: string }): Promise<{ ok: true } | PluginHandoffRefusal>
+  open(
+    to: string,
+    kind: 'flashcards-pack',
+    payload: {
+      packName: string
+      provenance: string
+      sourceBookId: string
+      cards: Array<{ front: string; back: string; cardId: string; tags?: string[] }>
+    }
+  ): Promise<{ ok: true } | PluginHandoffRefusal>
   passFile(to: string, base64: string): Promise<{ ok: true; token: string } | PluginHandoffRefusal>
-  revoke(to: string, what: 'idea' | 'file' | 'trends' | 'accounts'): Promise<{ ok: true } | PluginHandoffRefusal>
+  revoke(
+    to: string,
+    what: 'idea' | 'file' | 'book-extract' | 'flashcards-pack' | 'trends' | 'accounts'
+  ): Promise<{ ok: true } | PluginHandoffRefusal>
   onReceive(callback: (message: BridgeHandoffMessage) => void): () => void
 }
 

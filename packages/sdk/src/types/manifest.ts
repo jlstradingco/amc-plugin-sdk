@@ -270,12 +270,13 @@ export interface PluginSettingDefinition {
  * The plugins this one hands off to, takes hand-offs from, and answers reads for. A hand-off needs
  * BOTH sides to name each other: the sender lists `{ to, kind }` under `sends` and the receiver
  * lists `{ from, kind }` under `accepts`; a read needs the provider to list `{ to, read }` under
- * `answers`. Kinds are `idea` and `file`, reads are `trends` and `accounts`. At most 20 rows in
+ * `answers`. Kinds are `idea`, `file`, `book-extract` and `flashcards-pack`, reads are `trends` and
+ * `accounts`. At most 20 rows in
  * each list, no row twice. Needs the `handoff` permission.
  */
 export interface PluginHandoffs {
-  sends?: Array<{ to: string; kind: 'idea' | 'file' }>
-  accepts?: Array<{ from: string; kind: 'idea' | 'file' }>
+  sends?: Array<{ to: string; kind: 'idea' | 'file' | 'book-extract' | 'flashcards-pack' }>
+  accepts?: Array<{ from: string; kind: 'idea' | 'file' | 'book-extract' | 'flashcards-pack' }>
   answers?: Array<{ to: string; read: 'trends' | 'accounts' }>
 }
 

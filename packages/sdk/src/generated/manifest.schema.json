@@ -1086,7 +1086,9 @@
                 "type": "string",
                 "enum": [
                   "idea",
-                  "file"
+                  "file",
+                  "book-extract",
+                  "flashcards-pack"
                 ]
               }
             },
@@ -1110,7 +1112,9 @@
                 "type": "string",
                 "enum": [
                   "idea",
-                  "file"
+                  "file",
+                  "book-extract",
+                  "flashcards-pack"
                 ]
               }
             },
