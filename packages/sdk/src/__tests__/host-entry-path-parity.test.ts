@@ -19,7 +19,7 @@ import {
  * `amc-plugin validate` must refuse every entry path the host refuses, on every field the host
  * checks. The rule itself is a byte-identical copy of the host's module (see the fixture), so
  * this file proves two things: the copy is still the host's, and the schema actually runs it on
- * all six fields.
+ * all seven fields.
  */
 
 const VENDORED_RULE = fileURLToPath(new URL('../validators/manifest-entry-path.ts', import.meta.url))
@@ -53,6 +53,10 @@ const ENTRY_PATH_FIELDS: ReadonlyArray<{ field: string; manifestWith: (entryPath
   {
     field: 'ui.widget.entryPoint',
     manifestWith: (entryPath) => ({ ...baseManifest, ui: { widget: { entryPoint: entryPath } } }),
+  },
+  {
+    field: 'ui.trayPopup.entryPoint',
+    manifestWith: (entryPath) => ({ ...baseManifest, ui: { trayPopup: { entryPoint: entryPath } } }),
   },
   {
     field: 'ui.windows.main.entryPoint',
@@ -112,7 +116,7 @@ describe('the vendored entry-path rule is still the host rule', () => {
   })
 })
 
-describe('validateManifest runs the host entry-path rule on all six fields', () => {
+describe('validateManifest runs the host entry-path rule on all seven fields', () => {
   const hostileCases = ENTRY_PATH_FIELDS.flatMap(({ field, manifestWith }) =>
     HOSTILE_ENTRY_PATHS.map(({ label, value }) => ({ field, label, manifest: manifestWith(value) }))
   )
@@ -158,6 +162,7 @@ describe('validateManifest runs the host entry-path rule on all six fields', () 
         overlay: { entryPoint: '../b.html' },
         settingsPanel: { entryPoint: '../c.html' },
         widget: { entryPoint: '../d.html' },
+        trayPopup: { entryPoint: '../f.html' },
         windows: { main: { entryPoint: '../e.html' } },
       },
       backend: { entryPoint: '../index.js' },
@@ -282,6 +287,7 @@ describe('the three ui surfaces the SDK used to drop', () => {
     { field: 'ui.overlay.entryPoint', ui: { overlay: {} } },
     { field: 'ui.settingsPanel.entryPoint', ui: { settingsPanel: {} } },
     { field: 'ui.widget.entryPoint', ui: { widget: {} } },
+    { field: 'ui.trayPopup.entryPoint', ui: { trayPopup: {} } },
     { field: 'ui.windows.main.entryPoint', ui: { windows: { main: { title: 'Main' } } } },
   ])('requires $field once its surface is declared', ({ field, ui }) => {
     const result = validateManifest({ ...baseManifest, ui })

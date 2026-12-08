@@ -16,7 +16,7 @@
  * TO RECONCILE: read the host file from GitHub master (a local host checkout can be thousands of
  * commits stale), copy it over the vendored file unchanged, then update all four fields below and
  * re-copy the payload table from the host's
- * tests/unit/lint/22/marketplace-plugin-entry-path-parity.test.ts.
+ * tests/unit/services/plugin/marketplace-plugin-entry-path-parity.guard.test.ts.
  *
  *   gh api repos/jlstradingco/Agent-Orchestrator/contents/src/shared/plugin-manifest-entry-path.ts \
  *     --jq .content | base64 -d > packages/sdk/src/validators/manifest-entry-path.ts
@@ -27,16 +27,16 @@
 export const HOST_ENTRY_PATH_PROVENANCE = {
   hostFile: 'src/shared/plugin-manifest-entry-path.ts',
   /** ISO date the copy was last compared against the host's GitHub master. */
-  reconciledAt: '2026-11-08',
+  reconciledAt: '2026-12-07',
   /** Latest host commit touching hostFile on that date. */
-  sourceCommit: 'd26be5234528241008c5fb4bbd67cdf957829ce7',
+  sourceCommit: '4842815b4ed3baeffa1c208bd3b92a45a959cff2',
   /** `git hash-object` of hostFile at sourceCommit — and of the vendored copy. */
-  blobSha: 'b6e23dd64fc4733dbc13ed14394668a33db32723',
+  blobSha: 'b7d78723d07014aa9451cd2eb6c19825238116e5',
 } as const
 
 /**
  * The host's own shared payload table, copied from
- * tests/unit/lint/22/marketplace-plugin-entry-path-parity.test.ts at sourceCommit.
+ * tests/unit/services/plugin/marketplace-plugin-entry-path-parity.guard.test.ts at sourceCommit.
  */
 
 /** Values the host refuses as a plugin-relative entry path. */

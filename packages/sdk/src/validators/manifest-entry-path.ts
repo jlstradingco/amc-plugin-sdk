@@ -57,6 +57,7 @@ export type ManifestEntryPathProblem =
   | 'drive'
   | 'parent-segment'
 
+/** @building-block group=shared reuse=MANIFEST_ENTRY_PATH_MAX when="validating the length of a path field in a plugin manifest against the cap every build root shares" */
 /** Longest a declared entry path may be. The app has always capped at this; the copies did not. */
 export const MANIFEST_ENTRY_PATH_MAX = 500
 
@@ -132,13 +133,14 @@ export function manifestEntryPathProblems(value: unknown): ManifestEntryPathProb
 /**
  * Every manifest field that names a file inside the plugin package. This is the ONE declaration of
  * the set — a new path-typed field belongs here, and the host validator's own table
- * (tests/unit/services/plugin-manifest-validator.test.ts) pins the same six.
+ * (tests/unit/services/plugin-manifest-validator.test.ts) pins the same seven.
  */
 export const MANIFEST_ENTRY_PATH_FIELDS = [
   'ui.entryPoint',
   'ui.overlay.entryPoint',
   'ui.settingsPanel.entryPoint',
   'ui.widget.entryPoint',
+  'ui.trayPopup.entryPoint',
   'ui.windows[].entryPoint',
   'backend.entryPoint'
 ] as const
@@ -163,7 +165,7 @@ function collect(entries: ManifestEntryPath[], field: string, value: unknown): v
 }
 
 /**
- * Read the six declared entry paths out of an UNVALIDATED manifest.
+ * Read the seven declared entry paths out of an UNVALIDATED manifest.
  *
  * Takes `unknown` and never throws: it runs on raw `JSON.parse` output, where any field may be
  * absent or the wrong type, and a shape problem is the manifest schema's to report, not this one's.
@@ -177,6 +179,7 @@ export function collectManifestEntryPaths(manifest: unknown): ManifestEntryPath[
   collect(entries, 'ui.overlay.entryPoint', asRecord(ui?.overlay)?.entryPoint)
   collect(entries, 'ui.settingsPanel.entryPoint', asRecord(ui?.settingsPanel)?.entryPoint)
   collect(entries, 'ui.widget.entryPoint', asRecord(ui?.widget)?.entryPoint)
+  collect(entries, 'ui.trayPopup.entryPoint', asRecord(ui?.trayPopup)?.entryPoint)
   const windows = asRecord(ui?.windows)
   if (windows) {
     for (const key of Object.keys(windows)) {
