@@ -585,6 +585,20 @@ it. At most 60 reads a minute per plugin.
 
 This is a different permission from `spend` on purpose: `spend` consents to reading AI **cost** totals
 for a spend report, which is a different ask from showing the balance a plugin is about to draw down.
+### `performance.read`
+
+**Grants access to:** `ctx.performance` (**backend**) and `Omniscio.performance` (**webview**) —
+`latestReading()`, `latestMetrics()`, `readings(query?)`, `findings(query?)`, `fixes(query?)`
+
+Read-only performance data from this computer: the newest reading (its verdict, one-line summary and
+the causes it named), the newest row of every measurement with its unit and label, and pages of past
+readings, findings and offered fixes, newest first. A page of past readings carries each reading's
+verdict, summary and top cause, not its causes, and a fix row carries no link to its pull request.
+Each page takes an optional `limit` (at most 200)
+and `before` cursor; `findings` also takes a `status`. Every answer is wrapped as
+`{ apiVersion: 1, data }`, and free text has already been scrubbed of file paths, user names and
+personal details by the host. An empty answer is `null` or an empty page, never an error.
+
 ### `profile.photo`
 
 **Grants access to:** `Omniscio.profile.setPhoto({ base64, mimeType })` (**webview**)
@@ -1515,6 +1529,7 @@ Read the words out of a picture with the text reader built into this computer.
 | `navigation` | *(host-gated; no `ctx` API)* | Navigate Omniscio to sessions, projects, and views |
 | `spend` | `PluginSpend` | Read-only AI cost/usage totals for spend reports |
 | `credits.read` | `PluginCredits` (**backend** and **webview**) | Read how much Omniscio credit the account has left, as micro-USD, for a balance or a pre-spend warning |
+| `performance.read` | `PluginPerformance` (`ctx.performance` **backend**; `Omniscio.performance` **webview**) | Read this computer's performance readings, measurements, findings and fixes, already scrubbed |
 | `profile.photo` | `Omniscio.profile.setPhoto()` (**webview**) | Set the person's own profile photo to one this plugin made — elevated |
 | `film` | `Omniscio.film.start()`, `status()`, `cancel()` (**webview**) | Make MP4 videos from a film page, saved in the plugin's own folder |
 | `marketing` | `PluginMarketing` (`ctx.marketing` **backend**; `Omniscio.marketing` **webview**) | Read the team's marketing reports: sign-ups, ad spend and revenue by channel — built-in and classified first-party plugins only |

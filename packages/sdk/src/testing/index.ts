@@ -1309,6 +1309,16 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
       getBreakdown: () => Promise.resolve({ ...emptySpendBreakdown(), ...(opts.spend ?? {}) })
     },
 
+    // A brand-new install's answer: no reading taken yet and empty pages, the way the host
+    // answers before the Performance plugin has run.
+    performance: {
+      latestReading: () => Promise.resolve({ apiVersion: 1 as const, data: null }),
+      latestMetrics: () => Promise.resolve({ apiVersion: 1 as const, data: null }),
+      readings: () => Promise.resolve({ apiVersion: 1 as const, data: { items: [], nextCursor: null, hasMore: false } }),
+      findings: () => Promise.resolve({ apiVersion: 1 as const, data: { items: [], nextCursor: null, hasMore: false } }),
+      fixes: () => Promise.resolve({ apiVersion: 1 as const, data: { items: [], nextCursor: null, hasMore: false } })
+    },
+
     // Stateful the way the host answers: the report echoes what was asked for, so a
     // panel that reads `window`/`period` back sees the request it made rather than a
     // fixed stub. `window` stays null and `comparable` false, which is what the host

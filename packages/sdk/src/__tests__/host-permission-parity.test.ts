@@ -45,6 +45,11 @@ describe('SDK <-> host permission parity', () => {
         'the marketing permission gates the same report on BOTH surfaces under one name: ctx.marketing.getReport reads it from a backend, and the bridge marketing namespace reads it in a panel. Delete this row the moment either surface renames its own.',
     },
     {
+      key: 'performance',
+      reason:
+        'performance.read gates the same read on BOTH surfaces under one name: ctx.performance.latestReading and friends read it from a backend, and the bridge performance namespace reads it in a panel. Delete this row the moment either surface renames its own.',
+    },
+    {
       key: 'credits',
       reason:
         'credits.read gates the same read on BOTH surfaces under one name: ctx.credits.getBalance reads it from a backend, and the bridge credits namespace reads it in a panel. Delete this row the moment either surface renames its own.',
@@ -81,6 +86,7 @@ describe('SDK <-> host permission parity', () => {
     inbox: { surface: CTX, key: 'inbox' },
     'inbox.read': { surface: CTX, key: 'inbox' },
     spend: { surface: CTX, key: 'spend' },
+    'performance.read': { surface: BRIDGE, key: 'performance' },
     marketing: { surface: BRIDGE, key: 'marketing' },
     'boards.read': null,
     coreRead: { surface: CTX, key: 'core' },

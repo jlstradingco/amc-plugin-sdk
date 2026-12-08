@@ -120,6 +120,14 @@ type HostDocuments = {
   uploadOpen(ref: string): Promise<HostPdfPageAnswer<string>>
   uploadRemove(ref: string): Promise<HostPdfPageAnswer<null>>
   uploadRemoveForDocument(documentId: string): Promise<HostPdfPageAnswer<number>>
+  openExtractionSource(options: {
+    purpose: 'extraction'
+    kind: 'file' | 'epub-dir'
+    path?: string
+  }): Promise<
+    | { ok: true; sourceId: string; kind: 'file' | 'epub-dir'; expiresAt: string }
+    | { ok: false; code: 'too-large' | 'unsupported' | 'unreadable' | 'cancelled' }
+  >
 }
 
 // INVARIANCE, not `extends` — a bidirectional `extends` pair looks strict but

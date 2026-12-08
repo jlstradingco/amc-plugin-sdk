@@ -1425,6 +1425,105 @@ export interface PluginSpend {
   getBreakdown(): Promise<SpendReportBreakdown>
 }
 
+/** One cause a reading named, in the words the person was shown. */
+export interface PluginPerformanceCause {
+  id: string
+  label: string
+  findingId: string | null
+}
+
+/** One reading in a page of past readings: its verdict, one-line summary and top cause, with no causes. */
+export interface PluginPerformanceReadingSummary {
+  id: string
+  capturedAtMs: number
+  verdict: 'fine' | 'slow' | 'critical'
+  summary: string
+  topCause: string | null
+}
+
+/** The newest performance reading: its verdict, one-line summary and the causes it named. */
+export interface PluginPerformanceReading extends PluginPerformanceReadingSummary {
+  causes: PluginPerformanceCause[]
+}
+
+/** One measurement from the newest reading, with the unit and the direction that is good. */
+export interface PluginPerformanceMetric {
+  key: string
+  label: string
+  unit: string
+  betterWhen: 'higher' | 'lower'
+  ops: string[]
+  value: number | null
+}
+
+export interface PluginPerformanceMetricsSnapshot {
+  readingId: string
+  capturedAtMs: number
+  metrics: PluginPerformanceMetric[]
+}
+
+export interface PluginPerformanceFinding {
+  id: string
+  readingId: string
+  statement: string
+  causeKey: string
+  confidence: 'low' | 'medium' | 'high'
+  foundAtMs: number
+  status: string
+}
+
+export interface PluginPerformanceFix {
+  id: string
+  kind: string
+  title: string
+  status: 'proposed' | 'applied' | 'undone'
+  updatedAtMs: number
+}
+
+export interface PluginPerformancePage<T> {
+  items: T[]
+  nextCursor: string | null
+  hasMore: boolean
+}
+
+/** Every read answers with this envelope; `apiVersion` moves when a shape changes. */
+export interface PluginPerformanceEnvelope<T> {
+  apiVersion: 1
+  data: T
+}
+
+/** A page of readings, findings or fixes, newest first (at most 200 rows each). */
+export interface PluginPerformanceQuery {
+  limit?: number
+  before?: string
+}
+
+export interface PluginPerformanceFindingQuery extends PluginPerformanceQuery {
+  status?: string
+}
+
+/**
+ * Read-only performance data from this computer: the newest reading and its causes, the newest
+ * measurements, and pages of past readings, findings and proposed fixes. A page of past readings
+ * carries each reading's verdict, summary and top cause; only the newest reading names its causes.
+ * Requires the `performance.read` permission.
+ *
+ * Free text is already scrubbed of file paths, user names and personal details when it arrives.
+ */
+export interface PluginPerformance {
+  latestReading(): Promise<PluginPerformanceEnvelope<PluginPerformanceReading | null>>
+  latestMetrics(): Promise<PluginPerformanceEnvelope<PluginPerformanceMetricsSnapshot | null>>
+  readings(
+    query?: PluginPerformanceQuery
+  ): Promise<PluginPerformanceEnvelope<PluginPerformancePage<PluginPerformanceReadingSummary>>>
+  findings(
+    query?: PluginPerformanceFindingQuery
+  ): Promise<PluginPerformanceEnvelope<PluginPerformancePage<PluginPerformanceFinding>>>
+  fixes(
+    query?: PluginPerformanceQuery
+  ): Promise<PluginPerformanceEnvelope<PluginPerformancePage<PluginPerformanceFix>>>
+}
+
 export interface PluginCreditBalance {
   availableMicroUsd: number
 }
@@ -3551,7 +3650,52 @@ export interface PluginDocuments {
   uploadOpen(ref: string): Promise<PdfPageAnswer<string>>
   uploadRemove(ref: string): Promise<PdfPageAnswer<null>>
   uploadRemoveForDocument(documentId: string): Promise<PdfPageAnswer<number>>
+  /**
+   * Read the next batch of book text from a source the panel opened with
+   * {@link BridgeDocuments.openExtractionSource}. Worker only.
+   *
+   * Pass the previous reply's `nextCursor` (null on the first call) and loop
+   * until `done` is true, then call {@link closeExtractionSource} in a `finally`.
+   * One call spends at most twenty seconds; a spent budget answers the partial
+   * batch with a non-null `nextCursor`, never a failure.
+   */
+  extractBook(input: {
+    sourceId: string
+    cursor: string | null
+    password: string | null
+  }): Promise<BookExtractionAnswer>
+  /** Close an extraction source. Idempotent: closing twice answers success. Worker only. */
+  closeExtractionSource(input: { sourceId: string }): Promise<{ ok: true }>
 }
+
+/** One batch of extracted book text, exactly as the host freezes it. */
+export type BookExtractionAnswer =
+  | {
+      ok: true
+      batch: {
+        text: string
+        pages: { page: number; needsOcr: boolean }[]
+        chapterHint: string | null
+      }
+      nextCursor: string | null
+      done: boolean
+      progress: { pagesRead: number; pagesTotal: number; spentMs: number }
+    }
+  | {
+      ok: false
+      code:
+        | 'bad-source'
+        | 'not-owner'
+        | 'expired'
+        | 'needs-password'
+        | 'bad-password'
+        | 'drm'
+        | 'unsupported'
+        | 'aborted'
+        | 'needs-reselect'
+        | 'busy'
+        | 'internal'
+    }
 
 export interface PluginContext {
   pluginId: string
@@ -3610,6 +3754,8 @@ export interface PluginContext {
   auth: PluginAuth
   recording: PluginRecording
   spend: PluginSpend
+  /** Requires `performance.read`. Optional because an older Omniscio has none. */
+  performance?: PluginPerformance
   credits?: PluginCredits
   marketing?: PluginMarketing
   email?: PluginEmail

@@ -1,4 +1,4 @@
-import type { PluginHandoff, PluginOverlayCards, PluginHandoffRefusal, PluginAppCloner, PluginStorage, PluginDb, PluginSettings, PluginEvents, PluginSidebar, PluginToast, PluginAi, PluginLimits, PluginInbox, PluginTts, PluginSessionHistory, PluginFirebase, PluginSpend, PluginCredits, PluginMarketing, PluginUsage, SessionStatus, SessionPendingAction, PluginSessionImage, PluginSubjectIdentifiers, PluginMember, PluginTaskListView, PluginTaskAccessOutcome, PluginSessionControlAccessOutcome, PluginVaultAccessOutcome, PluginCalendarAccessOutcome, PluginTeamChatAccessOutcome, PluginProcessOptions, PluginProcessExecOptions, PluginProcessOutput, PluginProcessExit } from './context.js'
+import type { PluginHandoff, PluginOverlayCards, PluginHandoffRefusal, PluginAppCloner, PluginStorage, PluginDb, PluginSettings, PluginEvents, PluginSidebar, PluginToast, PluginAi, PluginLimits, PluginInbox, PluginTts, PluginSessionHistory, PluginFirebase, PluginSpend, PluginCredits, PluginMarketing, PluginPerformance, PluginUsage, SessionStatus, SessionPendingAction, PluginSessionImage, PluginSubjectIdentifiers, PluginMember, PluginTaskListView, PluginTaskAccessOutcome, PluginSessionControlAccessOutcome, PluginVaultAccessOutcome, PluginCalendarAccessOutcome, PluginTeamChatAccessOutcome, PluginProcessOptions, PluginProcessExecOptions, PluginProcessOutput, PluginProcessExit } from './context.js'
 
 /**
  * Re-exported so a webview author can NAME the types they now receive.
@@ -1305,6 +1305,28 @@ export interface BridgeDocuments {
    * document itself.
    */
   uploadRemoveForDocument(documentId: string): Promise<PdfPageAnswer<number>>
+  /**
+   * Open the OS File or Folder picker and mint an extraction source for the book
+   * the person chose. Takes no path: the pick is the consent, and the source
+   * lives only for this plugin's backend.
+   *
+   * The source is NOT a Document: it has no loopback URL, no Handle, and every
+   * other `documents.*` method refuses its id. Its only reader is the backend's
+   * `ctx.documents.extractBook`. A file over the 500 MiB extraction cap is
+   * refused `too-large`; the ordinary Handle cap stays 64 MiB.
+   *
+   * Resolves `{ ok: false, code: 'cancelled' }` when the person dismisses the
+   * picker, and `unsupported` when the pick is not an EPUB or PDF the extractor
+   * accepts.
+   */
+  openExtractionSource(options: {
+    purpose: 'extraction'
+    kind: 'file' | 'epub-dir'
+    path?: string
+  }): Promise<
+    | { ok: true; sourceId: string; kind: 'file' | 'epub-dir'; expiresAt: string }
+    | { ok: false; code: 'too-large' | 'unsupported' | 'unreadable' | 'cancelled' }
+  >
 }
 
 /** The answer shape of every `documents.*` PDF-page and upload method. */
@@ -2731,6 +2753,8 @@ export interface Omniscio {
   sessionHistory: PluginSessionHistory
   firebase: PluginFirebase
   spend: PluginSpend
+  /** Requires `performance.read`. See {@link PluginPerformance}. */
+  performance: PluginPerformance
   credits: PluginCredits
   marketing: PluginMarketing
   /** Optional: absent before Omniscio v0.1.92. See {@link BridgeBackend}. */

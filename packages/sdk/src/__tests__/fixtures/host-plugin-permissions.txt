@@ -113,6 +113,7 @@ export type PluginPermission =
   | 'firebase'
   | 'recording'
   | 'spend'
+  | 'performance.read'
   | 'marketing'
   | 'coreRead'
   | 'oauth'
@@ -456,6 +457,11 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
     label: 'AI Spend',
     description:
       'Read your AI cost and usage totals across all your accounts, so it can show you spend reports.'
+  },
+  'performance.read': {
+    label: 'Performance readings',
+    description:
+      "See this computer's performance readings, the problems they found and the fixes they offered, so it can show or explain what is making the computer slow."
   },
   marketing: {
     label: 'Marketing Results',

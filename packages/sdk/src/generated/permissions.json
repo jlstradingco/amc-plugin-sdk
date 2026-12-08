@@ -473,6 +473,15 @@
     ]
   },
   {
+    "name": "performance.read",
+    "label": "Performance readings",
+    "description": "See this computer's performance readings, the problems they found and the fixes they offered, so it can show or explain what is making the computer slow.",
+    "tier": "standard",
+    "namespaces": [
+      "performance"
+    ]
+  },
+  {
     "name": "marketing",
     "label": "Marketing Results",
     "description": "Read the team's marketing reports, such as sign-ups, ad spend and revenue by channel, while you are signed in to an account allowed to see them. Granted only to built-in plugins and to first-party plugins the Marketplace has classified.",

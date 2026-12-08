@@ -1350,6 +1350,7 @@
           "firebase",
           "recording",
           "spend",
+          "performance.read",
           "marketing",
           "coreRead",
           "oauth",
@@ -1395,7 +1396,7 @@
           "auth.accountAddon"
         ]
       },
-      "maxItems": 95
+      "maxItems": 96
     },
     "mobile": {
       "type": "boolean"

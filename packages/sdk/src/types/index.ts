@@ -78,6 +78,9 @@ export type {
   PluginAccountEventHandler, PluginAccountStatusProvider, PluginAccountSwitchHandler,
   PluginAccountReadinessProvider, PluginAccounts,
   PluginRssParsedEntry, PluginRssFeedResult, PluginRssFeed, PluginRssEntry, PluginRssRecentOptions, PluginRss,
+  PluginPerformanceCause, PluginPerformanceReadingSummary, PluginPerformanceReading, PluginPerformanceMetric, PluginPerformanceMetricsSnapshot,
+  PluginPerformanceFinding, PluginPerformanceFix, PluginPerformancePage, PluginPerformanceEnvelope,
+  PluginPerformanceQuery, PluginPerformanceFindingQuery, PluginPerformance,
   // The floor abilities and the proof a plugin with a floor block redeems
   PluginFloorPinAnswer, PluginFloor, PluginPin,
 } from './context.js'

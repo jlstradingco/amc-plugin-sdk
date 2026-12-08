@@ -6,7 +6,24 @@ export interface PublishedMethodGap {
   reason: string
 }
 
-export const PUBLISHED_METHOD_GAPS: readonly PublishedMethodGap[] = []
+export const PUBLISHED_METHOD_GAPS: readonly PublishedMethodGap[] = [
+  {
+    surface: 'backend',
+    namespace: 'documents',
+    generatedOnly: [],
+    publishedOnly: [
+      'pageCount',
+      'pageSize',
+      'renderPage',
+      'uploadOpen',
+      'uploadRemove',
+      'uploadRemoveForDocument',
+      'uploadSave'
+    ],
+    reason:
+      'The page and upload methods are published for backends but are not declared on the shared worker context; only extractBook and closeExtractionSource are'
+  }
+]
 
 export interface UntypedBridgeNamespace {
   namespace: string
