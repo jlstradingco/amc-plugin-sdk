@@ -682,6 +682,11 @@ export interface PluginManifest {
   sdkVersion?: string
   backend?: {
     entryPoint: string
+    /**
+     * When the host starts this backend's worker. `'boot'` (the default) forks it with the
+     * app; `'on-demand'` starts it on the first call the plugin receives and lets it rest
+     * again after a long idle period, so a plugin nothing asks for costs no process.
+     */
     activation?: 'boot' | 'on-demand'
     resourceLimits?: {
       memoryMb?: number

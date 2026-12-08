@@ -11,6 +11,17 @@ which are released together.
 
 ## [Unreleased]
 
+### Added — `backend.activation` lets a worker start on its first call
+
+- A manifest may declare `backend.activation: "on-demand"`. The host then forks no worker at boot, starts
+  the plugin's backend on the first call it receives through every door, and lets it rest again after a long
+  idle period unless the worker holds a duty (a cron, an event or channel subscription, a tray entry, a
+  sidebar or inbox item, a spawned process, a session, a recording, a board or a watch). Omitted, or
+  `"boot"`, keeps the previous behaviour: one worker at startup.
+- The first call after a cold start waits for the worker to be ready and is answered normally; nothing a
+  person is waiting on is dropped. Hosts before this release ignore the key and keep the worker at boot,
+  so a plugin needs no SDK-version check to stay correct.
+
 ### Added — `stt.transcribe` takes a `prompt` and a `model`
 
 - `stt.transcribe(audio, { prompt, model })`. `prompt` is up to 400 characters of context, such as the
