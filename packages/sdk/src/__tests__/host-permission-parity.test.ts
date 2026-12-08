@@ -113,6 +113,7 @@ describe('SDK <-> host permission parity', () => {
     feedback: null,
     'email.send': { surface: CTX, key: 'email' },
     'sms.send': { surface: CTX, key: 'sms' },
+    'pickedItem.read': { surface: CTX, key: 'pickedItem' },
     'email.fromName': null,
     'network.upload': { surface: BRIDGE, key: 'http' },
     launch: null,

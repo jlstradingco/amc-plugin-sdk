@@ -1,6 +1,6 @@
 # API Reference
 
-The Omniscio Plugin SDK exposes 41 APIs to plugins. Some are available on both the frontend (via the `Omniscio` bridge) and the backend (via the `PluginContext`); others are backend-only or frontend-only.
+The Omniscio Plugin SDK exposes 42 APIs to plugins. Some are available on both the frontend (via the `Omniscio` bridge) and the backend (via the `PluginContext`); others are backend-only or frontend-only.
 
 ## API Summary
 
@@ -25,6 +25,7 @@ The Omniscio Plugin SDK exposes 41 APIs to plugins. Some are available on both t
 | [Auth](./auth) | Signed-in identity and scoped account tokens | Both | `auth` (`auth.session` for tokens) |
 | [Recording](./recording) | Screen recording, host-mediated | Backend only | `recording` |
 | [Email](./email) | Send one email from the user's agent address | Backend only | `email.send` |
+| [Picked Item](./pickedItem) | Read one meeting transcript or email thread the person picks | Backend only | `pickedItem.read` |
 | [Text to Speech](./tts) | Speak text with the user's configured voice | Webview only | `tts` |
 | [Session History](./session-history) | Read past sessions the user has granted | Webview only | `sessions.readHistory` |
 | [Firebase](./firebase) | The user's Firebase accounts and projects | Webview only | `firebase` |

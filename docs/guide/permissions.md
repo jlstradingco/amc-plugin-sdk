@@ -447,6 +447,19 @@ characters, and refuses a name that reads as the app's own. See the
 
 ---
 
+### `pickedItem.read`
+
+**Grants access to:** `PluginPickedItemNamespace` (`ctx.pickedItem.pick`, backend only)
+
+Read ONE meeting transcript or ONE email thread, and only the one the person chooses in an
+Omniscio picker. Tier-1 **elevated**. There is no method that takes an id: a plugin cannot list,
+search or fetch a transcript or thread by id, so it can never read content the person did not pick
+in front of it. The picker and the connected accounts live on the person's computer, so a cloud
+session answers `local_only`. Cancelling answers `cancelled` and reads nothing. There is no webview
+equivalent. See the [Picked Item API](../api/pickedItem).
+
+---
+
 ### `tts`
 
 **Grants access to:** `PluginTts` (text-to-speech)
@@ -1520,6 +1533,7 @@ Read the words out of a picture with the text reader built into this computer.
 | `recording` | `PluginRecording` | Screen recording, host-mediated with a per-start confirm (backend only) |
 | `email.send` | `PluginEmail` | Send one email per call from the user's agent address, host-mediated; `ctx.email.sender()` reads which address that is, and sends nothing (backend only) |
 | `email.fromName` | `PluginEmail` (`fromName` on `send`) | Put a display name beside the agent address; cleaned, capped at 64 characters, never the app's own name; needs `email.send` (backend only) |
+| `pickedItem.read` | `PluginPickedItemNamespace` (**backend**) | Ask the person to pick one meeting transcript or one email thread; only that one is read, once; no read-by-id, no listing; this computer only (backend only) |
 | `limits` | `ctx.limits.status` / `ctx.limits.count` (**backend**); `Omniscio.limits` (**webview**) | Ask how much of your own registered daily allowance is left, by name; advisory only for anything that costs Omniscio money, which its servers count and cap |
 | `mediaKeys` | `ctx.media.sendKey` (**backend**) | Press play, pause, next and previous for whatever is playing on the person's computer |
 | `youtubeKeySetup` | `ctx.youtube.startKeySetup` / `keySetupStatus` / `cancelKeySetup` (**backend**) | Sign the person in to Google in a sealed window and make a YouTube-only key in their own Google Cloud account; the key is handed over once — elevated |

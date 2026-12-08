@@ -6,7 +6,7 @@ export const HOST_MIRROR_PROVENANCE = {
   hostFile: 'src/shared/plugin-permissions.ts',
   reconciledAt: '2026-12-08',
   sourceCommit: '7ff1861ae4edfe0490e3f4aa9302d3cf1392dcb3',
-  blobSha: 'a3119d463acd16bf65bf39afaceb30a7fdadbb2d',
+  blobSha: 'd9917c90f428ede05a85955afb7bd9ef9e623685',
 } as const
 
 export const VENDORED_HOST_PERMISSIONS_PATH = fileURLToPath(
@@ -115,6 +115,7 @@ export const HOST_PERMISSIONS = [
   'reports',
   'feedback',
   'email.send',
+  'pickedItem.read',
   'sms.send',
   'limits',
   'credits.read',
@@ -139,7 +140,7 @@ export const HOST_PERMISSIONS = [
   'performance.read'
 ] as const
 
-export const HOST_UNION_SIZE = 96
+export const HOST_UNION_SIZE = 97
 
 export const SDK_AHEAD_PERMISSIONS = [] as const
 

@@ -147,6 +147,7 @@ export type PluginPermission =
   | 'email.send'
 
   | 'sms.send'
+  | 'pickedItem.read'
 
   | 'limits'
   | 'credits.read'
@@ -635,6 +636,14 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
       `Send text messages from your paired phone to people it chooses. ${APP_DISPLAY_NAME} ` +
       'applies its own monthly text limit and a per-plugin rate limit too, so a plugin cannot ' +
       'flood your phone.',
+    tier: 'elevated'
+  },
+
+  'pickedItem.read': {
+    label: 'Read an item you pick',
+    get description() {
+      return `Read one meeting transcript or email thread, but only the one you pick in a ${APP_DISPLAY_NAME} picker. It cannot read your other meetings or emails.`
+    },
     tier: 'elevated'
   },
 

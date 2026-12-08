@@ -85,6 +85,7 @@ export type PluginPermission =
   | "feedback"
   | "email.send"
   | "sms.send"
+  | "pickedItem.read"
   | "limits"
   | "credits.read"
   | "webassembly"
@@ -336,7 +337,7 @@ export interface PluginManifest {
       "agentReadable"?: boolean
     }>
   }
-  "permissions"?: Array<"storage" | "secrets" | "sessions" | "ai" | "ai.subscription" | "ai.images" | "ai.imageDelete" | "ai.clips" | "tts" | "stt" | "microphone" | "network" | "network.upload" | "cron" | "cli" | "notifications" | "system" | "rss" | "auth" | "auth.session" | "auth.sharedSignIn" | "auth.actAsUser" | "sessions.readHistory" | "sessions.images" | "boards.read" | "boards.link" | "boards.write" | "tasks.read" | "tasks.write" | "sessions.launchAny" | "sessions.observeStatus" | "sessions.control" | "vault.read" | "vault.write" | "calendar.read" | "timeTracker.read" | "timeTracker.write" | "storageBackup.read" | "calendar.write" | "teamChat.read" | "teamChat.write" | "inbox" | "inbox.read" | "navigation" | "chrome" | "chrome.widget" | "launch" | "mediaKeys" | "youtubeKeySetup" | "firebase" | "recording" | "spend" | "performance.read" | "marketing" | "coreRead" | "oauth" | "channel" | "workspace.read" | "workspace.write" | "workspace.exec" | "documents.read" | "itemFolders" | "print" | "share.images" | "share.video" | "documents.write" | "documents.convert" | "documents.pages" | "documents.uploads" | "members.read" | "members.manage" | "people.read" | "coaching-profile" | "brands" | "teamChat.emoji" | "handoff" | "reports" | "feedback" | "email.send" | "sms.send" | "limits" | "credits.read" | "webassembly" | "email.fromName" | "live" | "appCloner" | "profile.photo" | "image" | "presence" | "overlayCards" | "snip" | "quickClip" | "phoneUpload" | "sprintSignals" | "film" | "auth.accountAddon">
+  "permissions"?: Array<"storage" | "secrets" | "sessions" | "ai" | "ai.subscription" | "ai.images" | "ai.imageDelete" | "ai.clips" | "tts" | "stt" | "microphone" | "network" | "network.upload" | "cron" | "cli" | "notifications" | "system" | "rss" | "auth" | "auth.session" | "auth.sharedSignIn" | "auth.actAsUser" | "sessions.readHistory" | "sessions.images" | "boards.read" | "boards.link" | "boards.write" | "tasks.read" | "tasks.write" | "sessions.launchAny" | "sessions.observeStatus" | "sessions.control" | "vault.read" | "vault.write" | "calendar.read" | "timeTracker.read" | "timeTracker.write" | "storageBackup.read" | "calendar.write" | "teamChat.read" | "teamChat.write" | "inbox" | "inbox.read" | "navigation" | "chrome" | "chrome.widget" | "launch" | "mediaKeys" | "youtubeKeySetup" | "firebase" | "recording" | "spend" | "performance.read" | "marketing" | "coreRead" | "oauth" | "channel" | "workspace.read" | "workspace.write" | "workspace.exec" | "documents.read" | "itemFolders" | "print" | "share.images" | "share.video" | "documents.write" | "documents.convert" | "documents.pages" | "documents.uploads" | "members.read" | "members.manage" | "people.read" | "coaching-profile" | "brands" | "teamChat.emoji" | "handoff" | "reports" | "feedback" | "email.send" | "sms.send" | "pickedItem.read" | "limits" | "credits.read" | "webassembly" | "email.fromName" | "live" | "appCloner" | "profile.photo" | "image" | "presence" | "overlayCards" | "snip" | "quickClip" | "phoneUpload" | "sprintSignals" | "film" | "auth.accountAddon">
   "mobile"?: boolean
   "usageActions"?: Array<string>
   "uiAnchors"?: Array<{
@@ -570,6 +571,7 @@ export interface AgentMC {
     "proposeUpdate": (...args: unknown[]) => Promise<unknown>
     "publishDraft": (...args: unknown[]) => Promise<unknown>
     "readConversation": (...args: unknown[]) => Promise<unknown>
+    "releaseDraft": (...args: unknown[]) => Promise<unknown>
     "resolveDeepLink": (...args: unknown[]) => Promise<unknown>
     "resolveProposal": (...args: unknown[]) => Promise<unknown>
     "restoreVersion": (...args: unknown[]) => Promise<unknown>
@@ -1430,6 +1432,9 @@ export interface PluginContext {
     "latestMetrics": (...args: unknown[]) => Promise<unknown>
     "latestReading": (...args: unknown[]) => Promise<unknown>
     "readings": (...args: unknown[]) => Promise<unknown>
+  }
+  "pickedItem": {
+    "pick": (...args: unknown[]) => Promise<unknown>
   }
   "pin": {
     "makeRecord": (...args: unknown[]) => Promise<unknown>

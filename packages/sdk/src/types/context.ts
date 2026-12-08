@@ -1234,6 +1234,60 @@ export interface PluginSms {
   status(): Promise<PluginSmsStatus>
 }
 
+export type PluginPickedItemKind = 'transcript' | 'email-thread'
+
+export type PluginPickedTranscriptProvider = 'fathom' | 'fireflies' | 'granola'
+
+export type PluginPickedItemChoice = {
+  id: string
+  provider: 'fathom' | 'fireflies' | 'granola' | 'gmail'
+  title: string
+  subtitle: string
+}
+
+export type PluginPickedTranscript = {
+  kind: 'transcript'
+  provider: PluginPickedTranscriptProvider
+  title: string
+  when: string | null
+  summary: string | null
+  transcript: string
+}
+
+export type PluginPickedEmailMessage = {
+  from: string
+  to: string
+  date: string
+  bodyText: string
+}
+
+export type PluginPickedEmailThread = {
+  kind: 'email-thread'
+  subject: string
+  messages: PluginPickedEmailMessage[]
+}
+
+export type PluginPickedItem = PluginPickedTranscript | PluginPickedEmailThread
+
+export type PluginPickedItemRefusal =
+  | 'consent_required'
+  | 'local_only'
+  | 'invalid_input'
+  | 'not_connected'
+  | 'nothing_to_pick'
+  | 'read_failed'
+  | 'host_unavailable'
+
+export type PluginPickedItemResult =
+  | { ok: true; status: 'picked'; item: PluginPickedItem }
+  | { ok: false; status: 'cancelled' }
+  | { ok: false; status: 'refused'; reason: PluginPickedItemRefusal }
+
+export interface PluginPickedItemNamespace {
+  /** Ask the person to pick ONE meeting transcript or email thread, then read only that one. */
+  pick(request: { kind: PluginPickedItemKind }): Promise<PluginPickedItemResult>
+}
+
 /** Base64 MP3 returned by `ctx.tts.synthesize()`. Play it in the webview via a data: URL. */
 export interface SynthesizedSpeech {
   audioBase64: string
@@ -3761,6 +3815,7 @@ export interface PluginContext {
   email?: PluginEmail
   /** Requires `sms.send`. See {@link PluginSms}. Optional so an older host still compiles. */
   sms?: PluginSms
+  pickedItem?: PluginPickedItemNamespace
   /**
    * Your panel's request channel to this backend — see {@link PluginRpc}. Optional because
    * Omniscio before v0.1.92 has none: check for it rather than assuming it.

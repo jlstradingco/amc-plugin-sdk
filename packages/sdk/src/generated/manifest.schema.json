@@ -1378,6 +1378,7 @@
           "feedback",
           "email.send",
           "sms.send",
+          "pickedItem.read",
           "limits",
           "credits.read",
           "webassembly",
@@ -1396,7 +1397,7 @@
           "auth.accountAddon"
         ]
       },
-      "maxItems": 96
+      "maxItems": 97
     },
     "mobile": {
       "type": "boolean"

@@ -45,6 +45,7 @@ import type {
   PluginSmsMessage,
   PluginSmsSendResult,
   PluginSmsStatus,
+  PluginPickedItemResult,
   PluginMember,
   PluginLaunchRequest,
   PluginLaunchResult,
@@ -176,6 +177,7 @@ export interface TestContextOptions {
   emailSender?: PluginEmailSender
   sms?: (message: PluginSmsMessage) => PluginSmsSendResult | Promise<PluginSmsSendResult>
   smsStatus?: PluginSmsStatus
+  pickedItem?: (request: { kind: 'transcript' | 'email-thread' }) => PluginPickedItemResult | Promise<PluginPickedItemResult>
   members?: PluginMember[]
   /** Seed `ctx.brands.list()`. Every other brands call answers the empty, not-ready shape. */
   brands?: PluginBrandRef[]
@@ -240,6 +242,7 @@ export interface TestHarness {
   sentEmails: PluginEmailMessage[]
   sentTexts: PluginSmsMessage[]
   scheduledEmails: PluginEmailSchedule[]
+  pickedItemRequests: { kind: 'transcript' | 'email-thread' }[]
   launches: PluginLaunchRequest[]
   /** Captured ctx.media.sendKey calls, in order. */
   mediaKeys: PluginMediaKey[]
@@ -586,6 +589,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
     sentEmails: [],
     sentTexts: [],
     scheduledEmails: [],
+    pickedItemRequests: [],
     launches: [],
     mediaKeys: [],
     youtubeKeySetupStarts: [],
@@ -1303,6 +1307,31 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
             monthlyRemaining: 100
           }
         )
+    },
+    pickedItem: {
+      pick: (request) => {
+        harness.pickedItemRequests.push(request)
+        if (opts.pickedItem) return Promise.resolve(opts.pickedItem(request))
+        return Promise.resolve({
+          ok: true as const,
+          status: 'picked' as const,
+          item:
+            request.kind === 'transcript'
+              ? {
+                  kind: 'transcript' as const,
+                  provider: 'fathom' as const,
+                  title: 'Test meeting',
+                  when: null,
+                  summary: null,
+                  transcript: 'Speaker: hello'
+                }
+              : {
+                  kind: 'email-thread' as const,
+                  subject: 'Test thread',
+                  messages: []
+                }
+        })
+      }
     },
 
     spend: {
