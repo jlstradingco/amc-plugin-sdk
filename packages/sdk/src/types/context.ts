@@ -3616,6 +3616,8 @@ export interface PluginTeamCloud {
     limit?: number
   }): Promise<{ records: PluginTeamCloudRecord[]; cursor: string | null }>
   delete(input: { area: 'shared' | 'locked'; id: string; rev: number }): Promise<{ ok: true }>
+  access(): Promise<{ lockedOpenToMembers: boolean }>
+  setAccess(input: { open: boolean }): Promise<{ ok: true }>
 }
 
 /** The unit a plugin limit is counted in. */

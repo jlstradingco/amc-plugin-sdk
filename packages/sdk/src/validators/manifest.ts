@@ -885,17 +885,57 @@ export { PLUGIN_PERMISSIONS } from '../generated/sdk-facts.js'
 
 const permissionSchema = z.enum(PLUGIN_PERMISSIONS)
 
+const EXACT_HOST_NAME =
+  /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/
+
+const isExactHostName = (host: string): boolean => EXACT_HOST_NAME.test(host) && !host.endsWith('.localhost')
+
 const UPLOAD_HOST_MESSAGE =
   'uploadHosts entries must be one exact lowercase website name such as upload.example.com, with no scheme, port, path, wildcard or IP address'
 
-const uploadHostSchema = z
+const uploadHostSchema = z.string().max(253).refine(isExactHostName, { message: UPLOAD_HOST_MESSAGE })
+
+const ASSISTED_SIGNIN_PERMISSION = 'oauth.assistedSignIn'
+const ASSISTED_ORIGINS_MAX = 4
+const ASSISTED_ORIGIN_MESSAGE =
+  'assistedSignIn origins must be one exact https website address such as https://signin.example.com, with no path, query, wildcard, port, IP address, loopback or private host'
+const ASSISTED_SENDER_MESSAGE =
+  'assistedSignIn.verificationMail.senderDomain must be one exact sender hostname such as mail.example.com'
+
+function isPublicHttpsOrigin(text: string): boolean {
+  if (text.includes('*')) return false
+  let parsed: URL
+  try {
+    parsed = new URL(text)
+  } catch (err) {
+    if (err instanceof TypeError) return false
+    throw err
+  }
+  if (parsed.protocol !== 'https:' || parsed.origin !== text) return false
+  const host = parsed.hostname.toLowerCase()
+  if (host === '' || host.startsWith('[')) return false
+  if (host === 'localhost' || host.endsWith('.localhost')) return false
+  if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)) return false
+  return host.includes('.')
+}
+
+const assistedOriginSchema = z
   .string()
-  .max(253)
-  .regex(
-    /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/,
-    UPLOAD_HOST_MESSAGE,
-  )
-  .refine((host) => !host.endsWith('.localhost'), { message: UPLOAD_HOST_MESSAGE })
+  .max(2048)
+  .refine(isPublicHttpsOrigin, { message: ASSISTED_ORIGIN_MESSAGE })
+
+const assistedSignInSchema = z
+  .object({
+    allowedOrigins: z.array(assistedOriginSchema).min(1).max(ASSISTED_ORIGINS_MAX),
+    verificationMail: z
+      .object({
+        senderDomain: z.string().max(253).refine(isExactHostName, { message: ASSISTED_SENDER_MESSAGE }),
+        linkOrigin: assistedOriginSchema,
+      })
+      .strict()
+      .optional(),
+  })
+  .strict()
 
 const USAGE_ACTION_MESSAGE = 'each usageActions entry must be 1-40 lowercase letters, digits or hyphens'
 
@@ -1225,6 +1265,7 @@ export const manifestSchema = z.object({
   workspace: z.unknown().optional(),
   linkClaims: z.array(linkClaimSchema).min(1).max(LINK_CLAIMS_MAX).optional(),
   uploadHosts: z.array(uploadHostSchema).min(1).max(10).optional(),
+  assistedSignIn: assistedSignInSchema.optional(),
   handoffs: handoffsSchema.optional(),
   feedbackTypes: feedbackTypesSchema.optional(),
   floor: buildFloorSchema(pluginRelativeEntryPath).optional(),
@@ -1325,6 +1366,25 @@ export const manifestSchema = z.object({
       })
     }
     const permissions = manifest.permissions ?? []
+    const assistedSignIn = manifest.assistedSignIn
+    if (permissions.includes(ASSISTED_SIGNIN_PERMISSION) !== (assistedSignIn !== undefined)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['assistedSignIn'],
+        message:
+          '"oauth.assistedSignIn" and "assistedSignIn" go together: a plugin that asks for assisted sign-in must declare the exact websites and mail sender it may use, and a plugin that declares them must ask for the permission',
+      })
+    }
+    if (
+      assistedSignIn?.verificationMail !== undefined &&
+      !assistedSignIn.allowedOrigins.includes(assistedSignIn.verificationMail.linkOrigin)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['assistedSignIn', 'verificationMail', 'linkOrigin'],
+        message: 'assistedSignIn.verificationMail.linkOrigin must be one of assistedSignIn.allowedOrigins',
+      })
+    }
     for (const [permission, partner] of REQUIRED_PERMISSION_PARTNERS) {
       if (permissions.includes(permission) && !permissions.includes(partner)) {
         ctx.addIssue({

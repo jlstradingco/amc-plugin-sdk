@@ -953,6 +953,7 @@ export interface AgentMC {
     "deleteRun": (...args: unknown[]) => Promise<unknown>
     "deleteSubscription": (...args: unknown[]) => Promise<unknown>
     "getApplyInfo": (...args: unknown[]) => Promise<unknown>
+    "getCampaignProgress": (...args: unknown[]) => Promise<unknown>
     "getCompanyLaneModels": (...args: unknown[]) => Promise<unknown>
     "getCostPreview": (...args: unknown[]) => Promise<unknown>
     "getCycleSummary": (...args: unknown[]) => Promise<unknown>
@@ -969,6 +970,7 @@ export interface AgentMC {
     "getShowAlternateProviders": (...args: unknown[]) => Promise<unknown>
     "launchFixes": (...args: unknown[]) => Promise<unknown>
     "listAudits": (...args: unknown[]) => Promise<unknown>
+    "listCampaignHeldFindings": (...args: unknown[]) => Promise<unknown>
     "listCustomAudits": (...args: unknown[]) => Promise<unknown>
     "listInFlightRuns": (...args: unknown[]) => Promise<unknown>
     "listProjects": (...args: unknown[]) => Promise<unknown>
@@ -1608,11 +1610,13 @@ export interface PluginContext {
     "unread": (...args: unknown[]) => Promise<unknown>
   }
   "teamCloud": {
+    "access": (...args: unknown[]) => Promise<unknown>
     "delete": (...args: unknown[]) => Promise<unknown>
     "follow": (...args: unknown[]) => Promise<unknown>
     "list": (...args: unknown[]) => Promise<unknown>
     "read": (...args: unknown[]) => Promise<unknown>
     "set": (...args: unknown[]) => Promise<unknown>
+    "setAccess": (...args: unknown[]) => Promise<unknown>
   }
   "timeTracker": {
     "createInvoiceFromLines": (...args: unknown[]) => Promise<unknown>

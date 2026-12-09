@@ -564,3 +564,75 @@ describe('settings[].offOnly (host: boolean, optional)', () => {
     expect(settings[0]?.offOnly).toBe(true)
   })
 })
+
+describe('assistedSignIn (host: public https origins, exact sender hostname, paired with oauth.assistedSignIn)', () => {
+  const assistedManifest = (assistedSignIn: unknown, permissions: string[] = ['oauth.assistedSignIn']) => ({
+    ...baseManifest,
+    permissions,
+    assistedSignIn,
+  })
+
+  const valid = {
+    allowedOrigins: ['https://signin.example.com', 'https://mail.example.com'],
+    verificationMail: { senderDomain: 'mail.example.com', linkOrigin: 'https://mail.example.com' },
+  }
+
+  it('accepts a block with its mail sender and keeps every field', () => {
+    const result = validateManifest(assistedManifest(valid))
+    expect(result.errors).toEqual([])
+    expect(result.manifest?.assistedSignIn).toEqual(valid)
+  })
+
+  it('accepts a block with no verification mail', () => {
+    const result = validateManifest(assistedManifest({ allowedOrigins: ['https://signin.example.com'] }))
+    expect(result.errors).toEqual([])
+    expect(result.manifest?.assistedSignIn).toEqual({ allowedOrigins: ['https://signin.example.com'] })
+  })
+
+  it.each([
+    'http://signin.example.com',
+    'https://signin.example.com/path',
+    'https://signin.example.com?x=1',
+    'https://*.example.com',
+    'https://localhost',
+    'https://127.0.0.1',
+    'https://[::1]',
+    'https://signin',
+  ])('refuses the origin %j', (origin) => {
+    expect(errorsOf(assistedManifest({ allowedOrigins: [origin] }))).toMatch(/^assistedSignIn\.allowedOrigins\.0: /m)
+  })
+
+  it.each([[], ['https://a.example.com', 'https://b.example.com', 'https://c.example.com', 'https://d.example.com', 'https://e.example.com']])(
+    'refuses %j origins',
+    (allowedOrigins) => {
+      expect(errorsOf(assistedManifest({ allowedOrigins }))).toMatch(/^assistedSignIn\.allowedOrigins: /m)
+    },
+  )
+
+  it('refuses a sender domain that is not one exact hostname', () => {
+    const block = { ...valid, verificationMail: { ...valid.verificationMail, senderDomain: 'mail.example.com/path' } }
+    expect(errorsOf(assistedManifest(block))).toMatch(/^assistedSignIn\.verificationMail\.senderDomain: /m)
+  })
+
+  it('refuses a link origin outside the allowed origins', () => {
+    const block = { ...valid, verificationMail: { ...valid.verificationMail, linkOrigin: 'https://other.example.com' } }
+    expect(errorsOf(assistedManifest(block))).toMatch(/^assistedSignIn\.verificationMail\.linkOrigin: /m)
+  })
+
+  it('refuses the permission without the block', () => {
+    const result = validateManifest({ ...baseManifest, permissions: ['oauth.assistedSignIn'] })
+    expect(result.errors.join('\n')).toContain('go together')
+    expect(result.valid).toBe(false)
+  })
+
+  it('refuses the block without the permission', () => {
+    const result = validateManifest(assistedManifest(valid, []))
+    expect(result.errors.join('\n')).toContain('go together')
+    expect(result.valid).toBe(false)
+  })
+
+  it('is a published type field', () => {
+    const block = valid satisfies NonNullable<PluginManifest['assistedSignIn']>
+    expect(block.verificationMail?.senderDomain).toBe('mail.example.com')
+  })
+})

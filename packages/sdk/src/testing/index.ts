@@ -639,6 +639,15 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
     return Promise.resolve(result)
   }
 
+  const runSignIn = (request: PluginOAuthRequest): Promise<PluginOAuthResult> => {
+    harness.oauthRequests.push(request)
+    if (opts.oauth) return Promise.resolve(opts.oauth(request))
+    return Promise.resolve({
+      ok: false as const,
+      error: 'the test harness runs no sign-in flow'
+    })
+  }
+
   const ctx: PluginContext = {
     pluginId,
     pluginVersion,
@@ -925,14 +934,9 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
     },
 
     oauth: {
-      authorize: (request) => {
-        harness.oauthRequests.push(request)
-        if (opts.oauth) return Promise.resolve(opts.oauth(request))
-        return Promise.resolve({
-          ok: false as const,
-          error: 'the test harness runs no sign-in flow'
-        })
-      }
+      authorize: (request) => runSignIn(request),
+      authorizeAssisted: (request) => runSignIn(request),
+      cancelAuthorize: () => Promise.resolve(false)
     },
 
     channel: {

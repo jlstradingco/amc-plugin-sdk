@@ -93,9 +93,22 @@ function escapeHtml(str: string): string {
     .replace(/"/g, '&quot;')
 }
 
+function isInboxItem(value: unknown): value is InboxItem {
+  if (typeof value !== 'object' || value === null) return false
+  const item = value as Record<string, unknown>
+  return (
+    typeof item.id === 'string' &&
+    typeof item.title === 'string' &&
+    typeof item.timestamp === 'string' &&
+    (item.subtitle === undefined || typeof item.subtitle === 'string') &&
+    (item.dotColor === undefined || typeof item.dotColor === 'string') &&
+    (item.quiet === undefined || typeof item.quiet === 'boolean')
+  )
+}
+
 async function init() {
   const stored = await amc.storage.get(STORAGE_KEY)
-  items = Array.isArray(stored) ? (stored as InboxItem[]) : []
+  items = Array.isArray(stored) ? stored.filter(isInboxItem) : []
   render()
 }
 

@@ -656,3 +656,36 @@ describe('createTestContext — encryption.status', () => {
     await expect(ctx.encryption!.status()).rejects.toThrow('Encryption status is turned off')
   })
 })
+
+describe('createTestContext — oauth sign-in', () => {
+  const request = { authUrl: 'https://example.test/auth', tokenUrl: 'https://example.test/token', clientId: 'client' }
+
+  it('refuses every sign-in when no override is seeded, and records the request', async () => {
+    const h = createTestContext()
+    expect(await h.ctx.oauth!.authorize(request)).toEqual({
+      ok: false,
+      error: 'the test harness runs no sign-in flow'
+    })
+    expect(h.oauthRequests).toEqual([request])
+  })
+
+  it('authorizeAssisted hands the assisted request to the seeded sign-in and records it', async () => {
+    const answer = { ok: true as const, tokens: { accessToken: 'tok' } }
+    const seen: unknown[] = []
+    const h = createTestContext({
+      oauth: (asked) => {
+        seen.push(asked)
+        return answer
+      }
+    })
+    const assisted = { ...request, emailHint: 'someone@example.test' }
+    expect(await h.ctx.oauth!.authorizeAssisted(assisted)).toEqual(answer)
+    expect(seen).toEqual([assisted])
+    expect(h.oauthRequests).toEqual([assisted])
+  })
+
+  it('cancelAuthorize answers false, because the harness never keeps a sign-in in progress', async () => {
+    const h = createTestContext()
+    expect(await h.ctx.oauth!.cancelAuthorize()).toBe(false)
+  })
+})

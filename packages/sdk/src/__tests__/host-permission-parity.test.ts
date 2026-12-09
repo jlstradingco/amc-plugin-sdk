@@ -121,6 +121,7 @@ describe('SDK <-> host permission parity', () => {
     mediaKeys: { surface: CTX, key: 'media' },
     youtubeKeySetup: { surface: CTX, key: 'youtube' },
     oauth: null,
+    'oauth.assistedSignIn': { surface: CTX, key: 'oauth' },
     channel: null,
     'boards.link': null,
     'boards.write': null,
@@ -222,6 +223,7 @@ describe('SDK <-> host permission parity', () => {
       migrations: [],
       sdkVersion: '1.0.0',
       uploadHosts: ['upload.example.com'],
+      assistedSignIn: { allowedOrigins: ['https://signin.example.com'] },
     }
     const ok = manifestSchema.safeParse({ ...base, permissions: [...PLUGIN_PERMISSIONS] })
     expect(ok.success).toBe(true)

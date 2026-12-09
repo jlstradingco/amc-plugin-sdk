@@ -860,6 +860,8 @@ export const PLUGIN_PERMISSION_INFO: Record<PluginPermission, PluginPermissionIn
   ...(accountAddonDoor() === 'open' ? { [ACCOUNT_ADDON_PERMISSION]: ACCOUNT_ADDON_PERMISSION_INFO } : {})
 } as Record<PluginPermission, PluginPermissionInfo>
 
+export const HELD_FROM_MARKETPLACE: readonly PluginPermission[] = ['sms.send', 'oauth.assistedSignIn']
+
 export type PluginExtraPower =
   | 'backend'
   | 'sessionTools'
