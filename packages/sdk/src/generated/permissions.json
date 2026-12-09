@@ -429,7 +429,7 @@
   {
     "name": "mediaKeys",
     "label": "Media Keys",
-    "description": "Read the music or video playing on this computer, control it with play, pause, next and previous, and add the current Spotify song to Liked Songs (Windows only)",
+    "description": "Read the music or video playing on this computer, control it with play, pause, next and previous, and add or remove the current Spotify song from Liked Songs (Windows only)",
     "tier": "standard",
     "namespaces": [
       "media"

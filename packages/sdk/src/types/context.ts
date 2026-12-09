@@ -3024,7 +3024,7 @@ export interface PluginMediaKeyResult {
   error?: string
 }
 
-/** Whether `ctx.media.like` can add the song now: ready to add, already liked, unsure, or no session read. */
+/** Whether `ctx.media.like` can toggle the song now: ready to add, liked (clicking removes it), unsure, or no session read. */
 export type PluginMediaLikeState = 'ready' | 'liked' | 'unknown' | 'unavailable'
 
 /** The media session `ctx.media.nowPlaying` read, as plain data the panel can draw. */
@@ -3067,7 +3067,8 @@ export interface PluginMediaLikeResult {
 /**
  * `ctx.media` - read and control the computer's media session: what is playing (app, title,
  * artist, cover art, progress) and play/pause, next and previous, sent straight to that session;
- * `like` adds the matching song to Liked Songs and never removes it. `sendKey` presses the system
+ * `like` adds the matching song to Liked Songs when it is not there and removes it when it is.
+ * `sendKey` presses the system
  * media key only when no session could take the command; a command that may already have been
  * delivered (a timeout) is never followed by the blind key. Requires the `mediaKeys` permission.
  * Backend only; Windows only for now (other systems answer `supported: false` and `ok: false`).

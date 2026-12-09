@@ -6,7 +6,7 @@ export const HOST_MIRROR_PROVENANCE = {
   hostFile: 'src/shared/plugin-permissions.ts',
   reconciledAt: '2026-12-09',
   sourceCommit: '0ef0056d28e93200c4b06158a63debea02a6eb75',
-  blobSha: '74f0dbc3a64b593d434f9a5edb6b2b0e2bb0a892',
+  blobSha: '5cc77b6d199a872c25be167cd7ed6441f8019443',
 } as const
 
 export const VENDORED_HOST_PERMISSIONS_PATH = fileURLToPath(

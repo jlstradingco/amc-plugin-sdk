@@ -1261,9 +1261,9 @@ as permission to spend.
 
 ### `mediaKeys`
 
-**Grants access to:** `ctx.media.sendKey(key)`, `ctx.media.nowPlaying()` and `ctx.media.like()` (**backend**) — read the music or video playing on the person's computer, control it with play, pause, next and previous, and add the current Spotify song to Liked Songs
+**Grants access to:** `ctx.media.sendKey(key)`, `ctx.media.nowPlaying()` and `ctx.media.like()` (**backend**) — read the music or video playing on the person's computer, control it with play, pause, next and previous, and add or remove the current Spotify song from Liked Songs
 
-Tier-1 standard. The person sees: *Read the music or video playing on this computer, control it with play, pause, next and previous, and add the current Spotify song to Liked Songs (Windows only).* A transport goes to the live session when there is one, and the blind media key is pressed only when no session could take it; reading what plays also returns the cover art, and the one-way like never removes a song.
+Tier-1 standard. The person sees: *Read the music or video playing on this computer, control it with play, pause, next and previous, and add or remove the current Spotify song from Liked Songs (Windows only).* A transport goes to the live session when there is one, and the blind media key is pressed only when no session could take it; reading what plays also returns the cover art, and the like toggles: it adds a song that is not liked and removes one that is.
 
 ---
 
@@ -1593,7 +1593,7 @@ Read the words out of a picture with the text reader built into this computer.
 | `email.fromName` | `PluginEmail` (`fromName` on `send`) | Put a display name beside the agent address; cleaned, capped at 64 characters, never the app's own name; needs `email.send` (backend only) |
 | `pickedItem.read` | `PluginPickedItemNamespace` (**backend**) | Ask the person to pick one meeting transcript or one email thread; only that one is read, once; no read-by-id, no listing; this computer only (backend only) |
 | `limits` | `ctx.limits.status` / `ctx.limits.count` (**backend**); `Omniscio.limits` (**webview**) | Ask how much of your own registered daily allowance is left, by name; advisory only for anything that costs Omniscio money, which its servers count and cap |
-| `mediaKeys` | `ctx.media.sendKey` / `ctx.media.nowPlaying` / `ctx.media.like` (**backend**) | Read and control whatever is playing on the person's computer, and add the current Spotify song to Liked Songs |
+| `mediaKeys` | `ctx.media.sendKey` / `ctx.media.nowPlaying` / `ctx.media.like` (**backend**) | Read and control whatever is playing on the person's computer, and add or remove the current Spotify song from Liked Songs |
 | `youtubeKeySetup` | `ctx.youtube.startKeySetup` / `keySetupStatus` / `cancelKeySetup` (**backend**) | Sign the person in to Google in a sealed window and make a YouTube-only key in their own Google Cloud account; the key is handed over once — elevated |
 | `print` | `ctx.print.listPrinters` / `ctx.print.labelImage` / `ctx.print.raw` (**backend only**) | Print labels on the person's printers with no print window, at most 30 jobs a minute; answers *spooled*, which is not *printed* — elevated |
 | `inbox` | `PluginInbox.setItems()` | Contribute rows to the Omniscio inbox |

@@ -1226,6 +1226,16 @@ export interface AgentMC {
 }
 
 export interface PluginContext {
+  "accounts"?: {
+    "notifyStatusChanged": (...args: unknown[]) => unknown
+    "onEvent": (...args: unknown[]) => unknown
+    "onReconcile": (...args: unknown[]) => unknown
+    "onRelease": (...args: unknown[]) => unknown
+    "onSwitch": (...args: unknown[]) => unknown
+    "provideCredential": (...args: unknown[]) => unknown
+    "provideReadiness": (...args: unknown[]) => unknown
+    "provideStatus": (...args: unknown[]) => unknown
+  }
   "agentTools": {
     "retry": (...args: unknown[]) => Promise<unknown>
     "status": (...args: unknown[]) => Promise<unknown>
