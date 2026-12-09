@@ -127,8 +127,8 @@ keep them stable once shipped.
 | `author` | string | Yes | Author name or organization |
 | `description` | string | Yes | Short description shown in the marketplace |
 | `icon` | string | Yes | **Path to an image in your package** (e.g. `"assets/icon.svg"`) — your real logo — **or** a [Lucide](https://lucide.dev/icons) icon name for a generic stock glyph. See [Plugin Icon](#plugin-icon). |
-| `category` | string | Yes | One of: `planning`, `development`, `testing`, `devops`, `productivity`, `writing`, `education`, `design-media`, `finance`, `security`, `fun`, `wellbeing`, `business`, `other` |
-| `sidebarGroup` | string | No | Which sidebar group's color family your plugin's icon uses: `creative`, `developer-tools-group`, `ai-tools`, `automation-group`, `agent-tools`, `productivity`, `communication`, `prompt-tools` or `insights-group`. Leave it out and the `category` decides; a plugin with neither gets the neutral gray icon |
+| `category` | string | Yes | One of: `planning`, `development`, `testing`, `devops`, `productivity`, `writing`, `education`, `design-media`, `finance`, `security`, `fun`, `wellbeing`, `business`, `other`. It also decides your icon's color family, so a plugin always wears the color of the category it is filed under |
+| `sidebarGroup` | string | No | Legacy, and no longer read. Your icon's color family comes from `category`; setting this changes nothing |
 | `license` | object | Yes | `{ "type": "free" }`, `{ "type": "paid" }`, or `{ "type": "trial" }` |
 | `minAppVersion` | string | No | Minimum Omniscio version required to run this plugin |
 | `tags` | string[] | No | Discoverability keywords surfaced in marketplace search and shown as chips on the plugin card (up to 10 tags, 30 characters each) |
