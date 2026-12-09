@@ -2970,9 +2970,10 @@ export interface PluginMediaLikeResult {
 /**
  * `ctx.media` - read and control the computer's media session: what is playing (app, title,
  * artist, cover art, progress) and play/pause, next and previous, sent straight to that session;
- * `like` adds the matching song to Liked Songs and never removes it. `sendKey` falls back to the
- * system media key when no session is read. Requires the `mediaKeys` permission. Backend only;
- * Windows only for now (other systems answer `supported: false` and `ok: false`).
+ * `like` adds the matching song to Liked Songs and never removes it. `sendKey` presses the system
+ * media key only when no session could take the command; a command that may already have been
+ * delivered (a timeout) is never followed by the blind key. Requires the `mediaKeys` permission.
+ * Backend only; Windows only for now (other systems answer `supported: false` and `ok: false`).
  */
 export interface PluginMedia {
   sendKey(key: PluginMediaKey): Promise<PluginMediaKeyResult>
@@ -3209,11 +3210,26 @@ export type PluginAccountReadiness = 'ready' | 'starting' | 'not-signed-in' | 'e
 /** The health of one account the add-on knows about, as it appears on a status card. */
 export type PluginAccountHandleHealth = 'ok' | 'limited' | 'error'
 
+/** One usage window on an account (for example a five-hour or seven-day bar). */
+export interface PluginAccountStatusWindow {
+  label: string
+  utilizationPercent: number
+  resetsAt?: number
+}
+
 /** One account in the add-on's status; `handle` is redacted before it reaches any display. */
 export interface PluginAccountHandle {
   handle: string
   label: string
   health: PluginAccountHandleHealth
+  /** An optional organization or plan name shown as a badge beside the label. */
+  orgLabel?: string
+  /** Optional usage windows drawn as bars on the account row. */
+  windows?: PluginAccountStatusWindow[]
+  /** Set when this account needs to be signed in again. */
+  needsReauth?: boolean
+  /** Optional models this account cannot currently serve. */
+  limitedModels?: string[]
 }
 
 /** The state the add-on reports when Omniscio asks, for a status card and a switch picker. */
@@ -3221,6 +3237,10 @@ export interface PluginAccountStatus {
   readiness: PluginAccountReadiness
   activeHandle: string | null
   handles: PluginAccountHandle[]
+  /** When the add-on last refreshed this status, in epoch milliseconds. */
+  fetchedAt?: number
+  /** Set when the add-on could not refresh and this is a previous snapshot. */
+  stale?: boolean
 }
 
 /** The account and problem Omniscio reports to the add-on so it may answer for a running session. */
@@ -3301,6 +3321,11 @@ export interface PluginAccounts {
   onSwitch(fn: PluginAccountSwitchHandler): void
   /** Whether the add-on can hand over a credential right now. */
   provideReadiness(fn: PluginAccountReadinessProvider): void
+  /**
+   * Tell Omniscio the add-on's account status changed, so it re-reads `provideStatus`. The host
+   * coalesces rapid calls, so an add-on may call it freely on any account change.
+   */
+  notifyStatusChanged(): void
 }
 
 /** One entry of a feed fetched by `ctx.rss.fetchFeed`. Fields the feed did not carry are absent. */

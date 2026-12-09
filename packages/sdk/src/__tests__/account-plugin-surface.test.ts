@@ -7,7 +7,8 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const CONTEXT = fs.readFileSync(path.join(here, '..', 'types', 'context.ts'), 'utf8')
 const GENERATED = path.join(here, '..', 'generated', 'sdk-types.d.ts')
 
-const HANDLERS = [
+const MEMBERS = [
+  'notifyStatusChanged',
   'onEvent',
   'onReconcile',
   'onRelease',
@@ -32,13 +33,13 @@ describe('account add-on surface is typed for authors', () => {
     expect(ctx as string).toMatch(/^ {2}accounts\?: PluginAccounts$/m)
   })
 
-  it('PluginAccounts declares exactly the seven handlers the worker builds', () => {
+  it('PluginAccounts declares exactly the seven handlers plus the change notifier', () => {
     const body = interfaceBody(CONTEXT, 'PluginAccounts')
     expect(body, 'PluginAccounts must be declared in types/context.ts').not.toBeNull()
     const members = [...(body as string).matchAll(/^ {2}([A-Za-z][A-Za-z0-9_]*)\s*\(/gm)].map(
       (match) => match[1] as string
     )
-    expect(members.sort()).toEqual([...HANDLERS].sort())
+    expect(members.sort()).toEqual([...MEMBERS].sort())
   })
 
   it('the generated mirror stays base-only: it must not declare accounts', () => {

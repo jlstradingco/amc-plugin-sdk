@@ -199,6 +199,16 @@ export const PLUGIN_PERMISSION_TIERS: readonly PluginPermissionTier[] = Object.f
   'outside-sandbox'
 ])
 
+export function isElevatedOrAbove(tier: PluginPermissionTier): boolean {
+  switch (tier) {
+    case 'standard':
+      return false
+    case 'elevated':
+    case 'outside-sandbox':
+      return true
+  }
+}
+
 export interface PluginPermissionInfo {
 
   label: string
@@ -481,7 +491,7 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
   },
   mediaKeys: {
     label: 'Media Keys',
-    description: 'Press play, pause, next and previous for whatever music or video is playing on this computer',
+    description: 'Read the music or video playing on this computer, control it with play, pause, next and previous, and add the current Spotify song to Liked Songs (Windows only)',
     tier: 'standard'
   },
   youtubeKeySetup: {
