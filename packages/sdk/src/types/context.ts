@@ -3436,6 +3436,8 @@ export interface AppClonerStudyStatus {
 export interface PluginAppCloner {
   openSignIn(studyId: string, url: string): Promise<{ ok: true }>
   finishSignIn(studyId: string): Promise<{ url: string }>
+  /** Sign a study in with no window; the account is never saved or returned. Optional: absent on an Omniscio that predates it. */
+  agentSignIn?(studyId: string, url: string, username: string, password: string, loginPath: string): Promise<{ url: string }>
   startStudy(config: AppClonerStudyConfig): Promise<AppClonerStudyStatus>
   stopStudy(studyId: string): Promise<AppClonerStudyStatus>
   snapshot(studyId: string, worker: number): Promise<AppClonerRecord>

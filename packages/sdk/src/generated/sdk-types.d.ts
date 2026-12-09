@@ -440,6 +440,7 @@ export interface AgentMC {
   }
   "appCloner": {
     "act": (...args: unknown[]) => Promise<unknown>
+    "agentSignIn": (...args: unknown[]) => Promise<unknown>
     "coverage": (...args: unknown[]) => Promise<unknown>
     "deleteStudy": (...args: unknown[]) => Promise<unknown>
     "extractInventory": (...args: unknown[]) => Promise<unknown>
@@ -1222,6 +1223,7 @@ export interface PluginContext {
   }
   "appCloner": {
     "act": (...args: unknown[]) => Promise<unknown>
+    "agentSignIn": (...args: unknown[]) => Promise<unknown>
     "coverage": (...args: unknown[]) => Promise<unknown>
     "deleteStudy": (...args: unknown[]) => Promise<unknown>
     "extractInventory": (...args: unknown[]) => Promise<unknown>
