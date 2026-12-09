@@ -10,7 +10,7 @@
  * Browser-safe on purpose — no `node:` import and no dependency — because the client half runs
  * in a plugin's webview.
  */
-import { CommandError } from './errors.js'
+import { CommandError, type CommandErrorCode } from './errors.js'
 
 /** Bumped only by an incompatible change to the envelopes below. */
 export const PROTOCOL_VERSION = 1
@@ -43,7 +43,7 @@ export type StartReply =
 export type StatusReply =
   | { state: 'pending'; waiting: 'queued' | 'running'; runningForMs: number }
   | { state: 'done'; result?: unknown }
-  | { state: 'failed'; message: string }
+  | { state: 'failed'; message: string; code?: CommandErrorCode }
   | { state: 'refused'; message: string }
   | { state: 'unknown' }
 
@@ -57,7 +57,7 @@ export function settledResult(reply: Exclude<StatusReply, { state: 'pending' }>)
     case 'done':
       return reply.result
     case 'failed':
-      throw new CommandError('failed', reply.message)
+      throw new CommandError(reply.code ?? 'failed', reply.message)
     case 'refused':
       throw new CommandError('refused', reply.message)
     default:

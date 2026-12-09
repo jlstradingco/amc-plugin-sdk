@@ -61,6 +61,7 @@ export type PluginPermission =
   | "marketing"
   | "coreRead"
   | "oauth"
+  | "oauth.assistedSignIn"
   | "channel"
   | "workspace.read"
   | "workspace.write"
@@ -79,6 +80,7 @@ export type PluginPermission =
   | "people.read"
   | "coaching-profile"
   | "brands"
+  | "teamCloud"
   | "teamChat.emoji"
   | "handoff"
   | "reports"
@@ -92,6 +94,7 @@ export type PluginPermission =
   | "webassembly"
   | "email.fromName"
   | "live"
+  | "cardService"
   | "appCloner"
   | "profile.photo"
   | "image"
@@ -301,6 +304,13 @@ export interface PluginManifest {
     "path": string
   }>
   "uploadHosts"?: Array<string>
+  "assistedSignIn"?: {
+    "allowedOrigins": Array<string>
+    "verificationMail"?: {
+      "senderDomain": string
+      "linkOrigin": string
+    }
+  }
   "handoffs"?: {
     "sends"?: Array<{
       "to": string
@@ -339,7 +349,7 @@ export interface PluginManifest {
       "agentReadable"?: boolean
     }>
   }
-  "permissions"?: Array<"storage" | "secrets" | "sessions" | "ai" | "ai.subscription" | "ai.images" | "ai.imageDelete" | "ai.clips" | "tts" | "stt" | "microphone" | "network" | "network.upload" | "cron" | "cli" | "notifications" | "system" | "rss" | "auth" | "auth.session" | "auth.sharedSignIn" | "auth.actAsUser" | "sessions.readHistory" | "sessions.images" | "boards.read" | "boards.link" | "boards.write" | "tasks.read" | "tasks.write" | "sessions.launchAny" | "sessions.observeStatus" | "sessions.control" | "vault.read" | "vault.write" | "calendar.read" | "timeTracker.read" | "timeTracker.write" | "storageBackup.read" | "calendar.write" | "teamChat.read" | "teamChat.write" | "inbox" | "inbox.read" | "navigation" | "chrome" | "chrome.widget" | "launch" | "mediaKeys" | "youtubeKeySetup" | "firebase" | "recording" | "spend" | "performance.read" | "marketing" | "coreRead" | "oauth" | "channel" | "workspace.read" | "workspace.write" | "workspace.exec" | "documents.read" | "itemFolders" | "print" | "share.images" | "share.video" | "documents.write" | "documents.convert" | "documents.pages" | "documents.uploads" | "members.read" | "members.manage" | "people.read" | "coaching-profile" | "brands" | "teamChat.emoji" | "handoff" | "reports" | "feedback" | "email.send" | "sms.send" | "encryption.read" | "pickedItem.read" | "limits" | "credits.read" | "webassembly" | "email.fromName" | "live" | "appCloner" | "profile.photo" | "image" | "presence" | "overlayCards" | "snip" | "quickClip" | "phoneUpload" | "sprintSignals" | "film" | "auth.accountAddon">
+  "permissions"?: Array<"storage" | "secrets" | "sessions" | "ai" | "ai.subscription" | "ai.images" | "ai.imageDelete" | "ai.clips" | "tts" | "stt" | "microphone" | "network" | "network.upload" | "cron" | "cli" | "notifications" | "system" | "rss" | "auth" | "auth.session" | "auth.sharedSignIn" | "auth.actAsUser" | "sessions.readHistory" | "sessions.images" | "boards.read" | "boards.link" | "boards.write" | "tasks.read" | "tasks.write" | "sessions.launchAny" | "sessions.observeStatus" | "sessions.control" | "vault.read" | "vault.write" | "calendar.read" | "timeTracker.read" | "timeTracker.write" | "storageBackup.read" | "calendar.write" | "teamChat.read" | "teamChat.write" | "inbox" | "inbox.read" | "navigation" | "chrome" | "chrome.widget" | "launch" | "mediaKeys" | "youtubeKeySetup" | "firebase" | "recording" | "spend" | "performance.read" | "marketing" | "coreRead" | "oauth" | "oauth.assistedSignIn" | "channel" | "workspace.read" | "workspace.write" | "workspace.exec" | "documents.read" | "itemFolders" | "print" | "share.images" | "share.video" | "documents.write" | "documents.convert" | "documents.pages" | "documents.uploads" | "members.read" | "members.manage" | "people.read" | "coaching-profile" | "brands" | "teamCloud" | "teamChat.emoji" | "handoff" | "reports" | "feedback" | "email.send" | "sms.send" | "encryption.read" | "pickedItem.read" | "limits" | "credits.read" | "webassembly" | "email.fromName" | "live" | "cardService" | "appCloner" | "profile.photo" | "image" | "presence" | "overlayCards" | "snip" | "quickClip" | "phoneUpload" | "sprintSignals" | "film" | "auth.accountAddon">
   "mobile"?: boolean
   "usageActions"?: Array<string>
   "uiAnchors"?: Array<{
@@ -493,6 +503,9 @@ export interface AgentMC {
   }
   "calendar": {
     "requestAccess": (...args: unknown[]) => Promise<unknown>
+  }
+  "cardService": {
+    "call": (...args: unknown[]) => Promise<unknown>
   }
   "clipboard": {
     "has": (...args: unknown[]) => Promise<unknown>
@@ -1280,6 +1293,9 @@ export interface PluginContext {
     }
     "freeBusy": (...args: unknown[]) => Promise<unknown>
   }
+  "cardService": {
+    "call": (...args: unknown[]) => Promise<unknown>
+  }
   "channel": {
     "connect": (...args: unknown[]) => Promise<unknown>
   }
@@ -1424,6 +1440,8 @@ export interface PluginContext {
   }
   "oauth": {
     "authorize": (...args: unknown[]) => Promise<unknown>
+    "authorizeAssisted": (...args: unknown[]) => Promise<unknown>
+    "cancelAuthorize": (...args: unknown[]) => Promise<unknown>
   }
   "ocr": {
     "recognize": (...args: unknown[]) => Promise<unknown>
@@ -1545,8 +1563,8 @@ export interface PluginContext {
     "getBreakdown": (...args: unknown[]) => Promise<unknown>
   }
   "sprintSignals": {
-    "unwatch": (...args: unknown[]) => Promise<unknown>
-    "watch": (...args: unknown[]) => Promise<unknown>
+    "unwatch": (...args: unknown[]) => unknown
+    "watch": (...args: unknown[]) => unknown
   }
   "storage": {
     "delete": (...args: unknown[]) => Promise<unknown>
@@ -1588,6 +1606,13 @@ export interface PluginContext {
       "list": (...args: unknown[]) => Promise<unknown>
     }
     "unread": (...args: unknown[]) => Promise<unknown>
+  }
+  "teamCloud": {
+    "delete": (...args: unknown[]) => Promise<unknown>
+    "follow": (...args: unknown[]) => Promise<unknown>
+    "list": (...args: unknown[]) => Promise<unknown>
+    "read": (...args: unknown[]) => Promise<unknown>
+    "set": (...args: unknown[]) => Promise<unknown>
   }
   "timeTracker": {
     "createInvoiceFromLines": (...args: unknown[]) => Promise<unknown>

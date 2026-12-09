@@ -509,6 +509,15 @@
     ]
   },
   {
+    "name": "oauth.assistedSignIn",
+    "label": "Assisted Sign-in",
+    "description": "Finish a third-party sign-in for you in your own Chrome: it types the email address you choose and opens the verification email from the exact sender the plugin lists. It can only ever visit the exact websites shown on this screen, and the plugin never sees the email or its links - only the finished sign-in.",
+    "tier": "elevated",
+    "namespaces": [
+      "oauth"
+    ]
+  },
+  {
     "name": "channel",
     "label": "Live Connection",
     "description": "Maintain a live connection to an external service you choose",
@@ -665,6 +674,15 @@
     ]
   },
   {
+    "name": "teamCloud",
+    "label": "Share with your team",
+    "description": "Read and change only this plugin's own records in the workspace you are signed in to, under cloud rules that keep contact details to the people you allow.",
+    "tier": "elevated",
+    "namespaces": [
+      "teamCloud"
+    ]
+  },
+  {
     "name": "teamChat.emoji",
     "label": "Team Chat emoji",
     "description": "Offer custom emoji to Team Chat and see your workspace's custom emoji. You always confirm before anything is added.",
@@ -775,6 +793,15 @@
     "tier": "elevated",
     "namespaces": [
       "live"
+    ]
+  },
+  {
+    "name": "cardService",
+    "label": "Card Service",
+    "description": "Send, read and manage your Card Maker cards in the app's own Card Service as you, through the app rather than this plugin. The plugin never sees your sign-in, and only the card functions Card Maker needs can be called.",
+    "tier": "standard",
+    "namespaces": [
+      "cardService"
     ]
   },
   {

@@ -136,6 +136,8 @@ export type PluginPermission =
 
   | 'brands'
 
+  | 'teamCloud'
+
   | 'teamChat.emoji'
 
   | 'handoff'
@@ -162,6 +164,7 @@ export type PluginPermission =
   | 'appCloner'
 
   | 'itemFolders'
+  | 'cardService'
 
   | 'print'
 
@@ -603,6 +606,13 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
     tier: 'elevated'
   },
 
+  teamCloud: {
+    label: 'Share with your team',
+    description:
+      "Read and change only this plugin's own records in the workspace you are signed in to, under cloud rules that keep contact details to the people you allow.",
+    tier: 'elevated'
+  },
+
   'teamChat.emoji': {
     label: 'Team Chat emoji',
     description:
@@ -687,6 +697,14 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
     label: 'Take part in live boards',
     description:
       'Join the boards you have chosen to share live, so it can show what the other people are doing and add your edits. It cannot share a board or stop sharing one.'
+  },
+
+  cardService: {
+    label: 'Card Service',
+    description:
+      "Send, read and manage your Card Maker cards in the app's own Card Service as you, through " +
+      'the app rather than this plugin. The plugin never sees your sign-in, and only the card ' +
+      'functions Card Maker needs can be called.'
   },
 
   appCloner: {

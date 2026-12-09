@@ -21,7 +21,7 @@
  * `runningForMs`; restarting the plugin clears it.
  */
 import type { PluginContext } from '../types/context.js'
-import { CommandError } from './errors.js'
+import { CommandError, type CommandErrorCode } from './errors.js'
 import {
   CHANNEL_NAME_PATTERN,
   COMMAND_TYPE_PATTERN,
@@ -133,6 +133,10 @@ const COUNT_PAGE = 10_000
 
 type Settled = 'done' | 'failed'
 
+function codeOfCommandError(err: unknown): CommandErrorCode | undefined {
+  return err instanceof CommandError ? err.code : undefined
+}
+
 interface Entry {
   readonly id: string
   readonly type: string
@@ -145,6 +149,7 @@ interface Entry {
   settledAt: number
   result?: unknown
   message?: string
+  code?: CommandErrorCode
 }
 
 interface ChannelConfig {
@@ -337,6 +342,7 @@ class CommandQueue {
     if (entry.state === 'queued' || entry.state === 'running') return this.pendingReply(entry)
     this.entries.delete(id)
     if (entry.state === 'done') return entry.result === undefined ? { state: 'done' } : { state: 'done', result: entry.result }
+    if (entry.state === 'failed' && entry.code !== undefined) return { state: 'failed', message: entry.message ?? '', code: entry.code }
     return { state: entry.state, message: entry.message ?? '' }
   }
 
@@ -423,7 +429,7 @@ class CommandQueue {
       result = await this.config.commands[entry.type]!.run(entry.parsed)
     } catch (err) {
       this.ctx.log.warn(`[commands] ${this.config.name}: "${entry.type}" failed (${entry.id})`)
-      return this.settle(entry, 'failed', undefined, messageOf(err))
+      return this.settle(entry, 'failed', undefined, messageOf(err), codeOfCommandError(err))
     }
     let image: unknown
     try {
@@ -435,10 +441,11 @@ class CommandQueue {
     this.settle(entry, 'done', image)
   }
 
-  private settle(entry: Entry, state: Settled, result?: unknown, message?: string): void {
+  private settle(entry: Entry, state: Settled, result?: unknown, message?: string, code?: CommandErrorCode): void {
     entry.state = state
     entry.result = result
     entry.message = message
+    entry.code = code
     entry.settledAt = Date.now()
     entry.parsed = undefined
     entry.markSettled()

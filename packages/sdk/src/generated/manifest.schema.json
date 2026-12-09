@@ -1071,6 +1071,42 @@
       "minItems": 1,
       "maxItems": 10
     },
+    "assistedSignIn": {
+      "type": "object",
+      "properties": {
+        "allowedOrigins": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "verificationMail": {
+          "type": "object",
+          "properties": {
+            "senderDomain": {
+              "type": "string",
+              "maxLength": 253
+            },
+            "linkOrigin": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          "required": [
+            "senderDomain",
+            "linkOrigin"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "allowedOrigins"
+      ],
+      "additionalProperties": false
+    },
     "handoffs": {
       "type": "object",
       "properties": {
@@ -1365,6 +1401,7 @@
           "marketing",
           "coreRead",
           "oauth",
+          "oauth.assistedSignIn",
           "channel",
           "workspace.read",
           "workspace.write",
@@ -1383,6 +1420,7 @@
           "people.read",
           "coaching-profile",
           "brands",
+          "teamCloud",
           "teamChat.emoji",
           "handoff",
           "reports",
@@ -1396,6 +1434,7 @@
           "webassembly",
           "email.fromName",
           "live",
+          "cardService",
           "appCloner",
           "profile.photo",
           "image",
@@ -1409,7 +1448,7 @@
           "auth.accountAddon"
         ]
       },
-      "maxItems": 98
+      "maxItems": 101
     },
     "mobile": {
       "type": "boolean"
@@ -1894,7 +1933,7 @@
     "plugin",
     "ui"
   ],
-  "$comment": "These fields carry a rule the shared schema enforces in code, which a JSON Schema cannot state: the properties above describe their SHAPE only. A green from an editor is not a verdict on them; run the kit CLI, which asks the shared schema itself. Fields: plugin.icon, plugin.screenshots, plugin.links.homepage, plugin.links.support, plugin.links.privacy, plugin.links.contact, plugin.links.repository, storage.collections.*, storage.collections.*.columns.*, ui.entryPoint, ui.sidebar.icon, ui.overlay.entryPoint, ui.trayPopup.entryPoint, ui.settingsPanel.entryPoint, ui.settingsSearch.route, ui.widget.entryPoint, ui.widgets, ui.widgets.title, ui.windows, ui.windows.*.entryPoint, process, process.allowedCommands, process.pinnedPrograms, process.pinnedPrograms.name, process.pinnedPrograms.path, process.pinnedPrograms.companions.path, backend.entryPoint, agentTools.mcpServers, agentTools.mcpServers.key, agentTools.mcpServers.runtime.path, agentTools.mcpServers.runtime.lockfile, agentTools.mcpServers.env, agentTools.mcpServers.env.*, agentTools.mcpServers.programsOnPath, localPorts, linkClaims, uploadHosts, handoffs.sends, handoffs.sends.to, handoffs.accepts, handoffs.accepts.from, handoffs.answers, handoffs.answers.to, feedbackTypes, floor.entryPoint, floor.pictureHosts, cli.endpoints, cli.endpoints.auth, usageActions, uiAnchors, uiAnchors.id, uiAnchors.label, uiAnchors.description, uiAnchors.when, uiAnchorsExtra, uiAnchorsExtra.id, uiAnchorsExtra.label, uiAnchorsExtra.description, uiAnchorsExtra.when, deepLinks, deepLinks.id, deepLinks.label, deepLinks.description, deepLinks.path, deepLinks.params.name, deepLinks.params.description, deepLinks.example, help.articles.title, help.articles.url, help.videos.title, help.videos.url, business.types.*, business.commands.*",
+  "$comment": "These fields carry a rule the shared schema enforces in code, which a JSON Schema cannot state: the properties above describe their SHAPE only. A green from an editor is not a verdict on them; run the kit CLI, which asks the shared schema itself. Fields: plugin.icon, plugin.screenshots, plugin.links.homepage, plugin.links.support, plugin.links.privacy, plugin.links.contact, plugin.links.repository, storage.collections.*, storage.collections.*.columns.*, ui.entryPoint, ui.sidebar.icon, ui.overlay.entryPoint, ui.trayPopup.entryPoint, ui.settingsPanel.entryPoint, ui.settingsSearch.route, ui.widget.entryPoint, ui.widgets, ui.widgets.title, ui.windows, ui.windows.*.entryPoint, process, process.allowedCommands, process.pinnedPrograms, process.pinnedPrograms.name, process.pinnedPrograms.path, process.pinnedPrograms.companions.path, backend.entryPoint, agentTools.mcpServers, agentTools.mcpServers.key, agentTools.mcpServers.runtime.path, agentTools.mcpServers.runtime.lockfile, agentTools.mcpServers.env, agentTools.mcpServers.env.*, agentTools.mcpServers.programsOnPath, localPorts, linkClaims, uploadHosts, assistedSignIn.allowedOrigins, assistedSignIn.verificationMail.senderDomain, assistedSignIn.verificationMail.linkOrigin, handoffs.sends, handoffs.sends.to, handoffs.accepts, handoffs.accepts.from, handoffs.answers, handoffs.answers.to, feedbackTypes, floor.entryPoint, floor.pictureHosts, cli.endpoints, cli.endpoints.auth, usageActions, uiAnchors, uiAnchors.id, uiAnchors.label, uiAnchors.description, uiAnchors.when, uiAnchorsExtra, uiAnchorsExtra.id, uiAnchorsExtra.label, uiAnchorsExtra.description, uiAnchorsExtra.when, deepLinks, deepLinks.id, deepLinks.label, deepLinks.description, deepLinks.path, deepLinks.params.name, deepLinks.params.description, deepLinks.example, help.articles.title, help.articles.url, help.videos.title, help.videos.url, business.types.*, business.commands.*",
   "allOf": [
     {
       "if": {
@@ -2274,6 +2313,44 @@
           "permissions": {
             "contains": {
               "const": "network.upload"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "permissions"
+        ],
+        "properties": {
+          "permissions": {
+            "contains": {
+              "const": "oauth.assistedSignIn"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "assistedSignIn"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "assistedSignIn"
+        ]
+      },
+      "then": {
+        "required": [
+          "permissions"
+        ],
+        "properties": {
+          "permissions": {
+            "contains": {
+              "const": "oauth.assistedSignIn"
             }
           }
         }

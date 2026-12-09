@@ -760,6 +760,17 @@ export interface PluginManifest {
    * refused without it. The person approves this list once, on the first upload.
    */
   uploadHosts?: string[]
+  /**
+   * The exact websites, and the one mail sender, an assisted sign-in may touch. Required with the
+   * `oauth.assistedSignIn` permission and refused without it.
+   */
+  assistedSignIn?: {
+    allowedOrigins: string[]
+    verificationMail?: {
+      senderDomain: string
+      linkOrigin: string
+    }
+  }
   /** Plugin hand-off pairs. See {@link PluginHandoffs}. */
   handoffs?: PluginHandoffs
   feedbackTypes?: string[]

@@ -3020,6 +3020,14 @@ export interface PluginYouTube {
   cancelKeySetup(): Promise<void>
 }
 
+/**
+ * `ctx.cardService` - calls the Card Maker service by name. `fn` is `area.name` (for example `core.list`); `args`
+ * is any JSON value up to 256 KB and 8 levels deep. Requires the `cardService` permission. Built-in Card Maker only.
+ */
+export interface PluginCardService {
+  call(fn: string, args?: unknown): Promise<unknown>
+}
+
 export type PluginAgentToolState = 'ready' | 'installing' | 'needs-node' | 'failed'
 
 export interface PluginAgentToolStatus {
@@ -3147,6 +3155,21 @@ export type PluginOAuthResult =
 export interface PluginOAuth {
   /** Only one sign-in per plugin can be in progress; a second call resolves `ok: false`. */
   authorize(request: PluginOAuthRequest): Promise<PluginOAuthResult>
+  /**
+   * Assisted sign-in: the host opens your authorization page in My Real Chrome, types the email
+   * into the provider's own box, and opens the verification email's one link itself. Requires the
+   * `oauth.assistedSignIn` permission and a matching `assistedSignIn` manifest block. Only the
+   * finished tokens come back — the email and its links never reach your code.
+   */
+  authorizeAssisted(request: PluginOAuthAssistedRequest): Promise<PluginOAuthResult>
+  /** Stop an assisted sign-in in progress. Resolves `true` when one was cancelled. */
+  cancelAuthorize(): Promise<boolean>
+}
+
+/** What `ctx.oauth.authorizeAssisted` needs: an ordinary sign-in plus the email to sign in with. */
+export interface PluginOAuthAssistedRequest extends PluginOAuthRequest {
+  /** The email address to sign in with; the host types it into the provider's email box. */
+  emailHint: string
 }
 
 /** Why an account add-on could not answer a credential request. */
@@ -3518,6 +3541,46 @@ export interface PluginBrands {
     value: unknown
     source?: string
   }): Promise<{ kitId: string; accepted: false }>
+}
+
+/** One record this plugin keeps in the workspace the person is signed in to. */
+export interface PluginTeamCloudRecord {
+  id: string
+  data: Record<string, unknown>
+  rev: number
+  deleted: boolean
+  updatedBy: string
+  updatedAt: string
+}
+
+/**
+ * This plugin's OWN records in the active team workspace. Every call is scoped to the plugin id by
+ * the host, and `rev` must be greater than the stored revision (send the revision you read plus one)
+ * or the write is refused, so two people editing the same record cannot silently overwrite each
+ * other.
+ *
+ * Requires the `teamCloud` permission. Backend only. Optional, so a `PluginContext` double written
+ * before the SDK typed it still compiles.
+ */
+export interface PluginTeamCloud {
+  set(input: {
+    area: 'shared' | 'locked'
+    id: string
+    data: unknown
+    rev: number
+  }): Promise<{ ok: true }>
+  read(input: { area: 'shared' | 'locked'; id: string }): Promise<PluginTeamCloudRecord | null>
+  list(input: {
+    area: 'shared' | 'locked'
+    limit: number
+    cursor?: string | null
+  }): Promise<{ records: PluginTeamCloudRecord[]; cursor: string | null }>
+  follow(input: {
+    area: 'shared' | 'locked'
+    since?: string | null
+    limit?: number
+  }): Promise<{ records: PluginTeamCloudRecord[]; cursor: string | null }>
+  delete(input: { area: 'shared' | 'locked'; id: string; rev: number }): Promise<{ ok: true }>
 }
 
 /** The unit a plugin limit is counted in. */
@@ -3969,6 +4032,8 @@ export interface PluginContext {
   media?: PluginMedia
   /** Backend only. Requires `youtubeKeySetup`. See {@link PluginYouTube}. Optional for the same reason as `members`. */
   youtube?: PluginYouTube
+  /** Requires `cardService`. See {@link PluginCardService}. Optional for the same reason as `members`. */
+  cardService?: PluginCardService
   agentTools?: PluginAgentTools
   /** Backend only. Requires `print`. See {@link PluginPrint}. Optional for the same reason as `members`. */
   print?: PluginPrint
@@ -4006,6 +4071,11 @@ export interface PluginContext {
    * Optional so a `PluginContext` double written before the SDK typed it still compiles.
    */
   brands?: PluginBrands
+  /**
+   * Backend only. Requires `teamCloud`. See {@link PluginTeamCloud}. Optional, so a
+   * `PluginContext` double written before the SDK typed it still compiles.
+   */
+  teamCloud?: PluginTeamCloud
   /** Requires `limits`. See {@link PluginLimits}. Optional for the same reason as `members`. */
   limits?: PluginLimits
   /** Requires `live`. Backend twin of `Omniscio.live` — see {@link BridgeLive}. Optional for the same reason as `members`. */
