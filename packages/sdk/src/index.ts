@@ -414,3 +414,10 @@ export type {
   DeepLinkStatus,
   DeepLinkTarget,
 } from './deep-links.js'
+
+export {
+  imageFingerprintDistance,
+  imageFingerprintsMatch,
+  IMAGE_FINGERPRINT_MATCH_MAX_BITS,
+  IMAGE_RESIZE_PROOF_PREFIX
+} from './validators/image-fingerprint.js'
