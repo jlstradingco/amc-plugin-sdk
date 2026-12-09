@@ -161,6 +161,7 @@ function workspaceNotFakeable(): PluginContext['workspace'] {
     glob: reject,
     stat: reject,
     exists: reject,
+    findInstructionFiles: reject,
     readFile: reject,
     readFiles: reject,
     writeFile: reject,

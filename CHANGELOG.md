@@ -48,6 +48,11 @@ which are released together.
   It needs only the `ai` permission and takes no argument, so a plugin reads only its own use. Tokens and
   dollars are exact for calls billed to an API key; a call billed to the person's Claude plan counts as a
   request (even one that cost nothing) and an estimated dollar figure, never as tokens.
+### Added — `ctx.fs.zipCreate`, `ctx.fs.zipList`, `ctx.fs.zipReadEntry`, `ctx.fs.zipReadEntries`
+
+- A plugin can build a zip from files in its data folder (`zipCreate`, at most 5,000 files and 256 MiB per call), list what is inside a zip of any size
+  (`zipList`) and read one entry of it (`zipReadEntry`, up to 64 MiB uncompressed). All three are optional on `ctx.fs`, so feature-detect them; refusals carry a
+  plain `reason` such as `zip-too-large` or `zip-no-such-entry`. `zipReadEntries` reads up to 5,000 named entries in one walk of the zip. Zip builds run one at a time across the app. The screen's `Omniscio.fs` has the same methods.
 
 ### Added — `ctx.floor.listDevices`
 

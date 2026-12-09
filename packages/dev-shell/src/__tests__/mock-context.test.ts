@@ -511,6 +511,7 @@ describe('ctx.workspace refuses to fake a capability it cannot model', () => {
     'glob',
     'stat',
     'exists',
+    'findInstructionFiles',
     'readFile',
     'readFiles',
     'writeFile',

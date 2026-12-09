@@ -764,6 +764,62 @@ export interface PluginFs {
   exists(relativePath: string): Promise<boolean>
   listDir(relativePath?: string): Promise<string[]>
   deleteFile(relativePath: string): Promise<void>
+  /**
+   * Builds a zip file at `destination` from files in your data folder. Each source is `{ path, name? }`: the file, and the
+   * name it gets inside the zip (default: the file's own name; use `folder/file.pdf` to make folders). Names are checked: no
+   * absolute path, no `..`, no backslash. A call takes at most 5,000 files and 256 MiB of files together; past that it is
+   * refused in plain words (error `reason` `zip-too-many-files` or `zip-too-large`) before anything is read or written. An
+   * existing file at `destination` is replaced by a whole zip, never left half written. Optional: feature-detect it.
+   */
+  zipCreate?(destination: string, sources: PluginZipSource[]): Promise<PluginZipCreated>
+  /**
+   * Lists what is inside a zip in your data folder: name, size, compressed size, date and whether it is a folder. The
+   * zip can be any size (it is read from the disk entry by entry); more than 50,000 entries is refused. Names are labels:
+   * never join one to a path. A zip with an entry named like a path out of its folder stops the walk at that entry (`zip-unsafe-name`). Optional: feature-detect it.
+   */
+  zipList?(relativePath: string): Promise<PluginZipEntry[]>
+  /**
+   * Reads ONE entry of a zip, by its exact name: text by default, or `{ encoding: 'base64' }` for raw bytes. The zip can be any
+   * size; the entry is capped at 64 MiB uncompressed (`reason` `zip-entry-too-large`, checked against what really comes out,
+   * not only the size the zip claims). A name that is not in the zip is `zip-no-such-entry`; a password-protected entry is
+   * `zip-encrypted`; a file that is not a zip is `zip-unreadable`. Nothing is written. Optional: feature-detect it.
+   */
+  zipReadEntry?(relativePath: string, name: string, opts?: { encoding?: PluginFileEncoding }): Promise<string>
+  /**
+   * Reads SEVERAL entries of a zip in ONE walk of the zip's directory, in the order you name them: `[{ name, content }]`. Every call walks
+   * the whole directory, so a plugin that unpacks a zip asks for a batch at a time (up to 5,000 names) and not one call per entry. The entries
+   * together may hold at most 64 MiB uncompressed (`zip-entry-too-large` past that: ask for fewer at a time). A name that is not in the zip
+   * is `zip-no-such-entry`; the same name twice is `zip-duplicate-name`. Optional: feature-detect it.
+   */
+  zipReadEntries?(relativePath: string, names: string[], opts?: { encoding?: PluginFileEncoding }): Promise<PluginZipEntryContent[]>
+}
+
+/** One file to put in a new zip (`ctx.fs.zipCreate`): the file, and the name it gets inside the zip. */
+export interface PluginZipSource {
+  path: string
+  name?: string
+}
+
+/** One entry read by `ctx.fs.zipReadEntries`: its name and its content (text, or base64 when asked). */
+export interface PluginZipEntryContent {
+  name: string
+  content: string
+}
+
+/** What `ctx.fs.zipCreate` made. */
+export interface PluginZipCreated {
+  entries: number
+  inputBytes: number
+  zipBytes: number
+}
+
+/** One entry of a zip, as `ctx.fs.zipList` lists it. */
+export interface PluginZipEntry {
+  name: string
+  size: number
+  compressedSize: number
+  modified: string
+  isDirectory: boolean
 }
 
 /**
@@ -1665,6 +1721,34 @@ export interface WorkspaceEntry {
   isDir: boolean
 }
 
+/** The fixed names `findInstructionFiles()` looks for. */
+export type InstructionFileName =
+  | 'CLAUDE.md'
+  | 'CLAUDE.local.md'
+  | 'AGENTS.md'
+  | '.claude'
+  | '.claude/CLAUDE.md'
+
+/** One instruction file or folder found by `findInstructionFiles()`. `isLink`
+ *  is true for a symlink or junction, which is reported as itself. */
+export interface InstructionFileEntry {
+  name: InstructionFileName
+  isFolder: boolean
+  isLink: boolean
+}
+
+/** One folder on the chain. `readable: false` means the host could not tell
+ *  whether an instruction file is there: treat it as found, never as clean. */
+export interface InstructionFolder {
+  /** Absolute folder path. */
+  path: string
+  /** True for the user's home folder, whose `.claude` is Claude's own
+   *  user configuration rather than a project instruction folder. */
+  isHome: boolean
+  readable: boolean
+  entries: InstructionFileEntry[]
+}
+
 /** One repo backing a project. `branch` is `null` when the checkout is detached. */
 export interface WorkspaceCheckout {
   repoPath: string
@@ -2058,6 +2142,19 @@ export interface WorkspaceApi {
   stat(h: WorkspaceHandle): Promise<WorkspaceEntry | null>
   /** Never throws — a refused or missing path is simply `false`. */
   exists(h: WorkspaceHandle): Promise<boolean>
+  /**
+   * Which Claude instruction files (`CLAUDE.md`, `CLAUDE.local.md`,
+   * `AGENTS.md`, `.claude`, `.claude/CLAUDE.md`) exist in the scope root and in every folder above
+   * it, up to the filesystem root. Names and locations only, never contents.
+   * `folders[0]` is the scope root; each next entry is its parent. `home` is
+   * the user's home folder, checked whether or not it is on that chain, because
+   * Claude loads `~/.claude/CLAUDE.md` from any folder. Needs
+   * `workspace.read` and a grant for the project; refused like any other read.
+   * Rejects a root more than 128 folders deep.
+   */
+  findInstructionFiles(
+    s: WorkspaceScope
+  ): Promise<{ folders: InstructionFolder[]; home: InstructionFolder }>
   /** UTF-8 text only; the host also accepts `'utf8'` for this option but
    *  `'utf-8'` is the spelling to prefer. Rejects above a 64 MiB single-file cap. */
   readFile(h: WorkspaceHandle, o?: { encoding?: 'utf-8' }): Promise<string>
@@ -3772,6 +3869,16 @@ export interface PluginPresence {
   unwatch(): Promise<unknown>
 }
 
+export interface PluginPlugins {
+  /**
+   * Whether the plugin `pluginId` is installed on this computer and turned on. It answers for ONE
+   * plugin id at a time, true only when that plugin is present and enabled, and false for a plugin
+   * that is installed but turned off, uninstalled, or hidden from this workspace. It reads no
+   * plugin's data or settings.
+   */
+  isInstalledAndEnabled(pluginId: string): Promise<boolean>
+}
+
 export interface PluginOverlayCards {
   pin(request: { cardId: string }): Promise<unknown>
   unpin(): Promise<unknown>
@@ -4058,6 +4165,8 @@ export interface PluginContext {
   image?: PluginImage
   ocr?: PluginOcr
   presence?: PluginPresence
+  /** Requires `plugins.read`. See {@link PluginPlugins}. Optional for the same reason as `members`: a `PluginContext` double written before the SDK typed it still compiles. */
+  plugins?: PluginPlugins
   overlayCards?: PluginOverlayCards
   quickClip?: PluginQuickClip
   sprintSignals?: PluginSprintSignals

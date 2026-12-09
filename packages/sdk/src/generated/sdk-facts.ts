@@ -102,6 +102,7 @@ export const PLUGIN_PERMISSIONS = [
   "sms.send",
   "encryption.read",
   "pickedItem.read",
+  "plugins.read",
   "limits",
   "credits.read",
   "webassembly",

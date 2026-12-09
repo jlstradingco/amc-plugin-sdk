@@ -37,7 +37,9 @@ export type {
   MarketingReportPeriod, MarketingReportRequest, MarketingReportWindow, MarketingReport, PluginMarketing,
   // Workspace (`workspace.read` / `.write` / `.exec`)
   WorktreeRef, WorktreeStatus, WorktreeInfo,
-  WorkspaceScope, WorkspaceHandle, WorkspaceEntry, WorkspaceCheckout, WorkspaceGlobOpts,
+  WorkspaceScope, WorkspaceHandle, WorkspaceEntry,
+  InstructionFileName, InstructionFileEntry, InstructionFolder,
+  WorkspaceCheckout, WorkspaceGlobOpts,
   WorkspaceProjectRef, WorkspaceWriteFilesResult, WorkspaceExecResult, WorkspaceRunRequest,
   // The exec JOB path (`exec` / `execStatus` / `execResults` / `execCancel`)
   WorkspaceExecJobState, WorkspaceExecStartRequest, WorkspaceExecStartResult,

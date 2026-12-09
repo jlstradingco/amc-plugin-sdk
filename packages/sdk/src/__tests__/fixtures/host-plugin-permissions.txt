@@ -152,6 +152,8 @@ export type PluginPermission =
   | 'sms.send'
   | 'pickedItem.read'
 
+  | 'plugins.read'
+
   | 'encryption.read'
 
   | 'limits'
@@ -738,6 +740,14 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
       return `Read one meeting transcript or email thread, but only the one you pick in a ${APP_DISPLAY_NAME} picker. It cannot read your other meetings or emails.`
     },
     tier: 'elevated'
+  },
+
+  'plugins.read': {
+    label: 'Installed plugins',
+    get description() {
+      return `See whether another plugin is installed in ${APP_DISPLAY_NAME} and turned on. It answers yes or no for one plugin at a time, and cannot read that plugin's data or settings.`
+    },
+    tier: 'standard'
   },
 
   limits: {

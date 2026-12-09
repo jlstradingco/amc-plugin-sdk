@@ -1429,6 +1429,7 @@
           "sms.send",
           "encryption.read",
           "pickedItem.read",
+          "plugins.read",
           "limits",
           "credits.read",
           "webassembly",
@@ -1448,7 +1449,7 @@
           "auth.accountAddon"
         ]
       },
-      "maxItems": 101
+      "maxItems": 102
     },
     "mobile": {
       "type": "boolean"

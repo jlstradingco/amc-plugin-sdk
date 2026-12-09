@@ -121,9 +121,47 @@ Delete a file.
 await ctx.fs.deleteFile('output/old-report.md')
 ```
 
+---
+
+### `zipCreate(destination, sources): Promise<{ entries, inputBytes, zipBytes }>`
+
+Build a zip file from files in your data folder. Optional: check that `ctx.fs.zipCreate` exists before calling it. Zips are built one at a time across the whole app (a build holds about three times the size of its files in memory), so a call may wait for the one before it.
+
+| Name | Type | Description |
+|---|---|---|
+| `destination` | `string` | Where the zip is written, relative to the data directory. An existing file is replaced by a whole zip. |
+| `sources` | `{ path: string, name?: string }[]` | The files to put in, and the name each gets inside the zip (default: the file's own name; `folder/file.pdf` makes a folder). |
+
+**Limits:** at most 5,000 files and 256 MiB of files together in one call. Past either, the call is refused before anything is read, with error `reason` `zip-too-many-files` or `zip-too-large`. A name that is empty, absolute, has a `..` part or a backslash is refused (`zip-bad-name`), as is a duplicate (`zip-duplicate-name`) or a source that is not a file (`zip-not-a-file`).
+
+```typescript
+await ctx.fs.zipCreate?.('packets/ava-2026.zip', [
+  { path: 'scans/page-1.jpg', name: 'evidence/page-1.jpg' },
+  { path: 'scans/report.pdf' }
+])
+```
+
+---
+
+### `zipList(relativePath): Promise<{ name, size, compressedSize, modified, isDirectory }[]>`
+
+List what is inside a zip in your data folder. The zip can be any size: it is read from the disk one entry at a time, never loaded whole. More than 50,000 entries is refused (`zip-too-many-entries`). Entry names are labels from the zip, so never join one to a path; a zip with an entry named like a path out of its folder (`../x`, a full path) stops the read at that entry (`zip-unsafe-name`), and nothing is ever written to disk. A file that is not a zip, or is damaged, is `zip-unreadable`. Optional.
+
+---
+
+### `zipReadEntry(relativePath, name, opts?): Promise<string>`
+
+Read one entry of a zip by its exact name: text by default, `{ encoding: 'base64' }` for raw bytes. The entry may be up to 64 MiB uncompressed (`zip-entry-too-large` past that, judged by what really comes out of the zip, not only the size it claims); a name not in the zip is `zip-no-such-entry`; a password-protected entry is `zip-encrypted`. Nothing is written to disk. Optional.
+
+---
+
+### `zipReadEntries(relativePath, names, opts?): Promise<{ name, content }[]>`
+
+Read several entries of a zip in ONE walk of its directory, in the order you name them. Reading entries one call at a time walks the whole directory on every call, so a zip of thousands of files is unpacked a batch at a time: up to 5,000 names per call, and at most 64 MiB of entries together (`zip-entry-too-large` past that: ask for fewer at a time). A name not in the zip is `zip-no-such-entry`; a name given twice is `zip-duplicate-name`. Optional.
+
 ## Notes
 
 - All paths are relative to the plugin's data directory. Attempting to use absolute paths or `..` to escape the sandbox will be rejected.
-- Files are read and written as UTF-8 strings. Binary file support is not available.
+- Files are read and written as UTF-8 strings by default; pass `{ encoding: 'base64' }` for raw bytes.
 - The `storage` permission covers the Filesystem API, [Storage](./storage), and [Database](./db) APIs together. Declaring `storage` once in your manifest grants access to all three.
 - For bundled read-only assets (templates, default configs), use the frontend [Assets](./index#assets) bridge API instead.

@@ -307,6 +307,7 @@ describe('the mock refuses to fake ctx.workspace', () => {
     'glob',
     'stat',
     'exists',
+    'findInstructionFiles',
     'readFile',
     'readFiles',
     'writeFile',
@@ -393,7 +394,7 @@ describe('an author can actually write against the typed surface', () => {
 })
 
 describe('the typed surface matches the host method set exactly', () => {
-  it('declares the host\'s 18 methods and none of the spec-only ones', () => {
+  it('declares the host\'s 19 methods and none of the spec-only ones', () => {
     // This block used to assert a security property that no longer exists: that
     // the plugin never supplies a command string, enforced by a binding model
     // (`listBindings` / `requestBinding`) with no setter. The host implemented
@@ -435,6 +436,7 @@ describe('the typed surface matches the host method set exactly', () => {
         'execResults',
         'execStatus',
         'exists',
+        'findInstructionFiles',
         'glob',
         'listProjects',
         'listWorktrees',

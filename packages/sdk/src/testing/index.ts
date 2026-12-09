@@ -342,6 +342,7 @@ function workspaceNotFakeable(): PluginContext['workspace'] {
     glob: reject,
     stat: reject,
     exists: reject,
+    findInstructionFiles: reject,
     readFile: reject,
     readFiles: reject,
     writeFile: reject,
@@ -579,6 +580,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
   const sessionPullRequestLinks = new Map<string, PluginPullRequestLink>()
   const recordings: Recording[] = []
   const settings = { ...(opts.settings ?? {}) }
+  let teamCloudLockedOpenToMembers = false
 
   const harness: TestHarness = {
     // ctx filled in below
@@ -812,6 +814,10 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
       list: () => Promise.resolve([...(opts.members ?? [])])
     },
 
+    plugins: {
+      isInstalledAndEnabled: () => Promise.resolve(false)
+    },
+
     brands: {
       list: () => Promise.resolve({ kits: [...(opts.brands ?? [])] }),
       get: ({ kitId }) => Promise.resolve({ kitId, kit: null, ready: false }),
@@ -833,7 +839,12 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
       read: () => Promise.resolve(null),
       list: () => Promise.resolve({ records: [], cursor: null }),
       follow: () => Promise.resolve({ records: [], cursor: null }),
-      delete: () => Promise.resolve({ ok: true as const })
+      delete: () => Promise.resolve({ ok: true as const }),
+      access: () => Promise.resolve({ lockedOpenToMembers: teamCloudLockedOpenToMembers }),
+      setAccess: ({ open }) => {
+        teamCloudLockedOpenToMembers = open
+        return Promise.resolve({ ok: true as const })
+      }
     },
 
     media: {

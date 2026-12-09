@@ -98,12 +98,26 @@ resolve(absolutePath): Promise<WorkspaceHandle | null>
 glob(scope, patterns, opts?): Promise<WorkspaceEntry[]>
 stat(handle): Promise<WorkspaceEntry | null>            // size is 0 for a directory
 exists(handle): Promise<boolean>                        // never throws
+findInstructionFiles(scope): Promise<{ folders: InstructionFolder[]; home: InstructionFolder }>
 readFile(handle, { encoding? }?): Promise<string>
 readFiles(handles): Promise<Array<{ handle } & ({ content } | { error })>>
 ```
 
 All four discovery methods need `workspace.read` specifically -- holding only `workspace.write`
 is not enough to construct your first handle.
+
+**`findInstructionFiles(scope)` looks above your granted folder, and only for five names.** It
+returns the scope root and then every parent folder up to the filesystem root, each with the
+`CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, `.claude` and `.claude/CLAUDE.md` entries it holds (`isFolder`, and
+`isLink` for a symlink or junction, which is reported as itself and never resolved, so
+`.claude/CLAUDE.md` is only checked inside a real `.claude` folder). It never lists a folder or reads a
+file. The user's home folder is marked `isHome: true` (its `.claude` is Claude's own user
+configuration, so decide for yourself whether that folder counts), and it is always returned as
+`home`, even when your folder is not under it, because Claude loads `~/.claude/CLAUDE.md` from
+anywhere. It does not look inside your folder's subfolders, and `glob` is not a fail-closed
+substitute: it skips links and unreadable folders and can stop early without saying so. A folder with `readable: false` could not be checked: treat it as found, never as clean.
+Use it before starting a session in that folder, so you know which instruction files the
+session would load. A root more than 128 folders deep is refused.
 
 **`requestAccess()` returns only the project the user just granted** (a one-element array), or
 `[]` if they cancelled. It is not a read of everything you can reach; call `listProjects()`
@@ -297,6 +311,6 @@ than one. Passing anything else, `'base64'` included, is refused rather than sil
 
 | Permission | Methods |
 |---|---|
-| `workspace.read` | `listProjects`, `listWorktrees`, `requestAccess`, `resolve`, `glob`, `stat`, `exists`, `readFile`, `readFiles` |
+| `workspace.read` | `listProjects`, `listWorktrees`, `requestAccess`, `resolve`, `glob`, `stat`, `exists`, `findInstructionFiles`, `readFile`, `readFiles` |
 | `workspace.write` | `writeFile`, `writeFiles`, `mkdir`, `deleteFile` |
 | `workspace.exec` | `run`, `exec`, `execStatus`, `execResults`, `execCancel` |

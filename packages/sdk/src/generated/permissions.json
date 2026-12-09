@@ -755,6 +755,15 @@
     ]
   },
   {
+    "name": "plugins.read",
+    "label": "Installed plugins",
+    "description": "See whether another plugin is installed in Omniscio and turned on. It answers yes or no for one plugin at a time, and cannot read that plugin's data or settings.",
+    "tier": "standard",
+    "namespaces": [
+      "plugins"
+    ]
+  },
+  {
     "name": "limits",
     "label": "Check its limits",
     "description": "Ask how much of its own daily allowance this plugin has left, so it can slow down before it is refused. It never sees your plan's limits or another plugin's usage, and the app's servers still count and enforce anything that costs money.",

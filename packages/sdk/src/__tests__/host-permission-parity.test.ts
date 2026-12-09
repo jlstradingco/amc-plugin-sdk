@@ -107,6 +107,7 @@ describe('SDK <-> host permission parity', () => {
     'documents.uploads': { surface: BRIDGE, key: 'documents' },
     'members.read': null,
     'members.manage': null,
+    'plugins.read': { surface: CTX, key: 'plugins' },
     'teamChat.emoji': { surface: BRIDGE, key: 'teamChat' },
     handoff: { surface: BRIDGE, key: 'handoff' },
     reports: null,

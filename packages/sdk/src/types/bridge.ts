@@ -2344,6 +2344,22 @@ export interface BridgeFs {
   watch(path: string): Promise<{ watchId: string }>
   /** Stop a watcher. Succeeds whether or not it existed. */
   unwatch(watchId: string): Promise<void>
+  /**
+   * Builds a zip at `destination` from files you can read (your data folder or a folder the person picked). Same rules and
+   * limits as `ctx.fs.zipCreate` in the worker: 5,000 files and 256 MiB at most, names checked. Optional: feature-detect it.
+   */
+  zipCreate?(
+    destination: string,
+    sources: Array<{ path: string; name?: string }>
+  ): Promise<{ entries: number; inputBytes: number; zipBytes: number }>
+  /** Lists the entries of a zip the person gave you (in a folder they picked), or one in your data folder. Any zip size. Optional. */
+  zipList?(
+    path: string
+  ): Promise<Array<{ name: string; size: number; compressedSize: number; modified: string; isDirectory: boolean }>>
+  /** Reads ONE entry of a zip by its exact name, up to 64 MiB uncompressed: text, or `{ encoding: 'base64' }`. Optional. */
+  zipReadEntry?(path: string, name: string, opts?: { encoding?: BridgeFileEncoding }): Promise<string>
+  /** Reads several entries of a zip in ONE walk, in the order named: `[{ name, content }]`; at most 5,000 names and 64 MiB together. Optional. */
+  zipReadEntries?(path: string, names: string[], opts?: { encoding?: BridgeFileEncoding }): Promise<Array<{ name: string; content: string }>>
 }
 
 /**
