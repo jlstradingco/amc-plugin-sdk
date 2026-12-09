@@ -3200,8 +3200,8 @@ export type PluginAccountAnswer =
 /** The usage or authentication problem Omniscio reports about a running session. */
 export type PluginAccountEventKind = 'usage-limit' | 'model-limit' | 'auth-error'
 
-/** What the add-on tells Omniscio to do about an event: start a fresh attempt now, or wait. */
-export type PluginAccountEventAnswer = 'retry-now' | 'wait'
+/** What the add-on tells Omniscio to do about an event: start a fresh attempt now, wait, or wait until a named instant. */
+export type PluginAccountEventAnswer = 'retry-now' | 'wait' | { action: 'wait'; retryAt?: number }
 
 /** How ready the add-on is to hand over a credential. */
 export type PluginAccountReadiness = 'ready' | 'starting' | 'not-signed-in' | 'error'
@@ -3227,6 +3227,12 @@ export interface PluginAccountStatus {
 export interface PluginAccountEvent {
   kind: PluginAccountEventKind
   handle: string
+  /** The admitted model for this session, so a model limit can be answered per model. */
+  model?: string
+  /** The model family the limit is scoped to, when the admitted model belongs to one. */
+  modelFamily?: string
+  /** The moment the vendor's window reopens, in epoch milliseconds, when the notice named one. */
+  resetsAt?: number
 }
 
 /** The account the person chose to switch to, confirmed on the desktop before it reaches the add-on. */
@@ -3243,6 +3249,10 @@ export interface PluginAccountCredentialRequest {
   attemptId: string
   /** Set when the person pinned one account for this session: answer with that handle or refuse. */
   pinnedHandle?: string
+  /** The model this session will run, so the add-on can hand over an account that can serve it. */
+  model?: string
+  /** The model family the model belongs to, when the vendor caps it separately. */
+  modelFamily?: string
 }
 
 export type PluginAccountCredentialProvider = (
