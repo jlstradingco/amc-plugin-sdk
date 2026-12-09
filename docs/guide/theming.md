@@ -86,6 +86,8 @@ Omniscio sends each of these only when it can resolve it, and drops one that is 
 | `--panel-bg` | colour | The theme's panel fill — a translucent white in Glassmorphism, solid in flat themes. Paint it *over* your own surface colour so a panel reads as glass: `background-image: linear-gradient(var(--panel-bg), var(--panel-bg))` |
 | `--panel-bg-hover` | colour | The panel fill on hover |
 | `--panel-border-color` | colour | The panel hairline. Carries the `-color` suffix because several plugins already define a panel-border property of their own |
+| `--panel-blur` | length | Backdrop blur radius of the theme's glass panels — `0px` in every flat theme, so give a fallback: `backdrop-filter: blur(var(--panel-blur, 0px))` |
+| `--panel-shadow` | shadow | The theme's panel shadow — `none` in themes that paint a flat panel, so give a fallback: `box-shadow: var(--panel-shadow, none)` |
 | `--app-glow-1` | colour | First background-wash colour. `transparent` in every theme that paints no wash, so painting it is always safe |
 | `--app-glow-2` | colour | Second background-wash colour |
 
