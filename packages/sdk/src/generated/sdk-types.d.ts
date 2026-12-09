@@ -633,6 +633,7 @@ export interface AgentMC {
     "openDataFile": (...args: unknown[]) => Promise<unknown>
     "openFolder": (...args: unknown[]) => Promise<unknown>
     "pickFolder": (...args: unknown[]) => Promise<unknown>
+    "saveCopy": (...args: unknown[]) => Promise<unknown>
     "saveDataFile": (...args: unknown[]) => Promise<unknown>
     "saveFile": (...args: unknown[]) => Promise<unknown>
     "savePdf": (...args: unknown[]) => Promise<unknown>

@@ -532,6 +532,7 @@
     "description": "Read files in the projects you grant it access to",
     "tier": "elevated",
     "namespaces": [
+      "export",
       "workspace"
     ]
   },

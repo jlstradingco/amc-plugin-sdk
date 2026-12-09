@@ -809,6 +809,26 @@ export interface BridgeExport {
     title?: string
   }): Promise<{ saved: boolean }>
   /**
+   * Show the OS Save window and let the HOST stream one file out of a project folder the person
+   * granted your plugin, to the place they choose. Needs `workspace.read` and a grant from
+   * `workspace.requestAccess`. `projectId`, `worktree` (`null` for the main folder) and `path`
+   * name the file exactly as `workspace.readFile` does, and the same refusals apply: a file
+   * outside the grant, a secret or a missing file all answer "That file is not available to this
+   * plugin."
+   *
+   * Nothing passes through your panel, so a large video has no size cap. The copy lands
+   * atomically: an existing file at the chosen place is never left half-written if it fails.
+   *
+   * Resolves `{ saved: false }` when the person cancels.
+   */
+  saveCopy(opts: {
+    projectId: string
+    worktree: string | null
+    path: string
+    suggestedName?: string
+    title?: string
+  }): Promise<{ saved: boolean }>
+  /**
    * Show the OS Open window and let the HOST stream the chosen file INTO your plugin's data
    * folder, so you can read it with `fs`. `name` picks the path inside your data folder; leave it
    * out and the file keeps the name it had where it was picked. Nothing passes through your panel
