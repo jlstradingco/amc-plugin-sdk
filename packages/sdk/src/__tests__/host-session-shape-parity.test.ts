@@ -78,6 +78,14 @@ describe(`sessions.create parity (${HOST_SOURCES.sessionBridge}:95-110)`, () => 
     void (() => send('s', 'look'))
   })
 
+  it('accepts the durable retry key as the fourth argument, as the worker host reads it', () => {
+    const send = createTestContext({ pluginId: 'p' }).ctx.sessions.sendMessage
+    void (() => send('s', 'look', undefined, 'run-1'))
+    void (() => send('s', 'look', { images: [{ data: 'AAAA', mimeType: 'image/png' }] }, 'run-1'))
+    // @ts-expect-error the key is text, never a number
+    void (() => send('s', 'look', undefined, 42))
+  })
+
   it('keeps userInitiated OFF the webview surface, but carries clientRequestId', () => {
     // The zod tuple is non-strict, so an extra key never reaches the handler —
     // which is why `userInitiated` stays off this surface. Declaring it here

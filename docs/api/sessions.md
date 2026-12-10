@@ -62,7 +62,7 @@ ctx.log.info(`Created session: ${sessionId}`)
 
 ---
 
-### `sendMessage(sessionId: string, text: string, options?: { images?: PluginSessionImage[] }): Promise<void>`
+### `sendMessage(sessionId: string, text: string, options?: { images?: PluginSessionImage[]; subject?: PluginSubjectIdentifiers }, clientRequestId?: string): Promise<void>`
 
 Send a follow-up message to an existing session.
 
@@ -73,6 +73,7 @@ Send a follow-up message to an existing session.
 | `sessionId` | `string` | The session ID |
 | `text` | `string` | The message text to send (still required when you send pictures) |
 | `options.images` | `PluginSessionImage[]` | Optional. Pictures for the AI to look at, each `{ data, mimeType }` with `data` as bare base64 (no `data:` prefix) and `mimeType` one of `image/png`, `image/jpeg`, `image/webp` or `image/gif`. Needs the [`sessions.images`](../guide/permissions#sessions-images) permission and a session with no tools. |
+| `clientRequestId` | `string` (optional) | 1 to 128 characters. A send that repeats it within 10 minutes returns the first delivery instead of injecting the message a second time. Read positionally, so pass `undefined` for `options` when you only need the key. |
 
 **Returns:** `Promise<void>`
 
@@ -88,6 +89,9 @@ await ctx.sessions.sendMessage(sessionId, 'Focus on SQL injection vulnerabilitie
 await ctx.sessions.sendMessage(sessionId, 'Critique this thumbnail', {
   images: [{ data: pngBase64, mimeType: 'image/png' }]
 })
+
+// Safe to retry: the same key inside 10 minutes delivers once
+await ctx.sessions.sendMessage(sessionId, 'Summarize the findings', undefined, 'summary-run-1')
 ```
 
 ---

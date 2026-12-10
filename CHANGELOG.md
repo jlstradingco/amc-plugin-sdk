@@ -11,6 +11,11 @@ which are released together.
 
 ## [Unreleased]
 
+### Added — `ctx.sessions.sendMessage` takes `clientRequestId`
+
+- The backend `PluginSessions.sendMessage` gains an optional fourth `clientRequestId` (1 to 128 characters). A send that repeats it within 10 minutes returns the first delivery instead of injecting the operator message a second time, matching the panel surface. The key is positional, so pass `undefined` for `options` when you only need it.
+- The host already accepted the key positionally but the SDK could not express it, and the worker argument check refused a fourth argument outright. Omitting it keeps the older in-flight-only behaviour. Older Omniscio builds ignore a fourth argument.
+
 ### Added — `backend.activation` lets a worker start on its first call
 
 - A manifest may declare `backend.activation: "on-demand"`. The host then forks no worker at boot, starts

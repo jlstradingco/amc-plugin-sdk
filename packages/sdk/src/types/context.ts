@@ -462,10 +462,24 @@ export interface PluginSessions {
    * instead of starting another one.
    */
   create(opts: PluginSessionCreateOptions): Promise<PluginSessionCreateResult>
+  /**
+   * Send a follow-up message to one of your sessions.
+   *
+   * Pass a stable `clientRequestId` (1 to 128 characters) as the fourth argument
+   * when you may retry: a send that repeats it within 10 minutes returns the
+   * first delivery instead of injecting the operator message a second time. The
+   * key is read positionally (the host reads the fourth argument), so pass
+   * `undefined` for `options` when you only need the key.
+   *
+   * Omitting it keeps the older in-flight-only behaviour: two calls that overlap
+   * collapse onto one delivery, but a retry after the first has settled delivers
+   * again.
+   */
   sendMessage(
     sessionId: string,
     text: string,
-    options?: { images?: PluginSessionImage[]; subject?: PluginSubjectIdentifiers }
+    options?: { images?: PluginSessionImage[]; subject?: PluginSubjectIdentifiers },
+    clientRequestId?: string
   ): Promise<void>
   /**
    * Resolves a bare status string.
