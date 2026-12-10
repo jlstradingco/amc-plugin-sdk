@@ -586,6 +586,7 @@ export interface AgentMC {
     "proposeUpdate": (...args: unknown[]) => Promise<unknown>
     "publishDraft": (...args: unknown[]) => Promise<unknown>
     "readConversation": (...args: unknown[]) => Promise<unknown>
+    "readLinkedSource": (...args: unknown[]) => Promise<unknown>
     "releaseDraft": (...args: unknown[]) => Promise<unknown>
     "resolveDeepLink": (...args: unknown[]) => Promise<unknown>
     "resolveProposal": (...args: unknown[]) => Promise<unknown>
