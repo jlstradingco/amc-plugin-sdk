@@ -1227,6 +1227,10 @@ export interface AgentMC {
     "clear": (...args: unknown[]) => Promise<unknown>
     "set": (...args: unknown[]) => Promise<unknown>
   }
+  "window": {
+    "close": (...args: unknown[]) => Promise<unknown>
+    "open": (...args: unknown[]) => Promise<unknown>
+  }
 }
 
 export interface PluginContext {
@@ -1679,6 +1683,10 @@ export interface PluginContext {
   "widget": {
     "clear": (...args: unknown[]) => Promise<unknown>
     "set": (...args: unknown[]) => Promise<unknown>
+  }
+  "window": {
+    "close": (...args: unknown[]) => Promise<unknown>
+    "open": (...args: unknown[]) => Promise<unknown>
   }
   "workspace": {
     "deleteFile": (...args: unknown[]) => Promise<unknown>

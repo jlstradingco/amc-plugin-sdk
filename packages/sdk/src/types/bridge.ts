@@ -2519,6 +2519,25 @@ export interface BridgeTray {
   onMenuItemClick(callback: (itemId: string) => void): () => void
 }
 
+/**
+ * `Omniscio.window` — open one of your OWN pages in a separate window.
+ *
+ * The key names a page you declared under `ui.windows` in your manifest; a key
+ * you did not declare is refused and no window appears. The window runs on your
+ * plugin's own origin and session, so it shares storage with your panel, cannot
+ * open further windows and cannot navigate away from your origin.
+ *
+ * It remembers where the person last moved and sized it, and it never reopens by
+ * itself when Omniscio restarts. Your plugin hears `window:closed` with the
+ * window's key once it closes.
+ */
+export interface BridgeWindow {
+  /** Opens your declared window, or brings it forward if it is already open. */
+  open(key: string): Promise<'opened' | 'already-open' | 'refused'>
+  /** Closes your declared window if it is open. */
+  close(key: string): Promise<void>
+}
+
 export type BridgeRunStartResult =
   | { ok: true; heartbeatEveryMs: number; staleAfterMs: number; maxRunMs: number }
   | { ok: false; reason: 'too-many-runs' | 'no-screen' }
@@ -2981,6 +3000,8 @@ export interface Omniscio {
   keybindings: BridgeKeybindings
   /** See {@link BridgeTray}. */
   tray: BridgeTray
+  /** See {@link BridgeWindow}. */
+  window: BridgeWindow
   /** See {@link BridgeRuns}. */
   runs: BridgeRuns
   /** See {@link BridgeRuntime}. */

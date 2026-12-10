@@ -913,6 +913,19 @@ export interface PluginTray {
   onMenuItemClick(callback: (itemId: string) => void): () => void
 }
 
+/**
+ * `ctx.window` - open one of this plugin's own declared pages in a separate window.
+ *
+ * The key names a page declared under `ui.windows` in the manifest. The window runs on the
+ * plugin's own origin and session, cannot open further windows, and cannot navigate away from
+ * that origin. It remembers where the person last moved and sized it, and never reopens by
+ * itself at launch. `window:closed` reaches the plugin with the window's key.
+ */
+export interface PluginWindow {
+  open(key: string): Promise<'opened' | 'already-open' | 'refused'>
+  close(key: string): Promise<void>
+}
+
 export interface PluginSidebar {
   /**
    * `null` CLEARS the badge, and a short string is allowed for a non-numeric
@@ -4121,6 +4134,8 @@ export interface PluginContext {
   sidebar: PluginSidebar
   /** See {@link PluginTray}. Optional because an older Omniscio has none. */
   tray?: PluginTray
+  /** See {@link PluginWindow}. Optional because an older Omniscio has none. */
+  window?: PluginWindow
   /**
    * Updates this plugin's widgets from the backend — see {@link PluginBackendWidget}. Optional
    * because an older Omniscio has none: check for it rather than assuming it.
