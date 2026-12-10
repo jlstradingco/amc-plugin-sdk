@@ -448,6 +448,14 @@ export interface PluginBusinessEvent {
   version: string
 }
 
+/** One reaction the module declares: who handles a topic, and the effect it runs. */
+export interface PluginBusinessReaction {
+  subscriber: string
+  topic: string
+  effect: string
+  filter?: Record<string, unknown>
+}
+
 export interface PluginManifest {
   plugin: {
     id: string
@@ -845,6 +853,7 @@ export interface PluginBusinessManifest {
   types?: Record<string, PluginBusinessType>
   commands?: Record<string, PluginBusinessCommand>
   events?: Record<string, PluginBusinessEvent>
+  reactions?: PluginBusinessReaction[]
 }
 
 /** Runtime state of a plugin's backend worker. */

@@ -416,6 +416,12 @@ export interface PluginManifest {
     "events"?: Record<string, {
       "version": string
     }>
+    "reactions"?: Array<{
+      "subscriber": string
+      "topic": string
+      "effect": string
+      "filter"?: Record<string, unknown>
+    }>
   }
 }
 
@@ -563,7 +569,6 @@ export interface AgentMC {
     "deleteConversation": (...args: unknown[]) => Promise<unknown>
     "deletePage": (...args: unknown[]) => Promise<unknown>
     "diffVersions": (...args: unknown[]) => Promise<unknown>
-    "exportPage": (...args: unknown[]) => Promise<unknown>
     "getHostReservedKeys": (...args: unknown[]) => Promise<unknown>
     "getPage": (...args: unknown[]) => Promise<unknown>
     "getPrefs": (...args: unknown[]) => Promise<unknown>
@@ -577,7 +582,6 @@ export interface AgentMC {
     "listEditableSpaces": (...args: unknown[]) => Promise<unknown>
     "listImportRuns": (...args: unknown[]) => Promise<unknown>
     "listPages": (...args: unknown[]) => Promise<unknown>
-    "listProposals": (...args: unknown[]) => Promise<unknown>
     "listSpaceMembers": (...args: unknown[]) => Promise<unknown>
     "listSpaces": (...args: unknown[]) => Promise<unknown>
     "listVersions": (...args: unknown[]) => Promise<unknown>
@@ -585,13 +589,11 @@ export interface AgentMC {
     "movePageToSpace": (...args: unknown[]) => Promise<unknown>
     "openDraft": (...args: unknown[]) => Promise<unknown>
     "pollAnswer": (...args: unknown[]) => Promise<unknown>
-    "proposeUpdate": (...args: unknown[]) => Promise<unknown>
     "publishDraft": (...args: unknown[]) => Promise<unknown>
     "readConversation": (...args: unknown[]) => Promise<unknown>
     "readLinkedSource": (...args: unknown[]) => Promise<unknown>
     "releaseDraft": (...args: unknown[]) => Promise<unknown>
     "resolveDeepLink": (...args: unknown[]) => Promise<unknown>
-    "resolveProposal": (...args: unknown[]) => Promise<unknown>
     "restoreVersion": (...args: unknown[]) => Promise<unknown>
     "revokeSpaceMember": (...args: unknown[]) => Promise<unknown>
     "rewriteBlock": (...args: unknown[]) => Promise<unknown>

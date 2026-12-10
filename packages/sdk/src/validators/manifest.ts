@@ -399,6 +399,15 @@ const businessCommandSchema = z
 
 const businessEventSchema = z.object({ version: businessVersion }).strict()
 
+const businessReactionSchema = z
+  .object({
+    subscriber: z.string().min(1),
+    topic: z.string().min(1),
+    effect: z.string().min(1),
+    filter: z.record(z.string(), z.unknown()).optional(),
+  })
+  .strict()
+
 const businessSchema = z
   .object({
     schema: z.literal(1),
@@ -440,6 +449,7 @@ const businessSchema = z
       )
       .optional(),
     events: z.record(businessDefinitionKey, businessEventSchema).optional(),
+    reactions: z.array(businessReactionSchema).optional(),
   })
   .strict()
 
