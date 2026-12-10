@@ -1282,16 +1282,6 @@ started the run, and the host forgets the run five minutes after it ends. Store 
 
 ---
 
-### `cardService`
-
-**Grants access to:** `ctx.cardService.call(fn, args)` (**backend**) and `Omniscio.cardService.call(fn, args)` (**webview**) — call the Card Maker service
-
-Built-in Card Maker only. The person sees: *Uses the Card Maker service to make, send and manage your cards.* `fn` is
-`area.name` such as `core.list`, and only the Card Maker areas are accepted. `args` is any JSON value up to 256 KB and
-8 levels deep. The host signs the call for the person; the plugin never sees the token.
-
----
-
 ### `print`
 
 **Grants access to:** `ctx.print.listPrinters()`, `ctx.print.labelImage(job)` and `ctx.print.raw(job)`
@@ -1603,7 +1593,6 @@ Read the words out of a picture with the text reader built into this computer.
 | `credits.read` | `PluginCredits` (**backend** and **webview**) | Read how much Omniscio credit the account has left, as micro-USD, for a balance or a pre-spend warning |
 | `performance.read` | `PluginPerformance` (`ctx.performance` **backend**; `Omniscio.performance` **webview**) | Read this computer's performance readings, measurements, findings and fixes, already scrubbed |
 | `profile.photo` | `Omniscio.profile.setPhoto()` (**webview**) | Set the person's own profile photo to one this plugin made — elevated |
-| `cardService` | `ctx.cardService.call` (**backend**); `Omniscio.cardService.call` (**webview**) | Call the Card Maker service — built-in Card Maker only |
 | `film` | `Omniscio.film.start()`, `status()`, `cancel()` (**webview**) | Make MP4 videos from a film page, saved in the plugin's own folder |
 | `marketing` | `PluginMarketing` (`ctx.marketing` **backend**; `Omniscio.marketing` **webview**) | Read the team's marketing reports: sign-ups, ad spend and revenue by channel — built-in and classified first-party plugins only |
 | `boards.read` | `Omniscio.boards` (**webview**); `ctx.boards` reads (**backend**) | Read the boards the person grants: items, column values and statuses |

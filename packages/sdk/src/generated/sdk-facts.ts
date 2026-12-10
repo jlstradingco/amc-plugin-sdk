@@ -108,7 +108,6 @@ export const PLUGIN_PERMISSIONS = [
   "webassembly",
   "email.fromName",
   "live",
-  "cardService",
   "appCloner",
   "profile.photo",
   "image",

@@ -1435,7 +1435,6 @@
           "webassembly",
           "email.fromName",
           "live",
-          "cardService",
           "appCloner",
           "profile.photo",
           "image",
@@ -1449,7 +1448,7 @@
           "auth.accountAddon"
         ]
       },
-      "maxItems": 102
+      "maxItems": 101
     },
     "mobile": {
       "type": "boolean"
