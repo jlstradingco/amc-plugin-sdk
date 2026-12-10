@@ -574,6 +574,7 @@ export interface AgentMC {
     "heartbeatDraft": (...args: unknown[]) => Promise<unknown>
     "importFromSource": (...args: unknown[]) => Promise<unknown>
     "listConversations": (...args: unknown[]) => Promise<unknown>
+    "listEditableSpaces": (...args: unknown[]) => Promise<unknown>
     "listImportRuns": (...args: unknown[]) => Promise<unknown>
     "listPages": (...args: unknown[]) => Promise<unknown>
     "listProposals": (...args: unknown[]) => Promise<unknown>
@@ -581,6 +582,7 @@ export interface AgentMC {
     "listSpaces": (...args: unknown[]) => Promise<unknown>
     "listVersions": (...args: unknown[]) => Promise<unknown>
     "movePage": (...args: unknown[]) => Promise<unknown>
+    "movePageToSpace": (...args: unknown[]) => Promise<unknown>
     "openDraft": (...args: unknown[]) => Promise<unknown>
     "pollAnswer": (...args: unknown[]) => Promise<unknown>
     "proposeUpdate": (...args: unknown[]) => Promise<unknown>
@@ -1030,6 +1032,7 @@ export interface AgentMC {
   }
   "prMerging": {
     "decide": (...args: unknown[]) => Promise<unknown>
+    "execute": (...args: unknown[]) => Promise<unknown>
     "read": (...args: unknown[]) => Promise<unknown>
   }
   "process": {
