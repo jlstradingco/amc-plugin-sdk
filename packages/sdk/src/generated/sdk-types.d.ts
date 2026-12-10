@@ -1663,6 +1663,7 @@ export interface PluginContext {
   "timeTracker": {
     "createInvoiceFromLines": (...args: unknown[]) => Promise<unknown>
     "findOrCreateClient": (...args: unknown[]) => Promise<unknown>
+    "invoicePdf": (...args: unknown[]) => Promise<unknown>
     "listClients": (...args: unknown[]) => Promise<unknown>
     "listProjects": (...args: unknown[]) => Promise<unknown>
     "listRates": (...args: unknown[]) => Promise<unknown>
