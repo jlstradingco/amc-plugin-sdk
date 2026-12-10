@@ -2117,8 +2117,16 @@ export interface WorkspaceApi {
    * or `[]` if they cancelled — it is not a read of the full grant set, so do
    * not treat the result as "everything I can now reach". Call
    * {@link listProjects} for that.
+   *
+   * `suggestedFolder` is one plain folder name (letters, digits, spaces, `.`,
+   * `_`, `-`; at most 64). The host places it at `~/Omniscio/<name>` and adds a
+   * single "Use Omniscio/<name>" button to the picker; the user's click creates
+   * the folder (when `createIfMissing`), adds it as a project and grants it.
+   * The button is left out, and the plain picker shown, when that location
+   * would sit inside a folder Dropbox, OneDrive, iCloud Drive or Google Drive
+   * syncs. A name that is not a plain folder name is refused.
    */
-  requestAccess(): Promise<WorkspaceProjectRef[]>
+  requestAccess(options?: { suggestedFolder?: string; createIfMissing?: boolean }): Promise<WorkspaceProjectRef[]>
   /** The only door an absolute path enters by. `null` when the path falls
    *  outside every project and worktree this plugin can currently reach — and
    *  also `null`, rather than a throw, when the plugin lacks `workspace.read`. */
