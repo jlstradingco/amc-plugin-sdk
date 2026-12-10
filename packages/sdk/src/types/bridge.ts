@@ -2747,15 +2747,48 @@ export interface BridgePrMergingDecisionResult {
   message: string
 }
 
+/** One broker action a person can run for a pull request. */
+export type BridgePrMergingBrokerAction =
+  | 'hold'
+  | 'release-hold'
+  | 'revoke'
+  | 'approve-and-merge'
+
+/** What {@link BridgePrMerging.execute} may ask for. */
+export interface BridgePrMergingBrokerActionRequest {
+  action: BridgePrMergingBrokerAction
+  repoId: string
+  repoFullName: string
+  targetBranch: string
+  prNumber: number
+  headSha: string
+  effectivePolicyDigest?: string
+  reason?: string
+  decisionId?: string
+}
+
+/** What {@link BridgePrMerging.execute} answers. */
+export interface BridgePrMergingBrokerActionResult {
+  ok: boolean
+  action: BridgePrMergingBrokerAction
+  code?: string
+  message: string
+  decisionId?: string
+  mergeCommitSha?: string
+  outboxId?: string
+}
+
 /**
  * `Omniscio.prMerging` — read one page of the read-only PR merging snapshot,
  * and record one host-confirmed approve, hold or withdraw decision for a pull
- * request. Only the bundled `pr-merging` plugin may call it; every other plugin
+ * request, and drive one cloud broker action for it. Only the bundled `pr-merging`
+ * plugin may call it; every other plugin
  * is refused. Optional: absent on an Omniscio that predates PR Merging.
  */
 export interface BridgePrMerging {
   read(input?: BridgePrMergingQuery): Promise<BridgePrMergingSnapshot>
   decide(input: BridgePrMergingDecisionRequest): Promise<BridgePrMergingDecisionResult>
+  execute(input: BridgePrMergingBrokerActionRequest): Promise<BridgePrMergingBrokerActionResult>
 }
 
 /**

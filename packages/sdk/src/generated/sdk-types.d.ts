@@ -800,13 +800,11 @@ export interface AgentMC {
     "status": (...args: unknown[]) => Promise<unknown>
   }
   "live": {
+    "append": (...args: unknown[]) => Promise<unknown>
     "close": (...args: unknown[]) => Promise<unknown>
+    "compact": (...args: unknown[]) => Promise<unknown>
     "cursor": (...args: unknown[]) => Promise<unknown>
     "open": (...args: unknown[]) => Promise<unknown>
-    "redo": (...args: unknown[]) => Promise<unknown>
-    "set": (...args: unknown[]) => Promise<unknown>
-    "undo": (...args: unknown[]) => Promise<unknown>
-    "write": (...args: unknown[]) => Promise<unknown>
   }
   "lms": {
     "addSampleCourse": (...args: unknown[]) => Promise<unknown>
@@ -1436,13 +1434,11 @@ export interface PluginContext {
     "status": (...args: unknown[]) => Promise<unknown>
   }
   "live": {
+    "append": (...args: unknown[]) => Promise<unknown>
     "close": (...args: unknown[]) => Promise<unknown>
+    "compact": (...args: unknown[]) => Promise<unknown>
     "cursor": (...args: unknown[]) => Promise<unknown>
     "open": (...args: unknown[]) => Promise<unknown>
-    "redo": (...args: unknown[]) => Promise<unknown>
-    "set": (...args: unknown[]) => Promise<unknown>
-    "undo": (...args: unknown[]) => Promise<unknown>
-    "write": (...args: unknown[]) => Promise<unknown>
   }
   "log": {
     "debug": (...args: unknown[]) => unknown
