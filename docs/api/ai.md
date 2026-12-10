@@ -174,6 +174,34 @@ if (!ready) {
 
 ---
 
+### `availability(): Promise<BridgeAiAvailability>`
+
+Which route a text completion would take **right now** — the person's API key, their Claude plan, or
+none — together with the host-chosen model and the route's limits. Call it before you offer a
+Generate control or any completion, so the person is never shown an action that cannot run. It never
+throws for "not set up": that is simply `route: 'none'`. Available from the panel and the worker.
+
+**Returns:** `Promise<BridgeAiAvailability>`
+
+| Field | Type | Meaning |
+|---|---|---|
+| `route` | `'api-key' \| 'subscription' \| 'none'` | Where the next completion would be billed, or `'none'` when no route can answer. |
+| `model` | `string \| null` | The host-chosen model id for that route; `null` exactly when `route` is `'none'`. |
+| `pricing` | `{ inUsdPerMTok, outUsdPerMTok } \| null` | The model's list price per million tokens; `null` when there is no route. |
+| `billed` | `boolean` | `true` on the API-key route (real money), `false` on the subscription route. |
+| `limits` | `{ maxConcurrent, maxRowsPerRun }` | The route's own call limits; `maxRowsPerRun` is `null` when it has none. |
+
+**Example:**
+
+```typescript
+const route = await Omniscio.ai.availability()
+if (route.route === 'none') {
+  Omniscio.toast.show({ type: 'info', message: 'No AI is set up on this computer yet.' })
+}
+```
+
+---
+
 ### `listEngines(): Promise<PluginEngineCatalog>`
 
 The engines and models this person can actually use, so a plugin can offer the same choice a session

@@ -733,7 +733,9 @@ Prefer [`sessions.readHistory`](#sessions-readhistory) when you only need histor
 
 **Grants:** WebAssembly compilation in your plugin's own panel (**webview** only; no `ctx` or `Omniscio` namespace)
 
-By default a plugin panel cannot compile WebAssembly: `WebAssembly.instantiate()` and friends throw a `CompileError`. Declaring `webassembly` lets your panel, and the workers it starts, compile and run WebAssembly, for example an ONNX or WebGPU runtime that processes video on the graphics card. This is an **elevated** permission: Omniscio lists it on the install card as "Run fast compiled code (WebAssembly) inside its own panel, for example to process video on your graphics card. It still cannot turn text into code." and the person approves it once.
+By default a plugin panel cannot compile WebAssembly: `WebAssembly.instantiate()` and friends throw a `CompileError`. Declaring `webassembly` lets your panel, and the browser workers that panel itself starts, compile and run WebAssembly, for example an ONNX or WebGPU runtime that processes video on the graphics card. This is an **elevated** permission: Omniscio lists it on the install card as "Run fast compiled code (WebAssembly) inside its own panel, for example to process video on your graphics card. It still cannot turn text into code." and the person approves it once.
+
+**A backend module needs no permission for this.** `webassembly` changes the panel's script policy only. Your `src/backend` module runs in a Node.js worker that can already compile and run WebAssembly with no permission at all — declare `webassembly` only when your own panel, or a browser worker it starts, compiles it.
 
 What it changes, exactly: the panel's script policy gains `'wasm-unsafe-eval'` and nothing else. It never grants `'unsafe-eval'`, so `eval()`, `new Function()` and string timers stay blocked. Other plugins are unaffected, and so are your plugin's `@data` files and SVG assets, which keep their script-free policies.
 

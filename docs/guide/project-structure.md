@@ -161,7 +161,7 @@ The `Omniscio` bridge is injected into the webview by Omniscio before your scrip
 
 ### `src/backend/index.ts` (optional)
 
-The backend module runs in a sandboxed Node.js worker inside Omniscio's main process. It exports an `activate` function that receives a `PluginContext` and returns a `PluginBackend` with lifecycle hooks:
+The backend module runs in a sandboxed Node.js worker inside Omniscio's main process. It exports an `activate` function that receives a `PluginContext` and returns a `PluginBackend` with lifecycle hooks. The worker can compile and run WebAssembly (for example a WASM build of a parser or a model runtime) with **no permission at all** — the `webassembly` manifest permission applies only to your panel, never to this worker.
 
 ```typescript
 import type { PluginActivate } from '@omniscio/plugin-sdk'

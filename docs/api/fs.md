@@ -1,45 +1,60 @@
 # Filesystem
 
-Read and write files within the plugin's sandboxed data directory. All paths are relative to this directory -- plugins cannot access files outside their sandbox.
+Read and write files within the plugin's sandboxed data directory. All paths are relative to this directory -- plugins cannot access files outside their sandbox. Text is UTF-8 by default; pass `{ encoding: 'base64' }` to read or write raw bytes, so binary files (images, PDFs, zips) survive intact.
 
 **Availability:** Backend only (`ctx.fs`)
 **Required Permission:** `storage`
 
 ## Methods
 
-### `readFile(relativePath: string): Promise<string>`
+### `readFile(relativePath, opts?): Promise<string>`
 
-Read the contents of a file as a UTF-8 string.
+Read a file. Text by default; `{ encoding: 'base64' }` gives the raw bytes as base64.
 
 **Parameters:**
 
 | Name | Type | Description |
 |---|---|---|
 | `relativePath` | `string` | Path relative to the plugin's data directory |
+| `opts.encoding` | `'utf8' \| 'base64'` (optional) | `'utf8'` (the default) returns text; `'base64'` returns the raw bytes as base64 (no text extraction), so binary files survive intact. |
 
 **Returns:** `Promise<string>` -- the file contents.
+
+**Size limit:** a file over 64 MiB is refused before anything is read. There is no partial read, so a file that can grow past 64 MiB cannot be read whole.
 
 **Example:**
 
 ```typescript
 const config = await ctx.fs.readFile('config.json')
 const parsed = JSON.parse(config)
+
+// Raw bytes: read a picture as base64
+const imageBase64 = await ctx.fs.readFile('photos/scan.jpg', { encoding: 'base64' })
 ```
 
 ---
 
-### `writeFile(relativePath: string, content: string): Promise<void>`
+### `writeFile(relativePath, content, opts?): Promise<void>`
 
-Write a string to a file. Creates the file if it does not exist, overwrites it if it does. Parent directories are created automatically.
+Write a file. Creates it if it does not exist, overwrites it if it does. Parent directories are created automatically.
 
 **Parameters:**
 
 | Name | Type | Description |
 |---|---|---|
 | `relativePath` | `string` | Path relative to the plugin's data directory |
-| `content` | `string` | The content to write |
+| `content` | `string` | What to write: UTF-8 text by default, or base64 when `opts.encoding` is `'base64'` |
+| `opts.encoding` | `'utf8' \| 'base64'` (optional) | `'utf8'` (the default) writes text; `'base64'` decodes the string and writes the raw bytes, so binary files (images, PDFs, zips) survive intact. |
+| `opts.append` | `boolean` (optional) | Adds this piece to the end of the file instead of replacing it. Default `false`. |
 
 **Returns:** `Promise<void>`
+
+**Binary and large files:** a single base64 write may decode to at most 20 MiB; a malformed base64
+string, or one that decodes past that, is refused and nothing is written. A bigger file is written in
+pieces: send the first piece without `append`, then each later piece with `{ append: true }`. Each
+piece is at most 20 MiB and the whole file at most 64 MiB; a piece that would take the file past
+64 MiB is refused and none of it is written. Await each piece before sending the next, and split text
+on whole characters.
 
 **Example:**
 
@@ -49,6 +64,10 @@ await ctx.fs.writeFile('output/report.md', report)
 
 // Nested directories are created automatically
 await ctx.fs.writeFile('exports/2026/05/data.csv', csvContent)
+
+// Raw bytes: write a picture you downloaded, in pieces when it is large
+await ctx.fs.writeFile('photos/scan.jpg', firstChunkBase64, { encoding: 'base64' })
+await ctx.fs.writeFile('photos/scan.jpg', secondChunkBase64, { encoding: 'base64', append: true })
 ```
 
 ---

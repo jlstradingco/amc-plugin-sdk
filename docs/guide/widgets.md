@@ -135,6 +135,10 @@ await amc.widget.set(
 
 A sidebar tile needs the widget sidebar switched on. When it is off, the person has nowhere to put the tile, so keep your titlebar widget working on its own.
 
+## How many plugin screens stay alive
+
+Omniscio keeps at most **three** plugin screens mounted at once. It always keeps the screen the person is looking at, the last one they left, and any plugin that is busy (running a task) or playing audio; when a fourth would be kept, the oldest of the others is dropped. A dropped screen unmounts and starts fresh the next time it is opened, so save unsaved work to plugin storage as you go rather than holding it only in the page. A plugin whose screen is open in its own detached window is not one of these three. This is about your plugin's own panel page; it does not change how many widgets the sidebar can show.
+
 ## Rich shapes and buttons
 
 A rich shape carries its own data — a list of rows, a series for a chart, a note's text, a progress value — and a widget may also carry **buttons**. A button is data too: you name it and say what it asks for, and Omniscio draws it and runs it through its own action door, asking the person first wherever the action could spend money or touch a session.
