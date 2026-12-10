@@ -3647,7 +3647,11 @@ export interface PluginBrandFlag {
 /**
  * The brands the person accepted, read through Omniscio's own Brand Service. A bundled studio
  * calls this instead of keeping its own copy of the brand. Nothing here accepts a fact: `suggest`
- * only queues a proposal for the person, and there is no accept call.
+ * only queues a proposal for the person, and there is no accept call. `readAsset` returns one
+ * logo, wordmark, font or permitted picture file that the kit answer names, as base64 `data`;
+ * a `bundled:fonts/<family>/<file>` path reads a free font that ships with Omniscio.
+ * `kitForChannel` answers which brand a YouTube channel address belongs to: `{ match: 'granted', kitId }`
+ * or `{ match: 'none' }`; pass a channel's handle address in `url` and its `UC` id address in `alsoUrls`.
  *
  * Requires the `brands` permission, which only a bundled studio can hold: a marketplace plugin
  * is answered `not granted` by the service itself.
@@ -3668,6 +3672,17 @@ export interface PluginBrands {
   }>
   fine(input: { kitId: string; kind: string; quote: string }): Promise<{ kitId: string; remembered: boolean }>
   link(input: { name: string }): Promise<{ kitId: string | null; name: string | null }>
+  readAsset(input: { kitId: string; path: string } | { path: string }): Promise<{
+    contractVersion: string
+    path: string
+    mime: string
+    fingerprint: string
+    bytes: number
+    data: string
+  }>
+  kitForChannel(input: { url: string; alsoUrls?: string[] }): Promise<
+    { contractVersion: string; match: 'granted'; kitId: string } | { contractVersion: string; match: 'none' }
+  >
   suggest(input: {
     kitId: string
     fieldId: string
@@ -3739,7 +3754,7 @@ export interface PluginTeamCloud {
 export type PluginLimitUnit = 'count' | 'bytes' | 'seconds' | 'minutes' | 'days'
 
 /** Which part of Omniscio counts a use of the limit. */
-export type PluginLimitCountedAt = 'desktop' | 'gateway' | 'functions'
+export type PluginLimitCountedAt = 'desktop' | 'gateway' | 'functions' | 'saas-api'
 
 /** Why a limit name was refused: it belongs to another plugin, or to the app itself. */
 export type PluginLimitRefusal = 'not-your-limit' | 'unknown-limit'

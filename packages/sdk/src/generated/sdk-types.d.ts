@@ -559,6 +559,7 @@ export interface AgentMC {
   "docsSops": {
     "askQuestion": (...args: unknown[]) => Promise<unknown>
     "createPage": (...args: unknown[]) => Promise<unknown>
+    "createSpace": (...args: unknown[]) => Promise<unknown>
     "deleteConversation": (...args: unknown[]) => Promise<unknown>
     "deletePage": (...args: unknown[]) => Promise<unknown>
     "diffVersions": (...args: unknown[]) => Promise<unknown>
@@ -1293,8 +1294,10 @@ export interface PluginContext {
     "check": (...args: unknown[]) => Promise<unknown>
     "fine": (...args: unknown[]) => Promise<unknown>
     "get": (...args: unknown[]) => Promise<unknown>
+    "kitForChannel": (...args: unknown[]) => Promise<unknown>
     "link": (...args: unknown[]) => Promise<unknown>
     "list": (...args: unknown[]) => Promise<unknown>
+    "readAsset": (...args: unknown[]) => Promise<unknown>
     "suggest": (...args: unknown[]) => Promise<unknown>
   }
   "calendar": {

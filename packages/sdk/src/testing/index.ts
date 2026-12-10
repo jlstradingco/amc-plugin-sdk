@@ -826,6 +826,8 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
       check: ({ kitId }) => Promise.resolve({ kitId, brandName: '', flags: [] }),
       fine: ({ kitId }) => Promise.resolve({ kitId, remembered: false }),
       link: ({ name }) => Promise.resolve({ kitId: null, name }),
+      readAsset: () => Promise.reject(new Error('This brand, or this part of it, could not be found.')),
+      kitForChannel: () => Promise.resolve({ contractVersion: '1.1', match: 'none' as const }),
       suggest: ({ kitId }) => Promise.resolve({ kitId, accepted: false as const })
     },
 
