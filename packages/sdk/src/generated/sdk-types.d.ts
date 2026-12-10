@@ -596,6 +596,7 @@ export interface AgentMC {
     "saveDraft": (...args: unknown[]) => Promise<unknown>
     "searchPages": (...args: unknown[]) => Promise<unknown>
     "setPrefs": (...args: unknown[]) => Promise<unknown>
+    "setSpaceArchived": (...args: unknown[]) => Promise<unknown>
     "setSpaceVisibility": (...args: unknown[]) => Promise<unknown>
     "stopAnswer": (...args: unknown[]) => Promise<unknown>
     "updatePage": (...args: unknown[]) => Promise<unknown>
@@ -1636,9 +1637,11 @@ export interface PluginContext {
     "delete": (...args: unknown[]) => Promise<unknown>
     "follow": (...args: unknown[]) => Promise<unknown>
     "list": (...args: unknown[]) => Promise<unknown>
+    "purge": (...args: unknown[]) => Promise<unknown>
     "read": (...args: unknown[]) => Promise<unknown>
     "set": (...args: unknown[]) => Promise<unknown>
     "setAccess": (...args: unknown[]) => Promise<unknown>
+    "stop": (...args: unknown[]) => Promise<unknown>
   }
   "timeTracker": {
     "createInvoiceFromLines": (...args: unknown[]) => Promise<unknown>
