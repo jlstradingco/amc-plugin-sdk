@@ -1572,9 +1572,27 @@ export interface SpendReportBreakdown {
   notableCharges: SpendCharge[]
 }
 
+/** The provider usage a plugin reports for one live voice reply it ran on the user's own key. */
+export interface PluginLiveVoiceUsageReport {
+  /** The live voice provider, e.g. `openai`. */
+  provider: string
+  /** The model the call ran on. A model the host cannot price is recorded as not reported. */
+  model?: string
+  /** The provider's own id for the reply, so a re-reported reply is counted once. */
+  operationId?: string
+  usage: {
+    inAudioTokens?: number
+    outAudioTokens?: number
+    inSeconds?: number
+    outSeconds?: number
+    sessionSeconds?: number
+    textItems?: number
+  }
+}
+
 /**
- * Read-only AI cost and usage totals, for building spend reports.
- * Requires the `spend` permission.
+ * AI cost and usage totals, for building spend reports, plus the one write a plugin may make.
+ * `getBreakdown` requires the `spend` permission; `reportLiveVoiceUsage` requires `spend.report`.
  *
  * Returns the host's GLOBAL spend across all of the user's accounts, not a
  * plugin-scoped slice. The host resolves the time windows and timezone itself,
@@ -1582,6 +1600,12 @@ export interface SpendReportBreakdown {
  */
 export interface PluginSpend {
   getBreakdown(): Promise<SpendReportBreakdown>
+  /**
+   * Report one live voice reply's provider usage so the host prices it into the central spend
+   * ledger. The host, never the plugin, decides the price, clamps every number and bounds the
+   * plugin's daily total.
+   */
+  reportLiveVoiceUsage(report: PluginLiveVoiceUsageReport): Promise<void>
 }
 
 /** One cause a reading named, in the words the person was shown. */

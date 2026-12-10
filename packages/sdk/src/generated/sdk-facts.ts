@@ -70,6 +70,7 @@ export const PLUGIN_PERMISSIONS = [
   "firebase",
   "recording",
   "spend",
+  "spend.report",
   "performance.read",
   "marketing",
   "coreRead",

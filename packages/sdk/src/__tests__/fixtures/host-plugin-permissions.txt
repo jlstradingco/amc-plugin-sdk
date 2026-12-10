@@ -113,6 +113,7 @@ export type PluginPermission =
   | 'firebase'
   | 'recording'
   | 'spend'
+  | 'spend.report'
   | 'performance.read'
   | 'marketing'
   | 'coreRead'
@@ -516,6 +517,12 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
     label: 'AI Spend',
     description:
       'Read your AI cost and usage totals across all your accounts, so it can show you spend reports.',
+    tier: 'standard'
+  },
+  'spend.report': {
+    label: 'Report AI spend',
+    description:
+      'Tell the app about AI spend it could not see on its own, such as a live voice call it made with your own key, so the call appears in your spend totals.',
     tier: 'standard'
   },
   'performance.read': {

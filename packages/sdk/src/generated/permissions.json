@@ -473,6 +473,15 @@
     ]
   },
   {
+    "name": "spend.report",
+    "label": "Report AI spend",
+    "description": "Tell the app about AI spend it could not see on its own, such as a live voice call it made with your own key, so the call appears in your spend totals.",
+    "tier": "standard",
+    "namespaces": [
+      "spend"
+    ]
+  },
+  {
     "name": "performance.read",
     "label": "Performance readings",
     "description": "See this computer's performance readings, the problems they found and the fixes they offered, so it can show or explain what is making the computer slow.",
