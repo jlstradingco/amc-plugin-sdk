@@ -114,6 +114,35 @@ export async function uploadPackage(
   return handleResponse(res)
 }
 
+export interface MediaUploadInput {
+  bytes: Buffer
+  sha256: string
+  ext: string
+}
+
+export interface MediaUploadResult {
+  state: 'uploaded' | 'exists'
+  url: string
+  sha256: string
+  bytes: number
+  ext: string
+}
+
+export async function uploadPluginMedia(
+  token: StoredToken,
+  input: MediaUploadInput
+): Promise<MediaUploadResult> {
+  const query = new URLSearchParams({ sha256: input.sha256, ext: input.ext })
+  const res = await sendAuthed(token, (t) =>
+    globalThis.fetch(`${getBaseUrl()}/uploadPluginMedia?${query.toString()}`, {
+      method: 'POST',
+      headers: { ...authHeaders(t), 'Content-Type': 'application/octet-stream' },
+      body: new Uint8Array(input.bytes)
+    })
+  )
+  return handleResponse<MediaUploadResult>(res)
+}
+
 export async function getMyPlugins(
   token: StoredToken
 ): Promise<{ submissions: Array<{ id: string; pluginId: string; version: string; status: string; submittedAt: string; reviewNotes: string | null }> }> {

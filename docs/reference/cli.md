@@ -452,6 +452,58 @@ omniscio-plugin publish --package releases/my-plugin-1.3.2.amcplugin
 
 ---
 
+### `media upload`
+
+Upload the media files a plugin downloads at run time — a scene video, its music tracks, a poster
+image — to Marketplace storage, and print the JSON entries to paste into the plugin. The file is
+stored under a key made from its own SHA-256, so the same file is stored once and uploading it
+again costs nothing. Only an approved Marketplace developer account can upload.
+
+**Usage:**
+
+```bash
+omniscio-plugin media upload <files...> [options]
+```
+
+**Arguments:**
+
+| Name | Description |
+|---|---|
+| `files...` | One or more files. Supported: `.mp4`, `.m4a`, `.mp3`, `.jpg`, `.png`, `.webp`, up to 31 MB each. |
+
+**Options:**
+
+| Option | Description |
+|---|---|
+| `--json` | Print only the JSON array (nothing else on stdout). |
+
+**What it prints:**
+
+One status line per file (`uploaded` or `already there`), then a JSON array. That array is exactly
+the shape a scene file uses for its `loop` and `tracks` entries:
+
+```json
+[
+  {
+    "url": "https://storage.googleapis.com/amc-marketplace-jls.firebasestorage.app/media/<sha256>.mp4",
+    "sha256": "<sha256>",
+    "bytes": 21892612,
+    "ext": "mp4"
+  }
+]
+```
+
+The command re-downloads the file's public URL header after upload and refuses to report success
+unless the stored size matches the file it sent. A file larger than 31 MB goes through
+`firebase/marketplace/scripts/upload-plugin-programs.mjs` instead, which needs Google Cloud access.
+
+Inside the Omniscio repository the same command is available as `npm run media:upload -- <files...>`.
+
+**Exit codes:** `0` every file uploaded or already present, `1` at least one file failed (unapproved
+account, unsupported type, too large, or the stored file did not match).
+
+---
+
 ### `status`
 
 Show the marketplace submission status for the current plugin.
