@@ -3154,6 +3154,14 @@ export interface PluginYouTube {
   cancelKeySetup(): Promise<void>
 }
 
+/**
+ * `ctx.cardService` - calls the Card Maker service by name. `fn` is `area.name` (for example `core.list`); `args`
+ * is any JSON value up to 256 KB and 8 levels deep. Requires the `cardService` permission. Built-in Card Maker only.
+ */
+export interface PluginCardService {
+  call(fn: string, args?: unknown): Promise<unknown>
+}
+
 export type PluginAgentToolState = 'ready' | 'installing' | 'needs-node' | 'failed'
 
 export interface PluginAgentToolStatus {
@@ -4250,6 +4258,8 @@ export interface PluginContext {
   media?: PluginMedia
   /** Backend only. Requires `youtubeKeySetup`. See {@link PluginYouTube}. Optional for the same reason as `members`. */
   youtube?: PluginYouTube
+  /** Requires `cardService`. See {@link PluginCardService}. Optional for the same reason as `members`. */
+  cardService?: PluginCardService
   agentTools?: PluginAgentTools
   /** Backend only. Requires `print`. See {@link PluginPrint}. Optional for the same reason as `members`. */
   print?: PluginPrint

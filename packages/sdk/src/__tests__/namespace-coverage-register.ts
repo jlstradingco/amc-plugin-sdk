@@ -40,6 +40,10 @@ export const UNTYPED_BRIDGE_GAPS: readonly UntypedBridgeNamespace[] = [
     reason: 'Reserved to the Books plugin (ownerPlugin: books) — only that plugin may reach its own library'
   },
   {
+    namespace: 'cardService',
+    reason: 'Used only by the Card Maker built-in panel and worker today - the Card Service call has no general AgentMC type until it is opened to other plugins'
+  },
+  {
     namespace: 'decks',
     reason: 'Reserved to the Decks plugin (ownerPlugin: decks) — only that plugin may measure and render its own decks'
   },

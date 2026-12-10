@@ -737,13 +737,13 @@ export interface BridgeSession {
    */
   deleteVisible(sessionIds: string[]): Promise<void>
   /**
-   * `autoSend` submits the draft immediately instead of leaving it in the
-   * composer — `plugin-bridge/session-handler.ts`'s `launchWithDraft` case reads all three keys.
+   * Open a session in a real project with the draft left in its composer, for the
+   * person to send. Nothing is sent for you and there is no option to send it: the
+   * draft waits until the person presses Send.
    */
   launchWithDraft(opts: {
     projectId: string
     draftText: string
-    autoSend?: boolean
   }): Promise<void>
   /**
    * Launch a session on a REAL project (not your plugin's virtual one), from a

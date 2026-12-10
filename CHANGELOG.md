@@ -11,6 +11,17 @@ which are released together.
 
 ## [Unreleased]
 
+### Removed — `session.launchWithDraft` no longer takes `autoSend`
+
+- The frontend type no longer declares an `autoSend` option. The host has not honoured it since F003:
+  the arg schema accepts only `{ projectId, draftText }`, and the session opens with the draft left
+  in the composer for the person to send. A plugin that still passes the flag is simply given a draft;
+  nothing is sent on its behalf.
+- **Breaking for a plugin author:** TypeScript code that passed `autoSend` stops compiling. Remove
+  the argument. Runtime behaviour is unchanged, and an older Omniscio build already ignored the flag.
+- It ships in the next MINOR release, not a major: `RELEASING.md` says a breaking change goes out as
+  a minor, and the major moves only together with the host's compatibility rule.
+
 ### Added — `ctx.sessions.sendMessage` takes `clientRequestId`
 
 - The backend `PluginSessions.sendMessage` gains an optional fourth `clientRequestId` (1 to 128 characters). A send that repeats it within 10 minutes returns the first delivery instead of injecting the operator message a second time, matching the panel surface. The key is positional, so pass `undefined` for `options` when you only need it.

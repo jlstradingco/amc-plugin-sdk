@@ -191,6 +191,8 @@ export interface TestContextOptions {
   media?: (key: PluginMediaKey) => PluginMediaKeyResult | Promise<PluginMediaKeyResult>
   /** What `ctx.youtube.keySetupStatus()` answers, in order; the last one repeats. Without it the setup is idle. */
   youtubeKeySetup?: PluginYouTubeKeySetupStatus[]
+  /** Answers `ctx.cardService.call(fn, args)`. Without it every call answers `null`. */
+  cardService?: (fn: string, args?: unknown) => unknown | Promise<unknown>
   agentTools?: PluginAgentToolStatus[]
   /** Seed `ctx.print.listPrinters()`. Without it the computer has no printers. */
   printers?: PluginPrinter[]
@@ -252,6 +254,8 @@ export interface TestHarness {
   /** Captured ctx.media.sendKey calls, in order. */
   mediaKeys: PluginMediaKey[]
   /** Captured ctx.youtube.startKeySetup options, in order. */
+  /** Captured ctx.cardService.call requests, in order. */
+  cardServiceCalls: Array<{ fn: string; args?: unknown }>
   youtubeKeySetupStarts: Array<{ projectIdHint?: string | null } | undefined>
   /** How many times ctx.youtube.cancelKeySetup ran. */
   youtubeKeySetupCancels: number
@@ -599,6 +603,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
     pickedItemRequests: [],
     launches: [],
     mediaKeys: [],
+    cardServiceCalls: [],
     youtubeKeySetupStarts: [],
     youtubeKeySetupCancels: 0,
     agentToolRetries: 0,
@@ -867,6 +872,13 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
       cancelKeySetup: () => {
         harness.youtubeKeySetupCancels += 1
         return Promise.resolve()
+      }
+    },
+
+    cardService: {
+      call: (fn, args) => {
+        harness.cardServiceCalls.push(args === undefined ? { fn } : { fn, args })
+        return Promise.resolve(opts.cardService ? opts.cardService(fn, args) : null)
       }
     },
 

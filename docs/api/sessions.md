@@ -485,19 +485,18 @@ try {
 }
 ```
 
-### `launchWithDraft(opts: { projectId: string; draftText: string; autoSend?: boolean }): Promise<void>`
+### `launchWithDraft(opts: { projectId: string; draftText: string }): Promise<void>`
 
 Open a new session in Omniscio's main UI with pre-filled draft text. Frontend only.
 
 Unlike `create()`, this one **does** take a real `projectId` — it launches into one of the user's
-own projects rather than your plugin's virtual one. `autoSend` submits the draft immediately
-instead of leaving it in the composer.
+own projects rather than your plugin's virtual one. The draft is left in the composer for the
+person to send; there is no option to send it for them.
 
 ```typescript
 await Omniscio.session.launchWithDraft({
   projectId: 'proj-abc-123',
   draftText: 'Refactor the auth module to use OAuth 2.0',
-  autoSend: false,
 })
 ```
 

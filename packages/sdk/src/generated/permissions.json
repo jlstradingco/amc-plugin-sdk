@@ -806,6 +806,15 @@
     ]
   },
   {
+    "name": "cardService",
+    "label": "Card Service",
+    "description": "Send, read and manage your Card Maker cards in the app's own Card Service as you, through the app rather than this plugin. The plugin never sees your sign-in, and only the card functions Card Maker needs can be called.",
+    "tier": "standard",
+    "namespaces": [
+      "cardService"
+    ]
+  },
+  {
     "name": "appCloner",
     "label": "Study apps in its own browser",
     "description": "Open websites in a separate browser of its own and study how their screens look and work. It never uses your own browser or its saved sign-ins, and it keeps a record of anything it changes on the site.",
