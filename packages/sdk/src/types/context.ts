@@ -3714,7 +3714,24 @@ export interface PluginTeamCloud {
     limit?: number
   }): Promise<{ records: PluginTeamCloudRecord[]; cursor: string | null }>
   delete(input: { area: 'shared' | 'locked'; id: string; rev: number }): Promise<{ ok: true }>
-  access(): Promise<{ lockedOpenToMembers: boolean }>
+  /**
+   * Permanently remove one record from the workspace copy, with no tombstone left behind. The
+   * cloud allows it only to a workspace owner or admin, and only through this plugin's own area.
+   * Use it to take a list down for good, never for an ordinary delete (that is `delete`, which
+   * leaves a tombstone every member's computer follows).
+   */
+  purge(input: { area: 'shared' | 'locked'; id: string }): Promise<{ ok: true }>
+  /**
+   * Set or clear the workspace's stop flag on the plugin's settings document. The cloud admits
+   * this write from an owner or admin only, and every member's computer reads it through
+   * `access()`; setting it is the one signal that makes their computers delete the team copy.
+   */
+  stop(stopped: boolean): Promise<{ ok: true }>
+  /**
+   * `stopped` is the owner's stop flag; `present` is false when the workspace holds no settings
+   * document for this plugin.
+   */
+  access(): Promise<{ lockedOpenToMembers: boolean; stopped: boolean; present: boolean }>
   setAccess(input: { open: boolean }): Promise<{ ok: true }>
 }
 
