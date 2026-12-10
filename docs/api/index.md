@@ -244,6 +244,17 @@ await Omniscio.export.openFolder({ path: folder })
 | `verifyFiles(opts)` | Check that files exist in a directory |
 | `openFolder(opts)` | Open a folder in the OS file manager |
 
+### Print
+
+`Omniscio.print.page({ html, landscape? })` shows a page of your own HTML in the computer's print dialog. **No permission is needed**: the person chooses the printer and presses Print.
+
+```typescript
+const result = await Omniscio.print.page({ html: renderedHtml })
+if (!result.printed) console.log('the person closed the dialog')
+```
+
+It resolves `{ printed: true }` when the person sent the page to a printer, `{ printed: false }` when they closed the dialog, and rejects when the printer refused the job, nobody answered within 5 minutes, or no Omniscio window is showing. A plugin has one page waiting at a time and may start one every 3 seconds. The page is drawn in a hidden window that cannot reach your plugin, so keep styles and images inside the html. Printing without a dialog (labels) stays on the backend's `ctx.print` and needs the `print` permission.
+
 ### Project
 
 Query and create Omniscio projects.

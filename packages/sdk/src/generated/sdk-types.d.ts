@@ -1035,6 +1035,9 @@ export interface AgentMC {
     "execute": (...args: unknown[]) => Promise<unknown>
     "read": (...args: unknown[]) => Promise<unknown>
   }
+  "print": {
+    "page": (...args: unknown[]) => Promise<unknown>
+  }
   "process": {
     "exec": (...args: unknown[]) => Promise<unknown>
     "kill": (...args: unknown[]) => Promise<unknown>
@@ -1142,6 +1145,7 @@ export interface AgentMC {
   }
   "shell": {
     "openExternal": (...args: unknown[]) => Promise<unknown>
+    "openOwnFile": (...args: unknown[]) => Promise<unknown>
     "openPath": (...args: unknown[]) => Promise<unknown>
     "showItemInFolder": (...args: unknown[]) => Promise<unknown>
     "showMessageBox": (...args: unknown[]) => Promise<unknown>
@@ -1368,6 +1372,7 @@ export interface PluginContext {
   "documents": {
     "closeExtractionSource": (...args: unknown[]) => Promise<unknown>
     "extractBook": (...args: unknown[]) => Promise<unknown>
+    "wordToPdf": (...args: unknown[]) => Promise<unknown>
   }
   "email": {
     "cancel": (...args: unknown[]) => Promise<unknown>

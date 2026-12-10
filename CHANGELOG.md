@@ -76,6 +76,15 @@ which are released together.
   in UTC, instead of the time it was printed, so the same page printed twice is the same file. If
   Omniscio cannot set the dates the PDF is not saved and the call rejects.
 
+### Added — `Omniscio.print.page` and `Omniscio.shell.openOwnFile`
+
+- `Omniscio.print.page({ html, landscape? })` prints a page from a plugin screen through the computer's own print dialog. No
+  permission is needed because the person chooses the printer and presses Print. It resolves `{ printed }`.
+- `Omniscio.shell.openOwnFile(path)` opens a document or picture from your plugin's own files folder in the program the computer uses
+  for it, without the `system` permission. Only pdf, png, jpg, jpeg, gif, webp, txt, csv, docx and xlsx open; a folder, a path that
+  leaves your folder and any other kind of file are refused. On Windows the file opens in Protected View; one open every 3 seconds.
+  `print.page` allows one waiting page and one start every 3 seconds per plugin, and gives up a dialog nobody answers after 5 minutes.
+
 ### Added — `ctx.floor.listDevices`
 
 - `ctx.floor.listDevices()` (backend only) lists the devices paired to your plugin's own floor as

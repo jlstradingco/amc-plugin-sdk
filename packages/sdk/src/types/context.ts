@@ -4030,6 +4030,8 @@ export interface PluginPin {
  */
 export interface PluginDocuments {
   pageCount(handleId: string): Promise<PdfPageAnswer<number>>
+  /** Convert a picked Word document to PDF and report what is inside it. Requires `documents.convert`. */
+  wordToPdf(handleId: string): Promise<WordToPdfAnswer>
   pageSize(handleId: string, page: number): Promise<PdfPageAnswer<PdfPageSize>>
   renderPage(handleId: string, page: number, widthPx: number): Promise<PdfPageAnswer<string>>
   uploadSave(input: {
@@ -4058,6 +4060,14 @@ export interface PluginDocuments {
   }): Promise<BookExtractionAnswer>
   /** Close an extraction source. Idempotent: closing twice answers success. Worker only. */
   closeExtractionSource(input: { sourceId: string }): Promise<{ ok: true }>
+}
+
+/** What the host's Word check and conversion found, and the converted PDF itself. */
+export interface WordToPdfAnswer {
+  readonly blocked: boolean
+  readonly findings: readonly { readonly severity: string; readonly code: string; readonly detail: string }[]
+  /** The converted PDF as base64; null when the document is blocked. */
+  readonly pdf: string | null
 }
 
 /** One batch of extracted book text, exactly as the host freezes it. */

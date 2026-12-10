@@ -678,7 +678,22 @@ export interface BridgeSession {
   /** Resolves the new message id, or `{ resumed: true }` if it woke an idle session. */
   sendMessage(
     sessionId: string,
-    opts: { text: string; images?: PluginSessionImage[]; subject?: PluginSubjectIdentifiers }
+    opts: {
+      text: string
+      /**
+       * The durable replay key, the same one `create` takes. Re-sending the SAME id
+       * short-circuits to the original delivery instead of injecting the operator
+       * message a second time, so a retry after a timeout or a bridge re-dispatch
+       * cannot post the same message twice.
+       *
+       * The host has accepted this since F055 and the SDK omitted it, so the
+       * documented replay protection was unreachable through typed SDK code.
+       * Omitting it keeps the older behaviour: no replay protection.
+       */
+      clientRequestId?: string
+      images?: PluginSessionImage[]
+      subject?: PluginSubjectIdentifiers
+    }
   ): Promise<{ messageId: string } | { resumed: true }>
   /**
    * The transcript, with still-streaming rows dropped.
@@ -2230,6 +2245,25 @@ export interface BridgeSaveDialogResult {
   cancelled: boolean
 }
 
+/**
+ * `Omniscio.print` - print a page from a plugin screen. Webview only.
+ *
+ * No permission is needed: the computer's own print dialog opens and the person chooses the printer and presses Print. The
+ * backend's `ctx.print` (label and raw printing, which print without a dialog) is a different thing and needs the `print`
+ * permission.
+ */
+export interface BridgePrint {
+  /**
+   * Show `html` in the computer's print dialog. Resolves `{ printed: true }` when the person sent it to a printer and
+   * `{ printed: false }` when they closed the dialog. Rejects when the printer refused the job. The page is rendered in a hidden
+   * window with no access to your plugin, so put everything it needs (styles, inline images) in the html itself.
+   * `landscape` turns the page; everything else is chosen in the dialog. A plugin has one page waiting at a time, may start one every
+   * 3 seconds, and a dialog nobody answers is given up after 5 minutes (the call then rejects). With no Omniscio window showing the
+   * call rejects too: the dialog opens over the window the person is looking at.
+   */
+  page(opts: { html: string; landscape?: boolean }): Promise<{ printed: boolean }>
+}
+
 /** Options for `Omniscio.shell.showMessageBox()`. */
 export interface BridgeMessageBoxOptions {
   title: string
@@ -2252,6 +2286,14 @@ export interface BridgeShell {
   openExternal(url: string): Promise<{ opened: true }>
   /** Requires `system`. Open a file or folder with the system's default program. */
   openPath(path: string): Promise<{ opened: true }>
+  /**
+   * No permission. Open a file from your plugin's own files folder in the program the computer uses for that kind of file
+   * (a PDF in the PDF reader, a Word letter in Word). `path` is relative to your folder. Only documents and pictures open
+   * (pdf, png, jpg, jpeg, gif, webp, txt, csv, docx, xlsx); anything else, a folder, a path that leaves your folder (including
+   * through a link) and a file that is not there are refused. On Windows the file is marked as coming from the internet first, so
+   * Office and PDF readers open it in Protected View. One open every 3 seconds per plugin.
+   */
+  openOwnFile(path: string): Promise<{ opened: true }>
   /** Requires `system`. Show a file in the system file manager. */
   showItemInFolder(path: string): Promise<void>
   /** Let the person choose files or folders. The chosen paths become usable by this plugin. */
@@ -2913,6 +2955,8 @@ export interface Omniscio {
   sessionsPane: BridgeSessionsPane
   ai: BridgeAi
   export: BridgeExport
+  /** See {@link BridgePrint}. */
+  print: BridgePrint
   project: BridgeProject
   sidebar: PluginSidebar
   assets: BridgeAssets

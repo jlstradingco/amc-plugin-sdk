@@ -3,7 +3,7 @@
 Open web links and files, and show the system's own file pickers and message box.
 
 **Availability:** Webview only (`Omniscio.shell`). There is no `ctx.shell`.
-**Required Permission:** None for `openExternal` (web links), `showOpenDialog`, `showSaveDialog` and `showMessageBox`. `system` for `openPath`, for `showItemInFolder`, and for `openExternal` with a scheme other than `http` or `https`.
+**Required Permission:** None for `openExternal` (web links), `openOwnFile`, `showOpenDialog`, `showSaveDialog` and `showMessageBox`. `system` for `openPath`, for `showItemInFolder`, and for `openExternal` with a scheme other than `http` or `https`.
 
 ::: tip The dialog is the consent
 The open and save dialogs are the system's own. The user sees them and chooses the path themselves, so they need no permission. The path the user picks becomes usable by your plugin, and nothing else does.
@@ -32,6 +32,14 @@ Open a link in the default browser. **No permission required** for `http` and `h
 Open a file or folder with the system's default program. **Requires `system`.**
 
 The path must be inside a folder the user picked with `showOpenDialog`, `showSaveDialog` or `Omniscio.export.pickFolder`.
+
+---
+
+### `openOwnFile(path: string): Promise<{ opened: true }>`
+
+Open a file from your plugin's **own files folder** in the program the computer uses for that kind of file (a report card PDF in the PDF reader, a Word letter in Word). **No permission required.** `path` is relative to your folder.
+
+Only documents and pictures open: `pdf`, `png`, `jpg`, `jpeg`, `gif`, `webp`, `txt`, `csv`, `docx` and `xlsx`. Anything else is refused, because a plugin can put any bytes in its own folder and opening a program would run it. A folder, a path that leaves your folder (also through a link), and a file that is not there are refused too. On Windows the file is marked as coming from the internet before it opens, so Office and PDF readers open it in Protected View. One open every 3 seconds per plugin.
 
 ---
 
