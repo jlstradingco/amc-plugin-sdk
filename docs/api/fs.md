@@ -165,3 +165,20 @@ Read several entries of a zip in ONE walk of its directory, in the order you nam
 - Files are read and written as UTF-8 strings by default; pass `{ encoding: 'base64' }` for raw bytes.
 - The `storage` permission covers the Filesystem API, [Storage](./storage), and [Database](./db) APIs together. Declaring `storage` once in your manifest grants access to all three.
 - For bundled read-only assets (templates, default configs), use the frontend [Assets](./index#assets) bridge API instead.
+
+### `Omniscio.fs.thumbnail(path, opts?)` (your screen only)
+
+A small preview picture of a picture file in your files area, for a gallery or a file list.
+
+| Name | Type | Description |
+|---|---|---|
+| `path` | `string` | The picture, inside your files area |
+| `opts.size` | `160 \| 320 \| 480 \| 640` (optional) | The longest side in pixels; 160 when left out |
+
+Resolves `{ contentType, base64, width, height }`: always a JPEG, with see-through areas laid on
+white (a picture that is entirely see-through comes out white). A small picture may come back larger
+than it is: on some computers the preview is scaled up to `size`, so a 100 x 100 picture can come
+back 160 x 160. Only
+png, jpg, jpeg and webp files are previewed; a picture over 64 MB is refused, and an empty file, a
+file that is not really a picture and a file that cannot be read are each refused with one plain
+sentence. The background program's `ctx.fs` has no `thumbnail`.
