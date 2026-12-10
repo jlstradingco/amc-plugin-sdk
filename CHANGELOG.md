@@ -54,28 +54,6 @@ which are released together.
   (`zipList`) and read one entry of it (`zipReadEntry`, up to 64 MiB uncompressed). All three are optional on `ctx.fs`, so feature-detect them; refusals carry a
   plain `reason` such as `zip-too-large` or `zip-no-such-entry`. `zipReadEntries` reads up to 5,000 named entries in one walk of the zip. Zip builds run one at a time across the app. The screen's `Omniscio.fs` has the same methods.
 
-### Changed — `http.fetch` trusts the computer's certificate store
-
-- A plugin's `http.fetch` (and `ctx.http.fetch`) page reads, that is GET and HEAD requests that send only ordinary page headers (`Accept`, `Accept-Language`, `User-Agent`, `Range`, `If-None-Match`, `If-Modified-Since`, `Cache-Control`), with no user name or password in the web address and no query name that is a key, token, secret, password, login, code or session id, now trust the certificate store of the computer as well as the built-in list of certificate authorities, so a page the person's browser opens is a page the plugin can read. A POST, or any request that carries a login or key, keeps the built-in list only. The store is read once, at the first page read, so a certificate installed later is trusted from the next start of Omniscio. A site neither list trusts still fails, as before.
-
-### Added — `Omniscio.fs.thumbnail`
-
-- `Omniscio.fs.thumbnail(path, { size })` (your screen only) makes a small preview of a picture file
-  in your files area. `size` is the longest side: 160 (the default), 320, 480 or 640. It resolves
-  `{ contentType, base64, width, height }`, always a JPEG, with see-through areas laid on white (a
-  picture that is entirely see-through comes out white). A small picture may come back larger than
-  it is: on some computers the preview is scaled up to `size`, so a 100 x 100 picture can come back
-  160 x 160. Only png, jpg, jpeg and webp files are previewed; a picture over
-  64 MB, an empty file, a file that is not really a picture and a file that cannot be read are each
-  refused with a plain sentence.
-
-### Added — `export.savePdf` can set the PDF's dates
-
-- `export.savePdf({ filename, html, pdfDate })`: `pdfDate` is an ISO 8601 date-time with a zone
-  (`2026-12-01T15:30:00Z`). The saved PDF's created and modified dates become that moment, written
-  in UTC, instead of the time it was printed, so the same page printed twice is the same file. If
-  Omniscio cannot set the dates the PDF is not saved and the call rejects.
-
 ### Added — `ctx.floor.listDevices`
 
 - `ctx.floor.listDevices()` (backend only) lists the devices paired to your plugin's own floor as

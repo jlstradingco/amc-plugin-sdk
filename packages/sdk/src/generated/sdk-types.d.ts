@@ -598,7 +598,6 @@ export interface AgentMC {
     "saveDraft": (...args: unknown[]) => Promise<unknown>
     "searchPages": (...args: unknown[]) => Promise<unknown>
     "setPrefs": (...args: unknown[]) => Promise<unknown>
-    "setSpaceVisibility": (...args: unknown[]) => Promise<unknown>
     "stopAnswer": (...args: unknown[]) => Promise<unknown>
     "updatePage": (...args: unknown[]) => Promise<unknown>
     "updateSpaceSwitches": (...args: unknown[]) => Promise<unknown>
@@ -726,7 +725,6 @@ export interface AgentMC {
     "listDir": (...args: unknown[]) => Promise<unknown>
     "mkdir": (...args: unknown[]) => Promise<unknown>
     "readFile": (...args: unknown[]) => Promise<unknown>
-    "thumbnail": (...args: unknown[]) => Promise<unknown>
     "unwatch": (...args: unknown[]) => Promise<unknown>
     "watch": (...args: unknown[]) => Promise<unknown>
     "writeFile": (...args: unknown[]) => Promise<unknown>

@@ -238,7 +238,7 @@ await Omniscio.export.openFolder({ path: folder })
 | Method | Description |
 |---|---|
 | `saveFile(opts)` | Show a Save As dialog and write a file. Resolves `{ saved }` — never the file's path |
-| `savePdf(opts)` | Render **HTML** to PDF and save. Resolves `{ saved }` — never the file's path. (`savePDF` with that casing does not exist) Pass `pdfDate` (an ISO date-time such as `2026-12-01T15:30:00Z`) to set the PDF's created and modified dates, so the same page printed twice is the same file. |
+| `savePdf(opts)` | Render **HTML** to PDF and save. Resolves `{ saved }` — never the file's path. (`savePDF` with that casing does not exist) |
 | `pickFolder(opts?)` | Show a folder picker dialog, returns the selected path |
 | `writeFiles(opts)` | Write multiple files to a directory |
 | `verifyFiles(opts)` | Check that files exist in a directory |

@@ -786,18 +786,12 @@ export interface BridgeExport {
    * It also takes **`html`**, not `markdown`, and there is no `metadata` — the
    * host renders the HTML you give it. `preferCSSPageSize` and `landscape`
    * control the page setup.
-   *
-   * `pdfDate` (an ISO 8601 date-time with a zone, such as `2026-12-01T15:30:00Z`) sets the saved
-   * PDF's created and modified dates to that moment instead of the time it was printed, so the same
-   * page printed twice is the same file. If Omniscio cannot set the dates, the PDF is not saved and
-   * the call rejects.
    */
   savePdf(opts: {
     filename: string
     html: string
     preferCSSPageSize?: boolean
     landscape?: boolean
-    pdfDate?: string
   }): Promise<{ saved: boolean }>
   /**
    * Show the OS Save window and let the HOST stream one file out of your plugin's data folder to
@@ -2360,21 +2354,6 @@ export interface BridgeFs {
   mkdir(path: string): Promise<void>
   /** Removes one file. Directories are refused. */
   deleteFile(path: string): Promise<void>
-  /**
-   * A small preview picture of a picture file (png, jpg, jpeg or webp) in your files area. `size` is
-   * the longest side in pixels: 160 (the default), 320, 480 or 640. Resolves a JPEG as base64 with
-   * its `contentType`, `width` and `height` (the size the system gave the preview, which on some
-   * computers is larger than a small picture itself, so a 100 x 100 picture can come back 160 x 160);
-   * a picture with see-through areas is laid on white, and one that is entirely see-through comes
-   * out white. Other
-   * file types, and a picture over 64 MB, are refused, and a file that is empty, is not really a
-   * picture or cannot be read is refused with one plain sentence. Your screen only; the background
-   * program's `ctx.fs` has no `thumbnail`.
-   */
-  thumbnail(
-    path: string,
-    opts?: { size?: 160 | 320 | 480 | 640 }
-  ): Promise<{ contentType: 'image/jpeg'; base64: string; width: number; height: number }>
   /**
    * Start watching a path. Resolves the id {@link unwatch} takes.
    *
