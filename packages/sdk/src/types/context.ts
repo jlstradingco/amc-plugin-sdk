@@ -400,8 +400,14 @@ export interface SessionStatusInfo {
   recoveryTerminal: boolean
 }
 
+export interface SessionDisplay {
+  label: string
+  colourKey: 'agent' | 'needs-you' | 'error' | 'ready' | 'question' | 'approval' | 'ember-400' | 'ember-500' | 'surface-500' | 'surface-600'
+}
+
 /** What `getStatus(sessionId, { detail: true })` resolves to. */
 export interface SessionStatusDetail extends SessionStatusInfo {
+  display?: SessionDisplay
   status: SessionStatus
   /** The engine the session actually runs on (the host's default chain may have decided it). */
   provider?: string | null

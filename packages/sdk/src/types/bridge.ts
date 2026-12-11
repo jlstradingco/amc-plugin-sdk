@@ -1,3 +1,4 @@
+import type { SessionDisplay } from './context.js'
 import type { PluginHandoff, PluginOverlayCards, PluginHandoffRefusal, PluginAppCloner, PluginStorage, PluginDb, PluginSettings, PluginEvents, PluginSidebar, PluginToast, PluginAi, PluginLimits, PluginInbox, PluginTts, PluginSessionHistory, PluginFirebase, PluginSpend, PluginCredits, PluginMarketing, PluginPerformance, PluginUsage, SessionStatus, SessionPendingAction, PluginSessionImage, PluginSubjectIdentifiers, PluginMember, PluginTaskListView, PluginTaskAccessOutcome, PluginSessionControlAccessOutcome, PluginVaultAccessOutcome, PluginCalendarAccessOutcome, PluginTeamChatAccessOutcome, PluginProcessOptions, PluginProcessExecOptions, PluginProcessOutput, PluginProcessExit } from './context.js'
 
 /**
@@ -637,6 +638,7 @@ export interface BridgeSessionMessage {
 
 /** What `Omniscio.session.getStatus()` resolves to — an object, not a bare string. */
 export interface BridgeSessionStatus {
+  display?: SessionDisplay
   status: SessionStatus
   /** `null` unless the session is waiting on something. */
   pendingAction: SessionPendingAction | null
