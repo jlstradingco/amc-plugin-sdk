@@ -826,6 +826,7 @@ export interface AgentMC {
     "compact": (...args: unknown[]) => Promise<unknown>
     "cursor": (...args: unknown[]) => Promise<unknown>
     "open": (...args: unknown[]) => Promise<unknown>
+    "tail": (...args: unknown[]) => Promise<unknown>
   }
   "lms": {
     "addSampleCourse": (...args: unknown[]) => Promise<unknown>
@@ -1476,6 +1477,7 @@ export interface PluginContext {
     "compact": (...args: unknown[]) => Promise<unknown>
     "cursor": (...args: unknown[]) => Promise<unknown>
     "open": (...args: unknown[]) => Promise<unknown>
+    "tail": (...args: unknown[]) => Promise<unknown>
   }
   "log": {
     "debug": (...args: unknown[]) => unknown
