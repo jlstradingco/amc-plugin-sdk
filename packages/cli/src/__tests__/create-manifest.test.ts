@@ -10,10 +10,8 @@ import {
 
 // Every template `omniscio-plugin create` scaffolds must produce a manifest the SDK's own
 // validator accepts — otherwise a developer's first `omniscio-plugin validate` fails on a
-// file they never touched. This guards the exact drift that silently broke the
-// github-issues example (cron gained required `label` / `approvalRequired`): the
-// `full` template is the only scaffold carrying a cron job + cli endpoints, so a
-// schema change there would slip through until someone ran validate by hand.
+// file they never touched. A key the host silently strips (cron, migrations) would validate
+// and then do nothing, so the scaffold must never emit one.
 const TEMPLATES = ['basic', 'with-backend', 'full', 'webview', 'widget'] as const
 
 const base = {
@@ -105,21 +103,23 @@ describe('buildManifest', () => {
     expect('cli' in manifest).toBe(false)
   })
 
-  it('full template wires cron + cli with the permissions they require', () => {
+  it('full template wires the cli endpoints and the cron permission without a dead cron block', () => {
     const manifest = buildManifest({ ...base, template: 'full' }) as {
       permissions: string[]
       cli: { endpoints: unknown[] }
-      cron: { jobs: Array<{ id: string; label: string; approvalRequired: boolean }> }
     }
     expect(manifest.permissions).toEqual(['storage', 'cron', 'cli'])
     expect(manifest.cli.endpoints).toHaveLength(1)
-    // The cron job carries every field the validator now requires — the drift that
-    // broke the github-issues example.
-    expect(manifest.cron.jobs[0]).toMatchObject({
-      id: 'heartbeat',
-      label: 'Heartbeat Check',
-      approvalRequired: true,
-    })
+    expect('cron' in manifest).toBe(false)
+    expect('migrations' in manifest).toBe(false)
+  })
+
+  it('no template emits a manifest key the host strips', () => {
+    for (const template of TEMPLATES) {
+      const manifest = buildManifest({ ...base, template })
+      expect('cron' in manifest).toBe(false)
+      expect('migrations' in manifest).toBe(false)
+    }
   })
 })
 

@@ -6,7 +6,8 @@ import { ok, fail, info, warn, actionableError, manifestNotFound } from '../lib/
 import {
   isTypeScriptProject,
   collectPackageEntries,
-  missingPackagedEntryPoints
+  missingPackagedEntryPoints,
+  unshippedTopLevelEntries
 } from '../lib/project.js'
 import { compilePluginOrExit } from '../lib/compile.js'
 import { pageScriptsResult } from '../lib/page-scripts.js'
@@ -53,6 +54,13 @@ export const packageCommand = new Command('package')
       (entry) => !entry.endsWith('.js.map')
     )
 
+    for (const name of unshippedTopLevelEntries(cwd, manifest)) {
+      warn(
+        `${name} is not in the package: neither a manifest entry point nor its icon names it. ` +
+          `Move it under a shipped folder, or point the manifest at it, if the plugin needs it.`
+      )
+    }
+
     const missing = missingPackagedEntryPoints(cwd, manifest)
     if (missing.length > 0) {
       missing.forEach((entryPoint) =>
@@ -92,7 +100,9 @@ export const packageCommand = new Command('package')
       for (const entry of rootEntries) {
         const full = path.join(cwd, entry)
         if (fs.statSync(full).isDirectory()) {
-          archive.directory(full, entry, { ignore: ['**/*.js.map'] })
+          archive.directory(full, entry, (entryData) =>
+            entryData.name.endsWith('.js.map') ? false : entryData
+          )
         } else {
           archive.file(full, { name: entry })
         }

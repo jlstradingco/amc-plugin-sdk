@@ -11,12 +11,12 @@ import { buildManifest } from '../commands/create.js'
  * `^3.0.0` ("3.x only") against a 2.0.0 host.
  *
  * Copied by hand from Agent-Orchestrator `src/shared/plugin-sdk-version.ts`
- * ('3.6.0' generated from plugin-sdk/packages/sdk/package.json, read 2026-12-11).
+ * ('3.7.0' generated from plugin-sdk/packages/sdk/package.json, read 2026-12-11).
  * Deliberately NOT imported from create.ts: checked against its own constant,
  * the scaffold would pass whatever value that constant drifted to. When the host
  * constant moves, re-read it there and update this copy.
  */
-const HOST_PLUGIN_SDK_VERSION = '3.6.0'
+const HOST_PLUGIN_SDK_VERSION = '3.7.0'
 
 /** The only shape the host reads as "this contract or newer". */
 const BARE_VERSION = /^\d+\.\d+\.\d+$/

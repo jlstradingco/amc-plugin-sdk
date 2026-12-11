@@ -86,6 +86,7 @@ describe('SDK <-> host permission parity', () => {
     inbox: { surface: CTX, key: 'inbox' },
     'inbox.read': { surface: CTX, key: 'inbox' },
     spend: { surface: CTX, key: 'spend' },
+    'spend.report': { surface: CTX, key: 'spend' },
     'performance.read': { surface: BRIDGE, key: 'performance' },
     marketing: { surface: BRIDGE, key: 'marketing' },
     'boards.read': null,

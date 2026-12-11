@@ -22,6 +22,54 @@ export const PUBLISHED_METHOD_GAPS: readonly PublishedMethodGap[] = [
     ],
     reason:
       'The page and upload methods are published for backends but are not declared on the shared worker context; only extractBook and closeExtractionSource are'
+  },
+  {
+    surface: 'backend',
+    namespace: 'live',
+    generatedOnly: ['append', 'compact', 'tail'],
+    publishedOnly: ['redo', 'set', 'undo', 'write'],
+    reason:
+      'The worker context carries the live board stream (append, compact, tail) while the published PluginLive still names the older set, write, undo and redo: reconciling them is a breaking published-type change owed its own task'
+  },
+  {
+    surface: 'backend',
+    namespace: 'timeTracker',
+    generatedOnly: ['invoicePdf'],
+    publishedOnly: [],
+    reason:
+      'The worker context gained ctx.timeTracker.invoicePdf; the published PluginTimeTracker does not declare it yet'
+  },
+  {
+    surface: 'webview',
+    namespace: 'host',
+    generatedOnly: ['allowSession', 'listAgentAccess', 'revokeSession'],
+    publishedOnly: [],
+    reason:
+      'The webview host namespace gained allowSession, listAgentAccess and revokeSession; BridgeHost does not declare them yet'
+  },
+  {
+    surface: 'webview',
+    namespace: 'live',
+    generatedOnly: ['append', 'compact', 'tail'],
+    publishedOnly: ['redo', 'set', 'undo', 'write'],
+    reason:
+      'The same live board rename as the backend surface: the host exposes append, compact and tail while the published BridgeLive still names set, write, undo and redo'
+  },
+  {
+    surface: 'webview',
+    namespace: 'spend',
+    generatedOnly: [],
+    publishedOnly: ['reportLiveVoiceUsage'],
+    reason:
+      'BridgeSpend publishes reportLiveVoiceUsage but the webview preload surface does not expose it; the host answers the report on the backend spend namespace'
+  },
+  {
+    surface: 'webview',
+    namespace: 'session',
+    generatedOnly: ['bind', 'unbind'],
+    publishedOnly: [],
+    reason:
+      'The webview session namespace gained bind and unbind; BridgeSession does not declare them yet'
   }
 ]
 

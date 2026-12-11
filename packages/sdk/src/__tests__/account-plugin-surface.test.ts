@@ -42,13 +42,13 @@ describe('account add-on surface is typed for authors', () => {
     expect(members.sort()).toEqual([...MEMBERS].sort())
   })
 
-  it('the generated mirror stays base-only: it must not declare accounts', () => {
+  it('the generated mirror carries accounts as optional beside the base surface', () => {
     expect(
       fs.existsSync(GENERATED),
       'the generated mirror must exist for this guard to bite'
     ).toBe(true)
     const body = interfaceBody(fs.readFileSync(GENERATED, 'utf8'), 'PluginContext')
     expect(body, 'the generated mirror must declare PluginContext').not.toBeNull()
-    expect(body as string).not.toMatch(/"accounts"/)
+    expect(body).toMatch(/^ {2}"accounts"\?: \{$/m)
   })
 })

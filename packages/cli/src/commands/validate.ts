@@ -114,6 +114,7 @@ export const validateCommand = new Command('validate')
         hasErrors = true
         continue
       }
+      if (found === 'unbuilt') continue
       const { ships, entries: shipped } = entryPointShips(cwd, manifest, entryPoint)
       if (!ships) {
         fail(

@@ -220,7 +220,7 @@ export const SIDEBAR_GROUP_IDS = [
   "wellbeing"
 ] as const
 
-export const AMC_PLUGIN_SDK_VERSION = "3.6.0"
+export const AMC_PLUGIN_SDK_VERSION = "3.7.0"
 
 export const MARKETPLACE_LIMITS = {
   maxPackageBytes: 26214400,

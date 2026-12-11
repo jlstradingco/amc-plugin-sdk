@@ -1,5 +1,6 @@
 import * as fs from 'node:fs'
 import * as path from 'node:path'
+import { classifyPluginIcon } from '@omniscio/plugin-sdk'
 import { isBannedScanTarget } from './banned-imports.js'
 
 export function isTypeScriptProject(cwd: string): boolean {
@@ -59,12 +60,21 @@ function topSegment(entryPoint: string): string {
   return entryPoint.split(/[/\\]/)[0] ?? ''
 }
 
+function manifestIconSegment(manifest: unknown): string | null {
+  const icon = (manifest as { plugin?: { icon?: unknown } } | null)?.plugin?.icon
+  if (typeof icon !== 'string' || classifyPluginIcon(icon) !== 'packaged-path') return null
+  const segment = topSegment(icon.trim())
+  return segment && segment !== MANIFEST_MEMBER ? segment : null
+}
+
 function manifestTopSegments(manifest: unknown): string[] {
   const names = new Set<string>()
   for (const { path: entryPoint } of manifestEntryPoints(manifest)) {
     const segment = topSegment(entryPoint)
     if (segment && segment !== MANIFEST_MEMBER) names.add(segment)
   }
+  const iconSegment = manifestIconSegment(manifest)
+  if (iconSegment) names.add(iconSegment)
   return [...names]
 }
 
@@ -82,6 +92,31 @@ export function collectPackageEntries(cwd: string, manifest: unknown): string[] 
   const readme = findRootReadme(cwd)
   if (readme) entries.push(readme)
   return entries
+}
+
+const BUILD_INPUTS = new Set([
+  'node_modules',
+  'src',
+  'tsconfig.json',
+  'package.json',
+  'package-lock.json',
+  'pnpm-lock.yaml',
+  'yarn.lock',
+])
+
+const AMCPLUGIN_RE = /\.amcplugin$/i
+
+export function unshippedTopLevelEntries(cwd: string, manifest: unknown): string[] {
+  const shipped = new Set(collectPackageEntries(cwd, manifest))
+  const left: string[] = []
+  for (const entry of fs.readdirSync(cwd, { withFileTypes: true })) {
+    const name = entry.name
+    if (shipped.has(name) || name === MANIFEST_MEMBER) continue
+    if (BUILD_INPUTS.has(name) || name.startsWith('.')) continue
+    if (entry.isFile() && AMCPLUGIN_RE.test(name)) continue
+    left.push(name)
+  }
+  return left
 }
 
 export function entryPointShips(

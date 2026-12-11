@@ -101,7 +101,7 @@ function readUiManifest(manifestPath: string): UiManifest {
   }
 }
 
-function newestMtime(root: string, pluginDir: string): number {
+function newestMtime(root: string): number {
   if (!fs.existsSync(root)) return 0
   let newest = 0
   const stack = [root]
@@ -117,7 +117,7 @@ function newestMtime(root: string, pluginDir: string): number {
     for (const entry of entries) {
       const full = path.join(current, entry.name)
       if (entry.isDirectory()) {
-        if (!isIgnoredPath(path.relative(pluginDir, full))) stack.push(full)
+        if (!IGNORED_SEGMENTS.includes(entry.name)) stack.push(full)
         continue
       }
       try {
@@ -135,7 +135,7 @@ export function needsStartupBuild(pluginDir: string): boolean {
   if (!fs.existsSync(src)) return false
   const dist = path.join(pluginDir, 'dist')
   if (!fs.existsSync(dist)) return true
-  return newestMtime(src, pluginDir) > newestMtime(dist, pluginDir)
+  return newestMtime(src) > newestMtime(dist)
 }
 
 async function rebuild(

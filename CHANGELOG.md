@@ -9,7 +9,24 @@ Versions listed here cover the published packages `@omniscio/plugin-sdk`,
 `@omniscio/plugin-cli`, and `@omniscio/plugin-dev-shell` (named `@agent-mc/*` before 3.4.0),
 which are released together.
 
-## [Unreleased]
+## [3.7.0] - 2026-12-11
+
+3.6.0 was stamped in this changelog but never reached npm. If you are upgrading from 3.5.x, read the
+3.6.0 section below as well: everything in it is new to you, and so is everything in this one.
+
+### Fixed — a TypeScript plugin ships every folder its manifest names, `ui/` included
+
+`omniscio-plugin package` now includes every top-level folder your manifest's entry points name, in a
+TypeScript project too. Before, a TypeScript plugin shipped only `dist/` (plus `assets/`), so a plugin
+whose `ui.entryPoint` lived in `ui/` was packed without that folder and could not start once installed.
+Entry points are found wherever the manifest declares them, a widget's page included.
+
+The same command now refuses a package that would be missing a declared entry point. It names the entry
+point it cannot find and says to create it, or to run `omniscio-plugin build` first, instead of writing
+a plugin that installs and then cannot run. `omniscio-plugin validate` warns that an entry point is not
+built yet and keeps checking, rather than refusing a plugin whose `dist/` has not been produced. The
+banned-import scan now covers every shipped folder, not just `dist/`, and `.js.map` files no longer ship
+in the package.
 
 ### Added - `errorCount` on the `surfaceTab` push
 
@@ -378,7 +395,8 @@ now empties your list. At most 200 rows per call, as before.
 
 Hot reload rebuilt your plugin and printed "reloading webview", but the page never reloaded: the
 message it sent had nothing listening. It now reloads the page. It also watches a flat plugin's `ui/`
-folder (and the folder of your widget page), which it did not watch before.
+folder (and the folder of your widget page), which it did not watch before. Its startup check reads
+your built output again, so a build that is already current is left alone instead of rebuilt every time.
 
 **Migration:** nothing to do for an existing plugin. The `create` template and the dev shell's
 Sidebar preview use the validators and facts that ship in `@omniscio/plugin-sdk`, so

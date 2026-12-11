@@ -336,7 +336,6 @@ export function buildManifest(opts: {
     },
     settings: [],
     storage: { collections: {} },
-    migrations: [],
     sdkVersion: SDK_CONTRACT_VERSION,
   }
 
@@ -362,14 +361,94 @@ export function buildManifest(opts: {
         { method: 'GET', path: 'status', description: 'Get plugin status', auth: true },
       ],
     }
-    manifest.cron = {
-      jobs: [
-        { id: 'heartbeat', label: 'Heartbeat Check', schedule: '*/30 * * * *', description: 'Periodic health check', approvalRequired: true },
-      ],
-    }
   }
 
   return manifest
+}
+
+export function buildBackendSource(opts: { displayName: string; template: Template }): string {
+  const { displayName, template } = opts
+  if (template === 'full') {
+    return `import type { PluginActivate } from '@omniscio/plugin-sdk'
+
+const HEARTBEAT_JOB_ID = 'heartbeat'
+const HEARTBEAT_SCHEDULE = '*/30 * * * *'
+
+const activate: PluginActivate = (ctx) => {
+  return {
+    async onEnable() {
+      await ctx.cron.register(HEARTBEAT_JOB_ID, HEARTBEAT_SCHEDULE, () => {
+        ctx.log.info('${displayName} heartbeat')
+      })
+      ctx.log.info('${displayName} enabled')
+    },
+
+    async onDisable() {
+      await ctx.cron.unregister(HEARTBEAT_JOB_ID)
+      ctx.log.info('${displayName} disabled')
+    },
+
+    onSettingsChanged(settings) {
+      ctx.log.info('Settings changed:', settings)
+    },
+  }
+}
+
+export default activate
+`
+  }
+  return `import type { PluginActivate } from '@omniscio/plugin-sdk'
+
+const activate: PluginActivate = (ctx) => {
+  return {
+    onEnable() {
+      ctx.log.info('${displayName} enabled')
+    },
+
+    onDisable() {
+      ctx.log.info('${displayName} disabled')
+    },
+
+    onSettingsChanged(settings) {
+      ctx.log.info('Settings changed:', settings)
+    },
+  }
+}
+
+export default activate
+`
+}
+
+export function buildBackendTestSource(opts: { displayName: string; id: string; template: Template }): string {
+  const { displayName, id, template } = opts
+  const header = [
+    "import { describe, it, expect } from 'vitest'",
+    "import { createTestContext } from '@omniscio/plugin-sdk/testing'",
+    "import activate from './index.js'",
+    '',
+  ].join('\n')
+  if (template === 'full') {
+    return `${header}describe('${displayName} backend', () => {
+  it('registers the heartbeat job and logs when it fires', async () => {
+    const h = createTestContext({ pluginId: '${id}', pluginVersion: '1.0.0' })
+    const backend = activate(h.ctx)
+    await backend.onEnable?.()
+    expect(h.logs.some((l) => l.message.includes('enabled'))).toBe(true)
+    await h.runCron('heartbeat')
+    expect(h.logs.some((l) => l.message.includes('heartbeat'))).toBe(true)
+  })
+})
+`
+  }
+  return `${header}describe('${displayName} backend', () => {
+  it('logs when enabled', () => {
+    const h = createTestContext({ pluginId: '${id}', pluginVersion: '1.0.0' })
+    const backend = activate(h.ctx)
+    backend.onEnable?.()
+    expect(h.logs.some((l) => l.message.includes('enabled'))).toBe(true)
+  })
+})
+`
 }
 
 interface CreateOptions {
@@ -540,40 +619,15 @@ init()
     if (template === 'with-backend' || template === 'full') {
       fs.mkdirSync(path.join(targetDir, 'src', 'backend'), { recursive: true })
 
-      fs.writeFileSync(path.join(targetDir, 'src', 'backend', 'index.ts'), `import type { PluginActivate } from '@omniscio/plugin-sdk'
+      fs.writeFileSync(
+        path.join(targetDir, 'src', 'backend', 'index.ts'),
+        buildBackendSource({ displayName, template }),
+      )
 
-const activate: PluginActivate = (ctx) => {
-  return {
-    onEnable() {
-      ctx.log.info('${displayName} enabled')
-    },
-
-    onDisable() {
-      ctx.log.info('${displayName} disabled')
-    },
-
-    onSettingsChanged(settings) {
-      ctx.log.info('Settings changed:', settings)
-    },
-  }
-}
-
-export default activate
-`)
-
-      fs.writeFileSync(path.join(targetDir, 'src', 'backend', 'index.test.ts'), `import { describe, it, expect } from 'vitest'
-import { createTestContext } from '@omniscio/plugin-sdk/testing'
-import activate from './index.js'
-
-describe('${displayName} backend', () => {
-  it('logs when enabled', () => {
-    const h = createTestContext({ pluginId: '${name}', pluginVersion: '1.0.0' })
-    const backend = activate(h.ctx)
-    backend.onEnable?.()
-    expect(h.logs.some((l) => l.message.includes('enabled'))).toBe(true)
-  })
-})
-`)
+      fs.writeFileSync(
+        path.join(targetDir, 'src', 'backend', 'index.test.ts'),
+        buildBackendTestSource({ displayName, id: name, template }),
+      )
     }
 
     if (iconKind === 'packaged-path' && !isSvgPath(icon)) {

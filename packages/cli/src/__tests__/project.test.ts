@@ -11,6 +11,7 @@ import {
   findRootReadme,
   missingPackagedEntryPoints,
   resolveBannedScanDirs,
+  unshippedTopLevelEntries,
 } from '../lib/project.js'
 
 let tmp: string
@@ -163,6 +164,62 @@ describe('collectPackageEntries', () => {
     fs.mkdirSync(path.join(tmp, 'dist'))
     const manifest = { ui: { entryPoint: 'dist/ui/index.html' } }
     expect(collectPackageEntries(tmp, manifest)).toEqual(['dist'])
+  })
+})
+
+describe('collectPackageEntries ships paths the manifest names', () => {
+  it('ships a root icon file the manifest names, next to the build output', () => {
+    fs.writeFileSync(path.join(tmp, 'tsconfig.json'), '{}')
+    fs.mkdirSync(path.join(tmp, 'dist'))
+    fs.writeFileSync(path.join(tmp, 'icon.png'), 'PNG')
+    const manifest = { plugin: { icon: 'icon.png' }, ui: { entryPoint: 'dist/ui/index.html' } }
+    expect(collectPackageEntries(tmp, manifest)).toEqual(['dist', 'icon.png'])
+  })
+
+  it('ships the folder an icon path lives in', () => {
+    fs.writeFileSync(path.join(tmp, 'tsconfig.json'), '{}')
+    fs.mkdirSync(path.join(tmp, 'dist'))
+    fs.mkdirSync(path.join(tmp, 'images'))
+    fs.writeFileSync(path.join(tmp, 'images', 'logo.png'), 'PNG')
+    const manifest = { plugin: { icon: 'images/logo.png' }, ui: { entryPoint: 'dist/ui/index.html' } }
+    expect(collectPackageEntries(tmp, manifest)).toEqual(['dist', 'images'])
+  })
+
+  it('does not mistake a Lucide icon name for a file to ship', () => {
+    fs.writeFileSync(path.join(tmp, 'tsconfig.json'), '{}')
+    fs.mkdirSync(path.join(tmp, 'dist'))
+    const manifest = { plugin: { icon: 'puzzle' }, ui: { entryPoint: 'dist/ui/index.html' } }
+    expect(collectPackageEntries(tmp, manifest)).toEqual(['dist'])
+  })
+})
+
+describe('unshippedTopLevelEntries', () => {
+  it('names a top-level folder the package leaves out, so nothing is dropped in silence', () => {
+    fs.writeFileSync(path.join(tmp, 'tsconfig.json'), '{}')
+    fs.mkdirSync(path.join(tmp, 'dist'))
+    fs.mkdirSync(path.join(tmp, 'locales'))
+    fs.writeFileSync(path.join(tmp, 'locales', 'en.json'), '{}')
+    const manifest = { ui: { entryPoint: 'dist/ui/index.html' } }
+    expect(unshippedTopLevelEntries(tmp, manifest)).toContain('locales')
+  })
+
+  it('names a stray root file the manifest never references', () => {
+    fs.writeFileSync(path.join(tmp, 'tsconfig.json'), '{}')
+    fs.mkdirSync(path.join(tmp, 'dist'))
+    fs.writeFileSync(path.join(tmp, 'notes.txt'), 'x')
+    const manifest = { ui: { entryPoint: 'dist/ui/index.html' } }
+    expect(unshippedTopLevelEntries(tmp, manifest)).toContain('notes.txt')
+  })
+
+  it('never reports the build inputs or the files it always ships', () => {
+    fs.writeFileSync(path.join(tmp, 'tsconfig.json'), '{}')
+    fs.mkdirSync(path.join(tmp, 'dist'))
+    fs.mkdirSync(path.join(tmp, 'src'))
+    fs.writeFileSync(path.join(tmp, 'package.json'), '{}')
+    fs.writeFileSync(path.join(tmp, 'manifest.json'), '{}')
+    fs.writeFileSync(path.join(tmp, 'README.md'), '# Hi')
+    const manifest = { ui: { entryPoint: 'dist/ui/index.html' } }
+    expect(unshippedTopLevelEntries(tmp, manifest)).toEqual([])
   })
 })
 
