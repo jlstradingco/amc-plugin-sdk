@@ -1859,6 +1859,9 @@
                         }
                       },
                       "additionalProperties": false
+                    },
+                    "target": {
+                      "type": "string"
                     }
                   },
                   "required": [

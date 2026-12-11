@@ -414,6 +414,7 @@ export interface PluginManifest {
           "max_length"?: number
           "pattern"?: string
         }
+        "target"?: string
       }>
     }>
     "commands"?: Record<string, {
