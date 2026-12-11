@@ -192,7 +192,7 @@ const MARKETPLACE_FAILURE_SUGGESTIONS: { match: RegExp; suggestion: string }[] =
   {
     match: /^HTTP 4\d\d$/,
     suggestion:
-      'The marketplace API answered with a client error — check that OMNISCIO_PLUGIN_REGISTRY (or the configured base URL) points at the right host.'
+      'The marketplace API answered with a client error — check that AMC_MARKETPLACE_API_URL (or the configured base URL) points at the right host.'
   }
 ]
 

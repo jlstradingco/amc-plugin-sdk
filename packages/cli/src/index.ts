@@ -19,6 +19,9 @@ import { updateCommand } from './commands/update.js'
 import { testCommand } from './commands/test.js'
 import { doctorCommand } from './commands/doctor.js'
 import { mediaCommand } from './commands/media.js'
+import { inspectCommand } from './commands/inspect.js'
+import { unpackCommand } from './commands/unpack.js'
+import { devLoadCommand } from './commands/dev-load.js'
 
 const require = createRequire(import.meta.url)
 const { version } = require('../package.json')
@@ -47,5 +50,8 @@ program.addCommand(updateCommand)
 program.addCommand(testCommand)
 program.addCommand(doctorCommand)
 program.addCommand(mediaCommand)
+program.addCommand(inspectCommand)
+program.addCommand(unpackCommand)
+program.addCommand(devLoadCommand)
 
 program.parse()

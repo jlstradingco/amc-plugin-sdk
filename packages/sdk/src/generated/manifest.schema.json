@@ -1831,6 +1831,34 @@
                         "summary",
                         "full"
                       ]
+                    },
+                    "kind": {
+                      "type": "string",
+                      "maxLength": 20
+                    },
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "maxItems": 200
+                    },
+                    "rules": {
+                      "type": "object",
+                      "properties": {
+                        "min": {},
+                        "max": {},
+                        "max_length": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "maxLength": 200
+                        }
+                      },
+                      "additionalProperties": false
                     }
                   },
                   "required": [

@@ -336,10 +336,22 @@ const businessDefinitionKey = z
     'must be lowercase letters, digits or underscores, starting with a letter'
   )
 
+const businessFieldRulesSchema = z
+  .object({
+    min: z.unknown().optional(),
+    max: z.unknown().optional(),
+    max_length: z.number().int().nonnegative().optional(),
+    pattern: z.string().optional(),
+  })
+  .strict()
+
 const businessFieldSchema = z
   .object({
     visibility: z.enum(BUSINESS_FIELD_VISIBILITIES),
     disclosure: z.enum(BUSINESS_DISCLOSURE_CLASSES),
+    kind: z.string().optional(),
+    values: z.array(z.string()).optional(),
+    rules: businessFieldRulesSchema.optional(),
   })
   .strict()
 

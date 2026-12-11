@@ -406,6 +406,14 @@ export interface PluginManifest {
       "fields"?: Record<string, {
         "visibility": "public" | "masked"
         "disclosure": "none" | "summary" | "full"
+        "kind"?: string
+        "values"?: Array<string>
+        "rules"?: {
+          "min"?: unknown
+          "max"?: unknown
+          "max_length"?: number
+          "pattern"?: string
+        }
       }>
     }>
     "commands"?: Record<string, {

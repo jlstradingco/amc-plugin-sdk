@@ -24,7 +24,7 @@ export function manifestNotFound(): never {
 export function notAuthenticated(): never {
   actionableError(
     'Not authenticated with the Omniscio Marketplace',
-    "Run 'omniscio-plugin publish' to log in via GitHub."
+    "Run 'omniscio-plugin login' to log in via GitHub."
   )
   process.exit(1)
 }

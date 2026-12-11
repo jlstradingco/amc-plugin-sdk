@@ -427,10 +427,20 @@ export type PluginBusinessFieldVisibility = 'public' | 'masked'
 /** How much of a declared business field a disclosure-capable caller may see: none, a summary, or the whole value. */
 export type PluginBusinessDisclosureClass = 'none' | 'summary' | 'full'
 
+export interface PluginBusinessFieldRules {
+  min?: string | number
+  max?: string | number
+  max_length?: number
+  pattern?: string
+}
+
 /** One field a business record type declares, with how it is shown and what may be disclosed. */
 export interface PluginBusinessField {
   visibility: PluginBusinessFieldVisibility
   disclosure: PluginBusinessDisclosureClass
+  kind?: string
+  values?: string[]
+  rules?: PluginBusinessFieldRules
 }
 
 /** One named command, keyed as `<type>.<verb>` in the manifest. */
