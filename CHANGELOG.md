@@ -11,6 +11,14 @@ which are released together.
 
 ## [Unreleased]
 
+### Added - `errorCount` on the `surfaceTab` push
+
+The `surfaceTab` command now carries `errorCount`, the number of your plugin's chats that need a fix: a
+whole number, 0 or more. It is part of `sessionsCount` and never part of `needsYouCount`, so a plugin can
+draw the same red, amber and green numbers as Omniscio's own Sessions tab, and an errored chat no longer
+reads as running. It is 0 while Focus Mode hides session badges. `sessionsCount` and `needsYouCount` are
+unchanged. An Omniscio older than this release leaves the key out, so read a missing `errorCount` as 0.
+
 ### Removed — `session.launchWithDraft` no longer takes `autoSend`
 
 - The frontend type no longer declares an `autoSend` option. The host has not honoured it since F003:

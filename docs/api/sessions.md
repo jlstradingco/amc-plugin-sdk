@@ -538,11 +538,16 @@ await Omniscio.host.setSurfaceTab({ tab: 'items' }) // close
 ```
 
 Omniscio owns the state and pushes it back on the `surfaceTab` command as
-`{ tab, sessionsCount, needsYouCount?, sidePanel? }`. `needsYouCount` is how many of your plugin's chats are
+`{ tab, sessionsCount, needsYouCount?, errorCount?, sidePanel? }`. `needsYouCount` is how many of your plugin's chats are
 waiting on the person (a whole number, 0 or more; read a missing key as 0). It counts only chats that need
 the person: not running chats, not errors, not ones waiting for capacity, and not interrupted ones, so
 `sessionsCount` stays the larger total for your tab badge. It is 0 while Focus Mode hides session badges,
-exactly like `sessionsCount`. Use it for a "needs you" dot or number. `sidePanel: true` means this Omniscio shows the panel for your
+exactly like `sessionsCount`. Use it for a "needs you" dot or number. `errorCount` is how many of your
+plugin's chats need a fix (a whole number, 0 or more; read a missing key as 0). It is part of
+`sessionsCount` and never part of `needsYouCount`, so the running chats are
+`sessionsCount - needsYouCount - errorCount`. It is 0 while Focus Mode hides session badges. Draw it as
+Omniscio's own Sessions tab does: a red number first, then needs-you, then running, with the tooltip
+"N need a fix". `sidePanel: true` means this Omniscio shows the panel for your
 plugin right now, so read `tab: 'sessions'` as "panel open". When `sidePanel` is missing (an older
 Omniscio, a phone, or the AI-native feature off) the key is ignored: hide your button or keep your own
 sessions screen. Opening a chat from the panel replaces the list in the same strip, which widens to
