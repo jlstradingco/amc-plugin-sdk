@@ -593,12 +593,14 @@ export interface AgentMC {
     "heartbeatDraft": (...args: unknown[]) => Promise<unknown>
     "importFromSource": (...args: unknown[]) => Promise<unknown>
     "listConversations": (...args: unknown[]) => Promise<unknown>
+    "listDigests": (...args: unknown[]) => Promise<unknown>
     "listEditableSpaces": (...args: unknown[]) => Promise<unknown>
     "listImportRuns": (...args: unknown[]) => Promise<unknown>
     "listPages": (...args: unknown[]) => Promise<unknown>
     "listSpaceMembers": (...args: unknown[]) => Promise<unknown>
     "listSpaces": (...args: unknown[]) => Promise<unknown>
     "listVersions": (...args: unknown[]) => Promise<unknown>
+    "markVerified": (...args: unknown[]) => Promise<unknown>
     "movePage": (...args: unknown[]) => Promise<unknown>
     "movePageToSpace": (...args: unknown[]) => Promise<unknown>
     "openDraft": (...args: unknown[]) => Promise<unknown>
