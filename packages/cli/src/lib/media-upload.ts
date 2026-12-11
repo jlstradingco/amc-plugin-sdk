@@ -8,8 +8,6 @@ export const MEDIA_MAX_BYTES = 31 * 1024 * 1024
 export const MEDIA_EXTENSIONS = ['mp4', 'm4a', 'mp3', 'jpg', 'png', 'webp'] as const
 export type MediaExtension = (typeof MEDIA_EXTENSIONS)[number]
 
-const ADMIN_UPLOAD_ROAD = 'firebase/marketplace/scripts/upload-plugin-programs.mjs'
-
 export interface MediaEntry {
   url: string
   sha256: string
@@ -58,7 +56,7 @@ async function uploadOne(token: StoredToken, file: string): Promise<MediaFileOut
     if (!info.isFile()) return failed(file, 'not a regular file')
     if (info.size === 0) return failed(file, 'the file is empty')
     if (info.size > MEDIA_MAX_BYTES) {
-      return failed(file, `larger than 31 MB; upload it with ${ADMIN_UPLOAD_ROAD}`)
+      return failed(file, 'larger than the 31 MB marketplace limit; reduce the file and try again')
     }
     const bytes = await readFile(file)
     const sha256 = createHash('sha256').update(bytes).digest('hex')

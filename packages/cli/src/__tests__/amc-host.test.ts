@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import * as path from 'node:path'
 import {
   resolveAmcUserDataDir,
@@ -6,7 +6,12 @@ import {
   resolvePluginsDirForInstall,
   readCliToken,
   amcControlPort,
+  reloadPluginInAmc,
 } from '../lib/amc-host.js'
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 describe('resolveAmcUserDataDir', () => {
   it('uses %APPDATA%/agent-mission-control on Windows', () => {
@@ -212,5 +217,44 @@ describe('resolvePluginsDirForInstall', () => {
     expect(result.source).toBe('fallback')
     expect(result.dir).toBe(resolveAmcPluginsDir())
     expect(result.reason).toContain('no control token')
+  })
+})
+
+describe('reloadPluginInAmc', () => {
+  it('posts with no body and no content type, which is the only shape the reload route accepts', async () => {
+    let seenUrl = ''
+    let seenInit: RequestInit | undefined
+    vi.stubGlobal('fetch', vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      seenUrl = String(url)
+      seenInit = init
+      return new Response(JSON.stringify({ ok: true }), { status: 200 })
+    }))
+
+    const result = await reloadPluginInAmc('my-plugin', {
+      token: 'cli-token',
+      port: 19531,
+      sourceSessionId: 'session-1',
+    })
+
+    expect(result.ok).toBe(true)
+    expect(seenUrl).toBe('http://127.0.0.1:19531/plugins/my-plugin/reload')
+    expect(seenInit?.method).toBe('POST')
+    expect(seenInit?.body).toBeUndefined()
+    const headers = seenInit?.headers as Record<string, string>
+    expect(headers.Authorization).toBe('Bearer cli-token')
+    expect(headers['X-AMC-Source-Session-Id']).toBe('session-1')
+    expect(headers['Content-Type']).toBeUndefined()
+  })
+
+  it('reports the server error instead of claiming a reload that did not happen', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () =>
+      new Response(JSON.stringify({ error: 'plugin is not loaded' }), { status: 400 })
+    ))
+
+    const result = await reloadPluginInAmc('my-plugin', { token: 'cli-token' })
+
+    expect(result.ok).toBe(false)
+    expect(result.status).toBe(400)
+    expect(result.error).toBe('plugin is not loaded')
   })
 })

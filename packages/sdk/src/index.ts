@@ -378,6 +378,8 @@ export {
   SIDEBAR_WIDGET_TITLE_MAX,
   WIDGET_ACTION_IDS,
 } from './generated/sdk-facts.js'
+export { MARKETPLACE_LIMITS } from './marketplace-limits.js'
+export type { MarketplaceLimits } from './marketplace-limits.js'
 
 // The session vocabularies (runtime value exports), so a plugin can enumerate the
 // statuses and pending actions the host can report instead of retyping them.

@@ -182,7 +182,6 @@ export async function reloadPluginInAmc(
   const port = opts.port ?? amcControlPort()
   const headers: Record<string, string> = {
     Authorization: `Bearer ${opts.token}`,
-    'Content-Type': 'application/json',
   }
   if (opts.sourceSessionId) headers['X-AMC-Source-Session-Id'] = opts.sourceSessionId
 
@@ -190,7 +189,6 @@ export async function reloadPluginInAmc(
     const res = await fetch(`http://127.0.0.1:${port}/plugins/${encodeURIComponent(pluginId)}/reload`, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ pluginId }),
     })
     if (!res.ok) {
       const body = (await res.json().catch(() => null)) as { error?: string } | null

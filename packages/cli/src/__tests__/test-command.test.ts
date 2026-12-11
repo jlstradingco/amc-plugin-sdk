@@ -9,6 +9,8 @@ import {
   buildVitestInvocation,
   cleanupInvocation,
   findPluginConfig,
+  resolveVitestEntrypoint,
+  resolveVitestExecutable,
   testCommand
 } from '../commands/test.js'
 
@@ -368,5 +370,35 @@ describe('the test command', () => {
     expect(result.code).toBe(1)
     expect(result.output).toContain('Could not create a temporary vitest config')
     expect(result.output).not.toMatch(/ENOTDIR|ENOENT|at Object|at Module/)
+  })
+})
+
+describe('resolveVitestExecutable', () => {
+  it('runs the vitest JS entrypoint through Node, never a direct .cmd spawn', () => {
+    const pluginDir = makeTempDir('amc-test-command-exec-entry-')
+    writeManifest(pluginDir, 'exec-entry-demo')
+    linkVitestInto(pluginDir)
+    const invocation = buildVitestInvocation(pluginDir, 'run', [])
+
+    const executable = resolveVitestExecutable(pluginDir, invocation)
+
+    expect(resolveVitestEntrypoint(pluginDir)).toBe(VITEST_ENTRY)
+    expect(executable.command).toBe(process.execPath)
+    expect(executable.args).toEqual([VITEST_ENTRY, ...invocation.args])
+    cleanupInvocation(invocation)
+  })
+
+  it('still runs a plugin-local shim when no vitest module resolves', () => {
+    const pluginDir = makeTempDir('amc-test-command-exec-shim-')
+    writeManifest(pluginDir, 'exec-shim-demo')
+    const marker = path.join(pluginDir, 'marker.txt')
+    writeMarkerVitest(pluginDir, marker)
+    const invocation = buildVitestInvocation(pluginDir, 'run', [])
+
+    const executable = resolveVitestExecutable(pluginDir, invocation)
+
+    expect(executable.command).toBe(path.join(pluginDir, 'node_modules', '.bin', 'vitest'))
+    expect(executable.args).toEqual(invocation.args)
+    cleanupInvocation(invocation)
   })
 })

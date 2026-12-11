@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, type WebContents } from 'electron'
+import type { WebContents } from 'electron'
 import * as path from 'node:path'
 import * as fs from 'node:fs'
 import * as os from 'node:os'
@@ -11,10 +11,6 @@ import { startHotReload } from './hot-reload.js'
 import { createPreviewState, widgetAccessProblem, widgetsFromManifest, type ManifestWidgetSource, type PreviewSnapshot, type PreviewState } from './preview-state.js'
 import { renderPreviewScript, reloadPluginViewScript } from './shell-ui.js'
 
-// This package is ESM ("type": "module"), where Node does not define __dirname.
-// Derive it from import.meta.url so path.join(__dirname, 'shell.html') resolves
-// the bundled shell HTML at runtime (previously threw "__dirname is not defined"
-// and the window never rendered — on every platform, not just Windows).
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const pluginDir = process.argv[2] || process.cwd()
@@ -24,6 +20,9 @@ if (!fs.existsSync(manifestPath)) {
   console.error(`No manifest.json found at ${pluginDir}`)
   process.exit(1)
 }
+
+type ElectronModule = typeof import('electron')
+type BrowserWindowType = import('electron').BrowserWindow
 
 interface ShellManifest extends ManifestWidgetSource {
   plugin: { id: string; name?: string; version?: string }
@@ -42,7 +41,10 @@ const pluginVersion = manifest.plugin?.version ?? '0.0.0'
 
 const PREVIEW_THROTTLE_MS = 250
 
-let mainWindow: BrowserWindow | null = null
+let mainWindow: BrowserWindowType | null = null
+let devSettings: Record<string, unknown> = {}
+let deactivateBackend: (() => void) | null = null
+let backendLoadId = 0
 
 const preview: PreviewState = createPreviewState({
   widgets: widgetsFromManifest(manifest),
@@ -89,7 +91,7 @@ function writeWebviewPreload(): string {
   return pathToFileURL(file).href
 }
 
-function serveMockBridge(devSettings: Record<string, unknown>): void {
+function serveMockBridge(ipcMain: ElectronModule['ipcMain']): void {
   let guest: WebContents | null = null
   const bridge = createMockBridge({
     settings: devSettings,
@@ -104,9 +106,67 @@ function serveMockBridge(devSettings: Record<string, unknown>): void {
   })
 }
 
-app.whenReady().then(() => {
-  const devSettings = loadDevSettings()
-  serveMockBridge(devSettings)
+function stopBackend(): void {
+  const stop = deactivateBackend
+  deactivateBackend = null
+  if (!stop) return
+  try {
+    stop()
+  } catch (err) {
+    console.error('[dev-shell] Backend deactivation failed:', err)
+  }
+}
+
+async function activateBackend(): Promise<void> {
+  stopBackend()
+  const entryPoint = currentManifest.backend?.entryPoint
+  if (!entryPoint) return
+  const backendPath = path.join(pluginDir, entryPoint)
+  if (!fs.existsSync(backendPath)) return
+
+  const loadId = ++backendLoadId
+  const mockCtx = createMockContext({
+    pluginId: currentManifest.plugin.id,
+    pluginVersion,
+    logToConsole: true,
+    dataDir: path.join(pluginDir, '.amc-dev'),
+    settings: devSettings,
+    preview,
+  })
+
+  try {
+    const mod = await import(pathToFileURL(backendPath).href + '?v=' + Date.now())
+    if (loadId !== backendLoadId) return
+    const activateFn = mod.default || mod
+    const backend = activateFn(mockCtx)
+    deactivateBackend = typeof backend?.onDisable === 'function' ? () => backend.onDisable() : null
+    if (backend?.onEnable) backend.onEnable()
+    console.log(`[dev-shell] Backend activated for ${currentManifest.plugin.id}`)
+  } catch (err) {
+    console.error('[dev-shell] Backend activation failed:', err)
+  }
+}
+
+async function loadElectron(): Promise<ElectronModule> {
+  try {
+    return await import('electron')
+  } catch {
+    console.error(
+      '[dev-shell] Electron is not installed. It is an optional dependency of @omniscio/plugin-dev-shell.'
+    )
+    console.error('Install it beside the dev shell, then run the dev command again: npm install electron')
+    process.exit(1)
+  }
+}
+
+async function main(): Promise<void> {
+  const { app, BrowserWindow, ipcMain } = await loadElectron()
+
+  app.on('window-all-closed', () => app.quit())
+  await app.whenReady()
+
+  devSettings = loadDevSettings()
+  serveMockBridge(ipcMain)
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
@@ -131,30 +191,7 @@ app.whenReady().then(() => {
     },
   })
 
-  if (manifest.backend?.entryPoint) {
-    const backendPath = path.join(pluginDir, manifest.backend.entryPoint)
-    if (fs.existsSync(backendPath)) {
-      const mockCtx = createMockContext({
-        pluginId: manifest.plugin.id,
-        pluginVersion,
-        logToConsole: true,
-        dataDir: path.join(pluginDir, '.amc-dev'),
-        settings: devSettings,
-        preview,
-      })
-
-      try {
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        const mod = require(backendPath)
-        const activateFn = mod.default || mod
-        const backend = activateFn(mockCtx)
-        if (backend.onEnable) backend.onEnable()
-        console.log(`[dev-shell] Backend activated for ${manifest.plugin.id}`)
-      } catch (err) {
-        console.error('[dev-shell] Backend activation failed:', err)
-      }
-    }
-  }
+  await activateBackend()
 
   startHotReload(pluginDir, {
     onUiChange() {
@@ -162,13 +199,15 @@ app.whenReady().then(() => {
       mainWindow?.webContents.executeJavaScript(reloadPluginViewScript()).catch(() => undefined)
     },
     onBackendChange() {
-      console.log('[dev-shell] Backend changed - restart dev shell to apply')
+      console.log('[dev-shell] Backend changed - reactivating')
+      void activateBackend()
     },
     onManifestChange() {
       console.log('[dev-shell] Manifest changed - refreshing the sidebar preview')
       reloadDeclaredWidgets()
+      void activateBackend()
     },
   })
-})
+}
 
-app.on('window-all-closed', () => app.quit())
+void main()

@@ -16,6 +16,51 @@ interface InstallOptions {
 
 const WATCH_IGNORE = new Set(['node_modules', '.git', 'dist', '.amcplugin'])
 
+const WATCH_DEBOUNCE_MS = 150
+
+export interface WatchRunner {
+  request(): void
+  stop(): void
+}
+
+export function createWatchRunner(
+  task: () => Promise<void>,
+  delayMs = WATCH_DEBOUNCE_MS
+): WatchRunner {
+  let timer: NodeJS.Timeout | null = null
+  let running = false
+  let rerunPending = false
+
+  const start = (): void => {
+    if (running) {
+      rerunPending = true
+      return
+    }
+    running = true
+    void task().finally(() => {
+      running = false
+      if (rerunPending) {
+        rerunPending = false
+        start()
+      }
+    })
+  }
+
+  return {
+    request() {
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(() => {
+        timer = null
+        start()
+      }, delayMs)
+    },
+    stop() {
+      if (timer) clearTimeout(timer)
+      timer = null
+    }
+  }
+}
+
 export const installCommand = new Command('install')
   .description('Build and install this plugin into your local Omniscio, then hot-reload it')
   .option('--no-build', 'Skip the build (install files as-authored)')
@@ -91,26 +136,15 @@ export const installCommand = new Command('install')
     }
 
     info('Watching for changes — press Ctrl+C to stop')
-    let timer: NodeJS.Timeout | null = null
-    let running = false
-    const trigger = () => {
-      if (timer) clearTimeout(timer)
-      timer = setTimeout(async () => {
-        if (running) return
-        running = true
-        try {
-          info('Change detected — reinstalling...')
-          await runOnce()
-        } finally {
-          running = false
-        }
-      }, 150)
-    }
+    const runner = createWatchRunner(async () => {
+      info('Change detected — reinstalling...')
+      await runOnce()
+    })
 
     fs.watch(cwd, { recursive: true }, (_event, filename) => {
       if (!filename) return
       const top = filename.split(/[/\\]/)[0]
       if (WATCH_IGNORE.has(top) || filename.endsWith('.amcplugin')) return
-      trigger()
+      runner.request()
     })
   })

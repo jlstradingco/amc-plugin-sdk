@@ -16,7 +16,8 @@ export const PLUGIN_BACKGROUND_SESSIONS_DAILY_CAP = 20
 
 export const PLUGIN_BACKGROUND_SESSION_DAILY_CAP_BY_PLUGIN: Readonly<Record<string, number>> = {
   prdstack: 50,
-  'book-summaries': 20
+  'book-summaries': 20,
+  'seo-suite': 150
 }
 
 export const PLUGIN_BACKGROUND_SESSIONS_DAILY_LIMIT_MAX = 500
@@ -1025,6 +1026,64 @@ export function localPortsNotCovered(
   return keysNotCovered(approvedKeys, incomingKeys)
 }
 
+export const ASSISTED_SIGN_IN_ORIGINS_MAX = 4
+
+/**
+ * The assisted-sign-in powers one manifest declares: the websites it may sign in on the person's
+ * behalf, plus the sender domain and link origin of its verification mail. Normalized here, beside
+ * the permission union, so the install screen, the install gate and the enable gate all read the
+ * SAME bounded shape rather than each slicing the raw manifest block differently.
+ */
+export interface AssistedSignInGrant {
+  allowedOrigins: string[]
+  verificationMail?: { senderDomain: string; linkOrigin: string }
+}
+
+export function normalizeAssistedSignIn(raw: unknown): AssistedSignInGrant | undefined {
+  if (!raw || typeof raw !== 'object') return undefined
+  const block = raw as { allowedOrigins?: unknown; verificationMail?: unknown }
+  const origins = Array.isArray(block.allowedOrigins)
+    ? block.allowedOrigins
+        .filter((origin): origin is string => typeof origin === 'string')
+        .slice(0, ASSISTED_SIGN_IN_ORIGINS_MAX)
+    : []
+  if (origins.length === 0) return undefined
+  const mail = block.verificationMail as { senderDomain?: unknown; linkOrigin?: unknown } | undefined
+  const senderDomain = typeof mail?.senderDomain === 'string' ? mail.senderDomain : undefined
+  const linkOrigin = typeof mail?.linkOrigin === 'string' ? mail.linkOrigin : undefined
+  return {
+    allowedOrigins: origins,
+    ...(senderDomain && linkOrigin ? { verificationMail: { senderDomain, linkOrigin } } : {})
+  }
+}
+
+export function uploadHostsNotCovered(
+  approvedHosts: readonly string[] | undefined,
+  incomingHosts: readonly string[]
+): boolean {
+  return keysNotCovered(approvedHosts, incomingHosts)
+}
+
+/**
+ * Does the approved assisted-sign-in block cover this one? Every declared origin must have been
+ * approved, and a verification-mail pair the person has not seen is a new destination for their
+ * sign-in mail, so a changed sender domain OR link origin re-prompts.
+ */
+export function assistedSignInNotCovered(
+  approved: AssistedSignInGrant | undefined,
+  incoming: AssistedSignInGrant | undefined
+): boolean {
+  if (!incoming) return false
+  if (!approved) return true
+  if (keysNotCovered(approved.allowedOrigins, incoming.allowedOrigins)) return true
+  if (!incoming.verificationMail) return false
+  if (!approved.verificationMail) return true
+  return (
+    approved.verificationMail.senderDomain !== incoming.verificationMail.senderDomain ||
+    approved.verificationMail.linkOrigin !== incoming.verificationMail.linkOrigin
+  )
+}
+
 export function updateNeedsFreshConsent(input: {
   grantedPermissions: string[] | undefined
   incomingPermissions: unknown
@@ -1036,6 +1095,8 @@ export function updateNeedsFreshConsent(input: {
   addsFloor?: boolean
   addsAgentTools?: boolean
   addsLocalPorts?: boolean
+  addsUploadHosts?: boolean
+  addsAssistedSignIn?: boolean
 }): boolean {
   if (input.addsWorkerBackend === true) return true
   if (input.addsSessionTools === true) return true
@@ -1045,6 +1106,8 @@ export function updateNeedsFreshConsent(input: {
   if (input.addsFloor === true) return true
   if (input.addsAgentTools === true) return true
   if (input.addsLocalPorts === true) return true
+  if (input.addsUploadHosts === true) return true
+  if (input.addsAssistedSignIn === true) return true
   const { added } = diffPermissions(
     input.grantedPermissions,
     normalizePluginPermissions(input.incomingPermissions)
@@ -1053,13 +1116,14 @@ export function updateNeedsFreshConsent(input: {
 }
 
 export interface PluginDeclaredPowers {
-
   version: string
   permissions: unknown
   hasBackend: boolean
   sessionTools: boolean
   agentTools?: string[]
   localPorts?: string[]
+  uploadHosts?: string[]
+  assistedSignIn?: AssistedSignInGrant
 }
 
 export function approvalCoversPackage(
@@ -1070,6 +1134,8 @@ export function approvalCoversPackage(
     sessionTools?: boolean
     agentTools?: string[]
     localPorts?: string[]
+    uploadHosts?: string[]
+    assistedSignIn?: AssistedSignInGrant
   },
   pkg: PluginDeclaredPowers
 ): boolean {
@@ -1080,7 +1146,13 @@ export function approvalCoversPackage(
     addsWorkerBackend: pkg.hasBackend && !approved.hasBackend,
     addsSessionTools: pkg.sessionTools && approved.sessionTools !== true,
     addsAgentTools: agentToolsNotCovered(approved.agentTools, pkg.agentTools ?? []),
-    addsLocalPorts: localPortsNotCovered(approved.localPorts, pkg.localPorts ?? [])
+    addsLocalPorts: localPortsNotCovered(approved.localPorts, pkg.localPorts ?? []),
+    addsUploadHosts:
+      approved.uploadHosts !== undefined &&
+      uploadHostsNotCovered(approved.uploadHosts, pkg.uploadHosts ?? []),
+    addsAssistedSignIn:
+      approved.assistedSignIn !== undefined &&
+      assistedSignInNotCovered(approved.assistedSignIn, pkg.assistedSignIn)
   })
 }
 

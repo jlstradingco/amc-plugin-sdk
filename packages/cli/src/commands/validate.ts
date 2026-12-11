@@ -28,14 +28,14 @@ function reportEntryPoint(
   if (state === 'stale') {
     fail(
       `${label} ${entryPoint} is missing from ${buildDir}/ although its source ${source} exists. ` +
-        `Your build is out of date: run amc-plugin build.`
+        `Your build is out of date: run omniscio-plugin build.`
     )
     return 'error'
   }
   if (state === 'unbuilt') {
     warn(
       `${label} ${entryPoint} is not built yet, so validate checked its source ${source} instead. ` +
-        `Run amc-plugin build before you package or publish.`
+        `Run omniscio-plugin build before you package or publish.`
     )
   }
   return state

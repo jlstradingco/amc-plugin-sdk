@@ -61,16 +61,16 @@ describe('checkPackageSize', () => {
     expect(checkPackageSize(2 * 1024 * 1024).status).toBe('pass')
   })
 
-  it('warns for a package over 25 MB', () => {
-    const r = checkPackageSize(30 * 1024 * 1024)
+  it('warns once a package passes 80% of the marketplace limit', () => {
+    const r = checkPackageSize(21 * 1024 * 1024)
     expect(r.status).toBe('warn')
     expect(r.message).toMatch(/MB/)
   })
 
-  it('fails for a package over the 50 MB marketplace limit', () => {
-    const r = checkPackageSize(55 * 1024 * 1024)
+  it('fails at the marketplace hard limit the server enforces', () => {
+    const r = checkPackageSize(26 * 1024 * 1024)
     expect(r.status).toBe('fail')
-    expect(r.suggestion).toMatch(/50 ?MB|reduce/i)
+    expect(r.suggestion).toMatch(/25 ?MB|reduce/i)
   })
 })
 

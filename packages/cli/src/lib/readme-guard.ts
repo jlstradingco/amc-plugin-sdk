@@ -13,7 +13,8 @@ export interface ReadmeProblem {
 
 const FENCE = /^\s{0,3}(`{3,}|~{3,})/
 const INLINE_CODE = /`[^`\n]*`/g
-const HTML_TAG = /<\/?[a-zA-Z][a-zA-Z0-9-]*(?:\s[^<>]*)?\/?>/
+const HTML_TAG = /<\/?([a-zA-Z][a-zA-Z0-9-]*)(?:\s[^<>]*)?\/?>/g
+const ALLOWED_HTML_TAGS = new Set(['details', 'summary'])
 const MARKDOWN_IMAGE = /!\[[^\]]*\]\(\s*<?([^)\s>]+)/g
 const BADGE_URL =
   /shields\.io|badgen\.net|badge\.fury\.io|codecov\.io|coveralls\.io|travis-ci\.|circleci\.com|\/badges?(?:[/.?]|$)|badge\.svg/i
@@ -47,8 +48,13 @@ function* proseLines(lines: string[]): Generator<{ line: number; text: string }>
 function problemsOnLine(line: number, text: string): ReadmeProblem[] {
   const prose = text.replace(INLINE_CODE, '')
   const found: ReadmeProblem[] = []
-  const tag = HTML_TAG.exec(prose)
-  if (tag) found.push({ rule: 'raw-html', line, excerpt: clip(tag[0]) })
+  for (const tag of prose.matchAll(HTML_TAG)) {
+    const name = (tag[1] ?? '').toLowerCase()
+    if (!ALLOWED_HTML_TAGS.has(name)) {
+      found.push({ rule: 'raw-html', line, excerpt: clip(tag[0]) })
+      break
+    }
+  }
   for (const image of prose.matchAll(MARKDOWN_IMAGE)) {
     if (BADGE_URL.test(image[1] ?? '')) {
       found.push({ rule: 'badge-image', line, excerpt: clip(image[0]) })

@@ -59,6 +59,10 @@ const TOKEN_FRESHNESS_BUFFER_SECONDS = 5 * 60
 
 const MIN_TOKEN_TTL_SECONDS = TOKEN_FRESHNESS_BUFFER_SECONDS + 60
 
+const API_TIMEOUT_MS = 15_000
+
+const SIGN_IN_TOKEN_TTL_MS = 60 * 60 * 1000
+
 export function getStoredTokenIgnoringExpiry(): StoredToken | null {
   return readStoredTokenRaw()
 }
@@ -171,7 +175,8 @@ export async function tryRefreshStoredToken(): Promise<StoredToken | null> {
       body: new URLSearchParams({
         grant_type: 'refresh_token',
         refresh_token: stored.refreshToken
-      }).toString()
+      }).toString(),
+      signal: AbortSignal.timeout(API_TIMEOUT_MS)
     })
     if (!res.ok) return null
 
@@ -205,6 +210,19 @@ export async function getStoredTokenOrRefresh(): Promise<StoredToken | null> {
   return tryRefreshStoredToken()
 }
 
+function tightenWindowsAcl(file: string): void {
+  if (process.platform !== 'win32') return
+  const user = process.env.USERNAME
+  if (!user) return
+  try {
+    spawnSync('icacls', [file, '/inheritance:r', '/grant:r', `${user}:F`], {
+      stdio: 'ignore',
+      windowsHide: true
+    })
+  } catch {
+  }
+}
+
 export function saveToken(token: StoredToken): void {
   const dir = path.dirname(TOKEN_PATH)
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true, mode: 0o700 })
@@ -212,7 +230,20 @@ export function saveToken(token: StoredToken): void {
   try {
     fs.chmodSync(TOKEN_PATH, 0o600)
   } catch {
-    return
+  }
+  tightenWindowsAcl(TOKEN_PATH)
+}
+
+export async function revokeSessions(token: string): Promise<boolean> {
+  try {
+    const res = await globalThis.fetch(`${BASE_URL}/revokeSessions`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, accept: 'application/json' },
+      signal: AbortSignal.timeout(API_TIMEOUT_MS)
+    })
+    return res.ok
+  } catch {
+    return false
   }
 }
 
@@ -287,42 +318,55 @@ export async function waitForSignIn(
   const onWait = options.onWait ?? signInProgress()
   const startedAt = Date.now()
   const deadline = startedAt + timeoutMs
-  let saveError: Error | null = null
 
   while (Date.now() < deadline) {
     await sleep(Math.max(0, Math.min(intervalMs, deadline - Date.now())))
 
+    let res: Response
     try {
-      const res = await globalThis.fetch(AUTH_SESSION_URL, { headers: signInHeaders(handoff) })
-      if (res.ok) {
-        const data = await res.json() as { token?: string; refreshToken?: string; uid?: string; github?: string; expiresAt?: string }
-        if (data.token) {
-          const storedToken: StoredToken = {
-            token: data.token,
-            refreshToken: data.refreshToken ?? '',
-            uid: data.uid ?? '',
-            github: data.github ?? 'unknown',
-            expiresAt: data.expiresAt ?? new Date(Date.now() + 3600 * 1000).toISOString()
-          }
-          try {
-            saveToken(storedToken)
-          } catch (err) {
-            saveError = err instanceof Error ? err : new Error(String(err))
-          }
-          if (saveError === null) {
-            await consumeSignInSession(handoff)
-            return storedToken
-          }
-        }
-      }
+      res = await globalThis.fetch(AUTH_SESSION_URL, {
+        headers: signInHeaders(handoff),
+        signal: AbortSignal.timeout(API_TIMEOUT_MS)
+      })
     } catch {
+      onWait({ elapsedMs: Date.now() - startedAt, remainingMs: Math.max(0, deadline - Date.now()) })
+      continue
+    }
+
+    if (!res.ok && typeof res.status === 'number' && res.status !== 404) {
+      throw new Error(
+        `The marketplace could not check the sign-in (HTTP ${res.status}). ` +
+          'Run the command again in a moment.'
+      )
+    }
+
+    if (res.ok) {
+      let data: { token?: string; refreshToken?: string; uid?: string; github?: string } | null = null
+      try {
+        data = await res.json()
+      } catch {
+        data = null
+      }
+      if (data?.token) {
+        const storedToken: StoredToken = {
+          token: data.token,
+          refreshToken: data.refreshToken ?? '',
+          uid: data.uid ?? '',
+          github: data.github ?? 'unknown',
+          expiresAt: new Date(Date.now() + SIGN_IN_TOKEN_TTL_MS).toISOString()
+        }
+        try {
+          saveToken(storedToken)
+        } catch (err) {
+          const message = err instanceof Error ? err.message : String(err)
+          throw new Error(`Signed in, but the credential could not be saved to ${TOKEN_PATH}: ${message}`)
+        }
+        await consumeSignInSession(handoff)
+        return storedToken
+      }
     }
 
     onWait({ elapsedMs: Date.now() - startedAt, remainingMs: Math.max(0, deadline - Date.now()) })
-  }
-
-  if (saveError) {
-    throw new Error(`Signed in, but the credential could not be saved to ${TOKEN_PATH}: ${saveError.message}`)
   }
 
   throw new Error(

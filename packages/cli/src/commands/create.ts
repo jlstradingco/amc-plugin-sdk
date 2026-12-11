@@ -306,7 +306,7 @@ export function buildPackageJson(opts: {
   return pkg
 }
 
-const HOST_SDK_CONTRACT_FLOOR = '2.0.0'
+const SDK_CONTRACT_VERSION = CLI_VERSION
 
 export function buildManifest(opts: {
   id: string
@@ -337,7 +337,7 @@ export function buildManifest(opts: {
     settings: [],
     storage: { collections: {} },
     migrations: [],
-    sdkVersion: HOST_SDK_CONTRACT_FLOOR,
+    sdkVersion: SDK_CONTRACT_VERSION,
   }
 
   manifest.ui = {

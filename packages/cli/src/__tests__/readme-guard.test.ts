@@ -72,12 +72,30 @@ describe('findReadmeProblems — raw HTML', () => {
     ])
   })
 
-  it.each(['<br>', '<br/>', '<br />', '<img src="a.png" alt="x">', '<details>', '</details>'])(
+  it.each(['<br>', '<br/>', '<br />', '<img src="a.png" alt="x">', '<script>alert(1)</script>'])(
     'flags %s',
     (tag) => {
       expect(rulesOf(`text ${tag} text`)).toEqual(['raw-html'])
     }
   )
+
+  it('allows the standard details/summary collapsible block', () => {
+    const readme = [
+      'Intro',
+      '',
+      '<details>',
+      '<summary>More details</summary>',
+      '',
+      'Hidden prose.',
+      '',
+      '</details>'
+    ].join('\n')
+    expect(findReadmeProblems(readme)).toEqual([])
+  })
+
+  it('still flags a disallowed tag on the same line as an allowed one', () => {
+    expect(rulesOf('<details><script>alert(1)</script></details>')).toEqual(['raw-html'])
+  })
 
   it('flags a tag in a CRLF README on the right line', () => {
     expect(findReadmeProblems('one\r\ntwo\r\n<hr>\r\n')).toEqual([

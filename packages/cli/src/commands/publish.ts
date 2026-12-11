@@ -3,7 +3,15 @@ import prompts from 'prompts'
 import * as path from 'node:path'
 import * as fs from 'node:fs'
 import chalk from 'chalk'
-import { authenticate, getStoredToken, clearToken, resolveGithubLogin } from '../lib/auth.js'
+import {
+  authenticate,
+  getStoredToken,
+  getStoredTokenIgnoringExpiry,
+  getStoredTokenOrRefresh,
+  clearToken,
+  resolveGithubLogin,
+  revokeSessions
+} from '../lib/auth.js'
 import { uploadPackage, getMyPlugins, MarketplaceApiError } from '../lib/marketplace-api.js'
 import type { SecurityFinding, UploadResult } from '../lib/marketplace-api.js'
 import { ok, fail, info, warn, heading, label, actionableError } from '../lib/output.js'
@@ -33,9 +41,12 @@ export const publishCommand = new Command('publish')
     const packagePath = locatePackage(cwd, opts.package)
 
     if (opts.switchAccount) {
-      const prev = getStoredToken()
-      clearToken()
-      if (prev) info(`Signed out (was: ${prev.github})`)
+      const prev = getStoredTokenIgnoringExpiry()
+      if (prev) {
+        await revokeSessions(prev.token)
+        clearToken()
+        info(`Signed out (was: ${prev.github})`)
+      }
       heading('Switching GitHub account')
       console.log(SWITCH_ACCOUNT_GUIDANCE)
       console.log('')
@@ -104,6 +115,7 @@ export const publishCommand = new Command('publish')
         await sleep(30_000)
 
         try {
+          token = (await getStoredTokenOrRefresh()) ?? token
           const myPlugins = await getMyPlugins(token)
           const submission = myPlugins.submissions.find(s => s.id === result.submissionId)
           if (!submission) continue

@@ -2,7 +2,7 @@
 // The command module gathers the raw inputs (manifest, registry, package size)
 // and passes them in; everything here is unit-testable without fs/network.
 
-import { PLUGIN_PERMISSIONS } from '@omniscio/plugin-sdk'
+import { MARKETPLACE_LIMITS, PLUGIN_PERMISSIONS } from '@omniscio/plugin-sdk'
 import { DEVELOPMENT_DOC, MAX_README_CHARS, describeReadmeProblems, findReadmeProblems } from './readme-guard.js'
 
 export type PreflightStatus = 'pass' | 'warn' | 'fail'
@@ -23,8 +23,8 @@ export interface PreflightResult {
 const VALID_PERMISSIONS: ReadonlySet<string> = new Set<string>(PLUGIN_PERMISSIONS)
 
 const MB = 1024 * 1024
-const HARD_LIMIT_MB = 50
-const WARN_LIMIT_MB = 25
+const HARD_LIMIT_MB = MARKETPLACE_LIMITS.maxPackageBytes / MB
+const WARN_LIMIT_MB = HARD_LIMIT_MB * 0.8
 
 // A plugin with a dozen offending files should not push the rest of the preflight
 // report off the reader's screen — name a few and count the rest.

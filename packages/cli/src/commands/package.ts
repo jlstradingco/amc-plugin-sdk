@@ -1,8 +1,7 @@
 import { Command } from 'commander'
 import * as path from 'node:path'
 import * as fs from 'node:fs'
-import { execSync } from 'node:child_process'
-import { validateManifest } from '@omniscio/plugin-sdk'
+import { validateManifest, MARKETPLACE_LIMITS } from '@omniscio/plugin-sdk'
 import { ok, fail, info, warn, actionableError, manifestNotFound } from '../lib/output.js'
 import { isTypeScriptProject, collectPackageEntries } from '../lib/project.js'
 import { compilePluginOrExit } from '../lib/compile.js'
@@ -46,7 +45,9 @@ export const packageCommand = new Command('package')
       process.exit(1)
     }
 
-    const rootEntries = collectPackageEntries(cwd, manifest)
+    const rootEntries = collectPackageEntries(cwd, manifest).filter(
+      (entry) => !entry.endsWith('.js.map')
+    )
 
     const pluginId = manifest.plugin.id
     const version = manifest.plugin.version
@@ -57,35 +58,40 @@ export const packageCommand = new Command('package')
       | { ZipArchive: new (opts: { zlib: { level: number } }) => import('archiver').Archiver }
       | null
 
-    if (archiverMod) {
-      const archive = new archiverMod.ZipArchive({ zlib: { level: 9 } })
-      const output = fs.createWriteStream(outputPath)
-
-      await new Promise<void>((resolve, reject) => {
-        output.on('close', resolve)
-        archive.on('error', reject)
-        archive.pipe(output)
-        archive.file(manifestPath, { name: 'manifest.json' })
-        for (const entry of rootEntries) {
-          const full = path.join(cwd, entry)
-          if (fs.statSync(full).isDirectory()) {
-            archive.directory(full, entry)
-          } else {
-            archive.file(full, { name: entry })
-          }
-        }
-        archive.finalize()
-      })
-    } else {
-      execSync(`tar -czf "${outputName}" manifest.json ${rootEntries.join(' ')}`, { cwd, stdio: 'pipe' })
+    if (!archiverMod) {
+      actionableError(
+        'The packaging library is missing',
+        "Reinstall the CLI ('npm install -g @omniscio/plugin-cli') and run 'omniscio-plugin package' again."
+      )
+      process.exit(1)
     }
+
+    const archive = new archiverMod.ZipArchive({ zlib: { level: 9 } })
+    const output = fs.createWriteStream(outputPath)
+
+    await new Promise<void>((resolve, reject) => {
+      output.on('close', resolve)
+      archive.on('error', reject)
+      archive.pipe(output)
+      archive.file(manifestPath, { name: 'manifest.json' })
+      for (const entry of rootEntries) {
+        const full = path.join(cwd, entry)
+        if (fs.statSync(full).isDirectory()) {
+          archive.directory(full, entry, { ignore: ['**/*.js.map'] })
+        } else {
+          archive.file(full, { name: entry })
+        }
+      }
+      archive.finalize()
+    })
 
     const stats = fs.statSync(outputPath)
     const sizeMB = (stats.size / 1024 / 1024).toFixed(2)
 
     ok(`Packaged: ${outputName} (${sizeMB} MB)`)
 
-    if (stats.size > 50 * 1024 * 1024) {
-      warn('Package exceeds 50 MB marketplace limit')
+    if (stats.size > MARKETPLACE_LIMITS.maxPackageBytes) {
+      const limitMB = Math.round(MARKETPLACE_LIMITS.maxPackageBytes / 1024 / 1024)
+      warn(`Package exceeds the ${limitMB} MB marketplace limit and will be refused at upload`)
     }
   })

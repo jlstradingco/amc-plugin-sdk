@@ -123,7 +123,8 @@ describe('uploadMediaFiles', () => {
     truncateSync(big, MEDIA_MAX_BYTES + 1)
     const [outcome] = await uploadMediaFiles(TOKEN, [big])
     expect(outcome?.kind).toBe('failed')
-    expect(outcome).toMatchObject({ reason: expect.stringContaining('upload-plugin-programs.mjs') })
+    expect(outcome).toMatchObject({ reason: expect.stringContaining('31 MB marketplace limit') })
+    expect(JSON.stringify(outcome)).not.toContain('upload-plugin-programs')
     expect(calls).toHaveLength(0)
   })
 

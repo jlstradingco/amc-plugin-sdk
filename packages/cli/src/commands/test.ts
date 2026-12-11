@@ -2,6 +2,7 @@ import { Command } from 'commander'
 import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
+import { createRequire } from 'node:module'
 import { spawnSync } from 'node:child_process'
 import { info, actionableError, manifestNotFound } from '../lib/output.js'
 
@@ -41,6 +42,43 @@ function findLocalVitest(cwd: string): string | null {
     if (parent === dir) return null
     dir = parent
   }
+}
+
+export function resolveVitestEntrypoint(cwd: string): string | null {
+  try {
+    const requirement = createRequire(path.join(path.resolve(cwd), 'package.json'))
+    const packageJson = requirement.resolve('vitest/package.json')
+    const entry = path.join(path.dirname(packageJson), 'vitest.mjs')
+    return fs.existsSync(entry) ? entry : null
+  } catch {
+    return null
+  }
+}
+
+function windowsCmdQuote(value: string): string {
+  if (value === '') return '""'
+  return /[\s"&|<>^]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value
+}
+
+export interface VitestExecutable {
+  command: string
+  args: string[]
+}
+
+export function resolveVitestExecutable(cwd: string, invocation: VitestInvocation): VitestExecutable {
+  const entry = resolveVitestEntrypoint(cwd)
+  if (entry) return { command: process.execPath, args: [entry, ...invocation.args] }
+
+  const shim = findLocalVitest(cwd)
+  if (!shim) {
+    const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx'
+    return { command: npx, args: ['vitest', ...invocation.args] }
+  }
+  if (process.platform === 'win32' && /\.(cmd|bat)$/i.test(shim)) {
+    const line = [shim, ...invocation.args].map(windowsCmdQuote).join(' ')
+    return { command: 'cmd.exe', args: ['/c', line] }
+  }
+  return { command: shim, args: invocation.args }
 }
 
 export function findPluginConfig(pluginDir: string): string | null {
@@ -129,13 +167,11 @@ export const testCommand = new Command('test')
       process.exit(1)
     }
 
-    const local = findLocalVitest(cwd)
-    const command = local ?? (process.platform === 'win32' ? 'npx.cmd' : 'npx')
-    const args = local ? invocation.args : ['vitest', ...invocation.args]
+    const executable = resolveVitestExecutable(cwd, invocation)
 
     info(`Running tests (${mode})...`)
     const releaseTermination = holdTermination()
-    const result = spawnSync(command, args, { cwd, stdio: 'inherit' })
+    const result = spawnSync(executable.command, executable.args, { cwd, stdio: 'inherit' })
     cleanupInvocation(invocation)
     releaseTermination()
 
