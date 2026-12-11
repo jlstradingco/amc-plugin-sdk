@@ -388,6 +388,12 @@
             },
             "newItem": {
               "type": "boolean"
+            },
+            "gearOpensPluginSettings": {
+              "type": "boolean"
+            },
+            "search": {
+              "type": "boolean"
             }
           },
           "required": [

@@ -574,6 +574,8 @@ Declares the frontend entry point, sidebar appearance, and how Omniscio frames y
 | `sidebar.title` | string | No | 50 | Label shown in Omniscio's sidebar |
 | `sidebar.icon` | string | No | 50 | [Lucide](https://lucide.dev/icons) icon name |
 | `sidebar.newItem` | boolean | No | — | `true` shows a **+** at the top of your sidebar list. Clicking it sends your panel the `createNew` command (`AgentMC.commands.onCommand`), so set it only when you handle that command. Left out, there is no **+** |
+| `sidebar.gearOpensPluginSettings` | boolean | No | — | `true` makes the gear in your sidebar's header ask YOUR plugin to open its own settings — it sends your panel the `openSettings` command — instead of showing Omniscio's settings window for it. Only while your panel is open to receive it; otherwise the settings window opens as usual. This is not `settingsPanel`, which is the screen Settings > Plugins opens. Left out, the gear opens Omniscio's window |
+| `sidebar.search` | boolean | No | — | `true` adds a search field under your sidebar's header that filters your rows by title. See [Sidebar](../api/sidebar#searching-the-list) |
 | `overlay.entryPoint` | string | No | 500 | A separate always-on-top window Omniscio opens on enable |
 | `settingsPanel.entryPoint` | string | No | 500 | Your own settings screen, opened from a "Settings" button on your plugin's card. The `settings` fields still render |
 | `widget.entryPoint` | string | No | 500 | The 320 x 256 popover Omniscio opens when your titlebar widget is clicked. Needs `chrome` and `chrome.widget`. **Plugin-relative only**, see below |

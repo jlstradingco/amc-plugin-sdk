@@ -62,6 +62,15 @@ export interface SidebarItem {
   /** 0-100. */
   score?: number
   lastScanDate?: string
+  /** The one item the column is showing. */
+  selected?: boolean
+  /** `true` offers a Delete action on the row's menu. */
+  canDelete?: boolean
+  /**
+   * `true` marks the row as the one the person keeps at the top — a pinned row shows your
+   * plugin's own mark in place of its status dot. The order you send is kept.
+   */
+  pinned?: boolean
 }
 
 export interface CliRequest {

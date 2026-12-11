@@ -473,6 +473,8 @@ const uiSchema = z.object({
       title: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.uiSidebarTitleMax),
       icon: pluginIcon,
       newItem: z.boolean().optional(),
+      gearOpensPluginSettings: z.boolean().optional(),
+      search: z.boolean().optional(),
     })
     .optional(),
   overlay: z

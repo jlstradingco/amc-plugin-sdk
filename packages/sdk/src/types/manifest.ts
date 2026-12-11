@@ -567,7 +567,19 @@ export interface PluginManifest {
   ui?: {
     /** Optional, matching the host — a `ui` block is useful for its side effects alone. */
     entryPoint?: string
-    sidebar?: { title: string; icon: string; newItem?: boolean }
+    sidebar?: {
+      title: string
+      icon: string
+      newItem?: boolean
+      /**
+       * `true` makes the column's gear ask your plugin to open its OWN settings screen
+       * (the `openSettings` command) instead of Omniscio's settings window for it. This is
+       * not `settingsPanel`, which is the screen Settings > Plugins opens.
+       */
+      gearOpensPluginSettings?: boolean
+      /** `true` adds a search field under the header that filters the list by item title. */
+      search?: boolean
+    }
     /** A separate always-on-top window. The host opens it on enable. */
     overlay?: { entryPoint: string }
     /**

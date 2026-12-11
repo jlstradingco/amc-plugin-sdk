@@ -175,6 +175,8 @@ export interface PluginManifest {
       "title": string
       "icon": string
       "newItem"?: boolean
+      "gearOpensPluginSettings"?: boolean
+      "search"?: boolean
     }
     "overlay"?: {
       "entryPoint": string

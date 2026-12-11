@@ -22,10 +22,16 @@ interface SidebarItem {
   id: string               // Unique identifier for the item
   title: string            // Display text
   status: string           // REQUIRED status label (shown as a chip)
+  subtitle?: string        // A second, smaller line under the title
   needsYou?: boolean       // If true, item shows an attention indicator
   progress?: number        // Progress percentage (0-100)
   currentStep?: number     // Current step in a multi-step process
   totalSteps?: number      // Total steps in a multi-step process
+  grade?: string           // Up to 5 chars, e.g. 'A+' — a badge beside the title
+  score?: number           // 0-100, shown beside the grade
+  selected?: boolean       // This is the item the person has open
+  canDelete?: boolean      // Offer a Delete action on the row's menu
+  pinned?: boolean         // Keep this row at the top, marked with your own icon
 }
 ```
 
@@ -96,7 +102,28 @@ Omniscio.sidebar.setItems([])
 - The `needsYou` flag shows an attention indicator (amber dot) on the item, consistent with Omniscio's "Needs You" pattern for sessions.
 - The `progress` field renders a progress bar when provided (0--100 range).
 - `currentStep` and `totalSteps` display as "Step 2/5" text when both are provided.
+- `subtitle` renders a second, smaller line under the title.
+- `grade` and `score` render a letter badge and a number beside the title. When both are given, the status chip is not shown for that row.
+- `selected` marks the item the person currently has open, so the row reads as the active one.
+- `canDelete` offers a Delete action on the row's right-click menu (Shift+F10 from the keyboard). Delete sends your panel the `deleteItem` command with `{ itemId }`, so handle that command before setting the flag.
+- `pinned` keeps that row at the top of the list and shows **your plugin's own icon** in place of the row's status dot — the mark used at the top of the column. Omniscio does not reorder your rows, so send a pinned row first to keep it there. A pinned row's accessible name reads "<title>, pinned".
 - No permission is required. Every plugin can update its sidebar appearance.
+
+## Searching the list
+
+Set `ui.sidebar.search` to `true` in your manifest to put a search field under the column's header. It
+filters your rows by `title`, ignoring case and accents, and Escape clears it. When nothing matches,
+the column shows "No matches" with a **Clear search** button, and — if you also set
+`ui.sidebar.newItem` — a **Search for "..."** button that sends your panel the `createNew` command
+with the typed text in its payload:
+
+```typescript
+Omniscio.commands.onCommand((command, payload) => {
+  if (command === 'createNew') {
+    openNewItemEditor(payload?.query as string | undefined)
+  }
+})
+```
 
 ## Checking rows before you send them
 
