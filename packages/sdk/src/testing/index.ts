@@ -581,6 +581,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
   const recordings: Recording[] = []
   const settings = { ...(opts.settings ?? {}) }
   let teamCloudLockedOpenToMembers = false
+  let teamCloudStopped = false
 
   const harness: TestHarness = {
     // ctx filled in below
@@ -842,7 +843,17 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
       list: () => Promise.resolve({ records: [], cursor: null }),
       follow: () => Promise.resolve({ records: [], cursor: null }),
       delete: () => Promise.resolve({ ok: true as const }),
-      access: () => Promise.resolve({ lockedOpenToMembers: teamCloudLockedOpenToMembers }),
+      purge: () => Promise.resolve({ ok: true as const }),
+      stop: (stopped) => {
+        teamCloudStopped = stopped
+        return Promise.resolve({ ok: true as const })
+      },
+      access: () =>
+        Promise.resolve({
+          lockedOpenToMembers: teamCloudLockedOpenToMembers,
+          stopped: teamCloudStopped,
+          present: true
+        }),
       setAccess: ({ open }) => {
         teamCloudLockedOpenToMembers = open
         return Promise.resolve({ ok: true as const })

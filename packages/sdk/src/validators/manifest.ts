@@ -352,6 +352,7 @@ const businessFieldSchema = z
     kind: z.string().optional(),
     values: z.array(z.string()).optional(),
     rules: businessFieldRulesSchema.optional(),
+    target: z.string().optional(),
   })
   .strict()
 
@@ -606,6 +607,7 @@ const cliEndpointSchema = z.object({
   // opts the action OUT of control-server calls by agent credentials.
   // See PluginCliEndpoint.agentReadable (plugin-command-trust-contract.md).
   agentReadable: z.boolean().optional(),
+  askFirst: z.enum(['send', 'publish', 'delete', 'book', 'merge', 'spend']).optional(),
 }).refine((e) => !(e.safe === true && e.requiresConfirmation === true), {
   message: 'an endpoint cannot be both "safe" and "requiresConfirmation"',
 }).refine((e) => e.preview === undefined || e.requiresConfirmation === true, {

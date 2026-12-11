@@ -517,6 +517,7 @@ export interface AgentMC {
     "requestAccess": (...args: unknown[]) => Promise<unknown>
   }
   "books": {
+    "delete": (...args: unknown[]) => Promise<unknown>
     "import": (...args: unknown[]) => Promise<unknown>
   }
   "calendar": {
@@ -1150,6 +1151,8 @@ export interface AgentMC {
     "requestAccess": (...args: unknown[]) => Promise<unknown>
   }
   "sessionsPane": {
+    "closeChat": (...args: unknown[]) => Promise<unknown>
+    "openChat": (...args: unknown[]) => Promise<unknown>
     "setContext": (...args: unknown[]) => Promise<unknown>
   }
   "settings": {
@@ -1621,6 +1624,7 @@ export interface PluginContext {
   }
   "spend": {
     "getBreakdown": (...args: unknown[]) => Promise<unknown>
+    "reportLiveVoiceUsage": (...args: unknown[]) => Promise<unknown>
   }
   "sprintSignals": {
     "unwatch": (...args: unknown[]) => unknown

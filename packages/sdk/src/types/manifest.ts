@@ -332,6 +332,12 @@ export interface PluginCliEndpoint {
    * `PluginCliEndpoint.agentReadable` (plugin-command-trust-contract.md).
    */
   agentReadable?: boolean
+  /**
+   * Names the inbox-approval class the host asks about before it dispatches this endpoint, so a
+   * destructive action is confirmed in the person's own words. Mirrors the host's
+   * `cli.endpoints[].askFirst` (`plugin-manifest-schema.ts`).
+   */
+  askFirst?: 'send' | 'publish' | 'delete' | 'book' | 'merge' | 'spend'
 }
 
 /**
@@ -441,6 +447,7 @@ export interface PluginBusinessField {
   kind?: string
   values?: string[]
   rules?: PluginBusinessFieldRules
+  target?: string
 }
 
 /** One named command, keyed as `<type>.<verb>` in the manifest. */

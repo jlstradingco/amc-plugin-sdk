@@ -774,6 +774,15 @@ export interface BridgeSession {
 
 export interface BridgeSessionsPane {
   setContext(context: { key: string; label: string } | null): Promise<void>
+  /**
+   * Open this plugin's own Chat for the open item, beside the pane. When it is already open the
+   * quote goes into its composer, above whatever the person had typed; nothing is sent. `quote` is
+   * 1-4,000 characters and `page` a positive whole number. Needs `ui.sessions` in the manifest.
+   * Watch `chatOpenChanged` on `events.on('sessionsPane.chatOpenChanged', open => ...)`.
+   */
+  openChat(options?: { quote?: string; page?: number }): Promise<void>
+  /** Close this plugin's Chat if it is open. */
+  closeChat(): Promise<void>
 }
 
 /**

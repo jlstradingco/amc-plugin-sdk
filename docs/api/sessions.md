@@ -611,6 +611,30 @@ await Omniscio.sessionsPane.setContext({ key: doc.id, label: doc.fileName })
 await Omniscio.sessionsPane.setContext(null)
 ```
 
+### `sessionsPane.openChat(options?: { quote?: string; page?: number }): Promise<void>`
+
+Open your plugin's Chat for the open item, beside the pane. Webview only; needs no permission, but
+your manifest must declare `ui.sessions`. When the Chat is already open, the quote is put into its
+composer above whatever the person had typed. Nothing is sent. A plugin can only open its own Chat.
+
+- `quote` is 1-4,000 characters. `page` is a positive whole number. Anything else is rejected.
+- Unknown options are rejected.
+
+### `sessionsPane.closeChat(): Promise<void>`
+
+Close your plugin's Chat if it is open.
+
+### Event `sessionsPane.chatOpenChanged`
+
+Delivered through `events.on` with a boolean: `true` when your Chat opens, `false` when it closes.
+It fires once per change, and not at all for a first report of closed.
+
+```typescript
+Omniscio.events.on('sessionsPane.chatOpenChanged', (open) => setChatButtonPressed(open === true))
+await Omniscio.sessionsPane.openChat({ quote: 'the words', page: 3 })
+await Omniscio.sessionsPane.closeChat()
+```
+
 ## Notes
 
 - Creating a session spawns a real Claude Code process. Each session consumes API credits.
