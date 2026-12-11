@@ -910,6 +910,7 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
           notableCharges: [],
         })
       },
+      reportLiveVoiceUsage: () => Promise.resolve(),
     },
 
     // Log-and-answer, so a plugin's panel shows the request it actually made. The

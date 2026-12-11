@@ -9,6 +9,7 @@ import {
   entryPointShips,
   entryPointState,
   findRootReadme,
+  missingPackagedEntryPoints,
   resolveBannedScanDirs,
 } from '../lib/project.js'
 
@@ -98,6 +99,29 @@ describe('collectPackageEntries', () => {
     fs.mkdirSync(path.join(tmp, 'assets'))
     const manifest = { ui: { entryPoint: 'dist/ui/index.html' } }
     expect(collectPackageEntries(tmp, manifest)).toEqual(['dist', 'assets'])
+  })
+
+  it('includes a top-level folder the manifest names beside dist/ for a TypeScript plugin', () => {
+    fs.writeFileSync(path.join(tmp, 'tsconfig.json'), '{}')
+    fs.mkdirSync(path.join(tmp, 'dist'))
+    fs.mkdirSync(path.join(tmp, 'ui'))
+    const manifest = { ui: { entryPoint: 'ui/index.html' } }
+    expect(collectPackageEntries(tmp, manifest)).toEqual(['dist', 'ui'])
+  })
+
+  it('includes every top-level folder a TypeScript plugin names, whatever its pages are called', () => {
+    fs.writeFileSync(path.join(tmp, 'tsconfig.json'), '{}')
+    fs.mkdirSync(path.join(tmp, 'dist'))
+    fs.mkdirSync(path.join(tmp, 'ui'))
+    fs.mkdirSync(path.join(tmp, 'windows'))
+    const manifest = {
+      ui: {
+        entryPoint: 'ui/index.html',
+        widget: { entryPoint: 'ui/widget.html' },
+        windows: { main: { entryPoint: 'windows/main.html' } },
+      },
+    }
+    expect(new Set(collectPackageEntries(tmp, manifest))).toEqual(new Set(['dist', 'ui', 'windows']))
   })
 
   it('delegates to flat entries for a flat-JS plugin', () => {
@@ -221,21 +245,50 @@ describe('entryPointShips', () => {
     })
   })
 
-  it('refuses a page a TypeScript plugin would not ship, and names what it does ship', () => {
+  it('ships a page a TypeScript plugin names in the manifest, alongside its build output', () => {
     fs.writeFileSync(path.join(tmp, 'tsconfig.json'), '{}')
     fs.mkdirSync(path.join(tmp, 'ui'))
     fs.mkdirSync(path.join(tmp, 'dist'))
     const manifest = { ui: { entryPoint: 'ui/index.html', widget: { entryPoint: 'ui/widget.html' } } }
     const result = entryPointShips(tmp, manifest, 'ui/widget.html')
-    expect(result.ships).toBe(false)
-    expect(result.entries).toContain('dist')
-    expect(result.entries).not.toContain('ui')
+    expect(result.ships).toBe(true)
+    expect(result.entries).toEqual(['dist', 'ui'])
   })
 
   it('accepts a page under dist/ in a TypeScript plugin', () => {
     fs.writeFileSync(path.join(tmp, 'tsconfig.json'), '{}')
     fs.mkdirSync(path.join(tmp, 'dist'))
     expect(entryPointShips(tmp, { ui: { widget: { entryPoint: 'dist/ui/widget.html' } } }, 'dist/ui/widget.html').ships).toBe(true)
+  })
+})
+
+describe('missingPackagedEntryPoints', () => {
+  it('names a page the package would not carry at all', () => {
+    fs.writeFileSync(path.join(tmp, 'tsconfig.json'), '{}')
+    fs.mkdirSync(path.join(tmp, 'dist'))
+    const manifest = { ui: { entryPoint: 'ui/index.html' } }
+    expect(missingPackagedEntryPoints(tmp, manifest)).toEqual([
+      { label: 'ui entry point', path: 'ui/index.html' },
+    ])
+  })
+
+  it('names a page missing from a folder the package does carry', () => {
+    fs.writeFileSync(path.join(tmp, 'tsconfig.json'), '{}')
+    fs.mkdirSync(path.join(tmp, 'dist'))
+    fs.mkdirSync(path.join(tmp, 'ui'))
+    fs.writeFileSync(path.join(tmp, 'ui', 'index.html'), '')
+    const manifest = { ui: { entryPoint: 'ui/index.html', widget: { entryPoint: 'ui/widget.html' } } }
+    expect(missingPackagedEntryPoints(tmp, manifest)).toEqual([
+      { label: 'ui.widget entry point', path: 'ui/widget.html' },
+    ])
+  })
+
+  it('finds nothing missing when every declared page is in the package', () => {
+    fs.mkdirSync(path.join(tmp, 'ui'))
+    fs.writeFileSync(path.join(tmp, 'ui', 'index.html'), '')
+    fs.writeFileSync(path.join(tmp, 'ui', 'widget.html'), '')
+    const manifest = { ui: { entryPoint: 'ui/index.html', widget: { entryPoint: 'ui/widget.html' } } }
+    expect(missingPackagedEntryPoints(tmp, manifest)).toEqual([])
   })
 })
 

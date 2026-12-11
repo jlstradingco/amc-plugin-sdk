@@ -6,14 +6,18 @@ export function isTypeScriptProject(cwd: string): boolean {
   return fs.existsSync(path.join(cwd, 'tsconfig.json'))
 }
 
-interface FlatManifestLike {
-  ui?: { entryPoint?: string; widget?: { entryPoint?: string } }
-  backend?: { entryPoint?: string }
+export interface ManifestEntryPoint {
+  label: string
+  path: string
 }
 
 const CONVENTIONAL_DIRS = ['assets', 'prompts']
 
 const README_RE = /^readme\.md$/i
+
+const MANIFEST_MEMBER = 'manifest.json'
+
+const INDEX_SEGMENT_RE = /^\d+$/
 
 export function findRootReadme(cwd: string): string | null {
   for (const entry of fs.readdirSync(cwd, { withFileTypes: true })) {
@@ -22,27 +26,59 @@ export function findRootReadme(cwd: string): string | null {
   return null
 }
 
-export function collectFlatPackageEntries(cwd: string, manifest: FlatManifestLike): string[] {
-  const names = new Set<string>()
+function entryPointLabel(trail: string[]): string {
+  const named = trail.filter((segment) => !INDEX_SEGMENT_RE.test(segment))
+  return named.length === 0 ? 'entry point' : `${named.join('.')} entry point`
+}
 
-  const addTopSegment = (entryPoint?: string) => {
-    if (!entryPoint) return
-    const segment = entryPoint.split(/[/\\]/)[0]
-    if (segment && segment !== 'manifest.json') names.add(segment)
+function collectEntryPoints(
+  node: unknown,
+  trail: string[],
+  found: ManifestEntryPoint[]
+): ManifestEntryPoint[] {
+  if (Array.isArray(node)) {
+    node.forEach((item, index) => collectEntryPoints(item, [...trail, String(index)], found))
+    return found
   }
+  if (!node || typeof node !== 'object') return found
+  for (const [key, value] of Object.entries(node)) {
+    if (key === 'entryPoint' && typeof value === 'string') {
+      found.push({ label: entryPointLabel(trail), path: value })
+    } else {
+      collectEntryPoints(value, [...trail, key], found)
+    }
+  }
+  return found
+}
 
-  addTopSegment(manifest.ui?.entryPoint)
-  addTopSegment(manifest.ui?.widget?.entryPoint)
-  addTopSegment(manifest.backend?.entryPoint)
-  for (const dir of CONVENTIONAL_DIRS) names.add(dir)
+export function manifestEntryPoints(manifest: unknown): ManifestEntryPoint[] {
+  return collectEntryPoints(manifest, [], [])
+}
 
+function topSegment(entryPoint: string): string {
+  return entryPoint.split(/[/\\]/)[0] ?? ''
+}
+
+function manifestTopSegments(manifest: unknown): string[] {
+  const names = new Set<string>()
+  for (const { path: entryPoint } of manifestEntryPoints(manifest)) {
+    const segment = topSegment(entryPoint)
+    if (segment && segment !== MANIFEST_MEMBER) names.add(segment)
+  }
+  return [...names]
+}
+
+export function collectFlatPackageEntries(cwd: string, manifest: unknown): string[] {
+  const names = new Set([...manifestTopSegments(manifest), ...CONVENTIONAL_DIRS])
   return [...names].filter((name) => fs.existsSync(path.join(cwd, name)))
 }
 
-export function collectPackageEntries(cwd: string, manifest: FlatManifestLike): string[] {
-  const typeScript = isTypeScriptProject(cwd)
-  const entries = typeScript ? ['dist'] : collectFlatPackageEntries(cwd, manifest)
-  if (typeScript && fs.existsSync(path.join(cwd, 'assets'))) entries.push('assets')
+export function collectPackageEntries(cwd: string, manifest: unknown): string[] {
+  const names = new Set<string>()
+  if (isTypeScriptProject(cwd)) names.add('dist')
+  for (const name of manifestTopSegments(manifest)) names.add(name)
+  for (const dir of CONVENTIONAL_DIRS) names.add(dir)
+  const entries = [...names].filter((name) => fs.existsSync(path.join(cwd, name)))
   const readme = findRootReadme(cwd)
   if (readme) entries.push(readme)
   return entries
@@ -50,12 +86,19 @@ export function collectPackageEntries(cwd: string, manifest: FlatManifestLike): 
 
 export function entryPointShips(
   cwd: string,
-  manifest: FlatManifestLike,
+  manifest: unknown,
   entryPoint: string
 ): { ships: boolean; entries: string[] } {
   const entries = collectPackageEntries(cwd, manifest)
-  const top = entryPoint.split(/[/\\]/)[0] ?? ''
-  return { ships: entries.includes(top), entries }
+  return { ships: entries.includes(topSegment(entryPoint)), entries }
+}
+
+export function missingPackagedEntryPoints(cwd: string, manifest: unknown): ManifestEntryPoint[] {
+  const entries = collectPackageEntries(cwd, manifest)
+  return manifestEntryPoints(manifest).filter(
+    ({ path: entryPoint }) =>
+      !entries.includes(topSegment(entryPoint)) || !fs.existsSync(path.join(cwd, entryPoint))
+  )
 }
 
 export type EntryPointState = 'built' | 'unbuilt' | 'stale' | 'missing'
@@ -76,13 +119,10 @@ export function entryPointState(
   return { state: exists(buildDir) ? 'stale' : 'unbuilt', source, buildDir }
 }
 
-export function resolveBannedScanDirs(cwd: string, manifest: FlatManifestLike): string[] {
-  if (!isTypeScriptProject(cwd)) {
-    return collectFlatPackageEntries(cwd, manifest)
-      .map((entry) => path.join(cwd, entry))
-      .filter(isBannedScanTarget)
-  }
-  return [path.join(cwd, 'dist')].filter((dir) => fs.existsSync(dir))
+export function resolveBannedScanDirs(cwd: string, manifest: unknown): string[] {
+  return collectPackageEntries(cwd, manifest)
+    .map((entry) => path.join(cwd, entry))
+    .filter(isBannedScanTarget)
 }
 
 export function copyNonTsFiles(src: string, dest: string): void {

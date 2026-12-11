@@ -3,7 +3,11 @@ import * as path from 'node:path'
 import * as fs from 'node:fs'
 import { validateManifest, MARKETPLACE_LIMITS } from '@omniscio/plugin-sdk'
 import { ok, fail, info, warn, actionableError, manifestNotFound } from '../lib/output.js'
-import { isTypeScriptProject, collectPackageEntries } from '../lib/project.js'
+import {
+  isTypeScriptProject,
+  collectPackageEntries,
+  missingPackagedEntryPoints
+} from '../lib/project.js'
 import { compilePluginOrExit } from '../lib/compile.js'
 import { pageScriptsResult } from '../lib/page-scripts.js'
 import { packagingProblems } from '../lib/build-freshness.js'
@@ -48,6 +52,17 @@ export const packageCommand = new Command('package')
     const rootEntries = collectPackageEntries(cwd, manifest).filter(
       (entry) => !entry.endsWith('.js.map')
     )
+
+    const missing = missingPackagedEntryPoints(cwd, manifest)
+    if (missing.length > 0) {
+      missing.forEach((entryPoint) =>
+        actionableError(
+          `manifest.json declares ${entryPoint.label} ${entryPoint.path}, but it is not in the package`,
+          `Create ${entryPoint.path} (or run 'omniscio-plugin build' if the build produces it), then package again.`
+        )
+      )
+      process.exit(1)
+    }
 
     const pluginId = manifest.plugin.id
     const version = manifest.plugin.version

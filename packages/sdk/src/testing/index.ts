@@ -1411,7 +1411,8 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
     },
 
     spend: {
-      getBreakdown: () => Promise.resolve({ ...emptySpendBreakdown(), ...(opts.spend ?? {}) })
+      getBreakdown: () => Promise.resolve({ ...emptySpendBreakdown(), ...(opts.spend ?? {}) }),
+      reportLiveVoiceUsage: () => Promise.resolve()
     },
 
     // A brand-new install's answer: no reading taken yet and empty pages, the way the host

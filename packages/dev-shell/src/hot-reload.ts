@@ -7,7 +7,7 @@ const PLUGIN_CLI_ENTRY_ENV = 'AMC_PLUGIN_CLI_ENTRY'
 
 function runCommand(command: string, args: string[], options: { cwd: string; env: NodeJS.ProcessEnv }): Promise<void> {
   return new Promise((resolve, reject) => {
-    execFile(command, args, { cwd: options.cwd, env: options.env, stdio: 'pipe' }, (error) => {
+    execFile(command, args, { cwd: options.cwd, env: options.env }, (error) => {
       if (error) reject(error)
       else resolve()
     })
