@@ -381,6 +381,7 @@ export interface PluginSessionCreateOptions {
   locked?: boolean
   access?: 'text' | 'web'
   startedBy?: 'me' | 'agent'
+  name?: string
 }
 
 export interface PluginSessionCreateResult {

@@ -32,6 +32,7 @@ Create a new Claude Code session on your plugin's own virtual project.
 | `opts.locked` | `boolean` (optional) | `true` locks the session to Omniscio's own tool lock for your plugin. Anything other than a real boolean is refused, never read as unlocked |
 | `opts.access` | `'text' \| 'web'` (optional) | What the session may reach. `'text'` (the default) answers in text only; `'web'` also allows web search and public pages, and needs the `network` permission |
 | `opts.startedBy` | `'me' \| 'agent'` (optional) | `'agent'` marks a session an AI agent asked for, rather than the person |
+| `opts.name` | `string` (optional) | The name the session shows in Omniscio's Sessions list, such as `'Summarize Fix the login bug'`. One line of 1 to 256 characters; a line break is refused. Leave it out and Omniscio names the session itself. Not accepted together with `scope` |
 
 **Returns:** `Promise<{ sessionId: string; locked?: true; startedBy?: 'agent' }>` -- the ID of the
 newly created session. `locked: true` is present when you created it with `locked: true`, and
