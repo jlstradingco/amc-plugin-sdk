@@ -1326,6 +1326,17 @@
               },
               "agentReadable": {
                 "type": "boolean"
+              },
+              "askFirst": {
+                "type": "string",
+                "enum": [
+                  "send",
+                  "publish",
+                  "delete",
+                  "book",
+                  "merge",
+                  "spend"
+                ]
               }
             },
             "required": [
