@@ -394,6 +394,9 @@
             },
             "search": {
               "type": "boolean"
+            },
+            "reorderable": {
+              "type": "boolean"
             }
           },
           "required": [

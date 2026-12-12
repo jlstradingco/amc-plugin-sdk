@@ -177,6 +177,7 @@ export interface PluginManifest {
       "newItem"?: boolean
       "gearOpensPluginSettings"?: boolean
       "search"?: boolean
+      "reorderable"?: boolean
     }
     "overlay"?: {
       "entryPoint": string

@@ -590,6 +590,13 @@ export interface PluginManifest {
       gearOpensPluginSettings?: boolean
       /** `true` adds a search field under the header that filters the list by item title. */
       search?: boolean
+      /**
+       * `true` lets the person drag your rows into their own order, and move one with
+       * Alt+ArrowUp / Alt+ArrowDown while it has focus. Only rows that are not `pinned` move;
+       * pinned rows stay at the top. Each move sends your panel the `reorderItems` command
+       * with `{ itemIds }`: the new order of every row that is not pinned.
+       */
+      reorderable?: boolean
     }
     /** A separate always-on-top window. The host opens it on enable. */
     overlay?: { entryPoint: string }

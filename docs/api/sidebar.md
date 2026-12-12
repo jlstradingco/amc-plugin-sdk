@@ -106,7 +106,7 @@ Omniscio.sidebar.setItems([])
 - `grade` and `score` render a letter badge and a number beside the title. When both are given, the status chip is not shown for that row.
 - `selected` marks the item the person currently has open, so the row reads as the active one.
 - `canDelete` offers a Delete action on the row's right-click menu (Shift+F10 from the keyboard). Delete sends your panel the `deleteItem` command with `{ itemId }`, so handle that command before setting the flag.
-- `pinned` keeps that row at the top of the list and shows **your plugin's own icon** in place of the row's status dot — the mark used at the top of the column. Omniscio does not reorder your rows, so send a pinned row first to keep it there. A pinned row's accessible name reads `<title>, pinned`.
+- `pinned` keeps that row at the top of the list and shows **your plugin's own icon** in place of the row's status dot — the mark used at the top of the column. Omniscio does not reorder your rows, so send a pinned row first to keep it there; a [reorderable list](#reordering-the-list) draws pinned rows above every other row anyway and never lets one be moved. A pinned row's accessible name reads `<title>, pinned`.
 - No permission is required. Every plugin can update its sidebar appearance.
 
 ## Searching the list
@@ -124,6 +124,37 @@ Omniscio.commands.onCommand((command, payload) => {
   }
 })
 ```
+
+## Reordering the list
+
+Set `ui.sidebar.reorderable` to `true` in your manifest to let the person put your rows in their
+own order. Every row that is **not** pinned gets a grip on its left; dragging the grip moves the row,
+and <kbd>Alt</kbd>+<kbd>ArrowUp</kbd> / <kbd>Alt</kbd>+<kbd>ArrowDown</kbd> do the same while the
+row has focus. Rows marked `pinned` always stay at the top and never move, so nothing can be dropped
+above them. While a search field is narrowing the list the grips are hidden, because a filtered list
+is not the whole order.
+
+On every drop or key move, Omniscio shows the new order straight away and sends your panel one
+command:
+
+```typescript
+Omniscio.commands.onCommand((command, payload) => {
+  if (command === 'reorderItems') {
+    const nextOrder = payload?.itemIds as string[]   // every id that is not pinned, top to bottom
+    saveOrder(nextOrder)
+    Omniscio.sidebar.setItems(orderedBy(nextOrder, items))
+  }
+})
+```
+
+- `itemIds` is the **full** new order of the rows that are not pinned — not just the row that moved.
+  Pinned rows are left out, since they never move.
+- Your next [`setItems()`](#setitemsitems-sidebaritem-void) is the truth. Omniscio keeps showing
+  the order the person just made until you push again, and the moment your next push arrives that
+  push wins — so if the two differ, send rows in the order you actually stored.
+- A list you make reorderable is drawn in exactly the order you send, pinned rows first. The "Needs
+  You" section is not split out of a reorderable list, because the order would then belong to
+  something other than the person; a row that needs attention still shows its attention mark.
 
 ## Checking rows before you send them
 

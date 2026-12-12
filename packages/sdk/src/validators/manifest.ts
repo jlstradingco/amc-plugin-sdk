@@ -484,6 +484,7 @@ const uiSchema = z.object({
       newItem: z.boolean().optional(),
       gearOpensPluginSettings: z.boolean().optional(),
       search: z.boolean().optional(),
+      reorderable: z.boolean().optional(),
     })
     .optional(),
   overlay: z
