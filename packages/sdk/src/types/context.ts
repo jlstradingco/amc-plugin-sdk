@@ -26,6 +26,11 @@ import type {
  *
  * `limit` becomes the SQL `LIMIT` (how many rows come back); pair it with
  * `offset` to page through a collection.
+ *
+ * `where` compares each column by strict equality. A column value may also be
+ * `{ gte, lte }` (either side optional) to read a window of one column as a
+ * single read, such as a date range: `where: { date: { gte: from, lte: to } }`.
+ * Any other operator key is refused.
  */
 export interface QueryOptions {
   where?: Record<string, unknown>
