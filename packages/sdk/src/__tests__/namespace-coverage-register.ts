@@ -25,14 +25,6 @@ export const PUBLISHED_METHOD_GAPS: readonly PublishedMethodGap[] = [
   },
   {
     surface: 'backend',
-    namespace: 'live',
-    generatedOnly: ['append', 'compact', 'tail'],
-    publishedOnly: ['redo', 'set', 'undo', 'write'],
-    reason:
-      'The worker context carries the live board stream (append, compact, tail) while the published PluginLive still names the older set, write, undo and redo: reconciling them is a breaking published-type change owed its own task'
-  },
-  {
-    surface: 'backend',
     namespace: 'timeTracker',
     generatedOnly: ['invoicePdf'],
     publishedOnly: [],
@@ -46,14 +38,6 @@ export const PUBLISHED_METHOD_GAPS: readonly PublishedMethodGap[] = [
     publishedOnly: [],
     reason:
       'The webview host namespace gained allowSession, listAgentAccess and revokeSession; BridgeHost does not declare them yet'
-  },
-  {
-    surface: 'webview',
-    namespace: 'live',
-    generatedOnly: ['append', 'compact', 'tail'],
-    publishedOnly: ['redo', 'set', 'undo', 'write'],
-    reason:
-      'The same live board rename as the backend surface: the host exposes append, compact and tail while the published BridgeLive still names set, write, undo and redo'
   },
   {
     surface: 'webview',

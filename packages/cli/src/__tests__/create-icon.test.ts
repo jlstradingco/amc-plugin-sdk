@@ -3,6 +3,7 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 import * as os from 'node:os'
 import { spawnSync, execSync } from 'node:child_process'
+import { openArchive } from '../lib/archive.js'
 
 /**
  * The scaffold's icon default and `validate`'s icon check, driven through the BUILT CLI the
@@ -126,27 +127,19 @@ describe('plugin icon: scaffold default and validate', () => {
     expect(status).toBe(0)
   }, SHELL_OUT_TIMEOUT_MS)
 
-  // `create` and `validate` must agree: an --icon path the scaffold's package would not ship
-  // can never pass validate, so it is refused up front instead of leaving a plugin that fails.
-  const createRaw = (name: string, template: string, icon: string) =>
-    spawnSync(
-      'node',
-      [cliDist, 'create', name, '--template', template, '--display-name', 'x', '--description', 'x',
-        '--author', 'x', '--icon', icon, '--skip-install', '--skip-git'],
-      { cwd: tmpDir, encoding: 'utf-8' },
-    )
+  it('accepts a nested icon path whose folder the package ships', () => {
+    const dir = create('icon-nested', ['--icon images/logo.svg'])
+    expect(fs.readFileSync(path.join(dir, 'images', 'logo.svg'), 'utf-8')).toContain('<svg')
+    const { status, output } = validate(dir)
+    expect(output).toContain('Icon file present (images/logo.svg)')
+    expect(status).toBe(0)
+  }, SHELL_OUT_TIMEOUT_MS)
 
-  it.each([
-    ['icon.png', 'webview'],
-    ['images/logo.svg', 'webview'],
-    ['icon.png', 'basic'],
-    ['ui/logo.svg', 'basic'],
-  ])('refuses --icon %s on the %s template, which would not ship it, and writes nothing', (icon, template) => {
-    const name = `icon-refuse-${template}-${icon.replace(/[^a-z]/g, '-')}`
-    const r = createRaw(name, template, icon)
-    expect(r.status).not.toBe(0)
-    expect(`${r.stdout}${r.stderr}`).toContain('assets/')
-    expect(fs.existsSync(path.join(tmpDir, name))).toBe(false)
+  it('packages the nested icon path it accepted', () => {
+    const dir = create('icon-nested-package', ['--icon images/logo.svg'])
+    execSync(`node "${cliDist}" package`, { cwd: dir, stdio: 'pipe' })
+    const archive = openArchive(path.join(dir, 'icon-nested-package-1.0.0.amcplugin'))
+    expect(archive.entries.map(e => e.name)).toContain('images/logo.svg')
   }, SHELL_OUT_TIMEOUT_MS)
 
   it('accepts a webview icon under ui/, which a flat plugin ships, and it passes validate', () => {

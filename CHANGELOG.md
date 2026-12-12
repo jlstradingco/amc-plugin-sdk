@@ -9,6 +9,16 @@ Versions listed here cover the published packages `@omniscio/plugin-sdk`,
 `@omniscio/plugin-cli`, and `@omniscio/plugin-dev-shell` (named `@agent-mc/*` before 3.4.0),
 which are released together.
 
+## [Unreleased]
+
+### Fixed — `create --icon` accepts every icon path `package` ships
+
+`omniscio-plugin create` still refused an icon path outside a hardcoded per-template list of
+folders, even though `package` ships every top-level folder the manifest names — the icon's
+included. An author following the kit was told `images/logo.svg` would not ship when it did.
+`create` and `validate` now share that one rule: any plain relative path inside the plugin is
+accepted, and only a path that escapes the plugin is refused.
+
 ## [3.7.0] - 2026-12-11
 
 3.6.0 was stamped in this changelog but never reached npm. If you are upgrading from 3.5.x, read the

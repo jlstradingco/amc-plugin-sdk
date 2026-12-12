@@ -14,14 +14,6 @@ type Template = typeof TEMPLATES[number]
 
 const isSvgPath = (icon: string): boolean => icon.toLowerCase().endsWith('.svg')
 
-const SHIPPED_ICON_ROOTS: Record<Template, string[]> = {
-  basic: ['assets'],
-  'with-backend': ['assets'],
-  full: ['assets'],
-  webview: ['assets', 'ui', 'prompts'],
-  widget: ['assets', 'ui', 'prompts'],
-}
-
 const CATEGORIES = PLUGIN_CATEGORIES
 type Category = typeof CATEGORIES[number]
 
@@ -555,14 +547,6 @@ export const createCommand = new Command('create')
       actionableError(
         `Invalid --icon: ${icon}`,
         'Use a plain relative path inside the plugin (for example assets/icon.svg), a Lucide icon name, or an http(s) URL.'
-      )
-      process.exit(1)
-    }
-    const shippedRoots = SHIPPED_ICON_ROOTS[template]
-    if (iconKind === 'packaged-path' && !shippedRoots.includes(icon.split('/')[0])) {
-      actionableError(
-        `--icon ${icon} would not be shipped in the package`,
-        `The ${template} template ships only ${shippedRoots.join(', ')}. Use a path under assets/, for example assets/icon.svg.`
       )
       process.exit(1)
     }

@@ -204,17 +204,16 @@ piece in those moments.
   glyph is a legitimate choice, just rarely the intended one.
 - **Fails** when `icon` is a path to a file that is not actually in your package. The
   Marketplace's extractor skips a missing icon and publishes anyway, so this check is the only
-  place that problem is ever visible. A file that exists in your project but sits outside what
-  `package` ships (for a TypeScript plugin: `dist/`, `assets/` and the README) fails too, so
-  keep your logo under `assets/`.
+  place that problem is ever visible. The folder the path names is always shipped: `package`
+  includes every top-level folder the manifest points at, the icon's included, so
+  `"images/logo.svg"` ships `images/`.
 - **Fails** on a path that escapes the package (`../`, an absolute path, a drive letter, or a
   URL scheme).
 
 `omniscio-plugin create` scaffolds `assets/icon.svg` with a placeholder for you to replace. It writes
 a placeholder only for an `.svg` path inside the project; for another format such as `.png`,
-add the file yourself. It refuses a path that escapes the project, and a path outside the folders
-the package ships (`assets/` for TypeScript templates; `assets/`, `ui/` and `prompts/` for `webview`),
-so `create` and `validate` always agree.
+add the file yourself. It refuses a path that escapes the project; any other path inside the project
+names a folder `package` ships, so `create` and `validate` always agree.
 
 ## `settings` Array
 
