@@ -113,19 +113,17 @@ describe('plugin icon: scaffold default and validate', () => {
     expect(fs.readFileSync(path.join(dir, 'assets', 'brand', 'logo.svg'), 'utf-8')).toContain('<svg')
   }, SHELL_OUT_TIMEOUT_MS)
 
-  it('fails validate on an icon that exists on disk but is not shipped in the package', () => {
-    // `package` ships ui/, assets/, prompts/ and the README for a flat plugin, so a logo
-    // under images/ is present in the project folder yet never reaches the marketplace.
-    const dir = create('icon-unshipped')
+  it('ships an icon the manifest names, even in a folder of its own', () => {
+    const dir = create('icon-own-folder')
     const manifest = readManifest(dir)
     manifest.plugin.icon = 'images/logo.svg'
     fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2))
     fs.mkdirSync(path.join(dir, 'images'))
     fs.writeFileSync(path.join(dir, 'images', 'logo.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>')
     const { status, output } = validate(dir)
-    expect(output).toContain('will not be shipped')
-    expect(output).not.toContain('Icon file present')
-    expect(status).not.toBe(0)
+    expect(output).toContain('Icon file present (images/logo.svg)')
+    expect(output).not.toContain('will not be shipped')
+    expect(status).toBe(0)
   }, SHELL_OUT_TIMEOUT_MS)
 
   // `create` and `validate` must agree: an --icon path the scaffold's package would not ship

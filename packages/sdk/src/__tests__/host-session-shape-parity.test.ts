@@ -50,6 +50,7 @@ describe(`sessions.create parity (${HOST_SOURCES.sessionBridge}:95-110)`, () => 
       | 'locked'
       | 'access'
       | 'startedBy'
+      | 'name'
     >()
   })
 

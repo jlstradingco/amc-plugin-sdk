@@ -602,12 +602,15 @@ describe('assistedSignIn (host: public https origins, exact sender hostname, pai
     expect(errorsOf(assistedManifest({ allowedOrigins: [origin] }))).toMatch(/^assistedSignIn\.allowedOrigins\.0: /m)
   })
 
-  it.each([[], ['https://a.example.com', 'https://b.example.com', 'https://c.example.com', 'https://d.example.com', 'https://e.example.com']])(
-    'refuses %j origins',
-    (allowedOrigins) => {
-      expect(errorsOf(assistedManifest({ allowedOrigins }))).toMatch(/^assistedSignIn\.allowedOrigins: /m)
-    },
-  )
+  const refusedOriginLists: [string[]][] = [
+    [[]],
+    [['https://a.example.com', 'https://b.example.com', 'https://c.example.com', 'https://d.example.com', 'https://e.example.com']],
+  ]
+
+  it.each(refusedOriginLists)('refuses %j origins', (allowedOrigins) => {
+    expect(Array.isArray(allowedOrigins)).toBe(true)
+    expect(errorsOf(assistedManifest({ allowedOrigins }))).toMatch(/^assistedSignIn\.allowedOrigins: /m)
+  })
 
   it('refuses a sender domain that is not one exact hostname', () => {
     const block = { ...valid, verificationMail: { ...valid.verificationMail, senderDomain: 'mail.example.com/path' } }
