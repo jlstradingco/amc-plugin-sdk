@@ -442,6 +442,7 @@ export interface PluginManifest {
 
 export interface AgentMC {
   "ai": {
+    "askOpenAiWebSearch": (...args: unknown[]) => Promise<unknown>
     "availability": (...args: unknown[]) => Promise<unknown>
     "claimClip": (...args: unknown[]) => Promise<unknown>
     "claimImages": (...args: unknown[]) => Promise<unknown>
@@ -460,6 +461,7 @@ export interface AgentMC {
     "generateTextViaSubscription": (...args: unknown[]) => Promise<unknown>
     "generateTitle": (...args: unknown[]) => Promise<unknown>
     "getImageSpend": (...args: unknown[]) => Promise<unknown>
+    "hasOpenAiKey": (...args: unknown[]) => Promise<unknown>
     "isConfigured": (...args: unknown[]) => Promise<unknown>
     "listEngines": (...args: unknown[]) => Promise<unknown>
     "onClipProgress": (handler: (...args: unknown[]) => void) => () => void
@@ -1286,6 +1288,7 @@ export interface PluginContext {
     "status": (...args: unknown[]) => Promise<unknown>
   }
   "ai": {
+    "askOpenAiWebSearch": (...args: unknown[]) => Promise<unknown>
     "availability": (...args: unknown[]) => Promise<unknown>
     "completeText": (...args: unknown[]) => Promise<unknown>
     "generateMessage": (...args: unknown[]) => Promise<unknown>
@@ -1293,6 +1296,7 @@ export interface PluginContext {
     "generateTextViaSubscription": (...args: unknown[]) => Promise<unknown>
     "generateTitle": (...args: unknown[]) => Promise<unknown>
     "getImageSpend": (...args: unknown[]) => Promise<unknown>
+    "hasOpenAiKey": (...args: unknown[]) => Promise<unknown>
     "isConfigured": (...args: unknown[]) => Promise<unknown>
     "listEngines": (...args: unknown[]) => Promise<unknown>
     "usage": (...args: unknown[]) => Promise<unknown>
