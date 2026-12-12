@@ -419,6 +419,8 @@ export type PluginBusinessSchedule = 'daily' | 'weekly' | 'monthly'
 
 /** One record type a business module declares. A `document` declares its commitment lifecycle. */
 export interface PluginBusinessType {
+  /** The id other manifests use to reference this type, such as `sales.invoice`; defaults to `<namespace>.<key>`. A `custom.`, `biz.` or `fin.` prefix is reserved. */
+  id?: string
   kind: 'master' | 'document'
   version: string
   commitment?: PluginBusinessCommitmentState[]

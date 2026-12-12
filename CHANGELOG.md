@@ -11,6 +11,12 @@ which are released together.
 
 ## [Unreleased]
 
+## [3.7.1] - 2026-12-12
+
+3.7.0 was stamped in this changelog but never reached npm either, so 3.7.1 is the first release you
+can install after 3.5.x. Read the 3.7.0 section below, and the 3.6.0 one after it, as well: everything
+in them is new to you, and so is everything in this one.
+
 ### Fixed — `create --icon` accepts every icon path `package` ships
 
 `omniscio-plugin create` still refused an icon path outside a hardcoded per-template list of
@@ -18,6 +24,15 @@ folders, even though `package` ships every top-level folder the manifest names �
 included. An author following the kit was told `images/logo.svg` would not ship when it did.
 `create` and `validate` now share that one rule: any plain relative path inside the plugin is
 accepted, and only a path that escapes the plugin is refused.
+
+### Added — a business type may state the `id` other manifests reference
+
+The host has always let `business.types.<key>` state an optional `id`, the name another manifest uses
+to reference that type; without one it defaults to `<namespace>.<key>`. The SDK did not declare it, so
+`omniscio-plugin validate` refused a manifest that stated one and TypeScript authors had no type for
+it. The field is now validated with the host's own rules (lowercase dotted segments, at most 64
+characters) and kept in the validated manifest. The `custom.`, `biz.` and `fin.` prefixes remain
+reserved by the host.
 
 ## [3.7.0] - 2026-12-11
 

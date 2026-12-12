@@ -534,6 +534,34 @@ describe('business.types.<id>.fields (host: one visibility and one disclosure pe
   })
 })
 
+describe('business.types.<id>.id (host: a stated type id, optional)', () => {
+  const typedManifest = (id: unknown) => ({
+    ...withPlugin({ id: 'biz-ledger' }),
+    business: {
+      schema: 1,
+      namespace: 'ledger',
+      types: { invoice: { id, kind: 'master', version: '1' } },
+    },
+  })
+
+  it('accepts and keeps the id a type states', () => {
+    const result = validateManifest(typedManifest('sales.invoice'))
+    expect(result.errors).toEqual([])
+    expect(result.manifest?.business?.types?.invoice?.id).toBe('sales.invoice')
+  })
+
+  it.each(['Invoice', 'sales..invoice', 'sales.invoice!'])('refuses the id %j', (id) => {
+    expect(errorsOf(typedManifest(id))).toMatch(/^business\.types\.invoice\.id: /m)
+  })
+
+  it('is a published type field', () => {
+    const type = { id: 'sales.invoice', kind: 'master', version: '1' } satisfies NonNullable<
+      NonNullable<PluginManifest['business']>['types']
+    >[string]
+    expect(type.id).toBe('sales.invoice')
+  })
+})
+
 describe('settings[].offOnly (host: boolean, optional)', () => {
   const settingManifest = (offOnly: unknown) => ({
     ...withPlugin({ id: 'off-only-plugin' }),

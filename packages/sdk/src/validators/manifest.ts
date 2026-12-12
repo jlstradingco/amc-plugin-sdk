@@ -336,6 +336,14 @@ const businessDefinitionKey = z
     'must be lowercase letters, digits or underscores, starting with a letter'
   )
 
+const businessTypeId = z
+  .string()
+  .max(MANIFEST_VALUE_BOUNDS.businessIdentifierMax)
+  .regex(
+    BUSINESS_REQUEST_REFERENCE,
+    'a type id must be lowercase letters, digits, underscores, hyphens and dots, starting with a letter'
+  )
+
 const businessFieldRulesSchema = z
   .object({
     min: z.unknown().optional(),
@@ -358,6 +366,7 @@ const businessFieldSchema = z
 
 const businessTypeSchema = z
   .object({
+    id: businessTypeId.optional(),
     kind: z.enum(['master', 'document']),
     version: businessVersion,
     commitment: z.array(z.enum(BUSINESS_COMMITMENT_STATES)).min(2).max(5).optional(),
