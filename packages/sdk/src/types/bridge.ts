@@ -2853,6 +2853,7 @@ export interface BridgePrMergingQuery {
   search?: string
   cursor?: string
   limit?: number
+  repo?: string
 }
 
 /** One decision a person can record for a pull request. */
@@ -2908,6 +2909,29 @@ export interface BridgePrMergingBrokerActionResult {
   outboxId?: string
 }
 
+export type BridgePrMergingOnboardAction = 'connect-repo' | 'create-starter-policy'
+
+export interface BridgePrMergingOnboardRequest {
+  action: BridgePrMergingOnboardAction
+  repoFullName: string
+  openBrowser?: boolean
+  baseRef?: string
+}
+
+export interface BridgePrMergingOnboardResult {
+  ok: boolean
+  action: BridgePrMergingOnboardAction
+  status: 'connected' | 'needs-github-install' | 'committed' | 'pr-opened' | 'already-exists' | 'error'
+  repoFullName: string
+  message: string
+  code?: string
+  installUrl?: string
+  defaultBranch?: string
+  branch?: string
+  prNumber?: number
+  prUrl?: string
+}
+
 /**
  * `Omniscio.prMerging` — read one page of the read-only PR merging snapshot,
  * and record one host-confirmed approve, hold or withdraw decision for a pull
@@ -2919,6 +2943,7 @@ export interface BridgePrMerging {
   read(input?: BridgePrMergingQuery): Promise<BridgePrMergingSnapshot>
   decide(input: BridgePrMergingDecisionRequest): Promise<BridgePrMergingDecisionResult>
   execute(input: BridgePrMergingBrokerActionRequest): Promise<BridgePrMergingBrokerActionResult>
+  onboard(input: BridgePrMergingOnboardRequest): Promise<BridgePrMergingOnboardResult>
 }
 
 /**
