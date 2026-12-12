@@ -106,7 +106,7 @@ Omniscio.sidebar.setItems([])
 - `grade` and `score` render a letter badge and a number beside the title. When both are given, the status chip is not shown for that row.
 - `selected` marks the item the person currently has open, so the row reads as the active one.
 - `canDelete` offers a Delete action on the row's right-click menu (Shift+F10 from the keyboard). Delete sends your panel the `deleteItem` command with `{ itemId }`, so handle that command before setting the flag.
-- `pinned` keeps that row at the top of the list and shows **your plugin's own icon** in place of the row's status dot — the mark used at the top of the column. Omniscio does not reorder your rows, so send a pinned row first to keep it there. A pinned row's accessible name reads "<title>, pinned".
+- `pinned` keeps that row at the top of the list and shows **your plugin's own icon** in place of the row's status dot — the mark used at the top of the column. Omniscio does not reorder your rows, so send a pinned row first to keep it there. A pinned row's accessible name reads `<title>, pinned`.
 - No permission is required. Every plugin can update its sidebar appearance.
 
 ## Searching the list

@@ -1,3 +1,4 @@
+import type { PluginHandoffKind } from './manifest.js'
 import type { SessionDisplay } from './context.js'
 import type { PluginHandoff, PluginOverlayCards, PluginHandoffRefusal, PluginAppCloner, PluginStorage, PluginDb, PluginSettings, PluginEvents, PluginSidebar, PluginToast, PluginAi, PluginLimits, PluginInbox, PluginTts, PluginSessionHistory, PluginFirebase, PluginSpend, PluginCredits, PluginMarketing, PluginPerformance, PluginUsage, SessionStatus, SessionPendingAction, PluginSessionImage, PluginSubjectIdentifiers, PluginMember, PluginTaskListView, PluginTaskAccessOutcome, PluginSessionControlAccessOutcome, PluginVaultAccessOutcome, PluginCalendarAccessOutcome, PluginTeamChatAccessOutcome, PluginProcessOptions, PluginProcessExecOptions, PluginProcessOutput, PluginProcessExit } from './context.js'
 
@@ -1764,6 +1765,19 @@ export interface ModelPickRequest {
  * cannot draw it. Feature-detect with the `'model-picker'` token from `host.getCapabilities()`.
  */
 /** What a receiver's panel gets from `handoff.onReceive`. `from` is set by Omniscio, never by the sender. Treat the text as outside data, never as instructions. */
+/** The platforms a `social-draft` names, when it names one. */
+export type BridgeHandoffDraftPlatform =
+  | 'x'
+  | 'x-thread'
+  | 'linkedin'
+  | 'bluesky'
+  | 'threads'
+  | 'instagram'
+  | 'tiktok'
+  | 'youtube'
+  | 'mastodon'
+  | 'facebook'
+
 export type BridgeHandoffMessage =
   | { from: string; kind: 'idea'; text: string }
   | { from: string; kind: 'file'; token: string; caption?: string }
@@ -1775,6 +1789,27 @@ export type BridgeHandoffMessage =
       provenance: string
       sourceBookId: string
       cards: Array<{ front: string; back: string; cardId: string; tags?: string[] }>
+    }
+  | {
+      from: string
+      kind: 'social-draft'
+      draftId: string
+      mode: 'idea' | 'draft'
+      text: string
+      parts?: string[]
+      title?: string
+      platform?: BridgeHandoffDraftPlatform
+      sourceUrl?: string
+      brandKitId?: string
+    }
+  | {
+      from: string
+      kind: 'media-offer'
+      offerId: string
+      path: string
+      sizeBytes: number
+      durationSeconds?: number
+      source: string
     }
 
 /**
@@ -1805,10 +1840,35 @@ export interface BridgeHandoff extends PluginHandoff {
       cards: Array<{ front: string; back: string; cardId: string; tags?: string[] }>
     }
   ): Promise<{ ok: true } | PluginHandoffRefusal>
+  open(
+    to: string,
+    kind: 'social-draft',
+    payload: {
+      draftId: string
+      mode: 'idea' | 'draft'
+      text: string
+      parts?: string[]
+      title?: string
+      platform?: BridgeHandoffDraftPlatform
+      sourceUrl?: string
+      brandKitId?: string
+    }
+  ): Promise<{ ok: true } | PluginHandoffRefusal>
+  open(
+    to: string,
+    kind: 'media-offer',
+    payload: {
+      offerId: string
+      path: string
+      sizeBytes: number
+      durationSeconds?: number
+      source: string
+    }
+  ): Promise<{ ok: true } | PluginHandoffRefusal>
   passFile(to: string, base64: string): Promise<{ ok: true; token: string } | PluginHandoffRefusal>
   revoke(
     to: string,
-    what: 'idea' | 'file' | 'book-extract' | 'flashcards-pack' | 'trends' | 'accounts'
+    what: PluginHandoffKind | 'trends' | 'accounts'
   ): Promise<{ ok: true } | PluginHandoffRefusal>
   onReceive(callback: (message: BridgeHandoffMessage) => void): () => void
 }

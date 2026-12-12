@@ -318,11 +318,11 @@ export interface PluginManifest {
   "handoffs"?: {
     "sends"?: Array<{
       "to": string
-      "kind": "idea" | "file" | "book-extract" | "flashcards-pack"
+      "kind": "idea" | "file" | "book-extract" | "flashcards-pack" | "social-draft" | "media-offer"
     }>
     "accepts"?: Array<{
       "from": string
-      "kind": "idea" | "file" | "book-extract" | "flashcards-pack"
+      "kind": "idea" | "file" | "book-extract" | "flashcards-pack" | "social-draft" | "media-offer"
     }>
     "answers"?: Array<{
       "to": string
