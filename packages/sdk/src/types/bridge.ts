@@ -2315,19 +2315,21 @@ export interface BridgeShell {
   showMessageBox(opts: BridgeMessageBoxOptions): Promise<{ buttonIndex: number }>
 }
 
-/** One row of a live board: an id and its property map. */
-export interface BridgeLiveItem {
-  readonly id: string
-  readonly props: Record<string, unknown>
+/** One entry of a live board's update log. */
+export interface BridgeLiveUpdate {
+  readonly seq: number
+  readonly updateBase64: string
 }
 
-/** One property change for {@link BridgeLive.set}. */
-export interface BridgeLivePropertyEdit {
-  /** The row's id. */
-  item: string
-  /** The property name. */
-  prop: string
-  value: unknown
+/** The caps the host puts on one live board. */
+export interface BridgeLiveLimits {
+  readonly updateMaxBytes: number
+  readonly snapshotMaxBytes: number
+  readonly walMaxBytes: number
+  readonly tailPageDefaultBytes: number
+  readonly tailPageMaxBytes: number
+  readonly presenceMetaMaxBytes: number
+  readonly stateVectorMaxBytes: number
 }
 
 /** Somebody else on the same live board. */
@@ -2336,47 +2338,103 @@ export interface BridgeLiveParticipant {
   uid: string
   name: string
   colour: string
-  isGuest: boolean
   /** `null` until they move. */
   cursor: { x: number; y: number } | null
+  /** Whatever the participant published beside the cursor, bounded by `limits.presenceMetaMaxBytes`. */
+  meta?: Record<string, unknown> | null
 }
 
-export type BridgeLiveStatus = 'live' | 'reconnecting' | 'offline' | 'removed'
+export type BridgeLiveStatus =
+  | 'saved-local-syncing'
+  | 'live'
+  | 'reconnecting'
+  | 'offline'
+  | 'removed'
+  | 'disk-error'
 
-export type BridgeLiveOpenResult =
-  | { live: false }
+export type BridgeLiveRole = 'owner' | 'editor' | 'viewer'
+
+export interface BridgeLiveOpenResult {
+  liveId: string
+  roomId: string | null
+  /** False on a board that was never shared: it is a local draft. */
+  shared: boolean
+  role: BridgeLiveRole | null
+  status: BridgeLiveStatus
+  localSeq: number
+  snapshotBase64: string | null
+  snapshotEncoding: 'raw' | 'gzip'
+  tail: BridgeLiveUpdate[]
+  tailHasMore: boolean
+  tailNextCursor: number | null
+  limits: BridgeLiveLimits
+  participants: BridgeLiveParticipant[]
+}
+
+export interface BridgeLiveTailPage {
+  tail: BridgeLiveUpdate[]
+  tailHasMore: boolean
+  tailNextCursor: number | null
+}
+
+export type BridgeLiveAppendResult =
+  | { ok: true; localSeq: number; status: BridgeLiveStatus }
   | {
-      live: true
-      liveId: string
-      items: BridgeLiveItem[]
-      status: BridgeLiveStatus
-      participants: BridgeLiveParticipant[]
+      ok: false
+      code: 'CONFLICT' | 'TOO_LARGE' | 'READ_ONLY' | 'DISK_ERROR'
+      currentLocalSeq: number
+      message: string
     }
 
-export type BridgeLiveEditResult =
-  | { ok: true }
-  | { ok: false; reason: 'unknown-board' | 'no-base' | 'removed' | 'bad-edit' }
+export type BridgeLiveCompactResult =
+  | { ok: true; compactedThrough: number }
+  | { ok: false; code: 'TOO_LARGE' | 'DISK_ERROR' | 'READ_ONLY'; message: string }
 
 /**
- * `Omniscio.live` — join a board your screen draws and edit it together with
+ * `Omniscio.live` / `ctx.live` — join a board your screen draws and sync it with
  * whoever else is on it. Requires the `live` permission.
  *
- * A refusal is an `{ ok: false, reason }` result, never a throw: someone else
- * closing the board is an ordinary state, not an error.
+ * The board is a Yjs document: `open` hydrates it from a snapshot plus the tail
+ * of the update log, `append` sends one local update with the sequence you
+ * expected, and `compact` replaces the log with one snapshot. `expectedLocalSeq`
+ * is `0` on a board that has never been written to, which is every brand-new
+ * board.
+ *
+ * `append` and `compact` answer an `{ ok: false, code }` refusal instead of
+ * throwing: a stale sequence, a peer's write and a removed board are ordinary
+ * states. `code: 'READ_ONLY'` means the room took your edit permission away.
  */
 export interface BridgeLive {
-  /** Join a board. `{ live: false }` means it could not be opened. */
-  open(board: { boardId: string; title: string }): Promise<BridgeLiveOpenResult>
-  /** Apply property edits. */
-  set(liveId: string, edits: BridgeLivePropertyEdit[]): Promise<BridgeLiveEditResult>
-  /** Replace the board's rows wholesale. */
-  write(liveId: string, next: BridgeLiveItem[]): Promise<BridgeLiveEditResult>
-  undo(liveId: string): Promise<BridgeLiveEditResult>
-  redo(liveId: string): Promise<BridgeLiveEditResult>
+  open(input: {
+    boardId: string
+    title: string
+    stateVectorBase64?: string
+    tailMaxBytes?: number
+  }): Promise<BridgeLiveOpenResult>
+  tail(input: { liveId: string; afterSeq: number; maxBytes?: number }): Promise<BridgeLiveTailPage>
+  append(input: {
+    liveId: string
+    updateBase64: string
+    expectedLocalSeq?: number
+    stateVectorBase64?: string
+  }): Promise<BridgeLiveAppendResult>
+  compact(input: {
+    liveId: string
+    snapshotBase64: string
+    throughLocalSeq: number
+    stateVectorBase64?: string
+    encoding?: 'raw' | 'gzip'
+  }): Promise<BridgeLiveCompactResult>
   /** Show your cursor to everyone else; `null` hides it. */
-  cursor(liveId: string, point: { x: number; y: number } | null): Promise<BridgeLiveEditResult>
-  /** Leave the board. Resolves how many of your changes could not be sent. */
-  close(liveId: string): Promise<{ unsent: number }>
+  cursor(input: {
+    liveId: string
+    point: { x: number; y: number } | null
+    meta?: Record<string, unknown> | null
+  }): Promise<void>
+  /** Stop using the board without leaving it: your last change stays on disk. */
+  close(input: { liveId: string }): Promise<void>
+  /** Leave the board for good: drops your pointer and clears the local replica. */
+  leave(input: { boardId: string }): Promise<void>
 }
 
 /** How a file's bytes are spelled: `'utf8'` text (the default) or `'base64'` raw bytes. */

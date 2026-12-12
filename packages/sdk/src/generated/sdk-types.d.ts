@@ -827,6 +827,7 @@ export interface AgentMC {
     "close": (...args: unknown[]) => Promise<unknown>
     "compact": (...args: unknown[]) => Promise<unknown>
     "cursor": (...args: unknown[]) => Promise<unknown>
+    "leave": (...args: unknown[]) => Promise<unknown>
     "open": (...args: unknown[]) => Promise<unknown>
     "tail": (...args: unknown[]) => Promise<unknown>
   }
@@ -1478,6 +1479,7 @@ export interface PluginContext {
     "close": (...args: unknown[]) => Promise<unknown>
     "compact": (...args: unknown[]) => Promise<unknown>
     "cursor": (...args: unknown[]) => Promise<unknown>
+    "leave": (...args: unknown[]) => Promise<unknown>
     "open": (...args: unknown[]) => Promise<unknown>
     "tail": (...args: unknown[]) => Promise<unknown>
   }
