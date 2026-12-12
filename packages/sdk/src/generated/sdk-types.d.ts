@@ -401,6 +401,7 @@ export interface PluginManifest {
     "provides"?: Record<string, string>
     "requests"?: Record<string, Array<string>>
     "types"?: Record<string, {
+      "id"?: string
       "kind": "master" | "document"
       "version": string
       "commitment"?: Array<"draft" | "issued" | "posted" | "reversed" | "voided">
@@ -977,6 +978,7 @@ export interface AgentMC {
   }
   "nightytidy2": {
     "actOnLinkedRun": (...args: unknown[]) => Promise<unknown>
+    "approveFixPlan": (...args: unknown[]) => Promise<unknown>
     "archiveOldRuns": (...args: unknown[]) => Promise<unknown>
     "archiveRun": (...args: unknown[]) => Promise<unknown>
     "askAi": (...args: unknown[]) => Promise<unknown>
@@ -993,6 +995,7 @@ export interface AgentMC {
     "getCycleSummary": (...args: unknown[]) => Promise<unknown>
     "getDeck": (...args: unknown[]) => Promise<unknown>
     "getEngineCatalog": (...args: unknown[]) => Promise<unknown>
+    "getFixPreview": (...args: unknown[]) => Promise<unknown>
     "getLaunchRisk": (...args: unknown[]) => Promise<unknown>
     "getLinkedRunFindings": (...args: unknown[]) => Promise<unknown>
     "getNextRun": (...args: unknown[]) => Promise<unknown>

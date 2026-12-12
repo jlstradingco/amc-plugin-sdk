@@ -1776,6 +1776,11 @@
           "additionalProperties": {
             "type": "object",
             "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)*$"
+              },
               "kind": {
                 "type": "string",
                 "enum": [
