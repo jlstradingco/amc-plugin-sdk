@@ -776,6 +776,7 @@ export interface AgentMC {
     "listAgentAccess": (...args: unknown[]) => Promise<unknown>
     "openSettings": (...args: unknown[]) => Promise<unknown>
     "openTraining": (...args: unknown[]) => Promise<unknown>
+    "popOut": (...args: unknown[]) => Promise<unknown>
     "revokeSession": (...args: unknown[]) => Promise<unknown>
     "setSurfaceTab": (...args: unknown[]) => Promise<unknown>
   }
