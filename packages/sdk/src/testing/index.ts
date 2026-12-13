@@ -1448,6 +1448,13 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
         })
     },
 
+    // Answers the address it was asked for, because the test context has no browser. The host
+    // refuses any site id it does not list and reads the page itself.
+    publicPage: {
+      read: (request) =>
+        Promise.resolve({ finalUrl: request.url, status: 200, html: '<html></html>' })
+    },
+
     // Mirrors the host's read rules: a missing id is `null` / `[]` rather than an
     // error, and `messages.list` caps at 200, where `window` can only lower it.
     core: {

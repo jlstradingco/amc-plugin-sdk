@@ -195,6 +195,8 @@ export type PluginPermission =
 
   | 'film'
 
+  | 'publicPage'
+
 export type PluginPermissionTier = 'standard' | 'elevated' | 'outside-sandbox'
 
 export const PLUGIN_PERMISSION_TIERS: readonly PluginPermissionTier[] = Object.freeze([
@@ -870,6 +872,13 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
     description:
       "Make MP4 videos from a film it builds, saved only in its own folder. The film cannot reach the internet or read your other files. The first video may download this computer's video tools, and making one can keep the computer busy for several minutes.",
     tier: 'elevated'
+  },
+
+  publicPage: {
+    label: 'Public Pages',
+    description:
+      'Open public web pages in a hidden window on this computer without signing in, and read their text. It can only read the sites this app itself lists, it never signs in, and it never opens your own browser. Granted only to built-in plugins.',
+    tier: 'elevated'
   }
 }
 
@@ -917,7 +926,8 @@ export const SESSION_TOOLS_INFO: PluginPermissionInfo = {
 
 export const BACKEND_INFO: PluginPermissionInfo = {
   label: 'Background Program',
-  description: 'runs a backend with full system access',
+  description:
+    'Runs a sandboxed background worker restricted to the permissions listed here (no arbitrary file or network access unless granted)',
   tier: 'outside-sandbox'
 }
 
@@ -1084,30 +1094,37 @@ export function assistedSignInNotCovered(
   )
 }
 
-export function updateNeedsFreshConsent(input: {
-  grantedPermissions: string[] | undefined
-  incomingPermissions: unknown
-  addsWorkerBackend?: boolean
-  addsSessionTools?: boolean
-  addsPinnedPrograms?: boolean
-  addsAllowedCommands?: boolean
-  addsCliEndpoints?: boolean
-  addsFloor?: boolean
-  addsAgentTools?: boolean
-  addsLocalPorts?: boolean
-  addsUploadHosts?: boolean
-  addsAssistedSignIn?: boolean
-}): boolean {
-  if (input.addsWorkerBackend === true) return true
-  if (input.addsSessionTools === true) return true
-  if (input.addsPinnedPrograms === true) return true
-  if (input.addsAllowedCommands === true) return true
-  if (input.addsCliEndpoints === true) return true
-  if (input.addsFloor === true) return true
-  if (input.addsAgentTools === true) return true
-  if (input.addsLocalPorts === true) return true
-  if (input.addsUploadHosts === true) return true
-  if (input.addsAssistedSignIn === true) return true
+/** The whole set of hand-credentialed power families a version can newly declare. */
+export type PowerFamily =
+  | 'workerBackend'
+  | 'sessionTools'
+  | 'pinnedPrograms'
+  | 'allowedCommands'
+  | 'cliEndpoints'
+  | 'floor'
+  | 'agentTools'
+  | 'localPorts'
+  | 'uploadHosts'
+  | 'assistedSignIn'
+
+/**
+ * The gate's per-family verdict, one flag per {@link PowerFamily}, DERIVED from that union: a
+ * family added to the union is an accepted input key the moment it is declared, and a key outside
+ * it does not type-check. The body then reads every `adds*` key rather than naming ten of them,
+ * so no family can be declared by a caller and silently left unchecked - the shape that let a
+ * newly added power skip re-consent.
+ */
+type FreshConsentAdds = { [K in PowerFamily as `adds${Capitalize<K>}`]?: boolean }
+
+export function updateNeedsFreshConsent(
+  input: {
+    grantedPermissions: string[] | undefined
+    incomingPermissions: unknown
+  } & FreshConsentAdds
+): boolean {
+  if (Object.entries(input).some(([key, value]) => key.startsWith('adds') && value === true)) {
+    return true
+  }
   const { added } = diffPermissions(
     input.grantedPermissions,
     normalizePluginPermissions(input.incomingPermissions)

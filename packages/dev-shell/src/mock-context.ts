@@ -929,6 +929,15 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
       },
     },
 
+    // The dev shell has no browser, so it echoes the address back with an empty page. The real
+    // host refuses any site id it does not list and reads the page signed out.
+    publicPage: {
+      read: (request) => {
+        if (shouldLog) console.log(`${prefix} [publicPage] read`, { site: request.site, url: request.url })
+        return Promise.resolve({ finalUrl: request.url, status: 200, html: '<html></html>' })
+      },
+    },
+
     // Read-only sample data. Like the host, an unknown id is `null` / `[]`, not an error.
     core: {
       sessions: {

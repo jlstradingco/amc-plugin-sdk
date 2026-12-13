@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url'
 
 export const HOST_MIRROR_PROVENANCE = {
   hostFile: 'src/shared/plugin-permissions.ts',
-  reconciledAt: '2026-12-11',
-  sourceCommit: '9ff18732daadfdce407c332f816719f7aef8a17b',
-  blobSha: '8edf7aa02b65cc6631466e10eeccb2bfc3054c9f',
+  reconciledAt: '2026-12-13',
+  sourceCommit: '94c4c57f5d1286276c6b989d42e2cf4651b2affa',
+  blobSha: '863fed9c13284ecec86f048274760ace65e93b52',
 } as const
 
 export const VENDORED_HOST_PERMISSIONS_PATH = fileURLToPath(
@@ -140,13 +140,14 @@ export const HOST_PERMISSIONS = [
   'phoneUpload',
   'sprintSignals',
   'film',
+  'publicPage',
   'auth.accountAddon',
   'performance.read',
   'plugins.read',
   'cardService'
 ] as const
 
-export const HOST_UNION_SIZE = 103
+export const HOST_UNION_SIZE = 104
 
 export const SDK_AHEAD_PERMISSIONS = [] as const
 

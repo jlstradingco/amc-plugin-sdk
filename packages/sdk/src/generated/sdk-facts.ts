@@ -121,6 +121,7 @@ export const PLUGIN_PERMISSIONS = [
   "phoneUpload",
   "sprintSignals",
   "film",
+  "publicPage",
   "auth.accountAddon"
 ] as const
 

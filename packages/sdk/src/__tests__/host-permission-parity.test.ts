@@ -89,6 +89,7 @@ describe('SDK <-> host permission parity', () => {
     'spend.report': { surface: CTX, key: 'spend' },
     'performance.read': { surface: BRIDGE, key: 'performance' },
     marketing: { surface: BRIDGE, key: 'marketing' },
+    publicPage: { surface: CTX, key: 'publicPage' },
     'boards.read': null,
     coreRead: { surface: CTX, key: 'core' },
     'chrome.widget': { surface: BRIDGE, key: 'widget' },

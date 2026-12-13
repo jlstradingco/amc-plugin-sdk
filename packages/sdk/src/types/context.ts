@@ -1763,6 +1763,24 @@ export interface PluginMarketing {
   getReport(request: MarketingReportRequest): Promise<MarketingReport>
 }
 
+/** One public page, read signed out from a site this app lists. */
+export interface PublicPageReadRequest {
+  /** The host-owned site id, for example `meta-ad-library`. A site id the app does not list is refused. */
+  site: string
+  /** The page address. It must be an https URL on that site's exact origin, under its allowed path. */
+  url: string
+}
+
+export interface PublicPageReadResult {
+  finalUrl: string
+  status: number
+  html: string
+}
+
+export interface PluginPublicPage {
+  read(request: PublicPageReadRequest): Promise<PublicPageReadResult>
+}
+
 /** Absolute worktree ROOT path. `null` means the main checkout. */
 export type WorktreeRef = string | null
 
@@ -4229,6 +4247,8 @@ export interface PluginContext {
   performance?: PluginPerformance
   credits?: PluginCredits
   marketing?: PluginMarketing
+  /** Requires `publicPage`. Optional because an older Omniscio has none. See {@link PluginPublicPage}. */
+  publicPage?: PluginPublicPage
   email?: PluginEmail
   /** Requires `sms.send`. See {@link PluginSms}. Optional so an older host still compiles. */
   sms?: PluginSms
