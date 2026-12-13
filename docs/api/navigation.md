@@ -1,6 +1,6 @@
 # Navigation
 
-Move the user to another part of Omniscio: one of their sessions, a conversation with a teammate, a built-in guided tour, or a setting.
+Move the user to another part of Omniscio: one of their sessions, a conversation with a teammate, a built-in guided tour, a setting, or another plugin's panel.
 
 **Availability:** Webview only (`Omniscio.navigation`). There is no `ctx.navigation`.
 **Required Permission:** `navigation`
@@ -55,6 +55,7 @@ Show the user a place in Omniscio itself. Use it to let a lesson, a help page or
 
 - `{ kind: 'tour', id }` starts one of Omniscio's built-in guided tours, such as `core-workflow` or `settings-tour`. A tour id this version of Omniscio does not have starts nothing.
 - `{ kind: 'setting', query }` opens Settings and highlights the setting with that on-screen name, such as `Plain Speak`.
+- `{ kind: 'plugin', pluginId, path? }` opens another plugin's panel. Pass its `pluginId` (the folder name it ships under, such as `omniscio-social`), and `path` to land on one of that plugin's declared deep-link paths. The plugin needs the same `navigation` permission, and the panel opens only if that plugin is installed and enabled.
 
 This only moves the user. It never starts a session, changes a setting or sends anything.
 
@@ -62,7 +63,7 @@ This only moves the user. It never starts a session, changes a setting or sends 
 
 | Name | Type | Description |
 |---|---|---|
-| `place` | `BridgeAppPlace` | `{ kind: 'tour', id: string }` (lowercase letters, digits and hyphens, up to 64) or `{ kind: 'setting', query: string }` (1 to 200 characters) |
+| `place` | `BridgeAppPlace` | `{ kind: 'tour', id: string }` (lowercase letters, digits and hyphens, up to 64), `{ kind: 'setting', query: string }` (1 to 200 characters), or `{ kind: 'plugin', pluginId: string, path?: string }` (`pluginId` of an installed plugin, `path` 1 to 2000 characters) |
 
 **Returns:** `Promise<void>`
 
@@ -82,6 +83,10 @@ openButton.addEventListener('click', async () => {
 messageButton.addEventListener('click', () => omniscio.navigation.openTeamChat(teammateUid))
 
 tourButton.addEventListener('click', () => omniscio.navigation.showInApp({ kind: 'tour', id: 'core-workflow' }))
+
+socialButton.addEventListener('click', () =>
+  omniscio.navigation.showInApp({ kind: 'plugin', pluginId: 'omniscio-social' })
+)
 ```
 
 ## Notes

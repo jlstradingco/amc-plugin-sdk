@@ -2052,14 +2052,21 @@ export interface BridgeNavigation {
   /** Open the direct-message conversation with a teammate, given their user id. Sends nothing. */
   openTeamChat(uid: string): Promise<void>
   /**
-   * Show the person a place in Omniscio itself: start one of its built-in guided tours by id, or
-   * open Settings at a setting by its on-screen name. Navigation only; an unknown tour starts nothing.
+   * Show the person a place in Omniscio itself: start one of its built-in guided tours by id, open
+   * Settings at a setting by its on-screen name, or open another plugin's panel, optionally at one
+   * of that plugin's declared deep-link paths. Navigation only; an unknown tour starts nothing.
    */
   showInApp(place: BridgeAppPlace): Promise<void>
 }
 
-/** A place `Omniscio.navigation.showInApp()` can show: a built-in tour, or a setting by name. */
-export type BridgeAppPlace = { kind: 'tour'; id: string } | { kind: 'setting'; query: string }
+/**
+ * A place `Omniscio.navigation.showInApp()` can show: a built-in tour, a setting by name, or
+ * another plugin's panel (optionally at one of its declared deep-link paths).
+ */
+export type BridgeAppPlace =
+  | { kind: 'tour'; id: string }
+  | { kind: 'setting'; query: string }
+  | { kind: 'plugin'; pluginId: string; path?: string }
 
 /** What to show for `Omniscio.notifications.fire()`. */
 export interface BridgeNotification {
