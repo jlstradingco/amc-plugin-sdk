@@ -3796,6 +3796,7 @@ export interface PluginBrands {
  * Stage 1 serves synthetic fixtures only and ingests no real third-party ads.
  */
 export interface PluginAdCatalog {
+  isEnabled(): Promise<boolean>
   taxonomy(): Promise<unknown>
   search(input: {
     q?: string
