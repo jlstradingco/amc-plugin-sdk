@@ -108,6 +108,7 @@ export type PluginPermission =
   | "sprintSignals"
   | "film"
   | "publicPage"
+  | "sharedReview"
 
 export interface PluginManifest {
   "plugin": {
@@ -359,7 +360,7 @@ export interface PluginManifest {
       "askFirst"?: "send" | "publish" | "delete" | "book" | "merge" | "spend"
     }>
   }
-  "permissions"?: Array<"storage" | "secrets" | "sessions" | "ai" | "ai.subscription" | "ai.images" | "ai.imageDelete" | "ai.clips" | "tts" | "stt" | "microphone" | "network" | "network.upload" | "cron" | "cli" | "notifications" | "system" | "rss" | "auth" | "auth.session" | "auth.sharedSignIn" | "auth.actAsUser" | "sessions.readHistory" | "sessions.images" | "boards.read" | "boards.link" | "boards.write" | "tasks.read" | "tasks.write" | "sessions.launchAny" | "sessions.observeStatus" | "sessions.control" | "vault.read" | "vault.write" | "calendar.read" | "timeTracker.read" | "timeTracker.write" | "storageBackup.read" | "calendar.write" | "teamChat.read" | "teamChat.write" | "inbox" | "inbox.read" | "navigation" | "chrome" | "chrome.widget" | "launch" | "mediaKeys" | "youtubeKeySetup" | "firebase" | "recording" | "spend" | "spend.report" | "performance.read" | "marketing" | "coreRead" | "oauth" | "oauth.assistedSignIn" | "channel" | "workspace.read" | "workspace.write" | "workspace.exec" | "documents.read" | "itemFolders" | "print" | "share.images" | "share.video" | "documents.write" | "documents.convert" | "documents.pages" | "documents.uploads" | "members.read" | "members.manage" | "people.read" | "coaching-profile" | "brands" | "teamCloud" | "teamChat.emoji" | "handoff" | "reports" | "feedback" | "email.send" | "sms.send" | "encryption.read" | "pickedItem.read" | "plugins.read" | "limits" | "credits.read" | "webassembly" | "email.fromName" | "live" | "cardService" | "appCloner" | "profile.photo" | "image" | "presence" | "overlayCards" | "snip" | "quickClip" | "phoneUpload" | "sprintSignals" | "film" | "publicPage">
+  "permissions"?: Array<"storage" | "secrets" | "sessions" | "ai" | "ai.subscription" | "ai.images" | "ai.imageDelete" | "ai.clips" | "tts" | "stt" | "microphone" | "network" | "network.upload" | "cron" | "cli" | "notifications" | "system" | "rss" | "auth" | "auth.session" | "auth.sharedSignIn" | "auth.actAsUser" | "sessions.readHistory" | "sessions.images" | "boards.read" | "boards.link" | "boards.write" | "tasks.read" | "tasks.write" | "sessions.launchAny" | "sessions.observeStatus" | "sessions.control" | "vault.read" | "vault.write" | "calendar.read" | "timeTracker.read" | "timeTracker.write" | "storageBackup.read" | "calendar.write" | "teamChat.read" | "teamChat.write" | "inbox" | "inbox.read" | "navigation" | "chrome" | "chrome.widget" | "launch" | "mediaKeys" | "youtubeKeySetup" | "firebase" | "recording" | "spend" | "spend.report" | "performance.read" | "marketing" | "coreRead" | "oauth" | "oauth.assistedSignIn" | "channel" | "workspace.read" | "workspace.write" | "workspace.exec" | "documents.read" | "itemFolders" | "print" | "share.images" | "share.video" | "documents.write" | "documents.convert" | "documents.pages" | "documents.uploads" | "members.read" | "members.manage" | "people.read" | "coaching-profile" | "brands" | "teamCloud" | "teamChat.emoji" | "handoff" | "reports" | "feedback" | "email.send" | "sms.send" | "encryption.read" | "pickedItem.read" | "plugins.read" | "limits" | "credits.read" | "webassembly" | "email.fromName" | "live" | "cardService" | "appCloner" | "profile.photo" | "image" | "presence" | "overlayCards" | "snip" | "quickClip" | "phoneUpload" | "sprintSignals" | "film" | "publicPage" | "sharedReview">
   "mobile"?: boolean
   "usageActions"?: Array<string>
   "aiCostLabels"?: Array<string>
@@ -1196,6 +1197,16 @@ export interface AgentMC {
     "publishImage": (...args: unknown[]) => Promise<unknown>
     "publishVideo": (...args: unknown[]) => Promise<unknown>
     "revokeArtifact": (...args: unknown[]) => Promise<unknown>
+  }
+  "sharedReview": {
+    "accept": (...args: unknown[]) => Promise<unknown>
+    "create": (...args: unknown[]) => Promise<unknown>
+    "invite": (...args: unknown[]) => Promise<unknown>
+    "list": (...args: unknown[]) => Promise<unknown>
+    "read": (...args: unknown[]) => Promise<unknown>
+    "revoke": (...args: unknown[]) => Promise<unknown>
+    "setRole": (...args: unknown[]) => Promise<unknown>
+    "write": (...args: unknown[]) => Promise<unknown>
   }
   "shell": {
     "openExternal": (...args: unknown[]) => Promise<unknown>

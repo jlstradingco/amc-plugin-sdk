@@ -921,5 +921,14 @@
     "namespaces": [
       "publicPage"
     ]
+  },
+  {
+    "name": "sharedReview",
+    "label": "Shared PDF Reviews",
+    "description": "Invite people you choose to review comments on one version of a PDF you have open, as a viewer or a commenter. Only the review comments and authors are shared, never the PDF file itself.",
+    "tier": "elevated",
+    "namespaces": [
+      "sharedReview"
+    ]
   }
 ]

@@ -1487,10 +1487,11 @@
           "phoneUpload",
           "sprintSignals",
           "film",
-          "publicPage"
+          "publicPage",
+          "sharedReview"
         ]
       },
-      "maxItems": 103
+      "maxItems": 104
     },
     "mobile": {
       "type": "boolean"

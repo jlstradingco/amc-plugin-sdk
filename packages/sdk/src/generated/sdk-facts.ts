@@ -121,7 +121,8 @@ export const PLUGIN_PERMISSIONS = [
   "phoneUpload",
   "sprintSignals",
   "film",
-  "publicPage"
+  "publicPage",
+  "sharedReview"
 ] as const
 
 export const PROCESS_INTERPRETER_DENYLIST = [

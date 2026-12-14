@@ -163,6 +163,7 @@ describe('SDK <-> host permission parity', () => {
     sprintSignals: null,
     film: { surface: BRIDGE, key: 'film' },
     cardService: { surface: CTX, key: 'cardService' },
+    sharedReview: { surface: BRIDGE, key: 'sharedReview' },
   }
 
   const sdk = new Set<string>(PLUGIN_PERMISSIONS)

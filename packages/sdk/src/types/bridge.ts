@@ -2282,6 +2282,69 @@ export interface BridgeShareViews {
  * {@link BridgeHostFailureCode} for `SHARE_SIGN_IN_REQUIRED`, `SHARE_TOO_LARGE` and
  * `SHARE_NO_WORKSPACE`.
  */
+export interface BridgeSharedReviewThread {
+  id: string
+  documentId: string
+  documentRevision: string
+  annotations: Record<string, unknown>
+  conflicts: unknown[]
+}
+
+export interface BridgeSharedReviewShare {
+  shareId: string
+  documentId: string
+  documentRevision: string
+  title: string
+  ownerUid: string
+  ownerDisplayName: string
+  role: 'viewer' | 'commenter'
+  isOwner: boolean
+}
+
+export type BridgeSharedReviewRefusal = {
+  ok: false
+  code: 'forbidden' | 'mismatch' | 'not-found' | 'rejected' | 'unavailable'
+  message: string
+}
+
+export type BridgeSharedReviewReadOutcome =
+  | { ok: true; role: 'viewer' | 'commenter'; threads: BridgeSharedReviewThread[] }
+  | BridgeSharedReviewRefusal
+
+export type BridgeSharedReviewWriteOutcome =
+  | {
+      ok: true
+      role: 'viewer' | 'commenter'
+      applied: number
+      replayed: boolean
+      threads: BridgeSharedReviewThread[]
+    }
+  | BridgeSharedReviewRefusal
+
+export interface BridgeSharedReview {
+  create(input: { documentId: string; documentRevision: string; title?: string }): Promise<{ shareId: string; expiresAtMs?: number }>
+  invite(input: {
+    shareId: string
+    email?: string
+    uid?: string
+    workspaceId?: string
+    role: 'viewer' | 'commenter'
+    notify?: boolean
+  }): Promise<{ alreadyParticipant?: boolean }>
+  accept(input: { shareId: string }): Promise<{ status: 'accepted' | 'gone' }>
+  setRole(input: { shareId: string; uid: string; role: 'viewer' | 'commenter' }): Promise<{ ok: true }>
+  revoke(input: { shareId: string; uid?: string }): Promise<{ ok: true }>
+  list(): Promise<{ ok: true; shares: BridgeSharedReviewShare[] }>
+  read(input: { shareId: string; documentId: string; documentRevision: string }): Promise<BridgeSharedReviewReadOutcome>
+  write(input: {
+    shareId: string
+    documentId: string
+    documentRevision: string
+    clientOpId: string
+    changes: { kind: 'add' | 'update' | 'remove'; annotation: Record<string, unknown> }[]
+  }): Promise<BridgeSharedReviewWriteOutcome>
+}
+
 export interface BridgeShare {
   /** Publish a page and resolve its link. */
   publishArtifact(opts: BridgeSharePublishRequest): Promise<BridgeSharePublishResult>
@@ -3255,6 +3318,8 @@ export interface Omniscio {
   profile: BridgeProfile
   /** Requires `firebase`. See {@link BridgeShare}. */
   share: BridgeShare
+  /** Requires `sharedReview`. See {@link BridgeSharedReview}. */
+  sharedReview: BridgeSharedReview
   overlayCards?: PluginOverlayCards
   snip?: BridgeSnip
   phoneUpload?: BridgePhoneUpload

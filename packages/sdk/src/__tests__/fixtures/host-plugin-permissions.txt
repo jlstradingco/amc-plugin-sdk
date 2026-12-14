@@ -58,6 +58,63 @@ export function pluginPermissionDescription(
     : undefined
 }
 
+export const ITEM_FOLDERS_PERMISSION = 'itemFolders' satisfies PluginPermission
+export const ITEM_FOLDERS_NOTE_MAX = 200
+export const ITEM_FOLDERS_FOLDERS_MAX = 50
+
+const CONTROL_OR_INVISIBLE_CHARACTER = /[\p{Cc}\p{Cf}]/u
+
+export interface ItemFoldersDeclaration {
+  folders: string[]
+  note: string | undefined
+}
+
+/**
+ * @building-block group=shared reuse=itemFoldersNoteFits when="checking that a plugin's own item-folder consent note is short plain text before it is accepted or shown"
+ */
+export function itemFoldersNoteFits(note: string): boolean {
+  const trimmed = note.trim()
+  return trimmed.length <= ITEM_FOLDERS_NOTE_MAX && !CONTROL_OR_INVISIBLE_CHARACTER.test(trimmed)
+}
+
+function itemFolderNames(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return []
+  const names = raw
+    .filter((name): name is string => typeof name === 'string')
+    .map((name) => name.trim())
+    .filter((name) => name !== '')
+  return [...new Set(names)].sort().slice(0, ITEM_FOLDERS_FOLDERS_MAX)
+}
+
+function itemFoldersNote(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined
+  const note = raw.trim()
+  return note !== '' && itemFoldersNoteFits(note) ? note : undefined
+}
+
+/**
+ * @building-block group=shared reuse=normalizeItemFoldersDeclaration when="reading a plugin manifest's itemFolders block (its folder names and its consent note) from untrusted manifest data"
+ */
+export function normalizeItemFoldersDeclaration(raw: unknown): ItemFoldersDeclaration {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return { folders: [], note: undefined }
+  }
+  return {
+    folders: itemFolderNames('folders' in raw ? raw.folders : undefined),
+    note: itemFoldersNote('note' in raw ? raw.note : undefined)
+  }
+}
+
+/**
+ * @building-block group=shared reuse=pluginDeclaredPermissionNote when="picking a plugin's own consent note for a permission row, shown labelled beneath the app's own description and never in its place"
+ */
+export function pluginDeclaredPermissionNote(
+  permission: string,
+  note: string | undefined
+): string | undefined {
+  return permission === ITEM_FOLDERS_PERMISSION ? note : undefined
+}
+
 export type PluginPermission =
   | 'storage'
   | 'secrets'
@@ -196,6 +253,7 @@ export type PluginPermission =
   | 'film'
 
   | 'publicPage'
+  | 'sharedReview'
 
 export type PluginPermissionTier = 'standard' | 'elevated' | 'outside-sandbox'
 
@@ -226,7 +284,7 @@ export interface PluginPermissionInfo {
 
 export const ACCOUNT_ADDON_PERMISSION = 'auth.accountAddon'
 
-export const ACCOUNT_ADDON_DOOR_OPEN = true as boolean
+export const ACCOUNT_ADDON_DOOR_OPEN: boolean = false
 
 export function accountAddonDoor(): 'shut' | 'open' {
   return ACCOUNT_ADDON_DOOR_OPEN ? 'open' : 'shut'
@@ -879,6 +937,13 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
     description:
       'Open public web pages in a hidden window on this computer without signing in, and read their text. It can only read the sites this app itself lists, it never signs in, and it never opens your own browser. Granted only to built-in plugins.',
     tier: 'elevated'
+  },
+
+  sharedReview: {
+    label: 'Shared PDF Reviews',
+    description:
+      'Invite people you choose to review comments on one version of a PDF you have open, as a viewer or a commenter. Only the review comments and authors are shared, never the PDF file itself.',
+    tier: 'elevated'
   }
 }
 
@@ -1036,6 +1101,25 @@ export function localPortsNotCovered(
   return keysNotCovered(approvedKeys, incomingKeys)
 }
 
+/**
+ * @building-block group=shared reuse=declaredItemFolders when="reading which item folders a plugin manifest declares, for a consent judgement"
+ */
+export function declaredItemFolders(manifest: { permissions?: unknown; itemFolders?: unknown }): string[] {
+  return normalizeItemFoldersDeclaration(manifest.itemFolders).folders
+}
+
+/**
+ * @building-block group=shared reuse=itemFoldersChanged when="deciding whether a plugin's declared item folders differ from the ones already granted"
+ */
+export function itemFoldersChanged(
+  grantedFolders: readonly string[] | undefined,
+  incomingFolders: readonly string[]
+): boolean {
+  if (grantedFolders === undefined) return false
+  if (grantedFolders.length !== incomingFolders.length) return true
+  return grantedFolders.some((folder, index) => folder !== incomingFolders[index])
+}
+
 export const ASSISTED_SIGN_IN_ORIGINS_MAX = 4
 
 /**
@@ -1106,6 +1190,7 @@ export type PowerFamily =
   | 'localPorts'
   | 'uploadHosts'
   | 'assistedSignIn'
+  | 'itemFolders'
 
 /**
  * The gate's per-family verdict, one flag per {@link PowerFamily}, DERIVED from that union: a
