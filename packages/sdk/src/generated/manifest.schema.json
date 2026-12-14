@@ -1471,11 +1471,10 @@
           "phoneUpload",
           "sprintSignals",
           "film",
-          "publicPage",
-          "auth.accountAddon"
+          "publicPage"
         ]
       },
-      "maxItems": 104
+      "maxItems": 103
     },
     "mobile": {
       "type": "boolean"
