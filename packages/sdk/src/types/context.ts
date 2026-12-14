@@ -3798,15 +3798,22 @@ export interface PluginBrands {
 export interface PluginAdCatalog {
   taxonomy(): Promise<unknown>
   search(input: {
-    query?: string
-    platform?: string
-    lane?: string
-    useKind?: string
-    limit?: number
+    q?: string
+    platforms?: string[]
+    hookTypes?: string[]
+    creativeFormats?: string[]
+    marketingAngles?: string[]
+    offerTypes?: string[]
+    industries?: string[]
     cursor?: string
+    limit?: number
   }): Promise<unknown>
   detail(id: string): Promise<unknown>
-  thumb(id: string): Promise<{ contentType: string; dataBase64: string; bytes: number }>
+  thumb(
+    id: string
+  ): Promise<
+    { status: 'live'; contentType: string; dataBase64: string; bytes: number } | { id: string; status: 'withdrawn' }
+  >
   statusBatch(input: { ids: string[] }): Promise<unknown>
 }
 
