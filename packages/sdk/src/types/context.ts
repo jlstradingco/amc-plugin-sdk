@@ -3378,13 +3378,10 @@ export type PluginAccountRefusalReason =
   | 'unsupported'
 
 /**
- * The one credential an account add-on hands over for a session start. `subscription-oauth` carries
- * a token; `api-key` carries a key. Omniscio maps whichever it receives to the single credential the
- * session runs on and never accepts a second one.
+ * The one credential an account add-on hands over for a session start: a plain API key. Omniscio
+ * maps it to `ANTHROPIC_API_KEY` on the session and refuses any other credential kind.
  */
-export type PluginAccountCredential =
-  | { kind: 'subscription-oauth'; token: string }
-  | { kind: 'api-key'; key: string }
+export type PluginAccountCredential = { kind: 'api-key'; key: string }
 
 /**
  * What a credential request resolves to: the chosen handle, one credential and the moment it stops
@@ -3397,8 +3394,8 @@ export type PluginAccountAnswer =
 /** The usage or authentication problem Omniscio reports about a running session. */
 export type PluginAccountEventKind = 'usage-limit' | 'model-limit' | 'auth-error'
 
-/** What the add-on tells Omniscio to do about an event: start a fresh attempt now, wait, or wait until a named instant. */
-export type PluginAccountEventAnswer = 'retry-now' | 'wait' | { action: 'wait'; retryAt?: number }
+/** What the add-on tells Omniscio about an event: wait, or wait until a named instant. */
+export type PluginAccountEventAnswer = 'wait' | { action: 'wait'; retryAt?: number }
 
 /** How ready the add-on is to hand over a credential. */
 export type PluginAccountReadiness = 'ready' | 'starting' | 'not-signed-in' | 'error'
@@ -3428,7 +3425,7 @@ export interface PluginAccountHandle {
   limitedModels?: string[]
 }
 
-/** The state the add-on reports when Omniscio asks, for a status card and a switch picker. */
+/** The state the add-on reports when Omniscio asks, for a status card. */
 export interface PluginAccountStatus {
   readiness: PluginAccountReadiness
   activeHandle: string | null
@@ -3450,14 +3447,6 @@ export interface PluginAccountEvent {
   /** The moment the vendor's window reopens, in epoch milliseconds, when the notice named one. */
   resetsAt?: number
 }
-
-/** The account the person chose to switch to, confirmed on the desktop before it reaches the add-on. */
-export interface PluginAccountSwitchInput {
-  targetHandle: string
-}
-
-/** Whether the add-on switched to the requested account, or why it did not. */
-export type PluginAccountSwitchAnswer = { ok: true } | { ok: false; reason?: string }
 
 /** One request from Omniscio to the add-on for the credential a new session should use. */
 export interface PluginAccountCredentialRequest {
@@ -3485,10 +3474,6 @@ export type PluginAccountEventHandler = (
 
 export type PluginAccountStatusProvider = () => PluginAccountStatus | Promise<PluginAccountStatus>
 
-export type PluginAccountSwitchHandler = (
-  input: PluginAccountSwitchInput
-) => PluginAccountSwitchAnswer | Promise<PluginAccountSwitchAnswer>
-
 export type PluginAccountReadinessProvider = () => PluginAccountReadiness | Promise<PluginAccountReadiness>
 
 /**
@@ -3496,11 +3481,10 @@ export type PluginAccountReadinessProvider = () => PluginAccountReadiness | Prom
  * exists only in a worker started for an account add-on (a plugin whose manifest declares
  * `auth.accountAddon`), on the computer that runs it, and never on the webview. Register a handler
  * for each thing Omniscio asks: a credential per session start, the release and reconcile notices,
- * the usage and auth events, and the status, switch and readiness questions.
+ * the usage and auth events, and the status and readiness questions.
  *
- * Loop guards are the host's: a `retry-now` answer starts one fresh attempt, and the host parks on a
- * repeated handle, caps attempts per session in a rolling window, cools down, and treats a missing
- * answer as `wait`. Answering `wait` never fails or restarts anything.
+ * An event answer of `wait` never fails or restarts anything; a missing answer is treated as `wait`.
+ * Replies carry a plain API key only, and there is no account switching.
  */
 export interface PluginAccounts {
   /** The credential a new session should run on. Omniscio asks fresh for each session start. */
@@ -3511,10 +3495,8 @@ export interface PluginAccounts {
   onReconcile(fn: PluginAccountReconcileHandler): void
   /** A running session reported a usage limit, a model limit or an authentication error. */
   onEvent(fn: PluginAccountEventHandler): void
-  /** The add-on's accounts and readiness, for the status card and the switch picker. */
+  /** The add-on's accounts and readiness, for the status card. */
   provideStatus(fn: PluginAccountStatusProvider): void
-  /** Switch the active account; the person confirms on the desktop before this is asked. */
-  onSwitch(fn: PluginAccountSwitchHandler): void
   /** Whether the add-on can hand over a credential right now. */
   provideReadiness(fn: PluginAccountReadinessProvider): void
   /**

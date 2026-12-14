@@ -1292,7 +1292,6 @@ export interface PluginContext {
     "onEvent": (...args: unknown[]) => unknown
     "onReconcile": (...args: unknown[]) => unknown
     "onRelease": (...args: unknown[]) => unknown
-    "onSwitch": (...args: unknown[]) => unknown
     "provideCredential": (...args: unknown[]) => unknown
     "provideReadiness": (...args: unknown[]) => unknown
     "provideStatus": (...args: unknown[]) => unknown
