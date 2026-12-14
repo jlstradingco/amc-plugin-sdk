@@ -428,6 +428,7 @@ export interface PluginManifest {
           "max"?: unknown
           "max_length"?: number
           "pattern"?: string
+          "unique"?: boolean
         }
         "target"?: string
       }>

@@ -1931,6 +1931,9 @@
                         "pattern": {
                           "type": "string",
                           "maxLength": 200
+                        },
+                        "unique": {
+                          "type": "boolean"
                         }
                       },
                       "additionalProperties": false
