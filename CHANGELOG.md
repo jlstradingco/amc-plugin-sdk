@@ -11,6 +11,14 @@ which are released together.
 
 ## [Unreleased]
 
+### Added - a first-party backend can read and revoke agent access
+
+`ctx.host.listAgentAccess()` and `ctx.host.revokeSession(sessionId)` now answer from a plugin
+backend as well as from its screen, with the same arguments and the same answers. They cover only
+the calling plugin's own product and only a first-party plugin; any other plugin is refused.
+Allowing a session stays a click on the plugin screen: `allowSession` is not on the backend. Both
+are optional on `PluginHost`, so read them as `ctx.host?.listAgentAccess?.()` on an older host.
+
 ### Added - `ai.completeText` can pin a model
 
 `ai.completeText` takes an optional `model`, with `expectSeat` and `costLabel`. A pinned request runs

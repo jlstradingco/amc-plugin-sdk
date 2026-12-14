@@ -309,6 +309,10 @@ export interface PluginManifest {
     "path": string
   }>
   "uploadHosts"?: Array<string>
+  "itemFolders"?: {
+    "folders"?: Array<string>
+    "note"?: string
+  }
   "assistedSignIn"?: {
     "allowedOrigins": Array<string>
     "verificationMail"?: {
@@ -1480,6 +1484,8 @@ export interface PluginContext {
     "accountNamespace": (...args: unknown[]) => Promise<unknown>
     "canMergeOnGitHub": (...args: unknown[]) => Promise<unknown>
     "getCapabilities": (...args: unknown[]) => Promise<unknown>
+    "listAgentAccess": (...args: unknown[]) => Promise<unknown>
+    "revokeSession": (...args: unknown[]) => Promise<unknown>
     "setSurfaceTab": (...args: unknown[]) => Promise<unknown>
   }
   "http": {

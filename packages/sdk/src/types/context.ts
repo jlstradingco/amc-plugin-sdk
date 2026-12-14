@@ -248,6 +248,18 @@ export interface PluginHost {
    * previous account is refused once another account signs in.
    */
   accountNamespace?(): Promise<string>
+  listAgentAccess?(): Promise<{
+    allowed: Array<{
+      sessionId: string
+      grantedAt: string
+      source: 'picker' | 'panel'
+      name: string
+      project: string
+      status: string
+    }>
+    candidates: Array<{ sessionId: string; name: string; project: string; status: string }>
+  }>
+  revokeSession?(sessionId: string): Promise<{ ok: true }>
 }
 
 export interface PluginUsage {
