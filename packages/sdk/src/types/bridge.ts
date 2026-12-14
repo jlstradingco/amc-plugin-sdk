@@ -2457,6 +2457,24 @@ export type BridgeLiveStatus =
 
 export type BridgeLiveRole = 'owner' | 'editor' | 'viewer'
 
+export type BridgeLiveAssociation =
+  | 'local'
+  | 'creating'
+  | 'joining'
+  | 'shared'
+  | 'stopping'
+  | 'removed'
+
+export type BridgeLiveTransport =
+  | 'idle'
+  | 'connecting'
+  | 'admitted'
+  | 'hydrating'
+  | 'ready'
+  | 'offline'
+
+export type BridgeLiveDurability = 'clean' | 'pending' | 'blocked'
+
 export interface BridgeLiveOpenResult {
   liveId: string
   roomId: string | null
@@ -2472,6 +2490,14 @@ export interface BridgeLiveOpenResult {
   tailNextCursor: number | null
   limits: BridgeLiveLimits
   participants: BridgeLiveParticipant[]
+  boardId?: string
+  generation?: number
+  revision?: number
+  policyEpoch?: number
+  canEdit?: boolean
+  association?: BridgeLiveAssociation
+  transport?: BridgeLiveTransport
+  durability?: BridgeLiveDurability
 }
 
 export interface BridgeLiveTailPage {
