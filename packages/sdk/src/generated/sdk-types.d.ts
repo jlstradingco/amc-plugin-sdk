@@ -1299,6 +1299,7 @@ export interface PluginContext {
   }
   "adCatalog": {
     "detail": (...args: unknown[]) => Promise<unknown>
+    "isEnabled": (...args: unknown[]) => Promise<unknown>
     "search": (...args: unknown[]) => Promise<unknown>
     "statusBatch": (...args: unknown[]) => Promise<unknown>
     "taxonomy": (...args: unknown[]) => Promise<unknown>
