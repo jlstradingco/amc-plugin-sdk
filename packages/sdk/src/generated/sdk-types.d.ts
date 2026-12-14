@@ -1286,6 +1286,13 @@ export interface PluginContext {
     "provideReadiness": (...args: unknown[]) => unknown
     "provideStatus": (...args: unknown[]) => unknown
   }
+  "adCatalog": {
+    "detail": (...args: unknown[]) => Promise<unknown>
+    "search": (...args: unknown[]) => Promise<unknown>
+    "statusBatch": (...args: unknown[]) => Promise<unknown>
+    "taxonomy": (...args: unknown[]) => Promise<unknown>
+    "thumb": (...args: unknown[]) => Promise<unknown>
+  }
   "agentTools": {
     "retry": (...args: unknown[]) => Promise<unknown>
     "status": (...args: unknown[]) => Promise<unknown>

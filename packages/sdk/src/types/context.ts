@@ -3789,6 +3789,27 @@ export interface PluginBrands {
   }): Promise<{ kitId: string; accepted: false }>
 }
 
+/**
+ * A narrow, read-only view of the Omniscio Discover ad catalog, fetched as the signed-in person
+ * through Omniscio's own Global Auth. It is reserved to the bundled Ad Studio plugin: the host
+ * refuses every other caller, and it never hands the plugin a bearer token or an arbitrary URL.
+ * Stage 1 serves synthetic fixtures only and ingests no real third-party ads.
+ */
+export interface PluginAdCatalog {
+  taxonomy(): Promise<unknown>
+  search(input: {
+    query?: string
+    platform?: string
+    lane?: string
+    useKind?: string
+    limit?: number
+    cursor?: string
+  }): Promise<unknown>
+  detail(id: string): Promise<unknown>
+  thumb(id: string): Promise<{ contentType: string; dataBase64: string; bytes: number }>
+  statusBatch(input: { ids: string[] }): Promise<unknown>
+}
+
 /** One record this plugin keeps in the workspace the person is signed in to. */
 export interface PluginTeamCloudRecord {
   id: string
@@ -4362,6 +4383,11 @@ export interface PluginContext {
    * Optional so a `PluginContext` double written before the SDK typed it still compiles.
    */
   brands?: PluginBrands
+  /**
+   * Backend only, and reserved to the bundled Ad Studio plugin. See {@link PluginAdCatalog}.
+   * Optional so a `PluginContext` double written before the SDK typed it still compiles.
+   */
+  adCatalog?: PluginAdCatalog
   /**
    * Backend only. Requires `teamCloud`. See {@link PluginTeamCloud}. Optional, so a
    * `PluginContext` double written before the SDK typed it still compiles.
