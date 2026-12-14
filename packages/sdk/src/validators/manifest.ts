@@ -120,6 +120,13 @@ const pluginInfoSchema = z.object({
     .array(z.string().min(1).max(MANIFEST_VALUE_BOUNDS.pluginTagMax))
     .max(MANIFEST_VALUE_BOUNDS.pluginTagsMax)
     .optional(),
+  agentLabel: z
+    .string()
+    .trim()
+    .min(1)
+    .max(MANIFEST_VALUE_BOUNDS.pluginAgentLabelMax)
+    .regex(/^[A-Za-z0-9 ,.-]+$/)
+    .optional(),
   // Marketplace listing fields — the URL cap is shared with links below.
   screenshots: z.array(listingUrl).max(MANIFEST_VALUE_BOUNDS.screenshotsMax).optional(),
   links: z

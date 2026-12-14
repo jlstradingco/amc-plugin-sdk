@@ -114,6 +114,7 @@ keep them stable once shipped.
     "license": { "type": "free" },
     "minAppVersion": "0.1.30",
     "tags": ["linter", "security"],
+    "agentLabel": "competitor ad research",
     "screenshots": ["https://example.com/shots/overview.png"],
     "links": { "homepage": "https://example.com", "support": "https://example.com/help" }
   }
@@ -133,6 +134,7 @@ keep them stable once shipped.
 | `license` | object | Yes | `{ "type": "free" }`, `{ "type": "paid" }`, or `{ "type": "trial" }` |
 | `minAppVersion` | string | No | Minimum Omniscio version required to run this plugin |
 | `tags` | string[] | No | Discoverability keywords surfaced in marketplace search and shown as chips on the plugin card (up to 10 tags, 30 characters each) |
+| `agentLabel` | string | No | Short plain-language label an AI agent sees for this plugin in its session's installed-plugin list. 2-4 lowercase words, up to 40 characters using only letters, numbers, spaces, `,`, `.` and `-`. Absent or invalid labels fall back to the plugin `name`, then the `id` |
 | `screenshots` | string[] | No | Gallery images for the marketplace detail page: up to 8 `http(s)` URLs you host, 2048 characters each. Any other value (a `data:` or `javascript:` URL, a 9th entry) fails validation |
 | `links` | object | No | Support links for the detail page's Support tab: any of `homepage`, `support`, `privacy`, `contact`, `repository`, each an `http(s)` URL of at most 2048 characters |
 | `requiresOrganization` | string | No | Show and enable the plugin only while the signed-in user's active Omniscio workspace is this organization id: letters, digits, `_` and `-`, up to 128 characters. A visibility gate, not a security boundary — lock any data the plugin reads on your own server (`src/main/services/plugin/plugin-org-gate.ts`) |

@@ -126,6 +126,7 @@ export interface PluginManifest {
     "minAppVersion"?: string
     "screenshots"?: Array<string>
     "tags"?: Array<string>
+    "agentLabel"?: string
     "links"?: {
       "homepage"?: string
       "support"?: string

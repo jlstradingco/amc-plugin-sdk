@@ -387,6 +387,7 @@ export const MANIFEST_VALUE_BOUNDS = {
   pluginMinAppVersionMax: 50,
   pluginTagMax: 30,
   pluginTagsMax: 10,
+  pluginAgentLabelMax: 40,
   screenshotsMax: 8,
   listingUrlMax: 2048,
   requiresOrganizationMax: 128,

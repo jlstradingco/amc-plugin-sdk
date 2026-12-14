@@ -528,6 +528,7 @@ export interface PluginManifest {
     // search and rendered as chips on the plugin card. Bounded by the validator
     // (up to 10 tags, 30 chars each) so a manifest can't flood search or the UI.
     tags?: string[]
+    agentLabel?: string
     /**
      * Gallery images for the marketplace detail page: up to 8 developer-hosted
      * `http:`/`https:` URLs of at most 2048 characters each. Anything else fails
