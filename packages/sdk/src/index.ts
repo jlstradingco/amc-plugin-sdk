@@ -344,6 +344,10 @@ export type {
   ModelPickOption,
   ModelPickRequest,
   BridgeModelPicker,
+  BridgeOcr,
+  BridgeOcrBox,
+  BridgeOcrLine,
+  BridgeOcrWord,
   // The release center the bundled `release-center` plugin reads through `Omniscio.release`
   BridgeReleaseLane,
   BridgeReleaseState,

@@ -2793,6 +2793,26 @@ export interface BridgeRuntime {
  * `Omniscio.ocr` — read the words out of a picture on this computer. The
  * picture is never uploaded and nothing is spent.
  */
+export interface BridgeOcrBox {
+  readonly left: number
+  readonly top: number
+  readonly right: number
+  readonly bottom: number
+}
+
+export interface BridgeOcrWord {
+  readonly text: string
+  readonly box: BridgeOcrBox
+  readonly confidence: number | null
+}
+
+export interface BridgeOcrLine {
+  readonly text: string
+  readonly box: BridgeOcrBox
+  readonly confidence: number | null
+  readonly words: readonly BridgeOcrWord[]
+}
+
 export interface BridgeOcr {
   /**
    * Recognise the text in a base64 picture. A picture with no words is a
@@ -2802,6 +2822,8 @@ export interface BridgeOcr {
   recognize(opts: { base64: string; mediaType: string }): Promise<{
     text: string | null
     reason: string | null
+    language?: string | null
+    lines?: readonly BridgeOcrLine[]
   }>
 }
 

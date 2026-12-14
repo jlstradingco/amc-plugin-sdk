@@ -101,6 +101,8 @@ export type {
 
 export type { ModelPickOption, ModelPickRequest, BridgeModelPicker } from './bridge.js'
 
+export type { BridgeOcr, BridgeOcrBox, BridgeOcrLine, BridgeOcrWord } from './bridge.js'
+
 // The release center the bundled `release-center` plugin reads through `Omniscio.release`
 export type {
   BridgeReleaseLane, BridgeReleaseState, BridgeReleaseTone, BridgeReleaseItem,
