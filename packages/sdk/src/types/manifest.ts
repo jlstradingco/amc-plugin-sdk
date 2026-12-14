@@ -856,6 +856,12 @@ export interface PluginManifest {
    */
   usageActions?: string[]
   /**
+   * The cost labels `ai.completeText` may name in `costLabel`: at most 16 names of 1 to 32
+   * characters from `a-z`, `0-9` and `-`. A label not in this list is refused
+   * `label-not-allowed`. A label only describes the charge; it never changes the plugin's cap.
+   */
+  aiCostLabels?: string[]
+  /**
    * The controls in your plugin page that the in-app assistant may point at. At most 64.
    * Each entry names a control with an `id` (lowercase letters, digits and single hyphens,
    * up to 48 characters), a one-line `label`, a one-line `description` written for the

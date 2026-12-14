@@ -57,6 +57,7 @@ import type {
 } from '../types/index.js'
 import type {
   BridgeAiAvailability,
+  BridgeAiStrictAvailability,
   BridgeAiUsage,
   BridgeImageRefusal,
   BridgeImageSpend,
@@ -1131,18 +1132,32 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
         Promise.resolve(
           opts.ai?.generateStructured ? opts.ai.generateStructured(structuredOpts) : {}
         ),
-      availability: () =>
+      availability: ((ask?: { model: string }) =>
         Promise.resolve(
-          opts.ai?.availability
-            ? opts.ai.availability()
-            : {
+          ask
+            ? ({
                 route: 'api-key',
-                model: 'test-model',
+                model: ask.model,
+                seatId: '0000000000000000',
                 pricing: { inUsdPerMTok: 0, outUsdPerMTok: 0 },
-                billed: true,
-                limits: { maxConcurrent: 1, maxRowsPerRun: null }
-              }
-        ),
+                policy: {
+                  servedAs: [ask.model],
+                  retainsPrompts: true,
+                  serverTools: [],
+                  localAccess: false,
+                  source: 'https://example.invalid/test-retention-terms'
+                }
+              } satisfies BridgeAiStrictAvailability)
+            : opts.ai?.availability
+              ? opts.ai.availability()
+              : ({
+                  route: 'api-key',
+                  model: 'test-model',
+                  pricing: { inUsdPerMTok: 0, outUsdPerMTok: 0 },
+                  billed: true,
+                  limits: { maxConcurrent: 1, maxRowsPerRun: null }
+                } satisfies BridgeAiAvailability)
+        )) as PluginContext['ai']['availability'],
       usage: () =>
         Promise.resolve(
           opts.ai?.usage

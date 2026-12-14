@@ -1,5 +1,6 @@
 import type {
   BridgeAiAvailability,
+  BridgeAiStrictAvailability,
   BridgeAiUsage,
   BridgeImageRefusal,
   BridgeImageSpend,
@@ -742,6 +743,8 @@ export interface PluginAi {
    * run.
    */
   availability(): Promise<BridgeAiAvailability>
+  /** The seat a {@link completeText} pinned to `model` would use right now. */
+  availability(ask: { model: string }): Promise<BridgeAiStrictAvailability>
   /**
    * This plugin's own AI use for the local calendar month so far. Read-only; it takes no argument, so a
    * plugin can only read its own use.
@@ -754,7 +757,8 @@ export interface PluginAi {
    * One text completion, on the person's API key when there is one, else their
    * Claude subscription (only if the manifest declares `ai.subscription`).
    *
-   * The HOST chooses the model — never pass one; an unknown field is refused.
+   * The HOST chooses the model unless you pin one with `model`; a pinned request runs only on a
+   * direct Anthropic API key. An unknown field is refused.
    * `expectRoute` is the route you showed the person and budgeted for: if the
    * host would now answer on a different route the call is refused
    * `route-changed` instead of running.

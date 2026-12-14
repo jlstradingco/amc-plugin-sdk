@@ -200,6 +200,38 @@ if (route.route === 'none') {
 }
 ```
 
+### `availability({ model }): Promise<BridgeAiStrictAvailability>`
+
+The seat a `completeText` pinned to `model` would use right now. A pinned request runs only on the
+person's own Anthropic API key sent straight to Anthropic, and only for a model the host lists, so
+`route` is `'api-key'` or `'none'`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `route` | `'api-key' \| 'none'` | `'none'` on a Claude plan, another AI engine, a proxy, or a model the host does not list. |
+| `model` | `string` | The model you asked about. |
+| `seatId` | `string \| null` | Pass it back as `expectSeat`; a different seat at request time is refused `seat-changed`. |
+| `pricing` | `{ inUsdPerMTok, outUsdPerMTok } \| null` | The pinned model's list price. |
+| `policy` | `BridgeAiSeatPolicy \| null` | `servedAs` (the model ids an answer may report), `retainsPrompts`, `serverTools`, `localAccess` and the `source` of the retention terms. |
+
+**Example:**
+
+```typescript
+const seat = await Omniscio.ai.availability({ model: pinnedModel })
+if (seat.route === 'api-key') {
+  const answer = await Omniscio.ai.completeText({
+    prompt: 'Summarise this row.',
+    model: seat.model,
+    expectSeat: seat.seatId ?? undefined,
+    costLabel: 'rows'
+  })
+}
+```
+
+A pinned `completeText` adds three refusal kinds: `model-unavailable` (this seat cannot run that
+model), `seat-changed` (the seat differs from `expectSeat`) and `label-not-allowed` (`costLabel` is
+not in your manifest's `aiCostLabels`). `expectSeat` and `costLabel` are accepted only with `model`.
+
 ---
 
 ### `listEngines(): Promise<PluginEngineCatalog>`

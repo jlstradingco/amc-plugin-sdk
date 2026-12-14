@@ -638,14 +638,30 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
         if (shouldLog) console.log(`${prefix} [ai] generateStructured(${opts.tool.name})`)
         return Promise.resolve(mockToolInput(opts.tool.inputSchema))
       },
-      availability: () =>
-        Promise.resolve({
-          route: 'api-key',
-          model: 'dev-shell',
-          pricing: { inUsdPerMTok: 0, outUsdPerMTok: 0 },
-          billed: true,
-          limits: { maxConcurrent: 1, maxRowsPerRun: null }
-        }),
+      availability: ((ask?: { model: string }) =>
+        Promise.resolve(
+          ask
+            ? ({
+                route: 'api-key',
+                model: ask.model,
+                seatId: '0000000000000000',
+                pricing: { inUsdPerMTok: 0, outUsdPerMTok: 0 },
+                policy: {
+                  servedAs: [ask.model],
+                  retainsPrompts: true,
+                  serverTools: [],
+                  localAccess: false,
+                  source: 'https://example.invalid/dev-shell-retention-terms'
+                }
+              } satisfies Awaited<ReturnType<PluginContext['ai']['availability']>>)
+            : {
+                route: 'api-key',
+                model: 'dev-shell',
+                pricing: { inUsdPerMTok: 0, outUsdPerMTok: 0 },
+                billed: true,
+                limits: { maxConcurrent: 1, maxRowsPerRun: null }
+              }
+        )) as PluginContext['ai']['availability'],
       usage: () =>
         Promise.resolve({
           month: new Date().toISOString().slice(0, 7),

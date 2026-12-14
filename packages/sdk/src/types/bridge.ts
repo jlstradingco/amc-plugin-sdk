@@ -228,6 +228,29 @@ export interface BridgeAiAvailability {
   limits: { maxConcurrent: number; maxRowsPerRun: number | null }
 }
 
+/** What the host promises about one pinned model's seat. */
+export interface BridgeAiSeatPolicy {
+  /** The model ids an answer may report: the pin, or the pin with a `-YYYYMMDD` snapshot date. */
+  servedAs: string[]
+  /** `true`: the vendor may keep prompts under its commercial retention terms. */
+  retainsPrompts: true
+  serverTools: []
+  localAccess: false
+  /** Where the retention terms are published. */
+  source: string
+}
+
+/** What {@link BridgeAi.availability} answers when it is asked about one pinned model. */
+export interface BridgeAiStrictAvailability {
+  /** `'api-key'` only on a direct Anthropic API key; anything else is `'none'`. */
+  route: 'api-key' | 'none'
+  model: string
+  /** Pass this back as `expectSeat`; `null` when `route` is `'none'`. */
+  seatId: string | null
+  pricing: { inUsdPerMTok: number; outUsdPerMTok: number } | null
+  policy: BridgeAiSeatPolicy | null
+}
+
 /** What {@link PluginAi.usage} answers: this plugin's own AI use for the local calendar month. */
 export interface BridgeAiUsage {
   /** The local calendar month, `YYYY-MM`. */
@@ -255,6 +278,16 @@ export interface BridgeTextCompletionRequest {
   maxOutputTokens?: number
   /** The route you showed the person; a different resolved route is refused `route-changed`. */
   expectRoute?: BridgeAiRoute
+  /**
+   * Pin a model (1 to 64 characters). A pinned request runs only on a direct Anthropic API key
+   * and only for a model the host lists; anything else is refused `model-unavailable` before
+   * anything is sent. Without `model` the host chooses.
+   */
+  model?: string
+  /** The `seatId` from `availability({ model })`; a different seat now is refused `seat-changed`. */
+  expectSeat?: string
+  /** One of your manifest's `aiCostLabels`; recorded on the charge only. */
+  costLabel?: string
 }
 
 export type BridgeTextCompletionFailureKind =
@@ -265,6 +298,9 @@ export type BridgeTextCompletionFailureKind =
   | 'timed-out'
   | 'unavailable'
   | 'route-changed'
+  | 'model-unavailable'
+  | 'seat-changed'
+  | 'label-not-allowed'
   | 'other'
 
 export type BridgeTextCompletionResult =

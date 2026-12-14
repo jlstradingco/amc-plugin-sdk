@@ -1487,6 +1487,14 @@
       },
       "maxItems": 20
     },
+    "aiCostLabels": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]{1,32}$"
+      },
+      "maxItems": 16
+    },
     "uiAnchors": {
       "type": "array",
       "items": {

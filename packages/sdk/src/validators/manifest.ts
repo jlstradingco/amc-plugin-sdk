@@ -982,6 +982,10 @@ const usageActionsSchema = z
     message: 'usageActions may not list the same action twice',
   })
 
+const aiCostLabelsSchema = z
+  .array(z.string().regex(/^[a-z0-9-]{1,32}$/, 'each aiCostLabels entry must be 1-32 lowercase letters, digits or hyphens'))
+  .max(16)
+
 const FEEDBACK_TYPES_MAX = 20
 const FEEDBACK_TYPE_MAX_CHARS = 64
 
@@ -1320,6 +1324,7 @@ export const manifestSchema = z.object({
   feedbackTypes: feedbackTypesSchema.optional(),
   floor: buildFloorSchema(pluginRelativeEntryPath).optional(),
   usageActions: usageActionsSchema.optional(),
+  aiCostLabels: aiCostLabelsSchema.optional(),
   uiAnchors: uiAnchorsSchema.optional(),
   uiAnchorsExtra: uiAnchorsExtraSchema.optional(),
   deepLinks: deepLinksSchema.optional(),

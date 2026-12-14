@@ -40,6 +40,7 @@ The `manifest.json` file is the central configuration for your plugin. It declar
 | `agentTools` | object | No | Tool servers added to the person's AI sessions, 1-3 of them — needs the person's approval — see [`agentTools`](#agenttools) |
 | `localPorts` | number[] | No | Ports on this computer the plugin may connect to, 1-4 of them, each 1024 or higher — needs the person's approval — see [`localPorts`](#localports) |
 | `mobile` | boolean | No | Let your plugin open on the owner's phone. Off unless `true` — see [`mobile`](#mobile) |
+| `aiCostLabels` | array | No | Labels a pinned `ai.completeText` may put on its cost row (`costLabel`), up to 16, each 1-32 lowercase letters, digits or hyphens — see [AI](../api/ai.md) |
 | `uiAnchors` | array | No | Controls in your page the in-app assistant may point at — see [`uiAnchors`](#uianchors) |
 | `uiAnchorsExtra` | array | No | Anchors beyond the first 64, so up to 192 in total — see [`uiAnchors`](#uianchors) |
 | `linkClaims` | array | No | Web URLs your plugin wants to handle, 1–20 entries of `{ "host", "path" }` — see [`linkClaims`](#linkclaims) |

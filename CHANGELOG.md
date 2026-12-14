@@ -11,6 +11,15 @@ which are released together.
 
 ## [Unreleased]
 
+### Added - `ai.completeText` can pin a model
+
+`ai.completeText` takes an optional `model`, with `expectSeat` and `costLabel`. A pinned request runs
+only on the person's own Anthropic API key, for a model the host lists; anything else answers
+`model-unavailable` before anything is spent. `ai.availability({ model })` answers the seat
+(`seatId`, price and policy). A manifest may list up to 16 `aiCostLabels` for `costLabel`. New
+failure kinds: `model-unavailable`, `seat-changed`, `label-not-allowed`. Without `model` nothing
+changes.
+
 ### Changed — account add-ons answer with an API key only
 
 `ctx.accounts` no longer offers `onSwitch`, and an account add-on answers a credential request with
