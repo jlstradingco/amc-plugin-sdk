@@ -1229,6 +1229,20 @@ const isSharesVideoUrl = (value: string): boolean => {
 
 const helpTitle = z.string().trim().min(1).max(HELP_TITLE_MAX)
 
+const liveSurfaceSchema = z
+  .object({
+    version: z.literal(1),
+    nounKey: z.string().min(1).max(120).optional(),
+    defaultNoun: z.string().min(1).max(64),
+    labelKey: z.string().min(1).max(120).optional(),
+    defaultLabel: z.string().min(1).max(64),
+    codecVersion: z.literal(1),
+    presence: z.enum(['point', 'selection', 'none']),
+    ensureMethod: z.string().regex(/^[a-zA-Z0-9_.-]{1,64}$/),
+    openPathTemplate: z.string().regex(/^\/[a-zA-Z0-9_/:.-]{1,128}$/),
+  })
+  .strict()
+
 const helpSchema = z.object({
   articles: z.array(z.object({ title: helpTitle, url: listingUrl })).max(HELP_ENTRIES_MAX).optional(),
   videos: z
@@ -1310,6 +1324,7 @@ export const manifestSchema = z.object({
   uiAnchorsExtra: uiAnchorsExtraSchema.optional(),
   deepLinks: deepLinksSchema.optional(),
   help: helpSchema.optional(),
+  liveSurface: liveSurfaceSchema.optional(),
   business: businessSchema.optional(),
 })
   .superRefine((manifest, ctx) => {

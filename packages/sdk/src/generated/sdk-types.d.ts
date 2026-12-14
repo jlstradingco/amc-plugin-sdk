@@ -395,6 +395,17 @@ export interface PluginManifest {
       "url": string
     }>
   }
+  "liveSurface"?: {
+    "version": 1
+    "nounKey"?: string
+    "defaultNoun": string
+    "labelKey"?: string
+    "defaultLabel": string
+    "codecVersion": 1
+    "presence": "point" | "selection" | "none"
+    "ensureMethod": string
+    "openPathTemplate": string
+  }
   "business"?: {
     "schema": 1
     "namespace": string

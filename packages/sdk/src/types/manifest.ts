@@ -484,6 +484,25 @@ export interface PluginBusinessReaction {
   filter?: Record<string, unknown>
 }
 
+/**
+ * The live surface this plugin contributes, so a shared board, document or canvas of
+ * yours can be opened from an invite link (`omniscio://live/<plugin id>/<room id>`).
+ * `version` and `codecVersion` are both `1`. `presence` says what the surface shares:
+ * `point`, `selection` or `none`. `ensureMethod` is the plugin backend method the app
+ * calls to create the joined item, and `openPathTemplate` is the route it opens it on.
+ */
+export interface PluginLiveSurface {
+  version: 1
+  nounKey?: string
+  defaultNoun: string
+  labelKey?: string
+  defaultLabel: string
+  codecVersion: 1
+  presence: 'point' | 'selection' | 'none'
+  ensureMethod: string
+  openPathTemplate: string
+}
+
 export interface PluginManifest {
   plugin: {
     id: string
@@ -872,6 +891,8 @@ export interface PluginManifest {
    * characters. An app older than this key ignores it.
    */
   help?: PluginHelp
+  /** The live surface this plugin contributes. See {@link PluginLiveSurface}. */
+  liveSurface?: PluginLiveSurface
   /**
    * What this plugin contributes to the Omniscio business suite. Declared by business
    * modules only, whose id starts with `biz-`; every other plugin is refused a business

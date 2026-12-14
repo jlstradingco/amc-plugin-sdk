@@ -1717,6 +1717,63 @@
         }
       }
     },
+    "liveSurface": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "nounKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "defaultNoun": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "labelKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "defaultLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "codecVersion": {
+          "const": 1
+        },
+        "presence": {
+          "type": "string",
+          "enum": [
+            "point",
+            "selection",
+            "none"
+          ]
+        },
+        "ensureMethod": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_.-]{1,64}$"
+        },
+        "openPathTemplate": {
+          "type": "string",
+          "pattern": "^\\/[a-zA-Z0-9_/:.-]{1,128}$"
+        }
+      },
+      "required": [
+        "version",
+        "defaultNoun",
+        "defaultLabel",
+        "codecVersion",
+        "presence",
+        "ensureMethod",
+        "openPathTemplate"
+      ],
+      "additionalProperties": false
+    },
     "business": {
       "type": "object",
       "properties": {
