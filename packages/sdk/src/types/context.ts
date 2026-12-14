@@ -96,9 +96,27 @@ export type CliHandler = (req: CliRequest) => Promise<CliResponse>
 export type PluginCliRequest = CliRequest
 export type PluginCliResponse = CliResponse
 
+export interface PluginStorageVersioned {
+  value: unknown
+  version: number
+}
+
+export interface PluginStorageSetOptions {
+  ifVersion: number
+}
+
+export type PluginStorageConditionalSetResult =
+  | { ok: true; version: number }
+  | { ok: false; conflict: true; version: number; value: unknown }
+
 export interface PluginStorage {
   get(key: string): Promise<unknown>
-  set(key: string, value: unknown): Promise<void>
+  getVersioned?(key: string): Promise<PluginStorageVersioned>
+  set(
+    key: string,
+    value: unknown,
+    options?: PluginStorageSetOptions
+  ): Promise<void | PluginStorageConditionalSetResult>
   delete(key: string): Promise<void>
   list(prefix?: string): Promise<{ key: string; value: unknown }[]>
 }

@@ -1236,6 +1236,7 @@ export interface AgentMC {
   "storage": {
     "delete": (...args: unknown[]) => Promise<unknown>
     "get": (...args: unknown[]) => Promise<unknown>
+    "getVersioned": (...args: unknown[]) => Promise<unknown>
     "list": (...args: unknown[]) => Promise<unknown>
     "set": (...args: unknown[]) => Promise<unknown>
   }
@@ -1678,6 +1679,7 @@ export interface PluginContext {
   "storage": {
     "delete": (...args: unknown[]) => Promise<unknown>
     "get": (...args: unknown[]) => Promise<unknown>
+    "getVersioned": (...args: unknown[]) => Promise<unknown>
     "list": (...args: unknown[]) => Promise<unknown>
     "set": (...args: unknown[]) => Promise<unknown>
   }

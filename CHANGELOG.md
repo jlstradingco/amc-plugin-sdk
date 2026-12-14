@@ -11,6 +11,15 @@ which are released together.
 
 ## [Unreleased]
 
+### Added - compare-and-set on plugin storage
+
+Every `storage` key now carries a version that each write bumps. `storage.getVersioned(key)` answers
+`{ value, version }` (a never-written key is version `0`), and `storage.set(key, value, { ifVersion })`
+writes only when the stored version still matches, in one atomic step. A conflict writes nothing and
+answers `{ ok: false, conflict: true, version, value }` with the current figures; a success answers
+`{ ok: true, version }`. `set(key, value)` without options works exactly as before. Same `storage`
+permission, same own-plugin scope.
+
 ### Added - a first-party backend can read and revoke agent access
 
 `ctx.host.listAgentAccess()` and `ctx.host.revokeSession(sessionId)` now answer from a plugin

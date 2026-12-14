@@ -66,6 +66,33 @@ await ctx.storage.set('config', { theme: 'dark', limit: 50 })
 
 ---
 
+### `getVersioned(key: string): Promise<{ value: unknown; version: number }>`
+
+Read a value together with its version. Every write bumps the version by one. A key that was never
+written (or was deleted) has version `0` and value `null`.
+
+---
+
+### `set(key, value, { ifVersion }): Promise<{ ok: true; version } | { ok: false; conflict: true; version; value }>`
+
+Compare-and-set. The write happens only if the stored version still equals `ifVersion`; the compare
+and the write are one atomic step in Omniscio's database. On success the answer carries the new
+version. On a conflict nothing is written, and the answer carries the CURRENT version and value so
+you can merge and try again. Use `ifVersion: 0` to create a key only if it does not exist yet.
+
+```typescript
+const read = await ctx.storage.getVersioned('spend')
+const next = { total: Number(read.value ?? 0) + cost }
+const answer = await ctx.storage.set('spend', next, { ifVersion: read.version })
+if (answer && !answer.ok) {
+  // another window wrote first: answer.value is the newer figure, answer.version its version
+}
+```
+
+Deleting a key resets its version to `0`, so a writer holding `ifVersion: 0` can recreate it.
+
+---
+
 ### `delete(key: string): Promise<void>`
 
 Remove a key and its value from storage.
