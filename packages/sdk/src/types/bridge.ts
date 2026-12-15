@@ -1847,20 +1847,33 @@ export type BridgeHandoffMessage =
       durationSeconds?: number
       source: string
     }
+  | {
+      from: string
+      kind: 'records'
+      rows: Array<{
+        rowId: string
+        child: string
+        date: string
+        subject: string
+        minutes: number
+        title: string
+      }>
+    }
 
 /**
  * Plugin hand-off from a panel. Requires `handoff`, and both manifests must name the pair under
  * `handoffs` (`sends` on the sender, `accepts` on the receiver). `open` runs only from a showing
  * panel, at most 10 times a minute, and opens the receiver with an `idea` (`{ text }`, 1 to 1,000
- * characters) or a `file` (`{ token, caption? }`, caption at most 280). `passFile` takes one PNG
- * (5 MB), GIF (8 MB) or MP4 (12 MB) as base64 and returns the token for that one receiver. A pair
- * that is not both built in is asked before anything passes, and Omniscio remembers a no as well
- * as a yes, so a pair you refused is not asked again.
+ * characters), a `file` (`{ token, caption? }`, caption at most 280) or `records` (`{ rows }`, 1
+ * to 100 rows keyed by a unique caller-chosen `rowId`, so a re-sent id updates that row). `passFile`
+ * takes one PNG (5 MB), GIF (8 MB) or MP4 (12 MB) as base64 and returns the token for that one
+ * receiver. A pair that is not both built in is asked before anything passes, and Omniscio
+ * remembers a no as well as a yes, so a pair you refused is not asked again.
  *
- * `revoke(to, what)` withdraws YOUR OWN answer for one `what` (`'idea'`, `'file'`, `'trends'` or
- * `'accounts'`), so the next attempt asks the person again. It only ever withdraws an answer that
- * names the calling plugin as the sender, and it cannot grant or read one — `{ ok: false }` with
- * `not-declared` means there was no answer of yours to withdraw.
+ * `revoke(to, what)` withdraws YOUR OWN answer for one `what` (`'idea'`, `'file'`, `'records'`,
+ * `'trends'`, `'accounts'` or `'children'`), so the next attempt asks the person again. It only
+ * ever withdraws an answer that names the calling plugin as the sender, and it cannot grant or
+ * read one — `{ ok: false }` with `not-declared` means there was no answer of yours to withdraw.
  */
 export interface BridgeHandoff extends PluginHandoff {
   open(to: string, kind: 'idea', payload: { text: string }): Promise<{ ok: true } | PluginHandoffRefusal>
@@ -1901,10 +1914,24 @@ export interface BridgeHandoff extends PluginHandoff {
       source: string
     }
   ): Promise<{ ok: true } | PluginHandoffRefusal>
+  open(
+    to: string,
+    kind: 'records',
+    payload: {
+      rows: Array<{
+        rowId: string
+        child: string
+        date: string
+        subject: string
+        minutes: number
+        title: string
+      }>
+    }
+  ): Promise<{ ok: true } | PluginHandoffRefusal>
   passFile(to: string, base64: string): Promise<{ ok: true; token: string } | PluginHandoffRefusal>
   revoke(
     to: string,
-    what: PluginHandoffKind | 'trends' | 'accounts'
+    what: PluginHandoffKind | 'trends' | 'accounts' | 'children'
   ): Promise<{ ok: true } | PluginHandoffRefusal>
   onReceive(callback: (message: BridgeHandoffMessage) => void): () => void
 }

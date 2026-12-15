@@ -1157,7 +1157,8 @@
                   "book-extract",
                   "flashcards-pack",
                   "social-draft",
-                  "media-offer"
+                  "media-offer",
+                  "records"
                 ]
               }
             },
@@ -1185,7 +1186,8 @@
                   "book-extract",
                   "flashcards-pack",
                   "social-draft",
-                  "media-offer"
+                  "media-offer",
+                  "records"
                 ]
               }
             },
@@ -1209,7 +1211,8 @@
                 "type": "string",
                 "enum": [
                   "trends",
-                  "accounts"
+                  "accounts",
+                  "children"
                 ]
               }
             },

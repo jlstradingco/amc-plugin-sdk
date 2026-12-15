@@ -4007,6 +4007,13 @@ export interface PluginHandoffAccount {
   handle: string
 }
 
+/** One child another plugin lists, as Omniscio reshapes it. `curriculum` may be empty. */
+export interface PluginHandoffChild {
+  firstName: string
+  grade: string
+  curriculum: string
+}
+
 /** A file another plugin passed to you, read back once with its token. */
 export interface PluginHandoffFile {
   ok: true
@@ -4017,8 +4024,8 @@ export interface PluginHandoffFile {
 /**
  * Plugin hand-off, the reading half (backend and panel). Requires `handoff` and a matching
  * `handoffs` block in both manifests. `read` reaches the other plugin only when it lists you
- * under `handoffs.answers`; the answer is cut to 50 trends or 20 accounts and every field
- * outside the shape is dropped. To answer reads yourself, handle `handoff.answer` with
+ * under `handoffs.answers`; the answer is cut to 50 trends, 20 accounts or 20 children and every
+ * field outside the shape is dropped. To answer reads yourself, handle `handoff.answer` with
  * `ctx.rpc.handle`: it receives `{ from, name }` and returns an array. `readFile` reads a file
  * passed to YOU; anyone else gets `not-found`, and the file is gone 24 hours after it was passed.
  */
@@ -4075,6 +4082,7 @@ export interface PluginSprintSignals {
 export interface PluginHandoff {
   read(from: string, name: 'trends'): Promise<{ ok: true; items: PluginHandoffTrend[] } | PluginHandoffRefusal>
   read(from: string, name: 'accounts'): Promise<{ ok: true; items: PluginHandoffAccount[] } | PluginHandoffRefusal>
+  read(from: string, name: 'children'): Promise<{ ok: true; items: PluginHandoffChild[] } | PluginHandoffRefusal>
   readFile(token: string): Promise<PluginHandoffFile | PluginHandoffRefusal>
 }
 

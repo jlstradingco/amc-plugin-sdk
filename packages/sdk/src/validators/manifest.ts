@@ -1005,8 +1005,8 @@ const feedbackTypesSchema = z
   })
 
 const HANDOFF_ROWS_MAX = 20
-const HANDOFF_KINDS = ['idea', 'file'] as const
-const HANDOFF_READS = ['trends', 'accounts'] as const
+const HANDOFF_KINDS = ['idea', 'file', 'book-extract', 'flashcards-pack', 'social-draft', 'media-offer', 'records'] as const
+const HANDOFF_READS = ['trends', 'accounts', 'children'] as const
 const handoffPluginId = z
   .string()
   .max(MANIFEST_VALUE_BOUNDS.pluginIdMax)

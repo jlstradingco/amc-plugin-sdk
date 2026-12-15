@@ -325,15 +325,15 @@ export interface PluginManifest {
   "handoffs"?: {
     "sends"?: Array<{
       "to": string
-      "kind": "idea" | "file" | "book-extract" | "flashcards-pack" | "social-draft" | "media-offer"
+      "kind": "idea" | "file" | "book-extract" | "flashcards-pack" | "social-draft" | "media-offer" | "records"
     }>
     "accepts"?: Array<{
       "from": string
-      "kind": "idea" | "file" | "book-extract" | "flashcards-pack" | "social-draft" | "media-offer"
+      "kind": "idea" | "file" | "book-extract" | "flashcards-pack" | "social-draft" | "media-offer" | "records"
     }>
     "answers"?: Array<{
       "to": string
-      "read": "trends" | "accounts"
+      "read": "trends" | "accounts" | "children"
     }>
   }
   "feedbackTypes"?: Array<string>
@@ -489,6 +489,7 @@ export interface AgentMC {
     "openAddCredit": (...args: unknown[]) => Promise<unknown>
     "openSetup": (...args: unknown[]) => Promise<unknown>
     "polishImage": (...args: unknown[]) => Promise<unknown>
+    "rankRowsByMeaning": (...args: unknown[]) => Promise<unknown>
     "usage": (...args: unknown[]) => Promise<unknown>
   }
   "appCloner": {
