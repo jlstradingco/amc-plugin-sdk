@@ -1379,7 +1379,7 @@
               "path"
             ]
           },
-          "maxItems": 200
+          "maxItems": 500
         }
       },
       "required": [

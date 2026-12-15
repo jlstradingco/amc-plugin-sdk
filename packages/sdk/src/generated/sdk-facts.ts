@@ -395,7 +395,7 @@ export const MANIFEST_VALUE_BOUNDS = {
   settingLabelMax: 200,
   settingDescriptionMax: 500,
   cliReadOnlyColumnsMax: 64,
-  cliEndpointsMax: 200,
+  cliEndpointsMax: 500,
   cliEndpointPathMax: 200,
   cliEndpointDescriptionMax: 500,
   settingsSearchMax: 20,
