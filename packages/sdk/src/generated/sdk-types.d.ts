@@ -435,6 +435,7 @@ export interface PluginManifest {
           "min"?: unknown
           "max"?: unknown
           "max_length"?: number
+          "max_items"?: number
           "pattern"?: string
           "unique"?: boolean
         }
