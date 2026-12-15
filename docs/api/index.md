@@ -170,7 +170,7 @@ Show your text in the language the user picked for Omniscio, and switch when the
 ```typescript
 // At load: the language Omniscio was in when your panel opened
 const loc = window.__AMC_LOCALE__
-// loc: { uiLanguage: 'zh-TW', formattingLocale: 'zh-TW', dir: 'ltr', timeZone: 'Asia/Taipei' }
+// loc: { uiLanguage: 'zh-TW', formattingLocale: 'zh-TW', numberRegion: 'TW', dir: 'ltr', timeZone: 'Asia/Taipei' }
 
 // Later changes, without a reload
 const unsubscribe = Omniscio.locale.onChange((loc) => {
@@ -183,6 +183,7 @@ const unsubscribe = Omniscio.locale.onChange((loc) => {
 |---|---|
 | `uiLanguage` | The app language code exactly as the user chose it (`zh-TW`, `zh-CN`, `pt-BR`, `tl`, `es`). Pick your catalog with this |
 | `formattingLocale` | The locale for dates, numbers and money (`tl` formats as `fil-PH`). Format with this, never with `uiLanguage` |
+| `numberRegion` | The two-letter region numbers are read and written in, the same region Quick Convert uses (`US`, `DE`, and so on), always present |
 | `dir` | `rtl` for Arabic, Hebrew, Persian, Urdu and the other right-to-left scripts, else `ltr` |
 | `timeZone` | The computer's IANA time zone, when known |
 
