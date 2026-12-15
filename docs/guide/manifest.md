@@ -587,6 +587,7 @@ Declares the frontend entry point, sidebar appearance, and how Omniscio frames y
 | `presentation` | `"popup"` \| `"full"` | No | — | How your plugin opens from the top bar. Defaults to `full`. **See "Popup or full" below** |
 | `hideProjectPanel` | boolean | No | — | Suppress Omniscio's project panel while your view is open. **Half of "full width" — see below** |
 | `hideSessionsPane` | boolean | No | — | Suppress the plugin sessions pane. **The other half — set it alongside `hideProjectPanel`** |
+| `sessions.ownSwitch` | boolean | No | - | `true` when your own page draws the `[plugin \| Sessions]` switch and it works at every size, phone included. Omniscio then draws no Sessions switch of its own: no strip above your plugin on desktop and no "AI sessions" bar on a phone. Leave it off if your switch needs Omniscio's side panel, which a phone does not have |
 | `sessions.label` | string | No | 100 | Heading above your plugin's session list. Defaults to the plugin name |
 | `sessions.contextTemplate` | string | No | 5000 | Extra context appended to Omniscio's built-in primer for every session on your plugin's project |
 | `sessions.showDivider` | boolean | No | — | Defaults to `true` |
@@ -1007,6 +1008,7 @@ Declare CLI endpoints that external tools can call through Omniscio's control se
 | `safe` | boolean | A write that may run without asking; cannot be combined with `requiresConfirmation` |
 | `preview` | `"two-step"` or `"card"` | Lets the approval card show what the action will do; only with `requiresConfirmation`, and only together with `previewPath` |
 | `previewPath` | string | The read-only endpoint Omniscio asks for the preview: another endpoint of this plugin with the same method, marked `safe`, not `requiresConfirmation` |
+| `callerMayRunPath` | string | An optional opt-in sibling endpoint Omniscio asks to let the token-proven calling session run this gated action with no card; only with `requiresConfirmation`, same method, marked `safe`, not `requiresConfirmation`, with no `askFirst`, `preview` or `callerMayRunPath`, and the path must carry no confirming or `askFirst` declaration |
 | `agentReadable` | boolean | Keep this action's answers away from AI agents. `false` refuses every call that carries an agent credential (HTTP 403, `PLUGIN_CLI_NOT_AGENT_READABLE`); a build from 19 November 2026 or later refuses the install-wide key too. See [Actions an agent may not call](#actions-an-agent-may-not-call-agentreadable) |
 
 Requires the `cli` permission.
@@ -1049,6 +1051,32 @@ An action marked `requiresConfirmation` waits for a person. By default the appro
 | `"card"` | When the person approves, Omniscio asks the preview endpoint once more and, if the card is the same, sends the original request with the query key `amcApproved=1`; run the action once and record it as confirmed. The query key `amcSessionName` carries the asking session's name, when there is one. When the card the person saw carried an `identity`, the same request also carries `amcApprovedCard=<that identity>`: compare it with what your handler reads now, and refuse when it is missing or different. |
 
 Omniscio removes every query key that starts with `amc` from a caller's request before your handler sees it, so only Omniscio can set these keys. A plugin that declares `preview` must keep the preview endpoint free of side effects and safe to run twice. A standing "Always allow" never runs an action that declared a preview: it always waits for a person, so Omniscio offers no "Always allow" control on that action's card.
+
+### Letting the caller that owns a record run a gated action: `callerMayRunPath`
+
+An action marked `requiresConfirmation` can opt in to letting the caller that owns the record it acts on run it without a card, by declaring `"callerMayRunPath"` naming another endpoint of the same plugin:
+
+```json
+{
+  "method": "POST",
+  "path": "studies/delete",
+  "description": "Delete a study",
+  "auth": true,
+  "requiresConfirmation": true,
+  "callerMayRunPath": "studies/owner"
+},
+{
+  "method": "POST",
+  "path": "studies/owner",
+  "description": "Is the proven caller this study's creator?",
+  "auth": true,
+  "safe": true
+}
+```
+
+The manifest is refused unless the action also declares `requiresConfirmation: true` and has no `askFirst`, and unless `callerMayRunPath` is a bare path (no leading slash, query, fragment or whitespace) naming a different endpoint of the same plugin with the same method, marked `"safe": true`, not `requiresConfirmation`, with no `askFirst`, `preview`, `previewPath` or `callerMayRunPath`, and no other declaration on that path requires confirmation or `askFirst`. Omniscio re-checks the same rules at runtime before asking.
+
+When the gated action is called, Omniscio sends the same method, query and body to the companion endpoint with the caller derived ONLY from a token that proves a session id (`agent-session`, `in-app-session`, `cloud-session` or `mcp-capability`); the shared install-wide CLI token and the self-declared `X-AMC-Source-Session-Id` header prove nothing and get no exemption. Only a strict HTTP `200` whose JSON body is a plain object with `"allowed": true` skips the approval card. Every other answer (`"allowed": false`, another status, a wrong body shape, a missing endpoint, an error or the 10-second timeout) and any unproven caller leaves the call on the existing person-only approval card and never reaches the action itself. Reading a record is still fenced by `agentReadable`, crew cards still ask, and idempotent replays still answer first. The companion endpoint must change nothing and answer `{ "allowed": true | false }`.
 
 The `card` object (every string is shown as plain text, capped, and stripped of control characters; unknown fields are dropped):
 

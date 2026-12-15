@@ -385,21 +385,17 @@ sign in as the person, and say so in your listing so the consent screen's warnin
 
 **Grants access to:** `ctx.accounts` (**backend only**)
 
-**Not offered in this release.** The account add-on method ships closed, and while it is closed this
-permission is absent from the manifest schema -- a manifest that declares it fails validation, so it
-cannot be installed. Everything else about plugins is unchanged.
-
-Make your plugin an account add-on: a plugin that hands the person's Claude account to a session and
-can start sessions on it. Your backend registers the handlers Omniscio calls -- `provideCredential`,
+Make your plugin an account add-on: a plugin that signs the person in to a Claude account and can
+start sessions on it. Your backend registers the handlers Omniscio calls -- `provideCredential`,
 `onEvent`, `provideStatus`, `provideReadiness` and the rest of `PluginAccounts` -- and Omniscio asks
-it for one sign-in each time a session starts on an account the person connected. An answer carries
-one plain API key (`{ kind: 'api-key', key }`) and a subscription sign-in is refused; the wire
-carries no account switch, and a worker speaks protocol version 3 only (a version 2 worker is
-refused). The event answer is `wait`.
+it for one sign-in each time a session starts on an account the person connected.
 
 This is **elevated**: the add-on can see the sign-ins the person gives it. Only a `sideload` or
 Marketplace install is admitted (a developer copy is never offered), and installing the plugin does
-not switch a sign-in method on by itself -- the person picks it in the Auth Pathway picker.
+not switch a sign-in method on by itself -- the person picks it in the Auth Pathway picker. The
+add-on's worker speaks protocol version 2, may use `ctx.oauth.authorize` and, with the elevated
+`oauth.assistedSignIn` permission and its matching manifest block, `ctx.oauth.authorizeAssisted`;
+no provider, client id or endpoint is built in.
 
 ---
 

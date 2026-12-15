@@ -560,6 +560,7 @@ const uiSchema = z.object({
   mediaControls: z.boolean().optional(),
   sessions: z
     .object({
+      ownSwitch: z.boolean().optional(),
       // max(5000) but deliberately NO min(1): the host accepts an empty
       // template and treats a whitespace-only one as absent at runtime
       // (plugin-provider.ts:229).
@@ -622,6 +623,7 @@ const cliEndpointSchema = z.object({
   safe: z.boolean().optional(),
   preview: z.enum(['two-step', 'card']).optional(),
   previewPath: z.string().min(1).max(200).optional(),
+  callerMayRunPath: z.string().min(1).max(200).optional(),
   // Host `z.boolean().optional()` (plugin-manifest-schema.ts, cli.endpoints):
   // opts the action OUT of control-server calls by agent credentials.
   // See PluginCliEndpoint.agentReadable (plugin-command-trust-contract.md).
@@ -634,6 +636,53 @@ const cliEndpointSchema = z.object({
 })
 
 type CliEndpointInput = z.infer<typeof cliEndpointSchema>
+
+function callerMayRunPathProblem(
+  endpoints: readonly CliEndpointInput[],
+  endpoint: CliEndpointInput,
+): string | undefined {
+  const checkPath = endpoint.callerMayRunPath
+  if (checkPath === undefined) return undefined
+  if (endpoint.requiresConfirmation !== true) {
+    return 'an endpoint can only declare a "callerMayRunPath" together with "requiresConfirmation"'
+  }
+  if (endpoint.askFirst !== undefined) {
+    return 'an endpoint that declares "askFirst" cannot also declare "callerMayRunPath"'
+  }
+  if (checkPath.length === 0 || checkPath.length > 200) {
+    return 'the "callerMayRunPath" must be 1 to 200 characters'
+  }
+  if (checkPath.startsWith('/') || /\s|[?#]/.test(checkPath)) {
+    return 'the "callerMayRunPath" must be a bare route path without a leading slash, query or whitespace'
+  }
+  if (checkPath === endpoint.path) {
+    return 'the "callerMayRunPath" cannot be the same as the endpoint path'
+  }
+  const target = endpoints.find((e) => e.method === endpoint.method && e.path === checkPath)
+  if (!target) {
+    return `the "callerMayRunPath" must name another endpoint of this plugin with the same method (${endpoint.method} ${checkPath} is not declared)`
+  }
+  if (target.safe !== true || target.requiresConfirmation === true) {
+    return 'the "callerMayRunPath" endpoint must be declared "safe": true and must not require confirmation'
+  }
+  if (target.askFirst !== undefined) {
+    return 'the "callerMayRunPath" endpoint must not declare "askFirst"'
+  }
+  if (target.preview !== undefined || target.previewPath !== undefined) {
+    return 'the "callerMayRunPath" endpoint must not declare a "preview"'
+  }
+  if (target.callerMayRunPath !== undefined) {
+    return 'the "callerMayRunPath" endpoint cannot itself declare a "callerMayRunPath"'
+  }
+  if (
+    endpoints.some(
+      (e) => e.path === checkPath && (e.requiresConfirmation === true || e.askFirst !== undefined),
+    )
+  ) {
+    return 'the "callerMayRunPath" path cannot carry a "requiresConfirmation" or "askFirst" declaration'
+  }
+  return undefined
+}
 
 function previewPathProblem(
   endpoints: readonly CliEndpointInput[],
@@ -664,8 +713,14 @@ const cliEndpointsSchema = z
   .max(MANIFEST_VALUE_BOUNDS.cliEndpointsMax)
   .superRefine((endpoints, ctx) => {
     endpoints.forEach((endpoint, index) => {
-      const message = previewPathProblem(endpoints, endpoint)
-      if (message) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [index, 'previewPath'], message })
+      const previewMessage = previewPathProblem(endpoints, endpoint)
+      if (previewMessage) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: [index, 'previewPath'], message: previewMessage })
+      }
+      const callerMessage = callerMayRunPathProblem(endpoints, endpoint)
+      if (callerMessage) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: [index, 'callerMayRunPath'], message: callerMessage })
+      }
     })
   })
 

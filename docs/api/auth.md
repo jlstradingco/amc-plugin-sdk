@@ -47,7 +47,7 @@ Subscribe to sign-in state changes. The handler is called with the user (or `nul
 
 ### `requestSignIn(): Promise<{ success: boolean }>`
 
-Prompt the user to sign in to Omniscio. Resolves with `{ success }` reflecting the outcome.
+Prompt the user to sign in to Omniscio. Only works while nobody is signed in: when an Omniscio account is already signed in this resolves `{ success: false }` without starting a sign-in, so a plugin can never switch or replace the signed-in account. Resolves with `{ success }` reflecting the outcome.
 
 ### The `PluginAuthUser` type
 

@@ -659,6 +659,9 @@
         "sessions": {
           "type": "object",
           "properties": {
+            "ownSwitch": {
+              "type": "boolean"
+            },
             "contextTemplate": {
               "type": "string",
               "maxLength": 5000
@@ -1362,6 +1365,11 @@
                 "minLength": 1,
                 "maxLength": 200
               },
+              "callerMayRunPath": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
               "agentReadable": {
                 "type": "boolean"
               },
@@ -1498,10 +1506,11 @@
           "film",
           "publicPage",
           "sharedReview",
-          "localSigning"
+          "localSigning",
+          "auth.accountAddon"
         ]
       },
-      "maxItems": 105
+      "maxItems": 106
     },
     "mobile": {
       "type": "boolean"

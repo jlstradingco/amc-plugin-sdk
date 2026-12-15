@@ -123,7 +123,8 @@ export const PLUGIN_PERMISSIONS = [
   "film",
   "publicPage",
   "sharedReview",
-  "localSigning"
+  "localSigning",
+  "auth.accountAddon"
 ] as const
 
 export const PROCESS_INTERPRETER_DENYLIST = [

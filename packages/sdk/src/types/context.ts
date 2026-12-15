@@ -112,10 +112,11 @@ export type PluginStorageConditionalSetResult =
 export interface PluginStorage {
   get(key: string): Promise<unknown>
   getVersioned?(key: string): Promise<PluginStorageVersioned>
+  set(key: string, value: unknown): Promise<void>
   set(
     key: string,
     value: unknown,
-    options?: PluginStorageSetOptions
+    options: PluginStorageSetOptions
   ): Promise<void | PluginStorageConditionalSetResult>
   delete(key: string): Promise<void>
   list(prefix?: string): Promise<{ key: string; value: unknown }[]>

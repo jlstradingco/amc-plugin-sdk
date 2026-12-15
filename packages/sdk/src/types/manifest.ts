@@ -327,6 +327,7 @@ export interface PluginCliEndpoint {
   safe?: boolean
   preview?: 'two-step' | 'card'
   previewPath?: string
+  callerMayRunPath?: string
   /**
    * Keep this action's answers away from the AI agents running on the person's computer. `false`
    * makes the host refuse the call with a 403 (`PLUGIN_CLI_NOT_AGENT_READABLE`) to every caller
@@ -690,6 +691,7 @@ export interface PluginManifest {
     mediaControls?: boolean
     /** Customises the session list AMC renders for this plugin's own virtual project. */
     sessions?: {
+      ownSwitch?: boolean
       /**
        * Extra context appended to the host's built-in primer for every session
        * on this plugin's project. Supports single-pass `{{placeholder}}`
