@@ -63,14 +63,13 @@ await ctx.fs.writeFile('imports/data.csv', csv)
 ## Uploading a file the person shared — `Omniscio.http.uploadFile`
 
 **Availability:** Plugin panel only (`window.Omniscio.http.uploadFile`)
-**Required Permission:** `network.upload`, plus an `uploadHosts` list in your manifest
+**Required Permission:** `network.upload`
 
-Send one file from a folder the person picked for your plugin (with `Omniscio.export.pickFolder`) to a website your manifest lists. Omniscio reads the file and streams it to the site itself, so the bytes never pass through your plugin's code.
+Send one file from a folder the person picked for your plugin (with `Omniscio.export.pickFolder`) to any public `https` website. Omniscio reads the file and streams it to the site itself, so the bytes never pass through your plugin's code.
 
 ```json
 {
-  "permissions": ["network.upload"],
-  "uploadHosts": ["rupload.facebook.com"]
+  "permissions": ["network.upload"]
 }
 ```
 
@@ -91,7 +90,7 @@ if (picked.selected) {
 
 | Name | Type | Description |
 |---|---|---|
-| `url` | `string` | An `https://` address whose site is exactly one of your `uploadHosts`. No port, no username or password. |
+| `url` | `string` | A public `https://` address. No port, no username or password, no localhost or private address. |
 | `filePath` | `string` | An absolute path to a regular file inside a folder the person picked for your plugin. |
 | `method` | `'POST' \| 'PUT'` (optional) | Defaults to `POST`. |
 | `headers` | `Record<string, string>` (optional) | Your own headers. `Host`, `Content-Length`, `Transfer-Encoding` and other connection headers are dropped; Omniscio sets the length. |
@@ -101,10 +100,8 @@ if (picked.selected) {
 
 **What Omniscio enforces (your code cannot change any of it):**
 
-- **https only**, and only to a site your manifest lists. Entries are exact names: no wildcards, subdomains, ports or IP addresses, at most 10.
-- **The person approves your list once.** The first upload shows a native dialog naming your plugin and every listed site. Nothing is sent before they allow it. A "no" is remembered until the app restarts or your plugin is turned off and on, so asking again in a loop shows nothing.
-- **A new site asks again.** If an update adds a site, the next upload asks about the new list. A site you removed is never sent to.
-- **Only files from picked folders**, judged after following links, and never a credentials, key or `.env` file even inside one. Files up to 2 GB.
+- **https only, to a public site.** No other scheme, no port, no username or password, no `localhost` or `.localhost` name, and no IP literal that is private, loopback or link-local. A site name that resolves to a private address is refused when the connection opens.
+- **No per-site approval dialog or allowlist.** The legacy manifest `uploadHosts` field is accepted but ignored.
+- **Only files from picked folders**, judged after following links and the secrets deny floor, and never a credentials, key or `.env` file even inside one. Files up to 2 GB.
 - **Redirects are not followed.** A `3xx` answer comes back to you as is.
-- **Turning your plugin off, or uninstalling it, forgets the approval.**
 - A refused upload rejects with an error that names the rule, such as `http.uploadFile: only https uploads are allowed`.

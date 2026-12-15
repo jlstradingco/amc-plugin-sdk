@@ -363,7 +363,7 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
   'network.upload': {
     label: 'Upload Files',
     description:
-      'Upload files from folders you choose for it to the websites it lists. You approve those websites the first time it uploads.',
+      'Upload files from folders you choose for it to https websites. It sends no redirects and refuses this computer and private network addresses.',
     tier: 'elevated'
   },
   cron: { label: 'Cron', description: 'Schedule recurring background tasks', tier: 'standard' },
@@ -443,7 +443,7 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
   'boards.write': {
     label: 'Change boards',
     description:
-      'Add, move and update items and post comments on the boards you choose. Assigning a person or commenting asks you first.',
+      'Add, move and update items and post comments on the boards you choose.',
     tier: 'elevated'
   },
 
@@ -474,7 +474,7 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
   'sessions.control': {
     label: 'Manage your sessions',
     description:
-      'Send a message to, pause, unpause, snooze, archive and unarchive the sessions and projects you choose. It never sees what they say. It asks you first before messaging, pausing, archiving or reopening one, unless you turn that off in Settings.',
+      'Send a message to, pause, unpause, snooze, archive and unarchive the sessions and projects you choose. It never sees what they say. It asks you first before messaging one, unless you turn that off in Settings, and always before reopening a session you closed yourself.',
     tier: 'elevated'
   },
   'vault.read': {
@@ -509,7 +509,7 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
   },
   'calendar.write': {
     label: 'Change calendar events',
-    description: 'Change events on the calendars you choose. Inviting people or deleting asks you first.',
+    description: 'Change events on the calendars you choose. Deleting an event asks you first.',
     tier: 'elevated'
   },
   'teamChat.read': {
@@ -520,7 +520,7 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
   'teamChat.write': {
     label: 'Post in Team Chat',
     description:
-      'Post, reply, react and send direct messages in the channels you pick, after you approve each one.',
+      'Post, reply, react and send direct messages in the channels you pick.',
     tier: 'elevated'
   },
   inbox: {
@@ -762,7 +762,7 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
 
   handoff: {
     label: 'Hand off to other plugins',
-    description: `Open another plugin you have with an idea or a picture, pass it a file, or read a short list it shares, only between plugins that both name each other. ${APP_DISPLAY_NAME} carries every hand-off and asks you first when the two plugins are not both built in.`,
+    description: `Open another plugin you have with an idea or a picture, pass it a file, or read a short list it shares, only between plugins that both name each other. ${APP_DISPLAY_NAME} carries every hand-off.`,
     tier: 'standard'
   },
 

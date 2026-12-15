@@ -1755,7 +1755,7 @@ export interface BridgeHttpResponse {
 
 /** One upload — see {@link BridgeHttp.uploadFile}. */
 export interface BridgeUploadFileRequest {
-  /** An `https://` address on a site listed in the manifest's `uploadHosts`. No port, no credentials. */
+  /** A public `https://` address. No port, no credentials, no localhost or private address. */
   url: string
   /** An absolute path to a file inside a folder the person picked with `export.pickFolder`. */
   filePath: string
@@ -1769,9 +1769,8 @@ export interface BridgeUploadFileRequest {
 
 /**
  * `Omniscio.http`. `fetch` needs the `network` permission. `uploadFile` needs
- * `network.upload` and a manifest `uploadHosts` list: the host reads the file
- * and streams it to the site itself, asks the person to approve the listed
- * sites once, and never follows a redirect (a 3xx answer comes back as is).
+ * `network.upload`: the host reads the file and streams it to a public https
+ * site itself, and never follows a redirect (a 3xx answer comes back as is).
  */
 export interface BridgeHttp {
   fetch(

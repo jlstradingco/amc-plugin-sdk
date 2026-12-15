@@ -15,7 +15,7 @@ Choosing conversations, reading and posting are available when the person has tu
 
 ## Permissions
 
-Both permissions are elevated. Omniscio describes them to the user as "Team Chat: Read the Team Chat channels and direct messages you pick, and search inside them." and "Post in Team Chat: Post, reply, react and send direct messages in the channels you pick, after you approve each one."
+Both permissions are elevated. Omniscio describes them to the user as "Team Chat: Read the Team Chat channels and direct messages you pick, and search inside them." and "Post in Team Chat: Post, reply, react and send direct messages in the channels you pick."
 
 ```json
 {
@@ -67,10 +67,9 @@ Searches the user's Team Chat and returns only hits from the picked conversation
 ## Posting (backend)
 
 Each posting method needs `teamChat.write`, runs in your backend only, and works only in a
-conversation the user picked (or anywhere they are, with "All, including new ones"). Before anything
-is sent, Omniscio shows the user its own dialog with your plugin's name, the channel or person, how
-the post will appear, and the whole text; only their "yes" lets it through. The user can turn each
-of the four asks (post, reply, react, direct message) off in Settings, Plugins; your plugin cannot.
+conversation the user picked (or anywhere they are, with "All, including new ones"). Nothing asks
+per action; the pick, how your posts appear, the checks after the write starts, the change log and
+the limits apply to every write.
 
 Posting methods never reject for an expected refusal. They answer a result you check:
 
@@ -81,12 +80,12 @@ type PluginWriteResult<T> = { ok: true; value: T } | { ok: false; code: PluginWr
 | Code | Meaning |
 |---|---|
 | `FEATURE_OFF` | Plugin access to Team Chat or Team Chat itself is off, or nobody is signed in |
-| `NOT_FOUND` | The conversation was not picked (checked before the dialog), or the message is gone |
+| `NOT_FOUND` | The conversation was not picked, or the message is gone |
 | `RATE_LIMITED` | More than 10 changes in a minute, shared with the other work-data changes |
-| `DECLINED` | The user said no, closed the dialog, or no window could show it |
-| `BUSY` | Your plugin already has a question open |
+| `DECLINED` | Kept in the shared result type; Team Chat writes have no per-action dialog |
+| `BUSY` | Kept in the shared result type; Team Chat writes have no per-action question |
 | `INVALID` | A card reply in a thread, or a direct message to the user themselves |
-| `CONFLICT` | The user changed how your posts appear while the dialog was open |
+| `CONFLICT` | The user changed how your posts appear while the write was being checked |
 | `FORBIDDEN` | Team Chat refused it (for example, the user may not post in that channel) |
 | `FAILED` | Something unexpected went wrong |
 

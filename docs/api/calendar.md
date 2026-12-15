@@ -18,7 +18,7 @@ The whole Calendar API is available when the person has turned on **Plugin acces
 `calendar.read` and `calendar.write` are both elevated permissions. Omniscio describes them to the user as:
 
 - "Calendars: Read events, guests and meeting links on the calendars you choose."
-- "Change calendar events: Change events on the calendars you choose. Inviting people or deleting asks you first."
+- "Change calendar events: Change events on the calendars you choose. Deleting an event asks you first."
 
 ```json
 {

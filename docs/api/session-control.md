@@ -15,7 +15,7 @@ The whole Session Control API is available when the person has turned on **Plugi
 
 ## Permission
 
-`sessions.control` is an elevated permission. Omniscio describes it to the user as "Manage your sessions: Send a message to, pause, unpause, snooze, archive and unarchive the sessions and projects you choose. It never sees what they say. It asks you first before messaging, pausing, archiving or reopening one, unless you turn that off in Settings."
+`sessions.control` is an elevated permission. Omniscio describes it to the user as "Manage your sessions: Send a message to, pause, unpause, snooze, archive and unarchive the sessions and projects you choose. It never sees what they say. It asks you first before messaging one, unless you turn that off in Settings, and always before reopening a session you closed yourself."
 
 ```json
 {
@@ -75,7 +75,7 @@ A session that is archived, or that the user closed themselves, resolves `CONFLI
 
 Pause a session. Any work it is doing right now stops.
 
-**Asks the user first**, unless they turned that ask off.
+**Never asks.**
 
 ---
 
@@ -83,7 +83,7 @@ Pause a session. Any work it is doing right now stops.
 
 Unpause a paused session. A session that is not paused resolves `CONFLICT`.
 
-**Asks the user first**, unless they turned that ask off. A session the user closed themselves **always** asks.
+**Never asks**, except that a session the user closed themselves **always** asks.
 
 ---
 
@@ -99,9 +99,9 @@ Snooze a session until `untilIso`, an ISO 8601 date-time in the future and no mo
 
 Archive a session. A session that is already archived resolves `CONFLICT`.
 
-A session holding an answer the user has not read yet is **never** archived by a plugin, with or without the ask. That resolves `CONFLICT`.
+A session holding an answer the user has not read yet is **never** archived by a plugin. That resolves `CONFLICT`.
 
-**Asks the user first**, unless they turned that ask off.
+**Never asks.**
 
 ---
 
@@ -109,23 +109,19 @@ A session holding an answer the user has not read yet is **never** archived by a
 
 Bring back an archived session. A session that is not archived resolves `CONFLICT`.
 
-**Asks the user first**, unless they turned that ask off. A session the user closed themselves **always** asks.
+**Never asks**, except that a session the user closed themselves **always** asks.
 
 ## Asking first
 
-Messaging, pausing, archiving, unpausing and unarchiving each ask the user before they happen. The question is written by Omniscio from the session's own name (and, for a message, the full message text), so your plugin cannot word it. The change happens only after the user allows it, and Omniscio checks the grant again after the answer. Only one question per plugin can be open at a time. Snoozing never asks.
+Only messaging asks the user first, while that ask is on. The question is written by Omniscio from the session's own name and the full message text, so your plugin cannot word it. The change happens only after the user allows it, and Omniscio checks the grant again after the answer. Only one question per plugin can be open at a time. Pausing, archiving, unpausing, unarchiving and snoozing never ask, except that unpausing or unarchiving a session the user closed themselves always asks.
 
-The user can turn each ask off on its own in **Settings → Plugins**:
+The user can turn the one ask off in **Settings → Plugins**:
 
 | Toggle | Covers |
 |---|---|
 | Ask before a plugin messages a session | `message` |
-| Ask before a plugin pauses a session | `pause` |
-| Ask before a plugin archives a session | `archive` |
-| Ask before a plugin unpauses a session | `unpause` |
-| Ask before a plugin brings back a session | `unarchive` |
 
-All five are on by default. Turning one off removes only the question: the pick, the off-limits sessions, the log and the limits still apply. Unpausing or unarchiving a session the user closed themselves asks even when its toggle is off.
+It is on by default. Turning it off removes only the question: the pick, the off-limits sessions, the log and the limits still apply. Unpausing or unarchiving a session the user closed themselves asks even when the toggle is off.
 
 ## Results and refusals
 

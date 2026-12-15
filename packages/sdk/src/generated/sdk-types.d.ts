@@ -229,6 +229,7 @@ export interface PluginManifest {
     "nativePanel"?: "workspace-hub" | "performance"
     "presentation"?: "popup" | "full"
     "mediaControls"?: boolean
+    "layout"?: "canvas"
     "sessions"?: {
       "ownSwitch"?: boolean
       "contextTemplate"?: string

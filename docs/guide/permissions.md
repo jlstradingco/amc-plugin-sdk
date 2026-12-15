@@ -423,7 +423,7 @@ Start and stop screen recordings and manage the resulting files.
 
 **Grants access to:** `Omniscio.http.uploadFile` (plugin panel only)
 
-Upload a file the person shared with your plugin to a website your manifest lists in `uploadHosts`. Tier-1 **elevated**, and it must be declared together with `uploadHosts` (either one alone is refused at install). Omniscio sends the file itself over https, asks the person to approve your list of sites once, follows no redirect, and forgets the approval when your plugin is turned off. See the [HTTP API](../api/http#uploading-a-file-the-person-shared-agentmc-http-uploadfile).
+Upload a file the person shared with your plugin to any public `https` website. Tier-1 **elevated**. Omniscio sends the file itself over https, refuses credentials, ports, local hosts and private addresses, follows no redirect, and only reads files from folders the person picked. The legacy `uploadHosts` field is accepted but ignored. See the [HTTP API](../api/http#uploading-a-file-the-person-shared-agentmc-http-uploadfile).
 
 ---
 
@@ -1157,7 +1157,6 @@ turned on Plugin access to people's schedules in Labs. See [People](../api/peopl
 Hand an idea, a picture, a file or structured rows to another plugin the person has, or read a short list it shares. Omniscio carries every byte, decides every shape and names the sender itself:
 
 - Both plugins must hold `handoff`, be installed and turned on, and name each other in their manifests' `handoffs` block: the sender lists `{ to, kind }` under `sends`, the receiver lists `{ from, kind }` under `accepts`, and a provider lists `{ to, read }` under `answers`. Every pairing problem answers `not-declared`, so a plugin never learns what another accepts.
-- When the two plugins are not both built into Omniscio, Omniscio asks the person once, in its own words, naming both plugins. A no, a close or a timeout passes nothing.
 - `open(to, kind, payload)` runs only from a showing panel, at most 10 times a minute. `idea` carries `{ text }` (1 to 1,000 characters); `file` carries `{ token, caption? }` (caption at most 280); `records` carries `{ rows }` with 1 to 100 rows of `{ rowId, child, date, subject, minutes, title }`, where `rowId` is a unique caller-chosen id of 1 to 200 characters and a re-sent id updates that row instead of adding another, and a payload over 64 KiB is refused `too-large`. Any other kind is refused `bad-shape`, and a payload of the wrong shape is refused `bad-shape` or `bad-payload`. It opens the receiver's panel and delivers the message to `onReceive` there, never to its backend.
 - `passFile(to, base64)` takes one PNG (5 MB), GIF (8 MB) or MP4 (12 MB), typed from its bytes. Only the receiver reads it, with `readFile(token)`; anyone else gets `not-found`. At most 20 files wait for one receiver, and each is deleted 24 hours after it was passed.
 - `read(from, name)` asks the provider's backend, which answers by handling `handoff.answer` with `ctx.rpc.handle` (it receives `{ from, name }` and returns an array). `trends` is cut to 50 items of `{ title, lastSeenAt, accountId }`, `accounts` to 20 items of `{ accountId, name, handle }` and `children` to 20 items of `{ firstName, grade, curriculum }` (curriculum may be empty); any other field is dropped, and an answer of another shape reads `bad-answer`. At most 60 reads a minute per pair.
@@ -1552,13 +1551,13 @@ Read the words out of a picture with the text reader built into this computer.
 | `phoneUpload` | `Omniscio.phoneUpload.send` (**webview**, also on the phone) | Receive a photo uploaded from the phone |
 | `sprintSignals` | `ctx.sprintSignals` (**backend**) | Hear Writer Studio sprint start, typing and end |
 | `teamChat.read` | `Omniscio.teamChat` (**webview**); `ctx.teamChat` reads (**backend**) | Read and search the Team Chat channels and direct messages the person picked, as the person — elevated |
-| `teamChat.write` | `ctx.teamChat` posting (**backend**) | Post in the picked conversations after the person approves each one (**requires `teamChat.read`**) — elevated |
+| `teamChat.write` | `ctx.teamChat` posting (**backend**) | Post, reply, react and send direct messages in the picked conversations (**requires `teamChat.read`**) — elevated |
 | `ai` | `PluginAi` | Direct AI text generation |
 | `tts` | `PluginTts` (**webview**, `Omniscio.tts`) | Read text aloud with the user's configured voice (metered) |
 | `stt` | `Omniscio.stt` (**webview**) | Turn a recording into text with the configured speech service (metered) |
 | `microphone` | *(media-permission guard; no namespace)* | Record from the microphone while your panel is open — elevated |
 | `network` | `PluginHttp` | Outbound HTTP requests — elevated |
-| `network.upload` | `Omniscio.http.uploadFile` (**webview**) | Upload a picked-folder file to the sites listed in `uploadHosts` (**requires `uploadHosts`**) |
+| `network.upload` | `Omniscio.http.uploadFile` (**webview**) | Upload a picked-folder file to a public https website |
 | `cron` | `PluginCron` | Scheduled background tasks |
 | `cli` | `PluginCli` | HTTP endpoints on Omniscio's control server |
 | `notifications` | `PluginToast.notify()` | Native OS desktop notifications |

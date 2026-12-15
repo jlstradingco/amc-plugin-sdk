@@ -3525,6 +3525,15 @@ export interface PluginAccountCredentialRequest {
   model?: string
   /** The model family the model belongs to, when the vendor caps it separately. */
   modelFamily?: string
+  /**
+   * Advisory warm-cache hint: the account handle the same install of this add-on used for this
+   * session's previous launch. Sent only when the previous launch came from this same install;
+   * answer with another handle freely when that account fits better. Unlike `pinnedHandle`, a
+   * different handle is never refused.
+   */
+  previousHandle?: string
+  /** True when the session's prompt cache is likely still warm on `previousHandle`; advisory only. */
+  cacheWarm?: boolean
 }
 
 export type PluginAccountCredentialProvider = (

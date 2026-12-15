@@ -690,6 +690,12 @@ export interface PluginManifest {
      * screen is making sound; without it the card shows only the title.
      */
     mediaControls?: boolean
+    /**
+     * `'canvas'` folds Omniscio's plugin column to a slim 48 px rail while your page is open, so a
+     * canvas tool gets the screen; Items and Sessions stay one click away on the rail and the person
+     * can expand the column again. Other plugins keep the full column.
+     */
+    layout?: 'canvas'
     /** Customises the session list AMC renders for this plugin's own virtual project. */
     sessions?: {
       ownSwitch?: boolean
@@ -835,9 +841,8 @@ export interface PluginManifest {
    */
   linkClaims?: PluginLinkClaim[]
   /**
-   * The exact websites `Omniscio.http.uploadFile` may send files to, such as
-   * `rupload.facebook.com`. Required with the `network.upload` permission, and
-   * refused without it. The person approves this list once, on the first upload.
+   * Legacy field accepted for compatibility and ignored. Uploads are not
+   * restricted to a manifest list.
    */
   uploadHosts?: string[]
   itemFolders?: {

@@ -559,6 +559,7 @@ const uiSchema = z.object({
   nativePanel: z.enum(NATIVE_PANEL_IDS).optional(),
   presentation: z.enum(['popup', 'full']).optional(),
   mediaControls: z.boolean().optional(),
+  layout: z.enum(['canvas']).optional(),
   sessions: z
     .object({
       ownSwitch: z.boolean().optional(),

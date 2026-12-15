@@ -656,6 +656,12 @@
         "mediaControls": {
           "type": "boolean"
         },
+        "layout": {
+          "type": "string",
+          "enum": [
+            "canvas"
+          ]
+        },
         "sessions": {
           "type": "object",
           "properties": {

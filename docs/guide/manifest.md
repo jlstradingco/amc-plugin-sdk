@@ -44,12 +44,12 @@ The `manifest.json` file is the central configuration for your plugin. It declar
 | `uiAnchors` | array | No | Controls in your page the in-app assistant may point at — see [`uiAnchors`](#uianchors) |
 | `uiAnchorsExtra` | array | No | Anchors beyond the first 64, so up to 192 in total — see [`uiAnchors`](#uianchors) |
 | `linkClaims` | array | No | Web URLs your plugin wants to handle, 1–20 entries of `{ "host", "path" }` — see [`linkClaims`](#linkclaims) |
-| `uploadHosts` | array | No | The exact websites `http.uploadFile` may send files to, up to 10 — **required together with `network.upload`** — see [`uploadHosts`](#uploadhosts) |
+| `uploadHosts` | array | No | Legacy field accepted for compatibility and ignored — see [`uploadHosts`](#uploadhosts) |
 | `usageActions` | array | No | The feature actions your plugin counts with `usage.record(action)`, up to 20 — see [`usageActions`](#usageactions) |
 | `help` | object | No | Help articles and videos shown for your plugin's page in the app's Help drawer, up to 10 of each — see [`help`](#help) |
 | `permissions` | array | No | Requested API permissions |
 | `linkClaims` | array | No | External links your plugin handles, up to 20 — see [`linkClaims`](#linkclaims) |
-| `uploadHosts` | array | No | Exact hostnames your plugin uploads to, up to 10; required with and by `network.upload` — see [`uploadHosts`](#uploadhosts) |
+| `uploadHosts` | array | No | Legacy field accepted for compatibility and ignored — see [`uploadHosts`](#uploadhosts) |
 | `usageActions` | array | No | Action names your plugin reports for usage counts, up to 20, each 1-40 lowercase letters, digits or hyphens — see [`usageActions`](#usageactions) |
 | `cli` | object | No | CLI endpoint declarations |
 
@@ -75,17 +75,8 @@ off per plugin, so treat the claim as a candidate, never a guarantee.
 
 ## `uploadHosts`
 
-An array of exact lowercase hostnames your plugin uploads files to, up to 10 — no scheme, port, path,
-wildcard or IP address. It is tied to the `network.upload` permission in both directions: a plugin that
-uploads must list its hosts, and a plugin that lists hosts must ask for `network.upload`. A manifest
-that carries only one of the two is refused at parse time.
-
-```json
-{
-  "permissions": ["network.upload"],
-  "uploadHosts": ["upload.example.com"]
-}
-```
+A legacy array kept only for compatibility with older packages. It is accepted and ignored:
+`http.uploadFile` may send to any public https website and there is no per-site approval dialog.
 
 ## `usageActions`
 
@@ -584,6 +575,7 @@ Declares the frontend entry point, sidebar appearance, and how Omniscio frames y
 | `widget.entryPoint` | string | No | 500 | The 320 x 256 popover Omniscio opens when your titlebar widget is clicked. Needs `chrome` and `chrome.widget`. **Plugin-relative only**, see below |
 | `windows.<key>.entryPoint` | string | No | 500 | A pop-out surface you open with `window.open(key)`. Up to 4; keys are lowercase letters, digits and hyphens (≤ 40); optional `title` (≤ 120), `width` and `height` (200–10000 px) |
 | `trayPopup.entryPoint` | string | No | 500 | A small window beside the system tray showing this page, opened with `tray.openPopup()`. Optional `title` (≤ 120), `width` and `height` (200–900 px). **See "Tray popup" below** |
+| `layout` | `"canvas"` | No | — | Folds Omniscio's plugin column to a slim 48 px rail while your page is open, so a canvas tool gets the screen. Items and Sessions stay one click away on the rail, and the person can expand the column again. Other plugins keep the full column |
 | `presentation` | `"popup"` \| `"full"` | No | — | How your plugin opens from the top bar. Defaults to `full`. **See "Popup or full" below** |
 | `hideProjectPanel` | boolean | No | — | Suppress Omniscio's project panel while your view is open. **Half of "full width" — see below** |
 | `hideSessionsPane` | boolean | No | — | Suppress the plugin sessions pane. **The other half — set it alongside `hideProjectPanel`** |
@@ -1259,16 +1251,7 @@ Some clicks always go to the browser whatever the settings say: Ctrl, Cmd, Shift
 
 ## `uploadHosts`
 
-The exact websites [`Omniscio.http.uploadFile`](../api/http) may send files to.
-
-```json
-{
-  "permissions": ["network", "network.upload"],
-  "uploadHosts": ["rupload.facebook.com"]
-}
-```
-
-`network.upload` and `uploadHosts` go together: declaring one without the other fails validation. Each entry is one exact lowercase website name, such as `upload.example.com` — no scheme, port, path, wildcard or IP address. The person approves the list once, on your plugin's first upload. Up to 10 hosts.
+A legacy field accepted for compatibility and ignored. There is no manifest allowlist and no per-site approval dialog; `http.uploadFile` enforces https, no credentials or port, no local or private addresses, and picked-folder files.
 
 ## `usageActions`
 
@@ -1305,23 +1288,7 @@ one of them — an "open this in my plugin" route.
 
 ## `uploadHosts`
 
-The exact websites your plugin may send files to with `http.uploadFile`. This is the list the person
-approves, once, on the first upload.
-
-```json
-{
-  "permissions": ["network.upload"],
-  "uploadHosts": ["rupload.facebook.com"]
-}
-```
-
-- **Paired with the permission.** `network.upload` and `uploadHosts` go together: a plugin that uploads
-  must list the websites it uploads to, and a plugin that lists them must ask for `network.upload`. A
-  manifest with one and not the other is refused at load.
-- **Exact names.** Up to 10 entries, each one exact lowercase website name such as
-  `upload.example.com` — no scheme, port, path, wildcard or IP address.
-- **Anything not listed is refused.** `http.uploadFile` to a site that is not in this list fails instead
-  of sending.
+A legacy field accepted for compatibility and ignored. There is no manifest allowlist and no per-site approval dialog; `http.uploadFile` enforces https, no credentials or port, no local or private addresses, and picked-folder files.
 
 ## `usageActions`
 
