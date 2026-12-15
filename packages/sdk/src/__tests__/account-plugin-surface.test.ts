@@ -12,6 +12,7 @@ const MEMBERS = [
   'onEvent',
   'onReconcile',
   'onRelease',
+  'onSwitch',
   'provideCredential',
   'provideReadiness',
   'provideStatus'

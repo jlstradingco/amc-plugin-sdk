@@ -122,7 +122,8 @@ export const PLUGIN_PERMISSIONS = [
   "sprintSignals",
   "film",
   "publicPage",
-  "sharedReview"
+  "sharedReview",
+  "localSigning"
 ] as const
 
 export const PROCESS_INTERPRETER_DENYLIST = [

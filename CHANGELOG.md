@@ -37,15 +37,6 @@ only on the person's own Anthropic API key, for a model the host lists; anything
 failure kinds: `model-unavailable`, `seat-changed`, `label-not-allowed`. Without `model` nothing
 changes.
 
-### Changed — account add-ons answer with an API key only
-
-`ctx.accounts` no longer offers `onSwitch`, and an account add-on answers a credential request with
-one plain API key (`{ kind: 'api-key', key }`). A `subscription-oauth` reply is refused, and the
-event answer `retry-now` is retired (`wait` is the only answer). An add-on whose `activate()` still
-calls `ctx.accounts.onSwitch(...)` fails activation until it is updated; this is the intended break,
-recorded here because the account add-on method stays shut and the surface cannot signal a major.
-
-
 ### Fixed — `create --icon` accepts every icon path `package` ships
 
 `omniscio-plugin create` still refused an icon path outside a hardcoded per-template list of

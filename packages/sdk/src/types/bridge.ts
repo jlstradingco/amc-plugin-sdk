@@ -671,6 +671,14 @@ export interface BridgeSessionMessage {
   /** The message body. Raw: tool calls and tool output are NOT stripped here. */
   content: string
   timestamp: string
+  /**
+   * Pages the assistant turn actually fetched through WebFetch, in fetch order.
+   * Each entry carries the url argument and the page title when the tool result
+   * carried one, otherwise an empty string. Absent on turns that fetched no page
+   * and on non-assistant rows; at most 50 entries, url at most 2048 characters,
+   * title at most 300.
+   */
+  fetchedPages?: Array<{ url: string; title: string }>
 }
 
 /** What `Omniscio.session.getStatus()` resolves to — an object, not a bare string. */
@@ -2372,6 +2380,130 @@ export interface BridgeSharedReview {
   }): Promise<BridgeSharedReviewWriteOutcome>
 }
 
+export interface BridgeLocalSigningCertificate {
+  id: string
+  subject: string
+  issuer: string
+  commonName: string | null
+  organization: string | null
+  serialNumber: string
+  validFrom: string
+  validTo: string
+  sha256: string
+}
+
+export interface BridgeLocalSigningProvider {
+  id: string
+  label: string
+  available: boolean
+  certificates: BridgeLocalSigningCertificate[]
+}
+
+export type BridgeLocalSigningRefusalCode =
+  | 'unauthorized'
+  | 'not-found'
+  | 'expired'
+  | 'used'
+  | 'cancelled'
+  | 'busy'
+  | 'declined'
+  | 'no-window'
+  | 'stale-document'
+  | 'stale-output'
+  | 'replaced-input'
+  | 'wrong-certificate'
+  | 'certificate-mismatch'
+  | 'verification-failed'
+  | 'existing-signature-invalid'
+  | 'provider-unavailable'
+  | 'signing-failed'
+  | 'invalid-pin'
+  | 'timed-out'
+  | 'too-large'
+  | 'bad-request'
+  | 'unreadable'
+  | 'encrypted'
+  | 'certified-no-changes'
+  | 'certified-form-fill-only'
+  | 'unknown-field'
+  | 'field-not-signature'
+  | 'field-already-signed'
+  | 'bad-page'
+  | 'bad-rect'
+  | 'protected-path'
+  | 'write-failed'
+
+export type BridgeLocalSigningRefusal = {
+  ok: false
+  code: BridgeLocalSigningRefusalCode
+  message: string
+}
+
+export interface BridgeLocalSigningPrepareInput {
+  documentId: string
+  documentRevision: string
+  providerId: string
+  certificateId: string
+  copyBase64: string
+  outputName: string
+  page: number
+  field?: string | null
+  rect?: [number, number, number, number] | null
+  reason?: string
+  location?: string
+  contactInfo?: string
+  signerName?: string
+}
+
+export interface BridgeLocalSigningPlacement {
+  page: number
+  fieldName: string
+  newField: boolean
+}
+
+export type BridgeLocalSigningPrepareOutcome =
+  | {
+      ok: true
+      intentId: string
+      expiresAt: number
+      document: {
+        id: string
+        name: string
+        size: number
+        revision: string
+        sha256: string
+        pageCount: number
+        previewText: string
+      }
+      certificate: BridgeLocalSigningCertificate
+      destination: { fileName: string }
+      placement: BridgeLocalSigningPlacement
+    }
+  | BridgeLocalSigningRefusal
+
+export type BridgeLocalSigningConfirmOutcome =
+  | {
+      ok: true
+      document: { name: string; size: number; sha256: string }
+      certificate: BridgeLocalSigningCertificate
+      destination: { fileName: string }
+      placement: BridgeLocalSigningPlacement
+      verification: {
+        signatureCount: number
+        allValid: true
+        existingPreserved: true
+        newSignatureIntact: true
+      }
+    }
+  | BridgeLocalSigningRefusal
+
+export interface BridgeLocalSigning {
+  listCertificates(): Promise<{ ok: true; providers: BridgeLocalSigningProvider[] }>
+  prepareLocalSignature(input: BridgeLocalSigningPrepareInput): Promise<BridgeLocalSigningPrepareOutcome>
+  confirmLocalSignature(input: { intentId: string }): Promise<BridgeLocalSigningConfirmOutcome>
+  cancelLocalSignature(input: { intentId: string }): Promise<{ ok: true } | BridgeLocalSigningRefusal>
+}
+
 export interface BridgeShare {
   /** Publish a page and resolve its link. */
   publishArtifact(opts: BridgeSharePublishRequest): Promise<BridgeSharePublishResult>
@@ -3347,6 +3479,8 @@ export interface Omniscio {
   share: BridgeShare
   /** Requires `sharedReview`. See {@link BridgeSharedReview}. */
   sharedReview: BridgeSharedReview
+  /** Requires `localSigning`. See {@link BridgeLocalSigning}. */
+  localSigning: BridgeLocalSigning
   overlayCards?: PluginOverlayCards
   snip?: BridgeSnip
   phoneUpload?: BridgePhoneUpload

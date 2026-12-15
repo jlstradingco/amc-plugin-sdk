@@ -147,11 +147,13 @@ Retrieve the conversation history for a session.
 |---|---|---|
 | `sessionId` | `string` | The session ID |
 
-**Returns:** `Promise<SessionMessage[]>` -- rows of `{ id, role, text, timestamp }`.
+**Returns:** `Promise<SessionMessage[]>` -- rows of `{ id, role, text, timestamp, fetchedPages? }`.
 
 Note the body field is **`text`** here. Of the three message reads this is the only genuinely
 unfiltered one: still-streaming (partial) rows are **not** removed and `system` rows are included,
 so a poll can observe a half-written assistant turn.
+
+An assistant turn that fetched pages with WebFetch carries `fetchedPages: Array<{ url, title }>`, one entry per successful fetch in order; `url` is the WebFetch `url` argument and `title` is the fetched page title when the tool result carried one, otherwise empty. It is absent when the turn fetched no page; at most 50 entries, url at most 2048 characters, title at most 300.
 
 **Example:**
 
@@ -369,9 +371,12 @@ await Omniscio.session.sendMessage(sessionId, { text: 'Check for memory leaks' }
 
 ### `getMessages(sessionId: string): Promise<BridgeSessionMessage[]>`
 
-Rows of `{ id, role, content, timestamp }` — the body is **`content`** on this surface, not `text`.
-Still-streaming rows are dropped; `system` rows are kept and the body is raw (tool calls and tool
-output are not stripped).
+Rows of `{ id, role, content, timestamp, fetchedPages? }` — the body is **`content`** on this
+surface, not `text`. Still-streaming rows are dropped; `system` rows are kept and the body is raw
+(tool calls and tool output are not stripped). An assistant turn that fetched pages with WebFetch
+carries `fetchedPages: Array<{ url, title }>` in fetch order, with the same caps as the backend
+read (absent when the turn fetched no page; at most 50 entries, url at most 2048 characters, title
+at most 300).
 
 ```typescript
 const messages = await Omniscio.session.getMessages(sessionId)

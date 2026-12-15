@@ -930,5 +930,14 @@
     "namespaces": [
       "sharedReview"
     ]
+  },
+  {
+    "name": "localSigning",
+    "label": "Local PDF Signing",
+    "description": "Ask this computer to sign a copy of a PDF with a certificate already in its own certificate store. You see the document, certificate and destination and confirm every signature in a host dialog. Private keys stay in the store and are never shared with the plugin.",
+    "tier": "elevated",
+    "namespaces": [
+      "localSigning"
+    ]
   }
 ]

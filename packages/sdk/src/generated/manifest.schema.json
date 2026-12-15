@@ -1497,10 +1497,11 @@
           "sprintSignals",
           "film",
           "publicPage",
-          "sharedReview"
+          "sharedReview",
+          "localSigning"
         ]
       },
-      "maxItems": 104
+      "maxItems": 105
     },
     "mobile": {
       "type": "boolean"

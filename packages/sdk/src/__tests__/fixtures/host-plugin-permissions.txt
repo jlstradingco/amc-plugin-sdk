@@ -254,6 +254,7 @@ export type PluginPermission =
 
   | 'publicPage'
   | 'sharedReview'
+  | 'localSigning'
 
 export type PluginPermissionTier = 'standard' | 'elevated' | 'outside-sandbox'
 
@@ -943,6 +944,13 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
     label: 'Shared PDF Reviews',
     description:
       'Invite people you choose to review comments on one version of a PDF you have open, as a viewer or a commenter. Only the review comments and authors are shared, never the PDF file itself.',
+    tier: 'elevated'
+  },
+
+  localSigning: {
+    label: 'Local PDF Signing',
+    description:
+      'Ask this computer to sign a copy of a PDF with a certificate already in its own certificate store. You see the document, certificate and destination and confirm every signature in a host dialog. Private keys stay in the store and are never shared with the plugin.',
     tier: 'elevated'
   }
 }

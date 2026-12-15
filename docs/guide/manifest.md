@@ -701,6 +701,14 @@ two columns. Omniscio puts both in **one** column with the standard tab switch a
 
 A plugin with only a sidebar list, or only sessions, keeps a single column exactly as before.
 
+A full-width plugin (`hideProjectPanel: true`) that declares sessions gets the same switch as a
+strip across the top of its screen, `[<sidebar.title> | Sessions]`, with a **+ New session**
+button on the Sessions tab. **If your plugin draws its own list-or-Sessions switch, set
+`ui.hideSessionsPane: true`.** Omniscio then draws no strip, no Sessions tab and no Sessions
+column, so the person sees one switch, yours. Your plugin then owns everything the strip carried:
+the switch itself, its session list and its way to start a new session. Leave the flag out and
+Omniscio keeps drawing the strip, which is right for a plugin that relies on it.
+
 The sidebar list shows a **+** only when `ui.sidebar.newItem` is `true`. Omniscio cannot tell
 whether a panel listens for `createNew`, so the plugin has to say so: a **+** that does nothing looks
 broken. Handle it with `AgentMC.commands.onCommand((command) => { if (command === 'createNew') … })`.
