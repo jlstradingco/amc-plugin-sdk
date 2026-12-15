@@ -595,6 +595,10 @@ Declares the frontend entry point, sidebar appearance, and how Omniscio frames y
 | `sessions.placement` | `"plugin-rail"` | No | - | Your own left rail carries the `[plugin \| Sessions]` switch; Omniscio draws its session list inside that rail and the chat to its right. See [Sessions](../api/sessions#the-session-list-inside-your-own-rail-ui-sessions-placement-plugin-rail) |
 | `sessions.realProjectContext` | boolean | No | — | Add your plugin's standing context to sessions in the user's REAL projects that your plugin holds a workspace grant for. See below |
 
+On a phone, a plugin with `sessions.placement: "plugin-rail"` gets no "AI sessions" bar from
+Omniscio, and the session list shows only after your plugin calls `setSurfaceTab('sessions')`. Draw
+your own `[plugin | Sessions]` switch so a phone user can reach their sessions.
+
 ::: warning Every entry point must stay inside your package
 `omniscio-plugin validate` applies Omniscio's own entry-path rule to `ui.entryPoint` and the
 `overlay`, `settingsPanel`, `widget`, `windows`, `trayPopup` and `backend` entry points. A path fails if it:
