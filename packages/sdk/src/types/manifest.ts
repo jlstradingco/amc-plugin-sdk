@@ -451,6 +451,7 @@ export interface PluginBusinessFieldRules {
   max?: string | number
   max_length?: number
   pattern?: string
+  unique?: boolean
 }
 
 /** One field a business record type declares, with how it is shown and what may be disclosed. */
@@ -717,6 +718,7 @@ export interface PluginManifest {
       chatPlacement?: 'replace' | 'beside'
       /** Show this plugin's chats in a right-hand Sessions panel it opens with `host.setSurfaceTab`. */
       sidePanel?: boolean
+      placement?: 'plugin-rail'
       noContextText?: string
       suggestedPrompts?: PluginSuggestedPrompt[]
     }
@@ -838,6 +840,10 @@ export interface PluginManifest {
    * refused without it. The person approves this list once, on the first upload.
    */
   uploadHosts?: string[]
+  itemFolders?: {
+    folders?: string[]
+    note?: string
+  }
   /**
    * The exact websites, and the one mail sender, an assisted sign-in may touch. Required with the
    * `oauth.assistedSignIn` permission and refused without it.

@@ -571,6 +571,52 @@ What your plugin does, because the button lives inside your page: draw your Sess
 that button when the echo flips from `'sessions'` to `'items'` (Omniscio hands the keyboard focus back
 to your page first). No new call and no new field are involved.
 
+### The session list inside your own rail (`ui.sessions.placement: "plugin-rail"`)
+
+A plugin that draws its own `[<your plugin> | Sessions]` switch at the top of its own left rail sets
+`"placement": "plugin-rail"` under `ui.sessions`. Omniscio then draws no switch strip of its own above
+your plugin, no second left column, and no right-hand panel. Your switch is the only one.
+
+Tell Omniscio where your rail is with the call you already use for the switch:
+
+```ts
+await Omniscio.host.setSurfaceTab({ tab: 'sessions', rail: { width: 264, top: 52 } })
+await Omniscio.host.setSurfaceTab({ tab: 'items', rail: { width: 264, top: 52 } })
+await Omniscio.host.setSurfaceTab({ tab: 'sessions', sessionId, rail: { width: 264, top: 52 } })
+```
+
+- `rail.width` is your left rail's width in whole pixels (48 to 800). `rail.top` is where the session
+  list should start, in whole pixels from the top of your page (0 to 400): the bottom of your own switch.
+  `rail.folded` is `true` while your rail is folded to an icon strip.
+- Send `rail` on every call, and again with the current tab whenever your rail resizes or folds. Until
+  the first `rail` arrives Omniscio uses 280 px from the top.
+- With `tab: 'sessions'` and no chat open, Omniscio draws its session list over your rail below `top`:
+  the Sessions header with its New session button, your `suggestedPrompts` as chips, every chat of your
+  plugin, and the empty state. Your page keeps the rest of the window.
+- When a chat opens (a row, New session, a chip, or `sessionId`), it fills the window to the right of
+  your rail; the list stays in your rail with a "Show &lt;your plugin name&gt;" button at its top, which
+  closes the chat and sets the tab back to `'items'`.
+- While `rail.folded` is `true` Omniscio draws nothing over your rail: your own folded toggle is the
+  switch. An open chat still fills the window to the right of the folded rail.
+- The `surfaceTab` command comes back unchanged (`{ tab, sessionsCount, needsYouCount?, errorCount? }`),
+  so keep drawing the counts on your own switch. A chat opened anywhere sets the tab to `'sessions'`.
+- Desktop only. A phone draws no switch and no rail list; `ui.hideSessionsPane` must stay off, and
+  `sidePanel: true` wins over `placement` if both are set.
+- Only the plugin on screen may close a chat with `tab: 'items'`, and only its own rail chat. A
+  kept-alive plugin in the background that sends `tab: 'items'` changes its own tab and never closes
+  the session the person has open.
+
+#### `placement` and `ownSwitch` together
+
+The two keys are separate and never merged:
+
+- `placement: "plugin-rail"`: your rail draws the switch and Omniscio draws the list inside it. It
+  already means no Omniscio "AI sessions" bar on a phone, so a rail plugin does not need `ownSwitch`.
+- `ownSwitch: true` (a strict boolean, any plugin may set it) says your page draws a Sessions switch at
+  every size, the phone included, so Omniscio draws no strip on desktop and no "AI sessions" bar on a
+  phone. Set it only when your own page gives the phone a way to open Sessions.
+- Setting both is allowed. On desktop the rail placement wins: the list still draws inside your rail.
+
 ### Locking down pane chats (`ui.sessions.lockDown`)
 
 Set `"lockDown": true` under `ui.sessions` to give every chat the person starts from your pane the

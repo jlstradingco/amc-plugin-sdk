@@ -693,6 +693,12 @@
             "sidePanel": {
               "type": "boolean"
             },
+            "placement": {
+              "type": "string",
+              "enum": [
+                "plugin-rail"
+              ]
+            },
             "noContextText": {
               "type": "string",
               "minLength": 1,

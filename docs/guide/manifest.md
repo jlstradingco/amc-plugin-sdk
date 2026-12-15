@@ -592,6 +592,7 @@ Declares the frontend entry point, sidebar appearance, and how Omniscio frames y
 | `sessions.contextTemplate` | string | No | 5000 | Extra context appended to Omniscio's built-in primer for every session on your plugin's project |
 | `sessions.showDivider` | boolean | No | — | Defaults to `true` |
 | `sessions.suggestedPrompts` | array | No | 4 items | Tappable prompts under the session list (`label` ≤ 60, `prompt` ≤ 2000) |
+| `sessions.placement` | `"plugin-rail"` | No | - | Your own left rail carries the `[plugin \| Sessions]` switch; Omniscio draws its session list inside that rail and the chat to its right. See [Sessions](../api/sessions#the-session-list-inside-your-own-rail-ui-sessions-placement-plugin-rail) |
 | `sessions.realProjectContext` | boolean | No | — | Add your plugin's standing context to sessions in the user's REAL projects that your plugin holds a workspace grant for. See below |
 
 ::: warning Every entry point must stay inside your package

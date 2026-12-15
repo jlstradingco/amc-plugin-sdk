@@ -357,6 +357,7 @@ const businessFieldRulesSchema = z
     max: z.unknown().optional(),
     max_length: z.number().int().nonnegative().optional(),
     pattern: z.string().optional(),
+    unique: z.boolean().optional(),
   })
   .strict()
 
@@ -572,6 +573,7 @@ const uiSchema = z.object({
       lockDown: z.boolean().optional(),
       chatPlacement: z.enum(['replace', 'beside']).optional(),
       sidePanel: z.boolean().optional(),
+      placement: z.enum(['plugin-rail']).optional(),
       noContextText: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.noContextTextMax).optional(),
       suggestedPrompts: z
         .array(
@@ -993,6 +995,21 @@ const UPLOAD_HOST_MESSAGE =
 
 const uploadHostSchema = z.string().max(253).refine(isExactHostName, { message: UPLOAD_HOST_MESSAGE })
 
+const ITEM_FOLDERS_FOLDERS_MAX = 50
+const ITEM_FOLDERS_NOTE_MAX = 200
+const ITEM_FOLDERS_NOTE_MESSAGE =
+  `itemFolders.note must be plain text of at most ${ITEM_FOLDERS_NOTE_MAX} characters once trimmed, with no line breaks, control or invisible characters`
+const itemFoldersNoteFits = (note: string): boolean => {
+  const trimmed = note.trim()
+  return trimmed.length <= ITEM_FOLDERS_NOTE_MAX && !/[\p{Cc}\p{Cf}]/u.test(trimmed)
+}
+const itemFoldersSchema = z
+  .object({
+    folders: z.array(z.string()).max(ITEM_FOLDERS_FOLDERS_MAX).optional(),
+    note: z.string().refine(itemFoldersNoteFits, { message: ITEM_FOLDERS_NOTE_MESSAGE }).optional(),
+  })
+  .strict()
+
 const ASSISTED_SIGNIN_PERMISSION = 'oauth.assistedSignIn'
 const ASSISTED_ORIGINS_MAX = 4
 const ASSISTED_ORIGIN_MESSAGE =
@@ -1381,6 +1398,7 @@ export const manifestSchema = z.object({
   workspace: z.unknown().optional(),
   linkClaims: z.array(linkClaimSchema).min(1).max(LINK_CLAIMS_MAX).optional(),
   uploadHosts: z.array(uploadHostSchema).min(1).max(10).optional(),
+  itemFolders: itemFoldersSchema.optional(),
   assistedSignIn: assistedSignInSchema.optional(),
   handoffs: handoffsSchema.optional(),
   feedbackTypes: feedbackTypesSchema.optional(),

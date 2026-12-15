@@ -239,6 +239,7 @@ export interface PluginManifest {
       "lockDown"?: boolean
       "chatPlacement"?: "replace" | "beside"
       "sidePanel"?: boolean
+      "placement"?: "plugin-rail"
       "noContextText"?: string
       "suggestedPrompts"?: Array<{
         "label": string

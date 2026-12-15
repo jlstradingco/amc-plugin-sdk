@@ -141,7 +141,6 @@ export const HOST_PERMISSIONS = [
   'sprintSignals',
   'film',
   'publicPage',
-  'auth.accountAddon',
   'performance.read',
   'plugins.read',
   'cardService',
@@ -149,7 +148,7 @@ export const HOST_PERMISSIONS = [
   'localSigning'
 ] as const
 
-export const HOST_UNION_SIZE = 106
+export const HOST_UNION_SIZE = 105
 
 export const SDK_AHEAD_PERMISSIONS = [] as const
 

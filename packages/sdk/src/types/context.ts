@@ -252,7 +252,11 @@ export interface PluginHost {
    * its AI sessions (`'sessions'`). The plugin can only move ITSELF, and the host owns the
    * result, so do not treat this call as having won.
    */
-  setSurfaceTab(input: { tab: 'items' | 'sessions' }): Promise<void>
+  setSurfaceTab(input: {
+    tab: 'items' | 'sessions'
+    sessionId?: string
+    rail?: { width: number; top: number; folded?: boolean }
+  }): Promise<void>
   /**
    * Whether this Omniscio permits a pull request in `repoFullName` to be merged ON GitHub. It
    * answers false only for the repository this build was made from — local master is the master
@@ -766,6 +770,15 @@ export interface PluginAi {
    * up front instead of letting generation fail opaquely.
    */
   isConfigured(): Promise<boolean>
+  hasOpenAiKey(): Promise<boolean>
+  askOpenAiWebSearch(opts: { question: string; model?: string }): Promise<{
+    provider: 'openai'
+    model: string
+    question: string
+    answerText: string
+    citations: string[]
+    checkedAt: string
+  }>
   /**
    * Forced-tool generation — resolves with the model's raw structured output
    * (the tool input), already matching `tool.inputSchema`. Available to plugin

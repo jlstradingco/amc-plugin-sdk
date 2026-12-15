@@ -33,14 +33,6 @@ export const PUBLISHED_METHOD_GAPS: readonly PublishedMethodGap[] = [
   },
   {
     surface: 'webview',
-    namespace: 'host',
-    generatedOnly: ['allowSession', 'listAgentAccess', 'revokeSession'],
-    publishedOnly: [],
-    reason:
-      'The webview host namespace gained allowSession, listAgentAccess and revokeSession; BridgeHost does not declare them yet'
-  },
-  {
-    surface: 'webview',
     namespace: 'spend',
     generatedOnly: [],
     publishedOnly: ['reportLiveVoiceUsage'],

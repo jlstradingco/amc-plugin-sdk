@@ -1714,9 +1714,27 @@ export interface BridgeHost {
    * The plugin can only move ITSELF, and the host owns the result — it pushes the tab back under
    * the `surfaceTab` command, so render the host's answer rather than assuming this call won.
    */
-  setSurfaceTab(input: { tab: 'items' | 'sessions' }): Promise<void>
+  setSurfaceTab(input: {
+    tab: 'items' | 'sessions'
+    sessionId?: string
+    rail?: { width: number; top: number; folded?: boolean }
+  }): Promise<void>
   openSettings?(): Promise<void>
   openTraining?(): Promise<void>
+  popOut?(): Promise<void>
+  listAgentAccess?(): Promise<{
+    allowed: Array<{
+      sessionId: string
+      grantedAt: string
+      source: 'picker' | 'panel'
+      name: string
+      project: string
+      status: string
+    }>
+    candidates: Array<{ sessionId: string; name: string; project: string; status: string }>
+  }>
+  allowSession?(sessionId: string): Promise<{ ok: true } | { ok: false; code: 'SESSION_NOT_RUNNING' }>
+  revokeSession?(sessionId: string): Promise<{ ok: true }>
   /**
    * A stable, opaque string for the signed-in Omniscio account, the same every time that account is
    * active and different for every other account and every other plugin. It carries nothing about
