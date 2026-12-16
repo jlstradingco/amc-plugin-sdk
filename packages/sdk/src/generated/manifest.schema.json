@@ -1424,6 +1424,16 @@
                   "merge",
                   "spend"
                 ]
+              },
+              "intake": {
+                "type": "object",
+                "properties": {
+                  "emailTag": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9-]{2,24}$"
+                  }
+                },
+                "additionalProperties": false
               }
             },
             "required": [
@@ -2177,7 +2187,7 @@
     "plugin",
     "ui"
   ],
-  "$comment": "These fields carry a rule the shared schema enforces in code, which a JSON Schema cannot state: the properties above describe their SHAPE only. A green from an editor is not a verdict on them; run the kit CLI, which asks the shared schema itself. Fields: plugin.icon, plugin.screenshots, plugin.agentLabel, plugin.links.homepage, plugin.links.support, plugin.links.privacy, plugin.links.contact, plugin.links.repository, storage.collections.*, storage.collections.*.columns.*, ui.entryPoint, ui.sidebar.icon, ui.overlay.entryPoint, ui.trayPopup.entryPoint, ui.settingsPanel.entryPoint, ui.settingsSearch.route, ui.widget.entryPoint, ui.widgets, ui.widgets.title, ui.windows, ui.windows.*.entryPoint, process, process.allowedCommands, process.pinnedPrograms, process.pinnedPrograms.name, process.pinnedPrograms.path, process.pinnedPrograms.companions.path, backend.entryPoint, agentTools.mcpServers, agentTools.mcpServers.key, agentTools.mcpServers.runtime.path, agentTools.mcpServers.runtime.lockfile, agentTools.mcpServers.env, agentTools.mcpServers.env.*, agentTools.mcpServers.programsOnPath, localPorts, linkClaims, uploadHosts, itemFolders.note, assistedSignIn.allowedOrigins, assistedSignIn.verificationMail.senderDomain, assistedSignIn.verificationMail.linkOrigin, handoffs.sends, handoffs.sends.to, handoffs.accepts, handoffs.accepts.from, handoffs.answers, handoffs.answers.to, feedbackTypes, floor.entryPoint, floor.pictureHosts, cli.endpoints, cli.endpoints.auth, usageActions, uiAnchors, uiAnchors.id, uiAnchors.label, uiAnchors.description, uiAnchors.when, uiAnchorsExtra, uiAnchorsExtra.id, uiAnchorsExtra.label, uiAnchorsExtra.description, uiAnchorsExtra.when, deepLinks, deepLinks.id, deepLinks.label, deepLinks.description, deepLinks.path, deepLinks.params.name, deepLinks.params.description, deepLinks.example, help.articles.title, help.articles.url, help.videos.title, help.videos.url, business.types.*, business.commands.*",
+  "$comment": "These fields carry a rule the shared schema enforces in code, which a JSON Schema cannot state: the properties above describe their SHAPE only. A green from an editor is not a verdict on them; run the kit CLI, which asks the shared schema itself. Fields: plugin.icon, plugin.screenshots, plugin.agentLabel, plugin.links.homepage, plugin.links.support, plugin.links.privacy, plugin.links.contact, plugin.links.repository, storage.collections.*, storage.collections.*.columns.*, ui.entryPoint, ui.sidebar.icon, ui.overlay.entryPoint, ui.trayPopup.entryPoint, ui.settingsPanel.entryPoint, ui.settingsSearch.route, ui.widget.entryPoint, ui.widgets, ui.widgets.title, ui.windows, ui.windows.*.entryPoint, process, process.allowedCommands, process.pinnedPrograms, process.pinnedPrograms.name, process.pinnedPrograms.path, process.pinnedPrograms.companions.path, backend.entryPoint, agentTools.mcpServers, agentTools.mcpServers.key, agentTools.mcpServers.runtime.path, agentTools.mcpServers.runtime.lockfile, agentTools.mcpServers.env, agentTools.mcpServers.env.*, agentTools.mcpServers.programsOnPath, localPorts, linkClaims, uploadHosts, itemFolders.note, assistedSignIn.allowedOrigins, assistedSignIn.verificationMail.senderDomain, assistedSignIn.verificationMail.linkOrigin, handoffs.sends, handoffs.sends.to, handoffs.accepts, handoffs.accepts.from, handoffs.answers, handoffs.answers.to, feedbackTypes, floor.entryPoint, floor.pictureHosts, cli.endpoints, cli.endpoints.auth, cli.endpoints.intake, usageActions, uiAnchors, uiAnchors.id, uiAnchors.label, uiAnchors.description, uiAnchors.when, uiAnchorsExtra, uiAnchorsExtra.id, uiAnchorsExtra.label, uiAnchorsExtra.description, uiAnchorsExtra.when, deepLinks, deepLinks.id, deepLinks.label, deepLinks.description, deepLinks.path, deepLinks.params.name, deepLinks.params.description, deepLinks.example, help.articles.title, help.articles.url, help.videos.title, help.videos.url, business.types.*, business.commands.*",
   "allOf": [
     {
       "if": {

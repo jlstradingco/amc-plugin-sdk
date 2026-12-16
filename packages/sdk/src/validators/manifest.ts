@@ -637,11 +637,29 @@ const cliEndpointSchema = z.object({
   // See PluginCliEndpoint.agentReadable (plugin-command-trust-contract.md).
   agentReadable: z.boolean().optional(),
   askFirst: z.enum(['send', 'publish', 'delete', 'book', 'merge', 'spend']).optional(),
-}).refine((e) => !(e.safe === true && e.requiresConfirmation === true), {
-  message: 'an endpoint cannot be both "safe" and "requiresConfirmation"',
-}).refine((e) => e.preview === undefined || e.requiresConfirmation === true, {
-  message: 'an endpoint can only declare a "preview" together with "requiresConfirmation"',
+  intake: z
+    .object({
+      emailTag: z
+        .string()
+        .regex(/^[a-z0-9-]{2,24}$/)
+        .optional(),
+    })
+    .strict()
+    .optional(),
 })
+  .refine((e) => !(e.safe === true && e.requiresConfirmation === true), {
+    message: 'an endpoint cannot be both "safe" and "requiresConfirmation"',
+  })
+  .refine((e) => e.preview === undefined || e.requiresConfirmation === true, {
+    message: 'an endpoint can only declare a "preview" together with "requiresConfirmation"',
+  })
+  .refine((e) => e.intake === undefined || e.method === 'POST', {
+    message: 'an intake endpoint must be a POST endpoint',
+  })
+  .refine(
+    (e) => e.intake === undefined || (e.requiresConfirmation !== true && e.askFirst === undefined),
+    { message: 'an intake endpoint cannot declare "requiresConfirmation" or "askFirst"' },
+  )
 
 type CliEndpointInput = z.infer<typeof cliEndpointSchema>
 
@@ -720,6 +738,7 @@ const cliEndpointsSchema = z
   .array(cliEndpointSchema)
   .max(MANIFEST_VALUE_BOUNDS.cliEndpointsMax)
   .superRefine((endpoints, ctx) => {
+    let intakeSeen = false
     endpoints.forEach((endpoint, index) => {
       const previewMessage = previewPathProblem(endpoints, endpoint)
       if (previewMessage) {
@@ -728,6 +747,16 @@ const cliEndpointsSchema = z
       const callerMessage = callerMayRunPathProblem(endpoints, endpoint)
       if (callerMessage) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, path: [index, 'callerMayRunPath'], message: callerMessage })
+      }
+      if (endpoint.intake !== undefined) {
+        if (intakeSeen) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [index, 'intake'],
+            message: 'a manifest may declare at most one intake endpoint',
+          })
+        }
+        intakeSeen = true
       }
     })
   })

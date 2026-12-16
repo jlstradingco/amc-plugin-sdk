@@ -1010,8 +1010,40 @@ Declare CLI endpoints that external tools can call through Omniscio's control se
 | `previewPath` | string | The read-only endpoint Omniscio asks for the preview: another endpoint of this plugin with the same method, marked `safe`, not `requiresConfirmation` |
 | `callerMayRunPath` | string | An optional opt-in sibling endpoint Omniscio asks to let the token-proven calling session run this gated action with no card; only with `requiresConfirmation`, same method, marked `safe`, not `requiresConfirmation`, with no `askFirst`, `preview` or `callerMayRunPath`, and the path must carry no confirming or `askFirst` declaration |
 | `agentReadable` | boolean | Keep this action's answers away from AI agents. `false` refuses every call that carries an agent credential (HTTP 403, `PLUGIN_CLI_NOT_AGENT_READABLE`); a build from 19 November 2026 or later refuses the install-wide key too. See [Actions an agent may not call](#actions-an-agent-may-not-call-agentreadable) |
+| `intake` | object | Marks this POST endpoint as the plugin's one intake route: `{ "emailTag": "bookmarks" }` (tag `[a-z0-9-]{2,24}`, not reserved or lookalike) also lets mail to `<your Agent Email>+bookmarks@…` arrive here. Omit `emailTag` for link-only intake. Cannot be combined with `requiresConfirmation` or `askFirst`, and a manifest may declare it on one endpoint only |
 
 Requires the `cli` permission.
+
+### Intake links and the email tag: `intake`
+
+One POST endpoint may be marked as your plugin's **intake**. Omniscio then gives that endpoint a
+public **intake link** (`POST <base>/intake/<plugin-id>/<token>`) held by the host: the token in the
+path is the credential, the plugin never sees it, and Omniscio turns the body into JSON before
+calling your handler with the usual `{ method, path, body, query }` shape. Plain text arrives as
+`{ text }`, form posts as their fields, and JSON passes through. Bodies are capped at 64 KiB. The
+host adds `query.amcIntake = "link"` or `"email"` so you can tell how the call arrived.
+
+```json
+{
+  "method": "POST",
+  "path": "save",
+  "description": "Save a link or the links in text",
+  "intake": { "emailTag": "bookmarks" }
+}
+```
+
+- **`emailTag` (optional).** A lowercase tag of 2 to 24 letters, digits or hyphens that is not a
+  reserved or lookalike name. While your plugin is installed and declares the tag, mail to the
+  person's Agent Email address plus that tag (for example `you+bookmarks@…`) is forwarded to this
+  endpoint as `{ text: "<subject>\n<body>" }` after the sender policy, spam filter and safety
+  screen admit it. That mail never starts a session. A tag route the person set up themselves with
+  the same word wins over yours.
+- **Rules.** The endpoint must be `POST`, cannot have `requiresConfirmation` or `askFirst`, and a
+  manifest may mark at most one endpoint as its intake.
+- **Ask the host for the link** with `host.intakeLink({ regenerate? })` in the webview or worker. It
+  returns `{ url, reach, email, emailTakenByYourRoute }`, where `reach` is `this-computer`,
+  `your-devices` or `anywhere`, and `email` is the plus-tag address or `null` when it cannot be used.
+  Needs the `cli` permission and an intake endpoint.
 
 ### Actions an agent may not call: `agentReadable`
 

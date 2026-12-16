@@ -349,6 +349,14 @@ export interface PluginCliEndpoint {
    * `cli.endpoints[].askFirst` (`plugin-manifest-schema.ts`).
    */
   askFirst?: 'send' | 'publish' | 'delete' | 'book' | 'merge' | 'spend'
+  /**
+   * Marks this endpoint as the host's plugin intake. The host holds the secret link token and
+   * forwards accepted calls here; `emailTag` also gives the person a `<handle>+<tag>` email address
+   * that reaches this endpoint.
+   */
+  intake?: {
+    emailTag?: string
+  }
 }
 
 /**
