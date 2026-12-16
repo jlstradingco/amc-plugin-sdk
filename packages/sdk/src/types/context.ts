@@ -4165,10 +4165,19 @@ export interface PluginHandoffReceipt {
   id: string
   to: string
   kind: 'records'
-  status: 'queued' | 'delivered' | 'expired'
+  status: 'queued' | 'delivered' | 'taken' | 'expired'
   queuedAt: string
   deliveredAt: string | null
+  takenAt: string | null
   expiresAt: string
+}
+
+export interface PluginHandoffRecordsMessage {
+  from: string
+  kind: 'records'
+  receiptId?: string
+  summary?: string
+  rows: PluginHandoffRecordRow[]
 }
 
 /**
@@ -4177,10 +4186,12 @@ export interface PluginHandoffReceipt {
  * `standing` `'solid' | 'learning' | 'shaky'`, `ref` up to 200 characters) with no click or
  * showing panel, so a background worker can call it. It needs the same declaration and permission
  * as a visible send and shares the 10-per-minute limit; a declared pair passes without a prompt.
- * The bundle waits in Omniscio's own store until the receiving panel listens with `onReceive`, for
- * 30 days and at most 50 pending bundles per receiver. `receipt(id)` returns only the calling
- * plugin's own receipt: `status` is `queued`, `delivered` (the receiving panel got it, not that it
- * was filed) or `expired`; anything else is `not-found`.
+ * The bundle waits in Omniscio's own store until the receiving panel or backend worker listens
+ * with `onReceive`, for 30 days and at most 50 pending bundles per receiver. A delivered bundle
+ * carries `receiptId`; only the receiving plugin can `ack(receiptId)`, which marks the receipt
+ * `taken` with `takenAt` and pushes `onReceipt` to the sender. `receipt(id)` returns only the
+ * calling plugin's own receipt: `status` is `queued`, `delivered`, `taken` or `expired`;
+ * anything else is `not-found`.
  */
 export interface PluginHandoff {
   read(from: string, name: 'trends'): Promise<{ ok: true; items: PluginHandoffTrend[] } | PluginHandoffRefusal>
@@ -4192,7 +4203,10 @@ export interface PluginHandoff {
     kind: 'records',
     payload: PluginHandoffRecordsPayload
   ): Promise<{ ok: true; receiptId: string } | PluginHandoffRefusal>
+  ack(receiptId: string): Promise<{ ok: true } | PluginHandoffRefusal>
   receipt(id: string): Promise<{ ok: true; receipt: PluginHandoffReceipt } | PluginHandoffRefusal>
+  onReceive(handler: (message: PluginHandoffRecordsMessage) => void): () => void
+  onReceipt(handler: (receipt: PluginHandoffReceipt) => void): () => void
 }
 
 /** What {@link PluginFloor.checkPin} answers: the PIN matched, was wrong, or the pair is locked. */

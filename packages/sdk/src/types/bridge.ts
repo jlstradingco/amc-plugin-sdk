@@ -1860,9 +1860,10 @@ export interface BridgeHandoffReceipt {
   id: string
   to: string
   kind: 'records'
-  status: 'queued' | 'delivered' | 'expired'
+  status: 'queued' | 'delivered' | 'taken' | 'expired'
   queuedAt: string
   deliveredAt: string | null
+  takenAt: string | null
   expiresAt: string
 }
 
@@ -1902,6 +1903,7 @@ export type BridgeHandoffMessage =
   | {
       from: string
       kind: 'records'
+      receiptId?: string
       summary?: string
       rows: BridgeHandoffRecordRow[]
     }
@@ -1922,10 +1924,13 @@ export type BridgeHandoffMessage =
  * panel, so a backend worker can call it. It needs the same declaration and permission as a
  * visible send and shares the 10-per-minute limit with `open`; a declared pair passes without a
  * prompt. The bundle waits in Omniscio's own store until the receiver next listens with
- * `onReceive`; it lives 30 days, at most 50 bundles wait for one receiver, and it is removed when
- * either plugin is uninstalled. `receipt(id)` returns the caller plugin's own receipt (`queued`,
- * `delivered` with a timestamp, or `expired`); anyone else gets `not-found`. "Delivered" means
- * the receiving panel got the bundle, not that the plugin filed it.
+ * `onReceive` (a panel or the receiver's backend worker); it lives 30 days, at most 50 bundles
+ * wait for one receiver, and it is removed when either plugin is uninstalled. A delivered bundle
+ * carries `receiptId`. `ack(receiptId)` is receiver-only: it marks the receipt `taken` with
+ * `takenAt` and pushes `onReceipt` to the sender; other callers get `not-found`. `receipt(id)`
+ * returns the caller plugin's own receipt (`queued`, `delivered`, `taken` or `expired`);
+ * anyone else gets `not-found`. "Delivered" means the receiving panel or backend worker got the
+ * bundle, not that the plugin filed it.
  *
  * `revoke(to, what)` is kept for compatibility: no answer is stored to withdraw, and it answers
  * whether the calling plugin is the sender of the declared link.
@@ -1979,6 +1984,7 @@ export interface BridgeHandoff extends PluginHandoff {
     kind: 'records',
     payload: BridgeHandoffRecordsPayload
   ): Promise<{ ok: true; receiptId: string } | PluginHandoffRefusal>
+  ack(receiptId: string): Promise<{ ok: true } | PluginHandoffRefusal>
   receipt(id: string): Promise<{ ok: true; receipt: BridgeHandoffReceipt } | PluginHandoffRefusal>
   passFile(to: string, base64: string): Promise<{ ok: true; token: string } | PluginHandoffRefusal>
   revoke(
@@ -1986,6 +1992,7 @@ export interface BridgeHandoff extends PluginHandoff {
     what: PluginHandoffKind | 'trends' | 'accounts' | 'children'
   ): Promise<{ ok: true } | PluginHandoffRefusal>
   onReceive(callback: (message: BridgeHandoffMessage) => void): () => void
+  onReceipt(callback: (receipt: BridgeHandoffReceipt) => void): () => void
 }
 
 export interface BridgeModelPicker {

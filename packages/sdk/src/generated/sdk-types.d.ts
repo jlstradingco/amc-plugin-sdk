@@ -796,6 +796,8 @@ export interface AgentMC {
     "zipReadEntry": (...args: unknown[]) => Promise<unknown>
   }
   "handoff": {
+    "ack": (...args: unknown[]) => Promise<unknown>
+    "onReceipt": (handler: (...args: unknown[]) => void) => () => void
     "onReceive": (handler: (...args: unknown[]) => void) => () => void
     "open": (...args: unknown[]) => Promise<unknown>
     "passFile": (...args: unknown[]) => Promise<unknown>
@@ -1513,6 +1515,9 @@ export interface PluginContext {
     "zipReadEntry": (...args: unknown[]) => Promise<unknown>
   }
   "handoff": {
+    "ack": (...args: unknown[]) => Promise<unknown>
+    "onReceipt": (...args: unknown[]) => unknown
+    "onReceive": (...args: unknown[]) => unknown
     "queue": (...args: unknown[]) => Promise<unknown>
     "read": (...args: unknown[]) => Promise<unknown>
     "readFile": (...args: unknown[]) => Promise<unknown>
