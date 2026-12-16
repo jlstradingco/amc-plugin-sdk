@@ -178,17 +178,27 @@ On every drop or key move, Omniscio shows the new order straight away and sends 
 command:
 
 ```typescript
-Omniscio.commands.onCommand((command, payload) => {
-  if (command === 'reorderItems') {
-    const nextOrder = payload?.itemIds as string[]   // every id that is not pinned, top to bottom
-    saveOrder(nextOrder)
+Omniscio.commands.onCommand(async (command, payload) => {
+  if (command !== 'reorderItems') return
+  const nextOrder = Array.isArray(payload?.itemIds) ? payload.itemIds : []
+  try {
+    await saveOrder(nextOrder)
     Omniscio.sidebar.setItems(orderedBy(nextOrder, items))
+    return { ok: true }
+  } catch {
+    return { ok: false }
   }
 })
 ```
 
 - `itemIds` is the **full** new order of the rows that are not pinned — not just the row that moved.
   Pinned rows are left out, since they never move.
+- **Answer the reorder.** Return (or resolve) `{ ok: true }` once your save succeeds, and
+  `{ ok: false }` — or throw — when it fails. Omniscio keeps the new order only on `{ ok: true }`; on
+  `{ ok: false }`, a thrown error, or no answer within 5 seconds it puts the saved order back. A
+  handler that returns nothing (`undefined`) keeps the older behavior, where the order stays once
+  your panel has picked the command up. An older Omniscio ignores the answer, so returning it is
+  harmless there.
 - Your next [`setItems()`](#setitemsitems-sidebaritem-void) is the truth. Omniscio keeps showing
   the order the person just made until you push again, and the moment your next push arrives that
   push wins — so if the two differ, send rows in the order you actually stored.
