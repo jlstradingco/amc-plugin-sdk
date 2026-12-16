@@ -1935,7 +1935,7 @@ export type BridgeHandoffMessage =
  * `revoke(to, what)` is kept for compatibility: no answer is stored to withdraw, and it answers
  * whether the calling plugin is the sender of the declared link.
  */
-export interface BridgeHandoff extends PluginHandoff {
+export interface BridgeHandoff extends PluginHandoff<BridgeHandoffMessage> {
   open(to: string, kind: 'idea', payload: { text: string }): Promise<{ ok: true } | PluginHandoffRefusal>
   open(to: string, kind: 'file', payload: { token: string; caption?: string }): Promise<{ ok: true } | PluginHandoffRefusal>
   open(to: string, kind: 'book-extract', payload: { bookId: string }): Promise<{ ok: true } | PluginHandoffRefusal>

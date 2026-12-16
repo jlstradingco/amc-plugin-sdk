@@ -4193,7 +4193,7 @@ export interface PluginHandoffRecordsMessage {
  * calling plugin's own receipt: `status` is `queued`, `delivered`, `taken` or `expired`;
  * anything else is `not-found`.
  */
-export interface PluginHandoff {
+export interface PluginHandoff<TMessage = PluginHandoffRecordsMessage> {
   read(from: string, name: 'trends'): Promise<{ ok: true; items: PluginHandoffTrend[] } | PluginHandoffRefusal>
   read(from: string, name: 'accounts'): Promise<{ ok: true; items: PluginHandoffAccount[] } | PluginHandoffRefusal>
   read(from: string, name: 'children'): Promise<{ ok: true; items: PluginHandoffChild[] } | PluginHandoffRefusal>
@@ -4205,7 +4205,7 @@ export interface PluginHandoff {
   ): Promise<{ ok: true; receiptId: string } | PluginHandoffRefusal>
   ack(receiptId: string): Promise<{ ok: true } | PluginHandoffRefusal>
   receipt(id: string): Promise<{ ok: true; receipt: PluginHandoffReceipt } | PluginHandoffRefusal>
-  onReceive(handler: (message: PluginHandoffRecordsMessage) => void): () => void
+  onReceive(handler: (message: TMessage) => void): () => void
   onReceipt(handler: (receipt: PluginHandoffReceipt) => void): () => void
 }
 
