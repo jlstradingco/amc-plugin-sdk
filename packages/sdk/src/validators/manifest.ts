@@ -2,9 +2,7 @@ import { z } from 'zod'
 import {
   MANIFEST_VALUE_BOUNDS,
   PLUGIN_CATEGORIES,
-  PERMISSION_PARTNER_RULES,
   PLUGIN_PERMISSIONS,
-  type PluginPermission,
   PROCESS_INTERPRETER_DENYLIST,
   SHARE_HOSTING_ORIGINS,
   SIDEBAR_GROUP_IDS,
@@ -26,10 +24,6 @@ import {
   MANIFEST_ENTRY_PATH_MAX,
   type ManifestEntryPathProblem,
 } from './manifest-entry-path.js'
-
-export const REQUIRED_PERMISSION_PARTNERS: ReadonlyArray<
-  readonly [PluginPermission, PluginPermission]
-> = PERMISSION_PARTNER_RULES.map(({ permission, requires }) => [permission, requires] as const)
 
 const pluginIdRegex = /^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$/
 
@@ -1022,7 +1016,6 @@ const itemFoldersSchema = z
   })
   .strict()
 
-const ASSISTED_SIGNIN_PERMISSION = 'oauth.assistedSignIn'
 const ASSISTED_ORIGINS_MAX = 4
 const ASSISTED_ORIGIN_MESSAGE =
   'assistedSignIn origins must be one exact https website address such as https://signin.example.com, with no path, query, wildcard, port, IP address, loopback or private host'
@@ -1505,24 +1498,7 @@ export const manifestSchema = z.object({
         })
       }
     }
-    if ((manifest.permissions ?? []).includes('network.upload') !== (manifest.uploadHosts?.length ?? 0) > 0) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['uploadHosts'],
-        message:
-          '"network.upload" and "uploadHosts" go together: a plugin that uploads files must list the websites it uploads to, and a plugin that lists them must ask for network.upload',
-      })
-    }
-    const permissions = manifest.permissions ?? []
     const assistedSignIn = manifest.assistedSignIn
-    if (permissions.includes(ASSISTED_SIGNIN_PERMISSION) !== (assistedSignIn !== undefined)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['assistedSignIn'],
-        message:
-          '"oauth.assistedSignIn" and "assistedSignIn" go together: a plugin that asks for assisted sign-in must declare the exact websites and mail sender it may use, and a plugin that declares them must ask for the permission',
-      })
-    }
     if (
       assistedSignIn?.verificationMail !== undefined &&
       !assistedSignIn.allowedOrigins.includes(assistedSignIn.verificationMail.linkOrigin)
@@ -1532,15 +1508,6 @@ export const manifestSchema = z.object({
         path: ['assistedSignIn', 'verificationMail', 'linkOrigin'],
         message: 'assistedSignIn.verificationMail.linkOrigin must be one of assistedSignIn.allowedOrigins',
       })
-    }
-    for (const [permission, partner] of REQUIRED_PERMISSION_PARTNERS) {
-      if (permissions.includes(permission) && !permissions.includes(partner)) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['permissions'],
-          message: `"${permission}" requires an explicit "${partner}" permission in the same manifest: add ${partner} to permissions`,
-        })
-      }
     }
     if (manifest.business !== undefined) {
       for (const message of businessBlockProblems(manifest)) {

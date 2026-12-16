@@ -89,6 +89,8 @@ export interface SidebarItem {
   tag?: string
   /** The tag chip's colour: one of `neutral`, `sky`, `emerald`, `amber`, `rose`, `violet`, `teal`, `orange`, `pink`. */
   tagColor?: SidebarTagColor
+  /** A Lucide icon name the host resolves; unknown names draw nothing. */
+  icon?: string
 }
 
 export interface CliRequest {

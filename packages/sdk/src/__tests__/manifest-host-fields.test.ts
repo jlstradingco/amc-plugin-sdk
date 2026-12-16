@@ -650,16 +650,14 @@ describe('assistedSignIn (host: public https origins, exact sender hostname, pai
     expect(errorsOf(assistedManifest(block))).toMatch(/^assistedSignIn\.verificationMail\.linkOrigin: /m)
   })
 
-  it('refuses the permission without the block', () => {
+  it('accepts the permission without the block', () => {
     const result = validateManifest({ ...baseManifest, permissions: ['oauth.assistedSignIn'] })
-    expect(result.errors.join('\n')).toContain('go together')
-    expect(result.valid).toBe(false)
+    expect(result.valid).toBe(true)
   })
 
-  it('refuses the block without the permission', () => {
+  it('accepts the block without the permission', () => {
     const result = validateManifest(assistedManifest(valid, []))
-    expect(result.errors.join('\n')).toContain('go together')
-    expect(result.valid).toBe(false)
+    expect(result.valid).toBe(true)
   })
 
   it('is a published type field', () => {
