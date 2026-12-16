@@ -3123,8 +3123,6 @@ export interface BridgeLocaleValue {
   uiLanguage: string
   /** The locale dates and numbers are formatted in. */
   formattingLocale: string
-  /** The region numbers are read and written in (a two-letter code such as `US` or `DE`). */
-  numberRegion: string
   dir: 'ltr' | 'rtl'
   /** The host's IANA time zone, when it knows one. */
   timeZone?: string
