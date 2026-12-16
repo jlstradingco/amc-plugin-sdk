@@ -10,18 +10,24 @@ import {
   SIDEBAR_ITEM_STATUS_MAX,
   SIDEBAR_ITEM_STEP_MIN,
   SIDEBAR_ITEM_SUBTITLE_MAX,
+  SIDEBAR_ITEM_TAG_MAX,
   SIDEBAR_ITEM_TITLE_MAX,
+  SIDEBAR_ITEM_VIEWS_MAX,
   SIDEBAR_ITEMS_MAX,
+  SIDEBAR_TAG_COLORS,
+  SIDEBAR_VIEW_ID_MAX,
 } from '../generated/sdk-facts.js'
 import type { SidebarItem } from '../types/context.js'
 import {
   checkBoolean,
   checkCount,
+  checkOneOf,
   isRecord,
   numberCheck,
   optionalField,
   requiredField,
   stringCheck,
+  type FieldCheck,
   type FieldProblem,
 } from './field-checks.js'
 
@@ -40,6 +46,22 @@ export interface SidebarItemsCheck {
 }
 
 const STEP_CHECK = numberCheck({ integer: true, min: SIDEBAR_ITEM_STEP_MIN })
+const TAG_COLOR_CHECK = checkOneOf(SIDEBAR_TAG_COLORS)
+
+function viewIdListCheck(value: unknown, path: string): FieldProblem[] {
+  if (!Array.isArray(value)) return [{ path, message: `${path} must be a list` }]
+  if (value.length > SIDEBAR_ITEM_VIEWS_MAX) {
+    return checkCount(value, path, { max: SIDEBAR_ITEM_VIEWS_MAX })
+  }
+  const check = stringCheck({ min: 1, max: SIDEBAR_VIEW_ID_MAX })
+  for (let index = 0; index < value.length; index += 1) {
+    const problem = check(value[index], `${path}[${index}]`)[0]
+    if (problem) return [problem]
+  }
+  return []
+}
+
+const VIEW_IDS_CHECK: FieldCheck = viewIdListCheck
 
 function rowProblems(row: unknown): FieldProblem[] {
   if (!isRecord(row)) return [{ path: 'row', message: 'row must be an object' }]
@@ -63,6 +85,9 @@ function rowProblems(row: unknown): FieldProblem[] {
       numberCheck({ integer: true, min: SIDEBAR_ITEM_SCORE_MIN, max: SIDEBAR_ITEM_SCORE_MAX })
     ),
     ...optionalField(row, 'lastScanDate', stringCheck({ max: SIDEBAR_ITEM_LAST_SCAN_DATE_MAX })),
+    ...optionalField(row, 'views', VIEW_IDS_CHECK),
+    ...optionalField(row, 'tag', stringCheck({ min: 1, max: SIDEBAR_ITEM_TAG_MAX })),
+    ...optionalField(row, 'tagColor', TAG_COLOR_CHECK),
   ]
 }
 

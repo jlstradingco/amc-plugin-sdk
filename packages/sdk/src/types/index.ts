@@ -10,7 +10,7 @@ export type {
 } from './manifest.js'
 
 export type {
-  QueryOptions, SidebarItem, CliRequest, CliResponse, CliHandler,
+  QueryOptions, SidebarItem, SidebarTagColor, CliRequest, CliResponse, CliHandler,
   PluginCliRequest, PluginCliResponse,
   PluginStorage, PluginSecrets, PluginDb, PluginDbRow, PluginDbQueryOptions,
   PluginStorageStats, PluginSettings, PluginLogger, PluginEvents,

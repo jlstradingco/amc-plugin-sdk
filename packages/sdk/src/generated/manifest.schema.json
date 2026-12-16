@@ -403,6 +403,35 @@
             },
             "reorderable": {
               "type": "boolean"
+            },
+            "views": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "id",
+                  "label"
+                ]
+              },
+              "maxItems": 8
+            },
+            "filterable": {
+              "type": "boolean"
+            },
+            "sortable": {
+              "type": "boolean"
             }
           },
           "required": [

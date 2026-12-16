@@ -493,6 +493,17 @@ const uiSchema = z.object({
       gearOpensPluginSettings: z.boolean().optional(),
       search: z.boolean().optional(),
       reorderable: z.boolean().optional(),
+      views: z
+        .array(
+          z.object({
+            id: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.uiSidebarViewIdMax),
+            label: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.uiSidebarViewLabelMax),
+          })
+        )
+        .max(MANIFEST_VALUE_BOUNDS.uiSidebarViewsMax)
+        .optional(),
+      filterable: z.boolean().optional(),
+      sortable: z.boolean().optional(),
     })
     .optional(),
   overlay: z

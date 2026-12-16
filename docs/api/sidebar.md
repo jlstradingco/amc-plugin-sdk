@@ -32,6 +32,9 @@ interface SidebarItem {
   selected?: boolean       // This is the item the person has open
   canDelete?: boolean      // Offer a Delete action on the row's menu
   pinned?: boolean         // Keep this row at the top, marked with your own icon
+  views?: string[]         // View ids (from ui.sidebar.views) this row belongs to; at most 8
+  tag?: string             // Up to 40 chars — a short chip shown beside the subtitle
+  tagColor?: 'neutral' | 'sky' | 'emerald' | 'amber' | 'rose' | 'violet' | 'teal' | 'orange' | 'pink'
 }
 ```
 
@@ -107,7 +110,44 @@ Omniscio.sidebar.setItems([])
 - `selected` marks the item the person currently has open, so the row reads as the active one.
 - `canDelete` offers a Delete action on the row's right-click menu (Shift+F10 from the keyboard). Delete sends your panel the `deleteItem` command with `{ itemId }`, so handle that command before setting the flag.
 - `pinned` keeps that row at the top of the list and shows **your plugin's own icon** in place of the row's status dot — the mark used at the top of the column. Omniscio does not reorder your rows, so send a pinned row first to keep it there; a [reorderable list](#reordering-the-list) draws pinned rows above every other row anyway and never lets one be moved. A pinned row's accessible name reads `<title>, pinned`.
+- `views` lists the view ids (from `ui.sidebar.views`) this row belongs to. An id no declared view matches is ignored, and a row in no view shows only under **All**.
+- `tag` draws a short chip beside the row's subtitle, and `tagColor` picks its colour from the fixed token palette: `neutral` (the default when absent or unknown), `sky`, `emerald`, `amber`, `rose`, `violet`, `teal`, `orange` or `pink`. An off-palette token (including a raw colour or class string) fails the row check, so the host drops that row with the usual one-warning-per-call. The tag also joins the row's accessible name.
 - No permission is required. Every plugin can update its sidebar appearance.
+
+## Views, tags, filtering and sorting
+
+Three additive manifest options shape the column without changing what a plugin that declares none
+sees:
+
+```json
+{
+  "ui": {
+    "sidebar": {
+      "title": "Fieldnotes",
+      "icon": "notebook-pen",
+      "views": [
+        { "id": "open", "label": "Open" },
+        { "id": "done", "label": "Done" }
+      ],
+      "filterable": true,
+      "sortable": true
+    }
+  }
+}
+```
+
+- **Views** — up to 8 `{ id, label }` pairs (1–40 characters each). The column draws a tab strip
+  under the header starting with **All**, then your declared views in order. Pick a view and the
+  list keeps only rows whose `views` include that id. Ids no view declares never become tabs; if
+  the active view is no longer declared the column falls back to **All**.
+- **Filter** — `filterable: true` adds a Filter menu offering **All tags** plus each distinct tag
+  the rows carry, and picking one keeps the matching rows.
+- **Sort** — `sortable: true` adds a Sort menu with **Default order**, **Title A–Z** and
+  **Title Z–A**. Titles compare folded for search (case and accents ignored) and ties keep their
+  existing order.
+- **Combined** — search, view, tag filter and sort all apply together; sort runs last. The
+  no-matches **Clear search** / **Clear filters** button resets the search, view and tag narrowing.
+  While any of them (including sort) narrows the list, a reorderable list hides its drag grips.
 
 ## Searching the list
 
@@ -131,8 +171,8 @@ Set `ui.sidebar.reorderable` to `true` in your manifest to let the person put yo
 own order. Every row that is **not** pinned gets a grip on its left; dragging the grip moves the row,
 and <kbd>Alt</kbd>+<kbd>ArrowUp</kbd> / <kbd>Alt</kbd>+<kbd>ArrowDown</kbd> do the same while the
 row has focus. Rows marked `pinned` always stay at the top and never move, so nothing can be dropped
-above them. While a search field is narrowing the list the grips are hidden, because a filtered list
-is not the whole order.
+above them. While a search field, view tab, tag filter or title sort is active the grips are hidden,
+because a narrowed or re-sorted list is not the whole order.
 
 On every drop or key move, Omniscio shows the new order straight away and sends your panel one
 command:

@@ -12,7 +12,7 @@
 // WIDGET_ACTION_IDS / WIDGET_BUTTONS_MAX ← src/shared/widget-sidebar/
 // WIDGET_BUTTON_* (id pattern, label and target bounds) ← src/shared/widget-sidebar/widget-buttons.ts
 // WIDGET_* text, icon, progress, series, list, note and title bounds, WIDGET_PANEL_MODES ← src/shared/push-event-schemas/plugin-rich-widgets.ts, plugin.ts
-// SIDEBAR_ITEM_* / SIDEBAR_ITEMS_MAX ← src/shared/push-event-schemas/plugin.ts
+// SIDEBAR_ITEM_* / SIDEBAR_ITEMS_MAX / SIDEBAR_TAG_COLORS / SIDEBAR_VIEW_* ← src/shared/push-event-schemas/plugin.ts, src/shared/plugin-sidebar-limits.ts
 // SIDEBAR_WIDGET_* / WIDGET_FACE_NAMES ← src/shared/plugin-manifest-widgets.ts, src/shared/widget-sidebar/
 // MANIFEST_VALUE_BOUNDS        ← src/shared/plugin-manifest-schema.ts (via the generated manifest schema)
 // PERMISSION_PARTNER_RULES     ← src/shared/plugin-permission-partners.ts
@@ -378,6 +378,24 @@ export const SIDEBAR_ITEM_GRADE_MAX = 5
 export const SIDEBAR_ITEM_SCORE_MIN = 0
 export const SIDEBAR_ITEM_SCORE_MAX = 100
 export const SIDEBAR_ITEM_LAST_SCAN_DATE_MAX = 100
+export const SIDEBAR_ITEM_VIEWS_MAX = 8
+export const SIDEBAR_VIEW_ID_MAX = 40
+export const SIDEBAR_VIEW_LABEL_MAX = 40
+export const SIDEBAR_ITEM_TAG_MAX = 40
+
+export const SIDEBAR_TAG_COLORS = [
+  "neutral",
+  "sky",
+  "emerald",
+  "amber",
+  "rose",
+  "violet",
+  "teal",
+  "orange",
+  "pink"
+] as const
+
+export type SidebarTagColor = (typeof SIDEBAR_TAG_COLORS)[number]
 
 export const MANIFEST_VALUE_BOUNDS = {
   pluginIdMax: 100,
@@ -408,6 +426,9 @@ export const MANIFEST_VALUE_BOUNDS = {
   settingsSearchRouteMax: 200,
   uiSidebarTitleMax: 50,
   uiSidebarIconMax: 50,
+  uiSidebarViewsMax: 8,
+  uiSidebarViewIdMax: 40,
+  uiSidebarViewLabelMax: 40,
   contextTemplateMax: 5000,
   sessionsLabelMax: 100,
   noContextTextMax: 200,

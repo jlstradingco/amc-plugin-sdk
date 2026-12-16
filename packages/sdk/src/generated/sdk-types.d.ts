@@ -182,6 +182,12 @@ export interface PluginManifest {
       "gearOpensPluginSettings"?: boolean
       "search"?: boolean
       "reorderable"?: boolean
+      "views"?: Array<{
+        "id": string
+        "label": string
+      }>
+      "filterable"?: boolean
+      "sortable"?: boolean
     }
     "overlay"?: {
       "entryPoint": string

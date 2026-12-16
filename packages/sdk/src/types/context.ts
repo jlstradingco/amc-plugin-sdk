@@ -13,6 +13,9 @@ import type {
   WidgetSelector,
   WidgetSpec,
 } from './bridge.js'
+import type { SidebarTagColor } from '../generated/sdk-facts.js'
+
+export type { SidebarTagColor }
 
 /**
  * Options for `ctx.db.query` (also published as `PluginDbQueryOptions`).
@@ -77,6 +80,15 @@ export interface SidebarItem {
    * plugin's own mark in place of its status dot. The order you send is kept.
    */
   pinned?: boolean
+  /**
+   * View ids this row belongs to, declared under `ui.sidebar.views`. At most 8 ids of 1 to 40
+   * characters; an id no view declares is ignored by the host.
+   */
+  views?: string[]
+  /** A short tag (1 to 40 characters) drawn as a chip beside the row's subtitle. */
+  tag?: string
+  /** The tag chip's colour: one of `neutral`, `sky`, `emerald`, `amber`, `rose`, `violet`, `teal`, `orange`, `pink`. */
+  tagColor?: SidebarTagColor
 }
 
 export interface CliRequest {

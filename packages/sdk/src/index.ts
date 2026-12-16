@@ -27,6 +27,7 @@ export type {
   // Context types
   QueryOptions,
   SidebarItem,
+  SidebarTagColor,
   CliRequest,
   CliResponse,
   CliHandler,
@@ -379,6 +380,7 @@ export type { DroppedSidebarRow, SidebarItemsCheck } from './validators/sidebar-
 export {
   PLUGIN_CATEGORIES,
   PLUGIN_EMAIL_UNSUBSCRIBE_PLACEHOLDER,
+  SIDEBAR_TAG_COLORS,
   SIDEBAR_WIDGET_TITLE_MAX,
   WIDGET_ACTION_IDS,
 } from './generated/sdk-facts.js'

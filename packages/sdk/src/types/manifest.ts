@@ -620,6 +620,16 @@ export interface PluginManifest {
        * with `{ itemIds }`: the new order of every row that is not pinned.
        */
       reorderable?: boolean
+      /**
+       * Viewer tabs drawn under the header. The host always prepends an implicit `All` tab and
+       * shows only rows whose `views` include the picked view id. Up to 8 views, each with an
+       * id and label of 1 to 40 characters.
+       */
+      views?: Array<{ id: string; label: string }>
+      /** `true` adds a Filter menu that narrows the rows by the tag each row carries. */
+      filterable?: boolean
+      /** `true` adds a Sort menu with Default order, Title A–Z and Title Z–A. */
+      sortable?: boolean
     }
     /** A separate always-on-top window. The host opens it on enable. */
     overlay?: { entryPoint: string }
