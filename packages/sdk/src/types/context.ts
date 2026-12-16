@@ -4142,11 +4142,55 @@ export interface PluginSprintSignals {
   unwatch(): Promise<unknown>
 }
 
+export interface PluginHandoffRecordRow {
+  rowId: string
+  child: string
+  date: string
+  subject: string
+  minutes: number
+  title: string
+  openMinutes?: number
+  standing?: 'solid' | 'learning' | 'shaky'
+  ref?: string
+}
+
+export interface PluginHandoffRecordsPayload {
+  summary?: string
+  rows: PluginHandoffRecordRow[]
+}
+
+export interface PluginHandoffReceipt {
+  id: string
+  to: string
+  kind: 'records'
+  status: 'queued' | 'delivered' | 'expired'
+  queuedAt: string
+  deliveredAt: string | null
+  expiresAt: string
+}
+
+/**
+ * Plugin hand-off, the backend half. `queue(to, 'records', payload)` sends a prepared `records`
+ * bundle (optional `summary` up to 400 characters; optional per-row `openMinutes` 0 to 1,440,
+ * `standing` `'solid' | 'learning' | 'shaky'`, `ref` up to 200 characters) with no click or
+ * showing panel, so a background worker can call it. It needs the same declaration and permission
+ * as a visible send and shares the 10-per-minute limit; a declared pair passes without a prompt.
+ * The bundle waits in Omniscio's own store until the receiving panel listens with `onReceive`, for
+ * 30 days and at most 50 pending bundles per receiver. `receipt(id)` returns only the calling
+ * plugin's own receipt: `status` is `queued`, `delivered` (the receiving panel got it, not that it
+ * was filed) or `expired`; anything else is `not-found`.
+ */
 export interface PluginHandoff {
   read(from: string, name: 'trends'): Promise<{ ok: true; items: PluginHandoffTrend[] } | PluginHandoffRefusal>
   read(from: string, name: 'accounts'): Promise<{ ok: true; items: PluginHandoffAccount[] } | PluginHandoffRefusal>
   read(from: string, name: 'children'): Promise<{ ok: true; items: PluginHandoffChild[] } | PluginHandoffRefusal>
   readFile(token: string): Promise<PluginHandoffFile | PluginHandoffRefusal>
+  queue(
+    to: string,
+    kind: 'records',
+    payload: PluginHandoffRecordsPayload
+  ): Promise<{ ok: true; receiptId: string } | PluginHandoffRefusal>
+  receipt(id: string): Promise<{ ok: true; receipt: PluginHandoffReceipt } | PluginHandoffRefusal>
 }
 
 /** What {@link PluginFloor.checkPin} answers: the PIN matched, was wrong, or the pair is locked. */

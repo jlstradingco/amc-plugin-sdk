@@ -57,7 +57,6 @@ export type ManifestEntryPathProblem =
   | 'drive'
   | 'parent-segment'
 
-/** @building-block group=shared reuse=MANIFEST_ENTRY_PATH_MAX when="validating the length of a path field in a plugin manifest against the cap every build root shares" */
 /** Longest a declared entry path may be. The app has always capped at this; the copies did not. */
 export const MANIFEST_ENTRY_PATH_MAX = 500
 

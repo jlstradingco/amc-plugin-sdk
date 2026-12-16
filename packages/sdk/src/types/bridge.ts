@@ -1839,6 +1839,33 @@ export type BridgeHandoffDraftPlatform =
   | 'mastodon'
   | 'facebook'
 
+export interface BridgeHandoffRecordRow {
+  rowId: string
+  child: string
+  date: string
+  subject: string
+  minutes: number
+  title: string
+  openMinutes?: number
+  standing?: 'solid' | 'learning' | 'shaky'
+  ref?: string
+}
+
+export interface BridgeHandoffRecordsPayload {
+  summary?: string
+  rows: BridgeHandoffRecordRow[]
+}
+
+export interface BridgeHandoffReceipt {
+  id: string
+  to: string
+  kind: 'records'
+  status: 'queued' | 'delivered' | 'expired'
+  queuedAt: string
+  deliveredAt: string | null
+  expiresAt: string
+}
+
 export type BridgeHandoffMessage =
   | { from: string; kind: 'idea'; text: string }
   | { from: string; kind: 'file'; token: string; caption?: string }
@@ -1875,30 +1902,33 @@ export type BridgeHandoffMessage =
   | {
       from: string
       kind: 'records'
-      rows: Array<{
-        rowId: string
-        child: string
-        date: string
-        subject: string
-        minutes: number
-        title: string
-      }>
+      summary?: string
+      rows: BridgeHandoffRecordRow[]
     }
 
 /**
  * Plugin hand-off from a panel. Requires `handoff`, and both manifests must name the pair under
  * `handoffs` (`sends` on the sender, `accepts` on the receiver). `open` runs only from a showing
  * panel, at most 10 times a minute, and opens the receiver with an `idea` (`{ text }`, 1 to 1,000
- * characters), a `file` (`{ token, caption? }`, caption at most 280) or `records` (`{ rows }`, 1
- * to 100 rows keyed by a unique caller-chosen `rowId`, so a re-sent id updates that row). `passFile`
- * takes one PNG (5 MB), GIF (8 MB) or MP4 (12 MB) as base64 and returns the token for that one
- * receiver. A pair that is not both built in is asked before anything passes, and Omniscio
- * remembers a no as well as a yes, so a pair you refused is not asked again.
+ * characters), a `file` (`{ token, caption? }`, caption at most 280) or `records` (`{ summary?,
+ * rows }`, 1 to 100 rows keyed by a unique caller-chosen `rowId`, so a re-sent id updates that
+ * row). `records` may also carry an optional `summary` of up to 400 characters and, per row,
+ * optional `openMinutes` (whole minutes, 0 to 1,440), `standing` (`'solid'`, `'learning'` or
+ * `'shaky'`) and `ref` (up to 200 characters). `passFile` takes one PNG (5 MB), GIF (8 MB) or MP4
+ * (12 MB) as base64 and returns the token for that one receiver. Every declared pair passes
+ * without a prompt; no answer is stored.
  *
- * `revoke(to, what)` withdraws YOUR OWN answer for one `what` (`'idea'`, `'file'`, `'records'`,
- * `'trends'`, `'accounts'` or `'children'`), so the next attempt asks the person again. It only
- * ever withdraws an answer that names the calling plugin as the sender, and it cannot grant or
- * read one — `{ ok: false }` with `not-declared` means there was no answer of yours to withdraw.
+ * `queue(to, 'records', payload)` sends a prepared `records` bundle with NO click or showing
+ * panel, so a backend worker can call it. It needs the same declaration and permission as a
+ * visible send and shares the 10-per-minute limit with `open`; a declared pair passes without a
+ * prompt. The bundle waits in Omniscio's own store until the receiver next listens with
+ * `onReceive`; it lives 30 days, at most 50 bundles wait for one receiver, and it is removed when
+ * either plugin is uninstalled. `receipt(id)` returns the caller plugin's own receipt (`queued`,
+ * `delivered` with a timestamp, or `expired`); anyone else gets `not-found`. "Delivered" means
+ * the receiving panel got the bundle, not that the plugin filed it.
+ *
+ * `revoke(to, what)` is kept for compatibility: no answer is stored to withdraw, and it answers
+ * whether the calling plugin is the sender of the declared link.
  */
 export interface BridgeHandoff extends PluginHandoff {
   open(to: string, kind: 'idea', payload: { text: string }): Promise<{ ok: true } | PluginHandoffRefusal>
@@ -1942,17 +1972,14 @@ export interface BridgeHandoff extends PluginHandoff {
   open(
     to: string,
     kind: 'records',
-    payload: {
-      rows: Array<{
-        rowId: string
-        child: string
-        date: string
-        subject: string
-        minutes: number
-        title: string
-      }>
-    }
+    payload: BridgeHandoffRecordsPayload
   ): Promise<{ ok: true } | PluginHandoffRefusal>
+  queue(
+    to: string,
+    kind: 'records',
+    payload: BridgeHandoffRecordsPayload
+  ): Promise<{ ok: true; receiptId: string } | PluginHandoffRefusal>
+  receipt(id: string): Promise<{ ok: true; receipt: BridgeHandoffReceipt } | PluginHandoffRefusal>
   passFile(to: string, base64: string): Promise<{ ok: true; token: string } | PluginHandoffRefusal>
   revoke(
     to: string,
