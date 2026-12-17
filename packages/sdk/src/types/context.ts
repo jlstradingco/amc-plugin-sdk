@@ -1300,6 +1300,7 @@ export interface PluginEmailMessage {
 
 export type PluginEmailFailureReason =
   | 'invalid-input'
+  | 'not-permitted'
   | 'from-name-not-permitted'
   | 'from-name-not-allowed'
   | 'not-set-up'
@@ -1331,6 +1332,7 @@ export interface PluginEmailIssue {
 
 export type PluginEmailScheduleReason =
   | 'invalid-input'
+  | 'not-permitted'
   | 'from-name-not-permitted'
   | 'from-name-not-allowed'
   | 'not-set-up'
