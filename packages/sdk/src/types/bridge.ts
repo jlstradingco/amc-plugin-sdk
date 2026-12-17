@@ -2443,10 +2443,20 @@ export interface BridgeLocalSigningCertificate {
   sha256: string
 }
 
+export type BridgeLocalSigningAvailabilityReason =
+  | 'ready'
+  | 'unsupported-platform'
+  | 'module-missing'
+  | 'not-configured'
+  | 'no-device'
+  | 'driver-unavailable'
+  | 'unavailable'
+
 export interface BridgeLocalSigningProvider {
   id: string
   label: string
   available: boolean
+  availabilityReason: BridgeLocalSigningAvailabilityReason
   certificates: BridgeLocalSigningCertificate[]
 }
 
