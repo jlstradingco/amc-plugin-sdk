@@ -98,7 +98,7 @@ export interface CliRequest {
   path: string
   body?: unknown
   query?: Record<string, string>
-  caller?: { sessionId: string; proven?: boolean }
+  caller?: { sessionId: string; proven?: boolean; sessionName?: string }
   person?: true
 }
 
