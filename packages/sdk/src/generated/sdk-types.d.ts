@@ -882,6 +882,7 @@ export interface AgentMC {
     "addSampleCourse": (...args: unknown[]) => Promise<unknown>
     "applyCourseProposal": (...args: unknown[]) => Promise<unknown>
     "cancelImport": (...args: unknown[]) => Promise<unknown>
+    "checkSopUpdates": (...args: unknown[]) => Promise<unknown>
     "completeLesson": (...args: unknown[]) => Promise<unknown>
     "copyCourseFromShareLink": (...args: unknown[]) => Promise<unknown>
     "copyLibraryListingToDraft": (...args: unknown[]) => Promise<unknown>
@@ -959,9 +960,12 @@ export interface AgentMC {
     "listMyLibraryListings": (...args: unknown[]) => Promise<unknown>
     "listQuizAttempts": (...args: unknown[]) => Promise<unknown>
     "listResources": (...args: unknown[]) => Promise<unknown>
+    "listSopPinPages": (...args: unknown[]) => Promise<unknown>
+    "listSopPinSpaces": (...args: unknown[]) => Promise<unknown>
     "listWorkspaceCourses": (...args: unknown[]) => Promise<unknown>
     "notifyMember": (...args: unknown[]) => Promise<unknown>
     "nudgeLearners": (...args: unknown[]) => Promise<unknown>
+    "pinSop": (...args: unknown[]) => Promise<unknown>
     "prefsGet": (...args: unknown[]) => Promise<unknown>
     "prefsReset": (...args: unknown[]) => Promise<unknown>
     "prefsSet": (...args: unknown[]) => Promise<unknown>
