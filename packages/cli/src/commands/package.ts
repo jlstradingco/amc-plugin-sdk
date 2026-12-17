@@ -1,7 +1,7 @@
 import { Command } from 'commander'
 import * as path from 'node:path'
 import * as fs from 'node:fs'
-import { validateManifest, MARKETPLACE_LIMITS } from '@omniscio/plugin-sdk'
+import { validateManifest } from '@omniscio/plugin-sdk'
 import { ok, fail, info, warn, actionableError, manifestNotFound } from '../lib/output.js'
 import {
   isTypeScriptProject,
@@ -11,6 +11,7 @@ import {
 } from '../lib/project.js'
 import { compilePluginOrExit } from '../lib/compile.js'
 import { pageScriptsResult } from '../lib/page-scripts.js'
+import { packageSizeResult } from '../lib/package-size.js'
 import { packagingProblems } from '../lib/build-freshness.js'
 
 export const packageCommand = new Command('package')
@@ -115,8 +116,6 @@ export const packageCommand = new Command('package')
 
     ok(`Packaged: ${outputName} (${sizeMB} MB)`)
 
-    if (stats.size > MARKETPLACE_LIMITS.maxPackageBytes) {
-      const limitMB = Math.round(MARKETPLACE_LIMITS.maxPackageBytes / 1024 / 1024)
-      warn(`Package exceeds the ${limitMB} MB marketplace limit and will be refused at upload`)
-    }
+    const size = packageSizeResult(outputPath)
+    if (size.status === 'fail') warn(`${size.name}: ${size.message}`)
   })

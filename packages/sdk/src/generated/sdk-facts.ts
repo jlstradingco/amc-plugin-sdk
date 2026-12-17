@@ -226,8 +226,9 @@ export const SIDEBAR_GROUP_IDS = [
 export const AMC_PLUGIN_SDK_VERSION = "3.7.1"
 
 export const MARKETPLACE_LIMITS = {
-  maxPackageBytes: 26214400,
+  maxPackageBytes: 20971520,
   maxFileBytes: 5242880,
+  maxPackageEntries: 10000,
   maxReadmeBytes: 65536
 } as const
 

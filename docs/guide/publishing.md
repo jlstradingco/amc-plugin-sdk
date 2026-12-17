@@ -208,7 +208,7 @@ The review checks for:
 - Valid manifest schema and SDK version compatibility
 - No banned imports (`electron`, `better-sqlite3`, `worker_threads`, `child_process` — the last two in both their bare and `node:`-prefixed spellings)
 - Correct entry points (UI and/or backend files exist)
-- Package size within the 50 MB limit
+- Package size within the limits: 20 MB unpacked in total, 5 MB for any one file, 10,000 entries
 - Security review of plugin behavior
 
 ::: tip You will hit the banned-import rule before review, not at it
@@ -220,7 +220,7 @@ review — and, more to the point, at runtime: marketplace plugin backends run u
 :::
 
 ::: warning
-The marketplace enforces a **50 MB** package size limit. The `omniscio-plugin package` command warns you if your archive exceeds this.
+The marketplace measures what your package unpacks to, not the size of the download: **20 MB** in total, **5 MB** for any one file, and 10,000 entries. A package that zips small can still be refused. `omniscio-plugin package` warns and `omniscio-plugin preflight` fails when a limit is exceeded (see [Package size](/reference/cli#package-size)), so minify bundled code and leave out source maps and large assets before you upload.
 :::
 
 ## Who Can Publish, and the Newest Powers

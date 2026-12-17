@@ -1,8 +1,5 @@
-// Pure, side-effect-free preflight checks for `omniscio-plugin publish`.
-// The command module gathers the raw inputs (manifest, registry, package size)
-// and passes them in; everything here is unit-testable without fs/network.
-
 import { MARKETPLACE_LIMITS, PLUGIN_PERMISSIONS } from '@omniscio/plugin-sdk'
+import type { ArchiveEntry } from './archive.js'
 import { DEVELOPMENT_DOC, MAX_README_CHARS, describeReadmeProblems, findReadmeProblems } from './readme-guard.js'
 
 export type PreflightStatus = 'pass' | 'warn' | 'fail'
@@ -14,23 +11,16 @@ export interface PreflightResult {
   suggestion?: string
 }
 
-// Derived from the SDK's enum, never re-listed. A hand-copy here is what let
-// `tts`, `sessions.readHistory`, `firebase` and `spend` stay unpublishable after
-// the SDK enum itself had been fixed: `checkDeclaredPermissions` returns `fail`
-// on an unknown string and `publish` exits 1 on any failure, so a stale copy
-// blocks the exact plugins the enum was widened to allow. It had also silently
-// omitted `system` and `chrome` since before those four were added.
+export type SizedEntry = Pick<ArchiveEntry, 'name' | 'uncompressedSize'>
+
 const VALID_PERMISSIONS: ReadonlySet<string> = new Set<string>(PLUGIN_PERMISSIONS)
 
 const MB = 1024 * 1024
-const HARD_LIMIT_MB = MARKETPLACE_LIMITS.maxPackageBytes / MB
-const WARN_LIMIT_MB = HARD_LIMIT_MB * 0.8
 
-// A plugin with a dozen offending files should not push the rest of the preflight
-// report off the reader's screen — name a few and count the rest.
-const MAX_NAMED_BANNED_FILES = 3
+const MAX_NAMED_FILES = 3
 
-// Returns -1, 0, or 1 comparing dotted numeric versions (ignores pre-release tags).
+export const PACKAGE_SIZE_CHECK_NAME = 'Package size'
+
 export function compareSemver(a: string, b: string): number {
   const parse = (v: string) => v.split('-')[0].split('.').map(n => Number.parseInt(n, 10) || 0)
   const pa = parse(a)
@@ -85,27 +75,66 @@ export function checkChangelog(changelog: string | null | undefined): PreflightR
   return { name, status: 'pass', message: 'Changelog provided' }
 }
 
-export function checkPackageSize(bytes: number): PreflightResult {
-  const name = 'Package size'
-  const mb = bytes / MB
-  const label = `${mb.toFixed(2)} MB`
-  if (mb > HARD_LIMIT_MB) {
+function megabytes(bytes: number): string {
+  return `${(bytes / MB).toFixed(2)} MB`
+}
+
+function limitLabel(bytes: number): string {
+  return `${bytes / MB} MB`
+}
+
+function isProblem(problem: string | null): problem is string {
+  return problem !== null
+}
+
+function entryCountProblem(entryCount: number): string | null {
+  const limit = MARKETPLACE_LIMITS.maxPackageEntries
+  return entryCount > limit ? `${entryCount} entries, over the ${limit} entry limit` : null
+}
+
+function unpackedTotalProblem(totalBytes: number): string | null {
+  const limit = MARKETPLACE_LIMITS.maxPackageBytes
+  return totalBytes > limit ? `${megabytes(totalBytes)} unpacked, over the ${limitLabel(limit)} total limit` : null
+}
+
+function oversizeFilesProblem(files: readonly SizedEntry[]): string | null {
+  const limit = MARKETPLACE_LIMITS.maxFileBytes
+  const oversize = files
+    .filter(file => file.uncompressedSize > limit)
+    .sort((a, b) => b.uncompressedSize - a.uncompressedSize)
+  if (oversize.length === 0) return null
+  const named = oversize
+    .slice(0, MAX_NAMED_FILES)
+    .map(file => `${file.name} (${megabytes(file.uncompressedSize)})`)
+    .join(', ')
+  const rest = oversize.length - MAX_NAMED_FILES
+  const suffix = rest > 0 ? ` (+${rest} more)` : ''
+  return `${oversize.length} file(s) over the ${limitLabel(limit)} per-file limit: ${named}${suffix}`
+}
+
+export function checkPackageSize(entries: readonly SizedEntry[]): PreflightResult {
+  const name = PACKAGE_SIZE_CHECK_NAME
+  const files = entries.filter(entry => !entry.name.endsWith('/'))
+  const totalBytes = files.reduce((sum, file) => sum + file.uncompressedSize, 0)
+  const problems = [
+    entryCountProblem(entries.length),
+    unpackedTotalProblem(totalBytes),
+    oversizeFilesProblem(files)
+  ].filter(isProblem)
+  if (problems.length > 0) {
     return {
       name,
       status: 'fail',
-      message: `Package is ${label}, over the ${HARD_LIMIT_MB} MB marketplace limit`,
-      suggestion: `Reduce the package under ${HARD_LIMIT_MB} MB — exclude source maps, tests, and large assets.`
+      message: `Over the marketplace limits: ${problems.join('; ')}`,
+      suggestion:
+        'Reduce the package: exclude source maps, tests and large assets, and minify bundled code. The marketplace refuses an upload that is over any one of these limits.'
     }
   }
-  if (mb > WARN_LIMIT_MB) {
-    return {
-      name,
-      status: 'warn',
-      message: `Package is ${label}, approaching the ${HARD_LIMIT_MB} MB limit`,
-      suggestion: 'Consider trimming bundled assets to keep the download small.'
-    }
+  return {
+    name,
+    status: 'pass',
+    message: `${megabytes(totalBytes)} unpacked in ${files.length} file(s), inside the marketplace limits`
   }
-  return { name, status: 'pass', message: `Package is ${label}` }
 }
 
 export function checkDeclaredPermissions(permissions: string[] | undefined): PreflightResult {
@@ -138,9 +167,6 @@ export function checkDeclaredPermissions(permissions: string[] | undefined): Pre
   return { name, status: 'pass', message: `Declares: ${permissions.join(', ')}` }
 }
 
-// Never 'fail': a bare listing still installs and still publishes, it just
-// renders a thin marketplace detail page — README, screenshots and links are
-// all optional host-side.
 export function checkListingCompleteness(input: {
   hasReadme: boolean
   screenshots: unknown
@@ -184,25 +210,12 @@ export function checkReadmeIsStoreText(readme: string | null | undefined): Prefl
   }
 }
 
-/**
- * Gate the upload on the same banned-import rule `validate` enforces.
- *
- * `validate` is something an author chooses to run; this is the check that stands in
- * the way of the marketplace. Skipping it here is how a plugin built on `child_process`
- * cleared every gate and shipped incapable of running — the backend runs under Node's
- * --permission, which denies spawning, so the import compiles, installs, and then fails
- * every call.
- *
- * `scannedDirCount` is not decoration: with nothing to scan, zero hits proves nothing.
- * Reporting `pass` there would be a false all-clear, so that case warns instead.
- * It does not block, because absence of evidence is not evidence of a violation.
- */
 export function checkBannedImports(hits: string[], scannedDirCount: number): PreflightResult {
   const name = 'Banned imports'
 
   if (hits.length > 0) {
-    const named = hits.slice(0, MAX_NAMED_BANNED_FILES).join(', ')
-    const rest = hits.length - MAX_NAMED_BANNED_FILES
+    const named = hits.slice(0, MAX_NAMED_FILES).join(', ')
+    const rest = hits.length - MAX_NAMED_FILES
     const suffix = rest > 0 ? ` (+${rest} more)` : ''
     return {
       name,

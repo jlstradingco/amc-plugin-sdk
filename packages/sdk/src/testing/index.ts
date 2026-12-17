@@ -1115,6 +1115,16 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
           opts.ai?.generateTitle ? opts.ai.generateTitle(text) : `[test-ai] ${text.slice(0, 40)}`
         ),
       isConfigured: () => Promise.resolve(opts.ai?.isConfigured ? opts.ai.isConfigured() : true),
+      hasOpenAiKey: () => Promise.resolve(true),
+      askOpenAiWebSearch: ({ question, model }) =>
+        Promise.resolve({
+          provider: 'openai',
+          model: model ?? 'test-model',
+          question,
+          answerText: `[test-ai] ${question.slice(0, 100)}`,
+          citations: [],
+          checkedAt: new Date(0).toISOString()
+        }),
       listEngines: () =>
         Promise.resolve(
           opts.ai?.listEngines

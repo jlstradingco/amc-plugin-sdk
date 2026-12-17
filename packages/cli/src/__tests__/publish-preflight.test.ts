@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { PLUGIN_PERMISSIONS } from '@omniscio/plugin-sdk'
+import { MARKETPLACE_LIMITS, PLUGIN_PERMISSIONS } from '@omniscio/plugin-sdk'
 import {
   checkVersionAgainstRegistry,
   checkChangelog,
@@ -8,8 +8,15 @@ import {
   checkListingCompleteness,
   checkBannedImports,
   summarizePreflight,
-  type PreflightResult
+  type PreflightResult,
+  type SizedEntry
 } from '../lib/publish-preflight.js'
+
+const MIB = 1024 * 1024
+
+function entry(name: string, uncompressedSize: number): SizedEntry {
+  return { name, uncompressedSize }
+}
 
 describe('checkVersionAgainstRegistry', () => {
   it('passes when the plugin has never been published', () => {
@@ -57,20 +64,63 @@ describe('checkChangelog', () => {
 })
 
 describe('checkPackageSize', () => {
-  it('passes for a small package', () => {
-    expect(checkPackageSize(2 * 1024 * 1024).status).toBe('pass')
+  it('passes a small package and says how much it unpacks to', () => {
+    const r = checkPackageSize([entry('manifest.json', 1024), entry('dist/backend.js', 2 * MIB)])
+    expect(r.status).toBe('pass')
+    expect(r.message).toMatch(/2\.00 MB unpacked in 2 file\(s\)/)
   })
 
-  it('warns once a package passes 80% of the marketplace limit', () => {
-    const r = checkPackageSize(21 * 1024 * 1024)
-    expect(r.status).toBe('warn')
-    expect(r.message).toMatch(/MB/)
-  })
-
-  it('fails at the marketplace hard limit the server enforces', () => {
-    const r = checkPackageSize(26 * 1024 * 1024)
+  it('fails one file over the per-file limit and names it, whatever the total', () => {
+    const r = checkPackageSize([entry('manifest.json', 100), entry('dist/backend.js', 8 * MIB)])
     expect(r.status).toBe('fail')
-    expect(r.suggestion).toMatch(/25 ?MB|reduce/i)
+    expect(r.message).toContain('dist/backend.js (8.00 MB)')
+    expect(r.message).toMatch(/5 MB per-file limit/)
+    expect(r.message).not.toMatch(/total limit/)
+    expect(r.suggestion).toMatch(/reduce/i)
+  })
+
+  it('fails an unpacked total over the limit even when no single file is over its own', () => {
+    const files = Array.from({ length: 5 }, (_, i) => entry(`chunk-${i}.js`, 4.5 * MIB))
+    const r = checkPackageSize(files)
+    expect(r.status).toBe('fail')
+    expect(r.message).toMatch(/22\.50 MB unpacked, over the 20 MB total limit/)
+    expect(r.message).not.toMatch(/per-file/)
+  })
+
+  it('does not count a directory entry as a file or add its declared size', () => {
+    const r = checkPackageSize([entry('dist/', MARKETPLACE_LIMITS.maxPackageBytes + 1), entry('dist/a.js', 10)])
+    expect(r.status).toBe('pass')
+    expect(r.message).toMatch(/in 1 file\(s\)/)
+  })
+
+  it('fails more entries than the marketplace accepts', () => {
+    const files = Array.from({ length: MARKETPLACE_LIMITS.maxPackageEntries + 1 }, (_, i) => entry(`f${i}`, 0))
+    const r = checkPackageSize(files)
+    expect(r.status).toBe('fail')
+    expect(r.message).toMatch(/10001 entries, over the 10000 entry limit/)
+  })
+
+  it('counts directory entries toward the entry limit, as the server does', () => {
+    const files = Array.from({ length: MARKETPLACE_LIMITS.maxPackageEntries - 1 }, (_, i) => entry(`f${i}`, 0))
+    const r = checkPackageSize([...files, entry('a/', 0), entry('b/', 0)])
+    expect(r.status).toBe('fail')
+    expect(r.message).toMatch(/10001 entries/)
+  })
+
+  it('names the three largest oversize files and counts the rest', () => {
+    const sizes = [6, 9, 7, 8, 6.5]
+    const r = checkPackageSize(sizes.map((size) => entry(`n${size}.bin`, size * MIB)))
+    expect(r.message).toMatch(/5 file\(s\) over the 5 MB per-file limit: n9\.bin \(9\.00 MB\), n8\.bin \(8\.00 MB\), n7\.bin \(7\.00 MB\) \(\+2 more\)/)
+    expect(r.message).not.toContain('n6.bin')
+  })
+
+  it('reports every limit that is broken in one result', () => {
+    const files = Array.from({ length: MARKETPLACE_LIMITS.maxPackageEntries }, (_, i) => entry(`f${i}`, 0))
+    const r = checkPackageSize([...files, entry('big.bin', 25 * MIB)])
+    expect(r.status).toBe('fail')
+    expect(r.message).toMatch(/entries/)
+    expect(r.message).toMatch(/total limit/)
+    expect(r.message).toMatch(/per-file limit/)
   })
 })
 
@@ -98,12 +148,6 @@ describe('checkDeclaredPermissions', () => {
     expect(r.message).toMatch(/duplicate/i)
   })
 
-  // Regression guard. The 1.2.0 SDK widened its permission enum to cover four
-  // shipped host capabilities, but preflight kept a hand-copied list that never
-  // learned them — so `omniscio-plugin publish` still exited 1 on "Unknown
-  // permission(s)" for the exact plugins the enum was widened to allow. The list
-  // had also been missing `system` and `chrome` for longer than that. Accepting
-  // every SDK permission is the invariant; the source of the set is the fix.
   it('accepts every permission the SDK enum recognizes', () => {
     const rejected = PLUGIN_PERMISSIONS.filter(
       (p) => checkDeclaredPermissions([p]).status !== 'pass'
@@ -126,7 +170,6 @@ describe('checkDeclaredPermissions', () => {
   )
 
   it('still rejects a string the SDK does not recognize', () => {
-    // The widening must not have turned the check into a no-op.
     const r = checkDeclaredPermissions(['storage', 'not-a-permission'])
     expect(r.status).toBe('fail')
     expect(r.message).toMatch(/not-a-permission/)
@@ -214,15 +257,10 @@ describe('checkBannedImports', () => {
     expect(r.status).toBe('pass')
   })
 
-  // The whole point of this check is that publish STOPS. A `warn` on a real hit would
-  // leave the gap exactly as it was — the author sees a line and uploads anyway.
   it('produces a failure that summarizePreflight turns into hasFailure', () => {
     expect(summarizePreflight([checkBannedImports(['dist/x.js: child_process'], 1)]).hasFailure).toBe(true)
   })
 
-  // A check that reports success precisely when it inspected nothing is worse than no
-  // check — it is a false all-clear. Reachable when a prebuilt .amcplugin exists but
-  // dist/ has since been removed.
   it('warns rather than passing when there was nothing to scan', () => {
     const r = checkBannedImports([], 0)
     expect(r.status).toBe('warn')

@@ -17,13 +17,19 @@ describe('findBannedImports', () => {
     [`const { spawn } = require('child_process')`, 'child_process'],
     [`import 'node:child_process'`, 'node:child_process'],
     [`await import('node:child_process')`, 'node:child_process'],
+    ['const r=Ye("child_process")', 'child_process'],
+    ['const e=(0,Ye)("electron")', 'electron'],
+    ['var d=__require("child_process")', 'child_process'],
+    ['import{spawn}from"node:child_process"', 'node:child_process'],
+    ['import e from"worker_threads"', 'worker_threads'],
+    ['import"electron"', 'electron'],
+    ['export{Worker}from"worker_threads"', 'worker_threads'],
+    ['import*as n from"better-sqlite3"', 'better-sqlite3'],
   ])('flags %s as a banned import', (source, expectedModule) => {
     expect(findBannedImports(source)).toEqual([expectedModule])
   })
 
   it('reports the two child_process spellings as distinct modules, each once', () => {
-    // The `node:` prefix lives INSIDE the quotes, so the bare pattern cannot also match
-    // the prefixed spelling — neither entry double-reports the other.
     const src = [
       `const { spawn } = require('child_process')`,
       `import { execFile } from 'node:child_process'`,
@@ -45,8 +51,18 @@ describe('findBannedImports', () => {
   })
 
   it('does not false-match a substring in an unrelated module name', () => {
-    // `electron-store` is a legitimate package that merely starts with "electron".
     expect(findBannedImports(`import Store from 'electron-store'`)).toEqual([])
+  })
+
+  it('does not flag a minified line that only mentions a banned name', () => {
+    const clean = [
+      'Ye("child_process-promise")',
+      'log("electron-store")',
+      'const n=["electron"]',
+      'var m="child_process"',
+      'import{a}from"@omniscio/plugin-sdk"',
+    ].join('\n')
+    expect(findBannedImports(clean)).toEqual([])
   })
 
   it('reports each distinct banned module once', () => {
@@ -101,8 +117,6 @@ describe('scanBannedImports', () => {
   })
 
   it('scans a single FILE target directly, not only directories', () => {
-    // A flat plugin can declare backend.entryPoint: "server.js" at the package root, so the
-    // thing handed to the scanner is the file itself.
     const file = path.join(dir, 'server.js')
     fs.writeFileSync(file, `const cp = require('child_process')`)
     const hits = scanBannedImports(file)
@@ -118,7 +132,6 @@ describe('scanBannedImports', () => {
   })
 
   it('reads only files whose extension is .js, .mjs or .cjs — not x.njs, nor a file merely named xjs', () => {
-    // The extension needs its dot: without it, any name that ends in "js" was read as code.
     for (const name of ['a.js', 'b.mjs', 'c.cjs', 'x.njs', 'xjs']) {
       fs.writeFileSync(path.join(dir, name), `const e = require('electron')`)
     }
@@ -133,8 +146,6 @@ describe('scanBannedImports', () => {
   })
 
   it('names the file and the module for a nested child_process import', () => {
-    // This is the exact shape `validate` must report so an author can find the culprit:
-    // github-integration shipped three such files and validate said "No banned imports".
     const nested = path.join(dir, 'backend', 'gh')
     fs.mkdirSync(nested, { recursive: true })
     const offending = path.join(nested, 'gh-run.js')

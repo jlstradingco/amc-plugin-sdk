@@ -620,6 +620,16 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
         Promise.resolve(`[AI mock] Plan response to: ${user.slice(0, 100)}`),
       generateTitle: (text) => Promise.resolve(`[AI mock] Title: ${text.slice(0, 50)}`),
       isConfigured: () => Promise.resolve(true),
+      hasOpenAiKey: () => Promise.resolve(true),
+      askOpenAiWebSearch: ({ question, model }) =>
+        Promise.resolve({
+          provider: 'openai',
+          model: model ?? 'dev-shell',
+          question,
+          answerText: `[AI mock] Web search answer to: ${question.slice(0, 100)}`,
+          citations: [],
+          checkedAt: new Date(0).toISOString()
+        }),
       listEngines: () =>
         Promise.resolve({
           version: 0,

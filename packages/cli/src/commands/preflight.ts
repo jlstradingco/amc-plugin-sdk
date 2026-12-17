@@ -9,7 +9,6 @@ import { commandTablesPreflight } from '../lib/command-tables.js'
 import {
   checkVersionAgainstRegistry,
   checkChangelog,
-  checkPackageSize,
   checkDeclaredPermissions,
   checkListingCompleteness,
   checkReadmeIsStoreText,
@@ -21,6 +20,7 @@ import { findRootReadme, resolveBannedScanDirs } from '../lib/project.js'
 import { readPluginIdentity, selectPackage } from '../lib/package-selection.js'
 import { scanBannedImports } from '../lib/banned-imports.js'
 import { pageScriptsResult } from '../lib/page-scripts.js'
+import { packageSizeResult } from '../lib/package-size.js'
 import { ok, fail, warn, info, heading, actionableError, manifestNotFound } from '../lib/output.js'
 
 export interface PreflightRunResult {
@@ -96,7 +96,7 @@ export async function runPreflight(
   }
   const packageOnDisk = packagePath && fs.existsSync(packagePath) ? packagePath : undefined
   results.push(pageScriptsResult(cwd, manifest, packageOnDisk))
-  if (packageOnDisk) results.push(checkPackageSize(fs.statSync(packageOnDisk).size))
+  if (packageOnDisk) results.push(packageSizeResult(packageOnDisk))
 
   const { hasFailure } = summarizePreflight(results)
   return { results, hasFailure }

@@ -210,7 +210,7 @@ omniscio-plugin package
 3. Checks that every page script loads ([Panel scripts](#panel-scripts)) and stops before writing the archive if one would not.
 4. Creates `<plugin-id>-<version>.amcplugin` in the project root.
 5. Includes `manifest.json`, `dist/`, `assets/` (if present) and the root `README.md` (if present — the marketplace renders it as the listing's long description; CLI 3.1 and later).
-6. Warns if the archive exceeds the 50 MB marketplace limit.
+6. Warns if the package is over a marketplace size limit: 20 MB unpacked in total, 5 MB for any one file, or 10,000 entries ([how it is measured](#preflight)). The archive is still written.
 
 **Example:**
 
@@ -294,10 +294,16 @@ omniscio-plugin preflight [options]
 | Banned imports | The shipped files import a banned module ([details](#validate)) | There is no built output to scan |
 | Panel scripts | A page in the archive loads a script that is missing from the archive, or that fails to load as the page declares it ([details](#panel-scripts)) | &mdash; |
 | Package | The folder holds more than one `.amcplugin` and no `--package` was given, or the chosen archive is not named `<id>-<version>.amcplugin` for the manifest version, or its own `manifest.json` says another version or a `-test.N` label | &mdash; |
-| Package size | Archive exceeds the 50 MB marketplace limit | Archive exceeds 25 MB |
+| Package size | The package unpacks to more than 20 MB, any one file is over 5 MB, or it holds more than 10,000 entries ([details](#package-size)), or the archive cannot be read | &mdash; |
 | Listing | &mdash; | No `README.md` at the plugin root, an absent or empty `plugin.screenshots`, or an absent or empty `plugin.links` — the marketplace detail page would be bare (see [Publishing → What your listing shows](../guide/publishing.md#what-your-listing-shows)) |
 
 If the marketplace registry is unreachable, the version check is skipped rather than blocking.
+
+#### Package size
+
+The marketplace judges what an archive unpacks to, not the size of the download, so a package that zips small can still be refused. The check reads the sizes the archive declares for each file and fails when the unpacked total is over 20 MB, any one file is over 5 MB, or the archive holds more than 10,000 entries (folders count as entries but add no size). One result names every limit that is exceeded and the largest files, so a package over two limits needs one round of fixing. `package` runs the same check and warns, still writing the archive.
+
+To get under a limit, minify bundled code, leave out source maps and test files, and shrink or remove large assets. A file that is too big to ship cannot be fixed by zipping it harder.
 
 #### Panel scripts
 
@@ -329,7 +335,7 @@ omniscio-plugin preflight --changelog "Added dark mode support"
 #   → Remove the duplicate entries from manifest.json permissions.
 # ⚠ Listing: Listing will be bare — missing: screenshots (plugin.screenshots), support links (plugin.links)
 #   → Add a README.md next to manifest.json, hosted http(s) image URLs under plugin.screenshots, and support/homepage URLs under plugin.links — the marketplace detail page renders all three.
-# ✓ Package size: 0.12 MB
+# ✓ Package size: 0.31 MB unpacked in 14 file(s), inside the marketplace limits
 ```
 
 **Exit codes:** `0` all checks passed (warnings allowed), `1` one or more checks failed.

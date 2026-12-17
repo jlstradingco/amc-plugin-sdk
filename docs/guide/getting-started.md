@@ -188,7 +188,7 @@ The archive contains:
 - `assets/` (if present)
 
 ::: warning
-The marketplace enforces a **50 MB** package size limit. The CLI warns you if your archive exceeds this.
+The marketplace measures what your package unpacks to, not the size of the download: **20 MB** in total, **5 MB** for any one file, and 10,000 entries. The CLI warns you if your package exceeds one of these.
 :::
 
 ## Install in Omniscio

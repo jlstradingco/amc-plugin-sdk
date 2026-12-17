@@ -45,6 +45,23 @@ included. An author following the kit was told `images/logo.svg` would not ship 
 `create` and `validate` now share that one rule: any plain relative path inside the plugin is
 accepted, and only a path that escapes the plugin is refused.
 
+### Fixed — `preflight` and `publish` refuse a package the marketplace would refuse
+
+The size check compared the zipped download with a 25 MB figure the marketplace never applied, so a
+package that zips small passed preflight and was then refused on upload. The marketplace measures what
+a package unpacks to: 20 MB in total, 5 MB for any one file and 10,000 entries. `preflight`, and so
+`publish`, now read the sizes the archive declares and fail when any of the three is exceeded, naming
+the largest files. `package` warns the same way and still writes the archive. An archive the CLI
+cannot read fails the check instead of passing it, and the warning band below the limit is gone.
+`MARKETPLACE_LIMITS.maxPackageBytes` is now 20 MiB (it was 25) and `maxPackageEntries` is new.
+
+### Fixed — the banned-import scan reads a minified backend
+
+The scan expected `require(` or a space after `from`, so a minified backend (`Ye("child_process")`,
+`import{spawn}from"node:child_process"`) passed it. It now matches the minified form of every banned
+module. A call whose only argument is a banned module's name, such as `x.startsWith("electron")`, is
+flagged too.
+
 ## [3.7.1] - 2026-12-12
 
 3.7.0 was stamped in this changelog but never reached npm either, so 3.7.1 is the first release you
