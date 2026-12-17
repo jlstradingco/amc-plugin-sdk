@@ -1085,6 +1085,7 @@ export interface AgentMC {
     "fire": (...args: unknown[]) => Promise<unknown>
   }
   "ocr": {
+    "languages": (...args: unknown[]) => Promise<unknown>
     "recognize": (...args: unknown[]) => Promise<unknown>
   }
   "overlay": {
