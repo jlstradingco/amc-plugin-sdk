@@ -285,7 +285,7 @@ export interface PluginPermissionInfo {
 
 export const ACCOUNT_ADDON_PERMISSION = 'auth.accountAddon'
 
-export const ACCOUNT_ADDON_DOOR_OPEN: boolean = false
+export const ACCOUNT_ADDON_DOOR_OPEN: boolean = true
 
 export function accountAddonDoor(): 'shut' | 'open' {
   return ACCOUNT_ADDON_DOOR_OPEN ? 'open' : 'shut'

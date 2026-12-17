@@ -110,6 +110,24 @@ export interface BridgeTheme {
  * rather than widened for everyone.
  */
 export interface BridgeAi extends Omit<PluginAi, 'generateMessage' | 'generateTextViaSubscription'> {
+  rankRowsByMeaning(request: {
+    docKey: string
+    query: string
+    rows: Array<{ id: string; text: string }>
+    limit: number
+  }): Promise<
+    | {
+        ok: true
+        results: Array<{ id: string; score: number }>
+        considered: number
+        embedded: number
+        skippedShort: number
+        total: number
+        incomplete: boolean
+      }
+    | { ok: false; kind: 'unavailable'; cause: 'off' | 'failed' | 'warming' }
+    | { ok: false; kind: 'busy' | 'invalid' | 'refused' }
+  >
   /** `null` when generation failed — check before using it. */
   generateMessage(systemPrompt: string, userPrompt: string): Promise<string | null>
   generateTextViaSubscription(
@@ -1708,6 +1726,12 @@ export interface BridgeBackend {
  */
 export interface BridgeHost {
   getCapabilities(): Promise<string[]>
+  intakeLink?(input?: { regenerate?: boolean }): Promise<{
+    url: string
+    reach: 'this-computer' | 'your-devices' | 'anywhere'
+    email: string | null
+    emailTakenByYourRoute: boolean
+  }>
   /**
    * Ask the host to show the other half of this plugin's own surface: its screen (`'items'`) or
    * its AI sessions (`'sessions'`), for a plugin that draws the switch inside its own webview.
@@ -3134,6 +3158,7 @@ export interface BridgeOcr {
     language?: string | null
     lines?: readonly BridgeOcrLine[]
   }>
+  languages(): Promise<{ languages: string[]; reason: string | null }>
 }
 
 /**

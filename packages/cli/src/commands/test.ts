@@ -2,9 +2,9 @@ import { Command } from 'commander'
 import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
-import { createRequire } from 'node:module'
 import { spawnSync } from 'node:child_process'
 import { info, actionableError, manifestNotFound } from '../lib/output.js'
+import { resolveInstalledPackageFile } from '../lib/node-modules-package.js'
 
 const PLUGIN_CONFIG_FILENAMES = [
   'vitest.config.ts',
@@ -45,14 +45,7 @@ function findLocalVitest(cwd: string): string | null {
 }
 
 export function resolveVitestEntrypoint(cwd: string): string | null {
-  try {
-    const requirement = createRequire(path.join(path.resolve(cwd), 'package.json'))
-    const packageJson = requirement.resolve('vitest/package.json')
-    const entry = path.join(path.dirname(packageJson), 'vitest.mjs')
-    return fs.existsSync(entry) ? entry : null
-  } catch {
-    return null
-  }
+  return resolveInstalledPackageFile(cwd, 'vitest', 'vitest.mjs')
 }
 
 function windowsCmdQuote(value: string): string {

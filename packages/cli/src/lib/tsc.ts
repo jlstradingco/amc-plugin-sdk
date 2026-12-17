@@ -1,8 +1,7 @@
-import * as path from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { createRequire } from 'node:module'
+import { resolveInstalledPackageFile } from './node-modules-package.js'
 
-const TYPESCRIPT_BIN = 'typescript/bin/tsc'
+const TYPESCRIPT_BIN = 'bin/tsc'
 
 export class TypeScriptNotInstalledError extends Error {
   constructor() {
@@ -12,11 +11,9 @@ export class TypeScriptNotInstalledError extends Error {
 }
 
 export function resolveTypeScriptBinary(cwd: string): string {
-  try {
-    return createRequire(path.join(cwd, 'package.json')).resolve(TYPESCRIPT_BIN)
-  } catch {
-    throw new TypeScriptNotInstalledError()
-  }
+  const binary = resolveInstalledPackageFile(cwd, 'typescript', TYPESCRIPT_BIN)
+  if (binary === null) throw new TypeScriptNotInstalledError()
+  return binary
 }
 
 export function runTypeScript(cwd: string, args: string[], stdio: 'inherit' | 'pipe'): void {

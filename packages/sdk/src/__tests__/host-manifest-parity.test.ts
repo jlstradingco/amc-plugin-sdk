@@ -210,14 +210,14 @@ describe(`ui block parity (${HOST_SOURCES.manifestValidator}:220-265)`, () => {
     })
   })
 
-  describe('chrome.widget permission pairing', () => {
+  describe('chrome.widget full-power acceptance', () => {
     const permissionsResult = (permissions: string[]) =>
       validateManifest({ ...baseManifest, permissions })
 
-    it('rejects chrome.widget without an explicit chrome, as the host does', () => {
+    it('accepts chrome.widget without an explicit chrome, as the host does', () => {
       const result = permissionsResult(['chrome.widget'])
-      expect(result.valid).toBe(false)
-      expect(result.errors.join('\n')).toContain('"chrome.widget" requires an explicit "chrome"')
+      expect(result.errors).toEqual([])
+      expect(result.manifest?.permissions).toEqual(['chrome.widget'])
     })
 
     it('accepts chrome.widget alongside chrome, in either order', () => {

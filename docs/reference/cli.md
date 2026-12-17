@@ -695,7 +695,8 @@ omniscio-plugin update
 Run the plugin test suite with [vitest](https://vitest.dev). Uses the nearest installed vitest —
 the plugin's own `node_modules/.bin/vitest`, or one in a parent folder (npm and yarn install a
 workspace's dependencies at the workspace root) — and falls back to `npx vitest` only when no
-folder above the plugin has one.
+folder above the plugin has one. Only `node_modules` folders at the plugin and its ancestors are
+considered; an external `NODE_PATH` is ignored by both this lookup and the `tsc` lookup.
 
 The plugin folder is always vitest's project root, and the command always names the config it
 runs with:

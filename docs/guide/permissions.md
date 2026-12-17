@@ -1,6 +1,6 @@
 # Permissions
 
-Plugins declare the permissions they need in `manifest.json`. Omniscio shows these to the user during installation and enforces them at runtime -- if your plugin calls an API it has not been granted permission for, the call is rejected.
+Plugins declare the permissions they use in `manifest.json`. Omniscio shows these to the user in the install consent card. Manifest validation accepts any known permission on its own or alongside others; declare the permissions your plugin actually uses so the consent card matches.
 
 ## Permission Model
 
@@ -443,7 +443,7 @@ a parsed message. There is no webview equivalent. See the [Email API](../api/ema
 **Grants access to:** the optional `fromName` field of `ctx.email.send` (backend only)
 
 Put a display name beside the user's agent address, like "Weekly Digest". Tier-1 **elevated**, and it
-must be declared together with `email.send` (alone it is refused at install). The address never
+can be declared on its own or beside `email.send`; declare `email.send` too when the plugin sends mail. The address never
 changes; the host strips quotes, angle brackets, `@` and address-like words, caps the name at 64
 characters, and refuses a name that reads as the app's own. See the
 [Email API](../api/email#fromname).
@@ -701,7 +701,7 @@ Standard tier: it only reads.
 
 Draw one small widget in the app's titlebar: a number, a short label and a status tone that your plugin can update at any time. You describe it with data and Omniscio draws it, so a plugin cannot paint its own pixels in the highest-trust part of the app. The text caps (8 and 16 characters) exist so a plugin cannot imitate a system message there, and you pick a tone's **meaning** rather than a colour.
 
-`chrome.widget` **requires an explicit `chrome`** in the same manifest. A manifest with `chrome.widget` alone is rejected by Omniscio and by `omniscio-plugin validate`; the host will not infer one permission from the other, so the consent card the user reads matches what the plugin holds.
+`chrome.widget` may be declared on its own; `omniscio-plugin validate` accepts it alone or beside `chrome`. Declare `chrome` as well when your widget also uses the chrome capability, so the consent card shows everything the plugin uses.
 
 ```json
 {
@@ -819,8 +819,7 @@ Add, move and update items and post comments on the boards the person picked for
 is shared until they pick, and a plugin can never change more than the person could change
 themselves. Assigning a person or posting a comment asks the person first, every time.
 
-**Elevated**: it changes the person's boards. It **requires** [`boards.read`](#boardsread) in the same
-manifest, so the install card says exactly what the plugin holds. See [Boards](../api/boards).
+**Elevated**: it changes the person's boards. Declare [`boards.read`](#boardsread) alongside it when the plugin also reads boards; each permission is accepted on its own. See [Boards](../api/boards).
 
 ---
 
@@ -845,8 +844,7 @@ Add, edit, complete, move, archive and restore tasks in the task lists the perso
 task needs both the list it leaves and the list it enters to be picked. Deleting a task asks the
 person first, every time.
 
-**Elevated**: it changes the person's tasks. It **requires** [`tasks.read`](#tasksread) in the same
-manifest. See [Tasks](../api/tasks).
+**Elevated**: it changes the person's tasks. Declare [`tasks.read`](#tasksread) alongside it when the plugin also reads tasks; each permission is accepted on its own. See [Tasks](../api/tasks).
 
 ---
 
@@ -919,8 +917,7 @@ changes. A move needs both the folder it leaves and the folder it enters to be p
 asks the person first, every time, and the note goes to the Vault trash where they can restore it.
 10 changes a minute per plugin.
 
-**Elevated**: it changes the person's notes. It **requires** [`vault.read`](#vaultread) in the same
-manifest. See [Vault](../api/vault).
+**Elevated**: it changes the person's notes. Declare [`vault.read`](#vaultread) alongside it when the plugin also reads notes; each permission is accepted on its own. See [Vault](../api/vault).
 
 ---
 
@@ -964,8 +961,7 @@ guests, and every delete, asks the person first. Google guests are emailed only 
 for it and the person agrees; Outlook always emails guests. Outlook calendars stay view only until the
 person turns on "Let plugins change Outlook calendars". 10 changes a minute per plugin.
 
-**Elevated**: it changes the person's calendars. It **requires** [`calendar.read`](#calendarread) in
-the same manifest. See [Calendar](../api/calendar).
+**Elevated**: it changes the person's calendars. Declare [`calendar.read`](#calendarread) alongside it when the plugin also reads calendars; each permission is accepted on its own. See [Calendar](../api/calendar).
 
 ### `timeTracker.read`
 
@@ -987,8 +983,8 @@ figures is refused. The invoice view shows which plugin created it. Amounts arri
 units in a real currency; the invoice number and issue date are set by the host, never by your
 plugin.
 
-**Elevated**: it creates financial records and reads a client record through a repeat. It
-**requires** [`timeTracker.read`](#timetrackerread) in the same manifest.
+**Elevated**: it creates financial records and reads a client record through a repeat. Declare
+[`timeTracker.read`](#timetrackerread) alongside it when the plugin also reads time-tracker data; each permission is accepted on its own.
 
 ---
 
@@ -1015,8 +1011,7 @@ each one. A post always says which plugin made it, either "sent by" your plugin 
 name or as your plugin's own card, whichever the person chose in the picker. A card cannot reply in a thread. Each method answers a
 typed result, and shares the 10 changes a minute limit with the other work-data changes.
 
-**Elevated**: it speaks for the person. It **requires** [`teamChat.read`](#teamchatread) in the same
-manifest. See [Team Chat](../api/team-chat).
+**Elevated**: it speaks for the person. Declare [`teamChat.read`](#teamchatread) alongside it when the plugin also reads Team Chat; each permission is accepted on its own. See [Team Chat](../api/team-chat).
 
 ---
 
@@ -1129,8 +1124,7 @@ email addresses, and it grants nothing about their sessions or their content.
 
 Invite people to the workspace the person is using and remove members from it, only where the person
 could do the same on the People screen, and only after they say yes in an Omniscio dialog for each
-change. The plugin never names the workspace or who is asking. **Elevated**, and it **requires**
-[`members.read`](#membersread) in the same manifest. See [Members](../api/members).
+change. The plugin never names the workspace or who is asking. **Elevated**; it is accepted on its own, and you can declare [`members.read`](#membersread) alongside it when the plugin also reads members. See [Members](../api/members).
 
 ---
 
@@ -1145,8 +1139,7 @@ else only their own. Why someone is away is shown only for the person's own days
 when the person is an admin, and never when it was kept private. Never an email address or a role. 60
 reads a minute per plugin, shared with the other work-data reads, and every read is logged.
 
-It **requires** [`members.read`](#membersread) in the same manifest. Available when the person has
-turned on Plugin access to people's schedules in Labs. See [People](../api/people).
+It is accepted on its own; declare [`members.read`](#membersread) alongside it when the plugin also reads members. Available when the person has turned on Plugin access to people's schedules in Labs. See [People](../api/people).
 
 ---
 
@@ -1526,7 +1519,7 @@ Read the words out of a picture with the text reader built into this computer.
 | `storage` | `PluginStorage`, `PluginDb`, `PluginFs`, `PluginExport` | Persist data, query collections, read/write files, make PDFs |
 | `secrets` | `PluginSecrets` | Store credentials encrypted by the OS keychain |
 | `sessions` | `PluginSessions` | Create/manage Claude Code sessions |
-| `sessions.images` | `PluginSessions.sendMessage` `images` option | Send pictures to your own tool-less AI session (needs `sessions` too) |
+| `sessions.images` | `PluginSessions.sendMessage` `images` option | Send pictures to your own tool-less AI session (declare with `sessions` when sending too) |
 | `ai.images` | `AgentMC.ai.estimateImage` / `generateImage` (**webview**) | Make one Image Studio picture per request on the user's credit, after Omniscio's own price confirmation (**elevated**) |
 | `ai.clips` | `AgentMC.ai.estimateClip` / `generateClip` / `onClipProgress` / `claimClip` (**webview**) | Make one short silent video clip per request on the user's credit, with its own daily clip limit and a 24-hour claim (**elevated**) |
 | `ai.imageDelete` | `AgentMC.ai.deleteImage` / `clearTemporaryCopies` (**webview**) | Delete the pictures it made with Image Studio, and the 24-hour kept copies, without asking again — only its own, in the last 30 days (**elevated**) |
@@ -1535,11 +1528,11 @@ Read the words out of a picture with the text reader built into this computer.
 | `sessions.observeStatus` | *(session-status feed; no namespace)* | See when sessions start, finish or need the person — never their text |
 | `sessions.control` | `Omniscio.sessionControl` (**webview**); `ctx.sessionControl` (**backend**) | Message, pause, unpause, snooze, archive and unarchive the sessions and projects the person picked; never their text; most changes ask first — elevated |
 | `vault.read` | `Omniscio.vault` (**webview**); `ctx.vault` reads (**backend**) | Search, list and open the notes in the Vault folders the person picked; never hidden notes, the trash or the app's own folders — elevated |
-| `vault.write` | `ctx.vault.notes` changes (**backend**) | Add, edit, rename and move notes in the Vault folders the person picked; deleting asks first (**requires `vault.read`**) — elevated |
+| `vault.write` | `ctx.vault.notes` changes (**backend**) | Add, edit, rename and move notes in the Vault folders the person picked; deleting asks first (declare with `vault.read` when reads are also needed) — elevated |
 | `calendar.read` | `Omniscio.calendar` (**webview**); `ctx.calendar` reads (**backend**) | Read events, guests, meeting links and free or busy time on the calendars the person picked — elevated |
-| `calendar.write` | `ctx.calendar.events` changes (**backend**) | Add, edit and delete events on the picked calendars the person can change; guests and deletes ask first (**requires `calendar.read`**) — elevated |
+| `calendar.write` | `ctx.calendar.events` changes (**backend**) | Add, edit and delete events on the picked calendars the person can change; guests and deletes ask first (declare with `calendar.read` when reads are also needed) — elevated |
 | `timeTracker.read` | `ctx.timeTracker` reads (**backend**) | Read the clients, projects and recorded hourly rates you invoice — elevated |
-| `timeTracker.write` | `ctx.timeTracker` writes (**backend**) | Find or add a client and create a fixed-price invoice from your figures (**requires `timeTracker.read`**) — elevated |
+| `timeTracker.write` | `ctx.timeTracker` writes (**backend**) | Find or add a client and create a fixed-price invoice from your figures (declare with `timeTracker.read` when reads are also needed) — elevated |
 | `ai.subscription` | `ctx.ai` generation on the person's Claude plan (**backend**) | Use the person's Claude plan for text generation, counting toward its usage limits |
 | `coaching-profile` | `ctx.coachingProfile.read` (**backend**) | Read the parts of the Coaching Profile the person shared — read only, elevated |
 | `live` | `ctx.live` (**backend**) | Join boards shared live and add edits to them; cannot share or stop sharing a board |
@@ -1553,7 +1546,7 @@ Read the words out of a picture with the text reader built into this computer.
 | `phoneUpload` | `Omniscio.phoneUpload.send` (**webview**, also on the phone) | Receive a photo uploaded from the phone |
 | `sprintSignals` | `ctx.sprintSignals` (**backend**) | Hear Writer Studio sprint start, typing and end |
 | `teamChat.read` | `Omniscio.teamChat` (**webview**); `ctx.teamChat` reads (**backend**) | Read and search the Team Chat channels and direct messages the person picked, as the person — elevated |
-| `teamChat.write` | `ctx.teamChat` posting (**backend**) | Post, reply, react and send direct messages in the picked conversations (**requires `teamChat.read`**) — elevated |
+| `teamChat.write` | `ctx.teamChat` posting (**backend**) | Post, reply, react and send direct messages in the picked conversations (declare with `teamChat.read` when reads are also needed) — elevated |
 | `ai` | `PluginAi` | Direct AI text generation |
 | `tts` | `PluginTts` (**webview**, `Omniscio.tts`) | Read text aloud with the user's configured voice (metered) |
 | `stt` | `Omniscio.stt` (**webview**) | Turn a recording into text with the configured speech service (metered) |
@@ -1583,8 +1576,8 @@ Read the words out of a picture with the text reader built into this computer.
 | `documents.pages` | `documents.pageCount` / `pageSize` / `renderPage` (**webview** and backend) | Draw the pages of a PDF the person picked |
 | `documents.uploads` | `documents.uploadSave` / `uploadOpen` / `uploadRemove` / `uploadRemoveForDocument` (**webview** and backend) | Keep the files the person uploads for signing |
 | `members.read` | `Omniscio.members.list()` (webview + backend) | See the names, pictures and roles of the workspace's people |
-| `members.manage` | `Omniscio.members.invite()` / `remove()` (**webview**) | Invite and remove the workspace's people, each change confirmed by the person -- **elevated** (**requires `members.read`**) |
-| `people.read` | `ctx.people.schedules.list()` / `ctx.people.timeOff.list()` (**backend**) | See when the workspace's people work and when they are away, never more than the person could see (**requires `members.read`**) |
+| `members.manage` | `Omniscio.members.invite()` / `remove()` (**webview**) | Invite and remove the workspace's people, each change confirmed by the person -- **elevated** (declare with `members.read` when reads are also needed) |
+| `people.read` | `ctx.people.schedules.list()` / `ctx.people.timeOff.list()` (**backend**) | See when the workspace's people work and when they are away, never more than the person could see (declare with `members.read` when reads are also needed) |
 | `handoff` | `Omniscio.handoff` (webview) and `ctx.handoff` (backend) | Hand ideas, pictures and clips to another plugin that names this one back, and read the short lists it shares |
 | `teamChat.emoji` | `Omniscio.teamChat` (**webview**) | Offer a custom emoji to Team Chat (the person confirms every add), list the workspace's custom emoji, and read one emoji's picture |
 | `reports` | `Omniscio.reports` (**webview**) | Offer a picture the plugin made for the person to report to Omniscio (the person confirms every send) |
@@ -1592,11 +1585,11 @@ Read the words out of a picture with the text reader built into this computer.
 | `share.video` | `Omniscio.share.publishVideo()` (**webview**) | Publish one H.264 MP4 the plugin made as a public link with comments off, counting against the person's hosted-video allowance — elevated |
 | `auth.actAsUser` | `AgentMC.auth.getWebAuth()` (**webview**) | Sign in to the shared account as the person -- **elevated**; reads and sends as them |
 | `chrome` | Toolbar / context-menu / navigation (UI bridge) | Contribute chrome and navigate the app shell |
-| `chrome.widget` | `Omniscio.widget` (**webview**) | A live status widget in the titlebar (**requires `chrome`** as well) |
+| `chrome.widget` | `Omniscio.widget` (**webview**) | A live status widget in the titlebar (declare with `chrome` when the chrome capability is also used) |
 | `firebase` | `PluginFirebase` (**webview**) | List the user's Firebase accounts/projects; start a login |
 | `recording` | `PluginRecording` | Screen recording, host-mediated with a per-start confirm (backend only) |
 | `email.send` | `PluginEmail` | Send one email per call from the user's agent address, host-mediated; `ctx.email.sender()` reads which address that is, and sends nothing (backend only) |
-| `email.fromName` | `PluginEmail` (`fromName` on `send`) | Put a display name beside the agent address; cleaned, capped at 64 characters, never the app's own name; needs `email.send` (backend only) |
+| `email.fromName` | `PluginEmail` (`fromName` on `send`) | Put a display name beside the agent address; cleaned, capped at 64 characters, never the app's own name; declare with `email.send` when sending (backend only) |
 | `pickedItem.read` | `PluginPickedItemNamespace` (**backend**) | Ask the person to pick one meeting transcript or one email thread; only that one is read, once; no read-by-id, no listing; this computer only (backend only) |
 | `limits` | `ctx.limits.status` / `ctx.limits.count` (**backend**); `Omniscio.limits` (**webview**) | Ask how much of your own registered daily allowance is left, by name; advisory only for anything that costs Omniscio money, which its servers count and cap |
 | `mediaKeys` | `ctx.media.sendKey` / `ctx.media.nowPlaying` / `ctx.media.like` (**backend**) | Read and control whatever is playing on the person's computer, and add or remove the current Spotify song from Liked Songs |
@@ -1614,9 +1607,9 @@ Read the words out of a picture with the text reader built into this computer.
 | `marketing` | `PluginMarketing` (`ctx.marketing` **backend**; `Omniscio.marketing` **webview**) | Read the team's marketing reports: sign-ups, ad spend and revenue by channel — built-in and classified first-party plugins only |
 | `boards.read` | `Omniscio.boards` (**webview**); `ctx.boards` reads (**backend**) | Read the boards the person grants: items, column values and statuses |
 | `boards.link` | `Omniscio.boardLinks` (**webview**) | Attach and detach your own content on a task the person granted — elevated |
-| `boards.write` | `ctx.boards` changes (**backend**) | Add, move and update items on the boards the person picked; assigning a person and commenting ask first (**requires `boards.read`**) — elevated |
+| `boards.write` | `ctx.boards` changes (**backend**) | Add, move and update items on the boards the person picked; assigning a person and commenting ask first (declare with `boards.read` when reads are also needed) — elevated |
 | `tasks.read` | `Omniscio.tasks` (**webview**); `ctx.tasks` reads (**backend**) | Read the task lists the person picked: tasks, due dates and status |
-| `tasks.write` | `ctx.tasks` changes (**backend**) | Add, edit, complete, move, archive and restore tasks in the lists the person picked; deleting asks first (**requires `tasks.read`**) — elevated |
+| `tasks.write` | `ctx.tasks` changes (**backend**) | Add, edit, complete, move, archive and restore tasks in the lists the person picked; deleting asks first (declare with `tasks.read` when reads are also needed) — elevated |
 | `coreRead` | `PluginCore` (`ctx.core`, backend only) | Elevated, blanket read of sessions, projects and message text |
 | `workspace.read` | `WorkspaceApi` (read half) | Enumerate and read the user's real project files and worktrees |
 | `workspace.write` | `WorkspaceApi.writeFile` / `writeFiles` / `mkdir` / `deleteFile` | Write to the user's real project files (does NOT imply `workspace.read` — declare both) |
@@ -1629,10 +1622,10 @@ This section previously said the host had no `workspace` runtime. It has had one
 2026-08-05: fourteen backend methods, with `workspace.write` and `workspace.exec` gating real
 mutating and command-running calls.
 
-A manifest asking for `workspace.write` or `workspace.exec` **without an explicit
-`workspace.read`** is rejected — by the host loader, by the marketplace publish gate, and by
-`omniscio-plugin validate`. The host refuses to infer it so the consent card the user reads matches
-what the plugin actually holds. See the [Workspace API](../api/workspace).
+A manifest may declare `workspace.write` or `workspace.exec` on its own: the host loader, the
+marketplace publish gate and `omniscio-plugin validate` accept each workspace permission
+independently, and none of the three implies another. Declare every workspace permission your plugin
+uses so the consent card matches what it holds. See the [Workspace API](../api/workspace).
 :::
 
 ::: danger Four permissions grant a WEBVIEW namespace, not a backend one

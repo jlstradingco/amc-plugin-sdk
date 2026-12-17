@@ -50,7 +50,7 @@ builds as-is.
 
 ## What the mirror's workflows run
 
-GitHub reads workflows only at a repository's root, so the two files in `.github/workflows/` run
+GitHub reads workflows only at a repository's root, so the three files in `.github/workflows/` run
 **in the mirror**, where this folder is the root.
 
 - **`ci.yml`** — on every push, pull request and manual start: install, `pnpm build`,
@@ -64,6 +64,22 @@ GitHub reads workflows only at a repository's root, so the two files in `.github
   - The examples are not workspace members (each pins a published range so an author can copy one
     out), so `typecheck:examples` checks them against the freshly built local `dist/`.
   - Tests run one package at a time so the CLI's real-`tsc` end-to-end test is not starved.
+- **`release-readiness.yml`** — on pushes and pull requests to `master` that touch packages
+  (including generated files under `packages/sdk/src/generated/`), either release script, the root
+  manifests/lockfile/workspace config, `.npmrc`, tsconfigs, `vitest.config.ts` or the workflow
+  itself, and on a manual start; docs-only and changelog-only changes do not trigger it. It installs
+  with `--frozen-lockfile --ignore-scripts`, builds, and runs
+  `node scripts/check-release-readiness.mjs`. It is strictly read-only: `permissions: contents:
+  read`, with no `id-token`, no secrets, no `registry-url` and no `npm publish` (not even
+  `--dry-run`). It packs and workspace-checks every package, skips published versions by number for
+  publishing, fetches the npm-published tarball for each version npm already has, and compares
+  shipped file contents with archive metadata and entry order ignored. A missing version or
+  changed content at an unchanged version (generated-only changes included) is reported as
+  `RELEASE NEEDED` in the GitHub Actions summary and as a warning annotation; the job exits 0 for
+  that report. An npm lookup, tarball download or archive parse that fails exits non-zero and never
+  reads as "no release needed". The full build, typecheck, examples and test checks remain
+  `ci.yml`'s job on every push and pull request; this workflow adds only the build needed to pack
+  plus the drift check.
 - **`publish.yml`** — on a push to `master` that changes a `packages/*/package.json`, and on a
   manual start: install, build, typecheck, test, then `node scripts/publish-unreleased.mjs`.
   - It never runs on a pull request, and two runs never publish at once.
@@ -109,7 +125,27 @@ being read as "already published". **Never `npm publish` a package folder by han
    Each version's npm page shows its provenance: the mirror commit and the workflow run.
 
 To rehearse without publishing, start the mirror's **Publish** workflow by hand with *dry run*
-left on.
+left on. For a read-only drift report that needs no publishing credentials, run the **Release
+readiness** workflow by hand or run `node scripts/check-release-readiness.mjs` locally after a build.
+
+## Release assessment — next version is 3.8.0 (not bumped here)
+
+As of 2026-12-17 npm's `latest` is `3.5.0` for all three packages, while `package.json` in this
+folder is `3.7.1` plus `Unreleased`. The next release should be **3.8.0** (a minor bump), not
+`3.5.1`: `Unreleased` adds features (storage compare-and-set, model-pinned `ai.completeText`,
+backend `listAgentAccess`/`revokeSession`, the bridge methods and manifest fields above), and
+`3.6.0`, `3.7.0` and `3.7.1` were stamped here but never reached npm, so a 3.8.0 release is the
+first npm artifact containing them. Its release notes must tell upgraders from 3.5.x to read the
+3.6.0, 3.7.0 and 3.7.1 sections too.
+
+**`autoSend` migration.** `3.7.0` removed the `autoSend` option from
+`session.launchWithDraft`. Relative to the published `3.5.0` that is a breaking type change
+shipped in a minor release per this file's semantic-versioning rule. The 3.8.0 notes must carry
+the migration line: delete `autoSend` from the call; the session still opens with the draft in the
+composer for the person to send; runtime behaviour is unchanged, and an older Omniscio already
+ignored the flag. No version bump, changelog restamping or npm publish is part of this readiness
+fix; the release-readiness workflow will report `RELEASE NEEDED` for the existing drift until the
+release commit bumps all three versions and the Publish workflow runs.
 
 ## npm's side
 

@@ -1,0 +1,59 @@
+name: Release readiness
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'packages/**'
+      - 'scripts/publish-unreleased.mjs'
+      - 'scripts/check-release-readiness.mjs'
+      - 'scripts/run-work-entry.mjs'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.npmrc'
+      - 'tsconfig.base.json'
+      - 'tsconfig.examples.json'
+      - 'vitest.config.ts'
+      - '.github/workflows/release-readiness.yml'
+  pull_request:
+    branches: [master]
+    paths:
+      - 'packages/**'
+      - 'scripts/publish-unreleased.mjs'
+      - 'scripts/check-release-readiness.mjs'
+      - 'scripts/run-work-entry.mjs'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.npmrc'
+      - 'tsconfig.base.json'
+      - 'tsconfig.examples.json'
+      - 'vitest.config.ts'
+      - '.github/workflows/release-readiness.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-readiness-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install pnpm
+        run: npm install -g pnpm@11
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Build the packages
+        run: pnpm build
+      - name: Check release readiness against npm
+        run: node scripts/check-release-readiness.mjs

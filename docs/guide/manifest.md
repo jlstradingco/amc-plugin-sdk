@@ -610,9 +610,9 @@ two dots, such as `my..page.html`, is fine. Omniscio refuses to load a plugin th
 plugin-relative path: not blank, no URL or scheme, no leading `/` or `\`, no drive letter and no
 `..` segment — the same rule as every other entry point above, and it is what Omniscio
 checks at install, so a bad path fails `omniscio-plugin validate` rather than showing a blank frame.
-Without it, clicking the widget opens your plugin's own panel. `chrome.widget` is only valid beside
-an explicit `chrome` permission. `omniscio-plugin validate` also checks that the file exists and that
-`package` will ship it.
+Without it, clicking the widget opens your plugin's own panel. `chrome.widget` is accepted on its
+own; declare `chrome` too when the widget also uses the chrome capability. `omniscio-plugin validate`
+also checks that the file exists and that `package` will ship it.
 
 `entryPoint` and `sidebar` are **both optional** — a `ui` block is useful for its side effects
 alone, e.g. `{ "hideProjectPanel": true }`. (Earlier SDK versions required them, so a manifest Omniscio

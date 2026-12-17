@@ -21,7 +21,7 @@ Reading board content and changing boards from the backend are available when th
 
 `boards.read` is a standard permission. Omniscio describes it to the user as "Boards: Read the full contents of boards you grant it, including every item, column value and status".
 
-`boards.write` is an elevated permission. Omniscio describes it as "Change boards: Add, move and update items and post comments on the boards you choose." It **requires** `boards.read` in the same manifest.
+`boards.write` is an elevated permission. Omniscio describes it as "Change boards: Add, move and update items and post comments on the boards you choose." It is accepted on its own; declare `boards.read` alongside it when the plugin also reads boards.
 
 ```json
 {

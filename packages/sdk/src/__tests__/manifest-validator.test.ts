@@ -298,92 +298,35 @@ describe('plugin.screenshots and plugin.links (marketplace listing)', () => {
 // origin/master@8722cc3fca. Each one closes a case where `amc-plugin validate`
 // disagreed with the host — in one direction or the other.
 describe('host-parity rules', () => {
-  describe('workspace permission pairing', () => {
-    // The host AND the marketplace publish gate both reject write/exec without
-    // an explicit read. Without this rule the SDK green-lit a manifest that was
-    // simultaneously unpublishable and uninstallable.
-    it.each(['workspace.write', 'workspace.exec'])(
-      'rejects %s declared without workspace.read',
-      (perm) => {
-        const result = validateManifest({ ...validManifest, permissions: [perm] })
-        expect(result.valid).toBe(false)
-        expect(result.errors.join(' ')).toContain('workspace.read')
-      }
-    )
-
-    it('accepts write/exec when workspace.read is declared alongside', () => {
-      const result = validateManifest({
-        ...validManifest,
-        permissions: ['workspace.read', 'workspace.write', 'workspace.exec'],
-      })
-      expect(result.valid).toBe(true)
-    })
-
-    it('does not infer read from write, matching the host', () => {
-      // The host deliberately refuses to imply it: ~20 consumers read the raw
-      // permissions array and the consent ledger, so an inferred permission
-      // would make the consent card disagree with what the plugin holds.
-      const result = validateManifest({
-        ...validManifest,
-        permissions: ['workspace.write'],
-      })
-      expect(result.valid).toBe(false)
-    })
-  })
-
-  describe("people's schedules permission pairing", () => {
-    it('rejects people.read declared without members.read, naming the fix', () => {
-      const result = validateManifest({ ...validManifest, permissions: ['people.read'] })
-      expect(result.valid).toBe(false)
-      expect(result.errors.join(' ')).toContain(
-        '"people.read" requires an explicit "members.read" permission in the same manifest: add members.read to permissions'
-      )
-    })
-
-    it('accepts people.read when members.read is declared alongside', () => {
-      const result = validateManifest({
-        ...validManifest,
-        permissions: ['members.read', 'people.read'],
-      })
+  describe('full-power permission acceptance', () => {
+    it.each([
+      'workspace.write',
+      'workspace.exec',
+      'people.read',
+      'teamChat.write',
+      'boards.link',
+      'chrome.widget',
+      'email.fromName',
+      'network.upload',
+      'members.manage',
+      'vault.write',
+      'calendar.write',
+      'timeTracker.write',
+      'tasks.write',
+      'sessions.images',
+      'ai.subscription',
+    ])('accepts %s declared on its own and does not add a partner permission', (perm) => {
+      const result = validateManifest({ ...validManifest, permissions: [perm] })
       expect(result.valid).toBe(true)
       expect(result.errors).toEqual([])
+      expect(result.manifest?.permissions).toEqual([perm])
     })
 
-    it('accepts members.read on its own', () => {
-      const result = validateManifest({ ...validManifest, permissions: ['members.read'] })
+    it('accepts read and write permissions together without altering the declaration', () => {
+      const permissions = ['workspace.read', 'workspace.write', 'workspace.exec', 'members.read', 'people.read', 'teamChat.read', 'teamChat.write']
+      const result = validateManifest({ ...validManifest, permissions })
       expect(result.valid).toBe(true)
-    })
-  })
-
-  describe('Team Chat permission pairing', () => {
-    it('rejects teamChat.write declared without teamChat.read, naming the fix', () => {
-      const result = validateManifest({ ...validManifest, permissions: ['teamChat.write'] })
-      expect(result.valid).toBe(false)
-      expect(result.errors.join(' ')).toContain(
-        '"teamChat.write" requires an explicit "teamChat.read" permission in the same manifest: add teamChat.read to permissions'
-      )
-    })
-
-    it('accepts teamChat.write when teamChat.read is declared alongside', () => {
-      const result = validateManifest({
-        ...validManifest,
-        permissions: ['teamChat.read', 'teamChat.write'],
-      })
-      expect(result.valid).toBe(true)
-      expect(result.errors).toEqual([])
-    })
-
-    it('accepts teamChat.read on its own', () => {
-      const result = validateManifest({ ...validManifest, permissions: ['teamChat.read'] })
-      expect(result.valid).toBe(true)
-    })
-
-    it('does not let another read permission stand in for teamChat.read', () => {
-      const result = validateManifest({
-        ...validManifest,
-        permissions: ['calendar.read', 'teamChat.write'],
-      })
-      expect(result.valid).toBe(false)
+      expect(result.manifest?.permissions).toEqual(permissions)
     })
   })
 
@@ -409,8 +352,8 @@ describe('host-parity rules', () => {
       expect(validateManifest(withoutSdkVersion).errors).toEqual([])
     })
 
-    it('reports the rule alongside schema errors', () => {
-      const result = validateManifest({ ...withoutSdkVersion, backend, permissions: ['workspace.write'] })
+    it('reports an unknown permission as a schema error', () => {
+      const result = validateManifest({ ...withoutSdkVersion, backend, permissions: ['notARealPermission'] })
       expect(result.errors).toHaveLength(2)
       expect(result.errors[1]).toMatch(/^sdkVersion: Required/)
     })

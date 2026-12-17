@@ -6,6 +6,7 @@ import { PUBLISHED_METHOD_GAPS, UNTYPED_BRIDGE_GAPS } from './namespace-coverage
 import {
   METHOD_SURFACES,
   generatedMethods,
+  interfaceBodyIn,
   methodCoverage,
   namespaceCoverageDrift,
   publishedMethods
@@ -133,5 +134,23 @@ describe('bridge method coverage', () => {
 
   it('gives every method register entry a stated reason', () => {
     expect(coverage.unreasonedGaps).toEqual([])
+  })
+})
+
+describe('interfaceBodyIn generic interface headers', () => {
+  it('reads a generic interface body without matching a longer sibling name', () => {
+    const source = [
+      'export interface PluginHandoffRefusal {',
+      '  siblingOnly(): void',
+      '}',
+      '',
+      'export interface PluginHandoff<TMessage = Record<string, unknown>> {',
+      '  read(): Promise<TMessage>',
+      '}'
+    ].join('\n')
+    const body = interfaceBodyIn(source, 'PluginHandoff')
+    expect(body).not.toBeNull()
+    expect(body).toContain('read(): Promise<TMessage>')
+    expect(body).not.toContain('siblingOnly')
   })
 })

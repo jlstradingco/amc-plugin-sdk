@@ -458,6 +458,7 @@ export interface PluginBusinessFieldRules {
   min?: string | number
   max?: string | number
   max_length?: number
+  max_items?: number
   pattern?: string
   unique?: boolean
   indexed?: true

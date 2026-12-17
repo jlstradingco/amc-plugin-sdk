@@ -6,7 +6,7 @@ A live widget drawn by Omniscio: a number, a short label and a status tone in th
 
 **New to widgets?** [Build a Widget](../guide/widgets) walks a bare plugin to a widget that appears on load, the sidebar, the dev loop and shipping it. This page is the reference it links.
 
-**Required Permissions:** `chrome` **and** `chrome.widget`
+**Required Permissions:** `chrome.widget` (declare `chrome` too when the plugin uses the chrome capability)
 
 ::: tip You send data, Omniscio draws it
 Omniscio owns the titlebar, so a widget is a **description**, not a drawing. You choose a shape, a few short pieces of text, a tone that says what the widget *means* and an icon *name*. The host renders every pixel. There is no way to pass markup, a colour or an image, which is what stops a plugin from imitating the app inside the app's own chrome.
@@ -14,7 +14,7 @@ Omniscio owns the titlebar, so a widget is a **description**, not a drawing. You
 
 ## Permissions
 
-`chrome.widget` must be declared together with `chrome`. A manifest with `chrome.widget` alone fails `omniscio-plugin validate`, as it fails Omniscio's own check. Omniscio will not infer one from the other: the consent card the user reads has to match the permissions your plugin holds.
+`chrome.widget` is accepted on its own by Omniscio and by `omniscio-plugin validate`. Declare `chrome` beside it when the plugin also uses the chrome capability, so the consent card matches the permissions your plugin holds.
 
 ```json
 {

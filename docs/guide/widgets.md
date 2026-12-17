@@ -37,7 +37,7 @@ You send a **description**; Omniscio draws every pixel. You choose a shape, a fe
 
 ## Quick start: a number in the titlebar
 
-A plugin needs both the `chrome` permission and its own `chrome.widget` permission. One alone is refused.
+A plugin declares `chrome.widget` for the widget, and `chrome` as well when it uses the chrome capability. Each permission is accepted on its own.
 
 `manifest.json`:
 
@@ -192,7 +192,7 @@ A widget built for one person from their own `Omniscio Widgets` folder may also 
 
 ## When nothing shows
 
-- **Both permissions are missing one half.** `chrome.widget` must be declared together with `chrome`, and the validate command refuses it alone.
+- **A widget permission is missing.** Declare `chrome.widget` in `manifest.json`; `chrome` can be declared alongside it when the plugin also uses the chrome capability.
 - **The page never sent a spec.** Send it on load; a hidden sidebar page is paused and may start again later.
 - **The text is too long.** A spec that breaks a limit is rejected, not trimmed — check it with `validateWidgetSpec`.
 - **Your second widget is the one you want in the titlebar.** The titlebar draws the first declared entry; reorder `ui.widgets`.

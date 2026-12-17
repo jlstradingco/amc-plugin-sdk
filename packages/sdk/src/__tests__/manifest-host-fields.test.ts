@@ -379,11 +379,11 @@ describe('process.allowedCommands (host: 1-20 bare command names, no interpreter
   })
 })
 
-describe('boards.link needs boards.read (host superRefine)', () => {
-  it('refuses boards.link alone, with the host message', () => {
-    expect(validateManifest({ ...baseManifest, permissions: ['boards.link'] }).errors).toEqual([
-      'permissions: "boards.link" requires an explicit "boards.read" permission in the same manifest: add boards.read to permissions',
-    ])
+describe('boards.link is accepted on its own under the host full-power rule', () => {
+  it('accepts boards.link alone, with no partner permission inferred', () => {
+    const result = validateManifest({ ...baseManifest, permissions: ['boards.link'] })
+    expect(result.errors).toEqual([])
+    expect(result.manifest?.permissions).toEqual(['boards.link'])
   })
 
   it('accepts boards.link beside boards.read, and boards.read alone', () => {
@@ -391,8 +391,8 @@ describe('boards.link needs boards.read (host superRefine)', () => {
     expect(validateManifest({ ...baseManifest, permissions: ['boards.read'] }).errors).toEqual([])
   })
 
-  it('reports it even when workspace.read is present', () => {
-    expect(validateManifest({ ...baseManifest, permissions: ['workspace.read', 'boards.link'] }).valid).toBe(false)
+  it('accepts boards.link beside an unrelated read permission', () => {
+    expect(validateManifest({ ...baseManifest, permissions: ['workspace.read', 'boards.link'] }).errors).toEqual([])
   })
 })
 

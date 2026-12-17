@@ -66,7 +66,7 @@ function mustSucceed(result, what) {
   return result
 }
 
-function packAndCheck(pkg, { root, run, outDir, read }) {
+export function packAndCheck(pkg, { root, run, outDir, read }) {
   mustSucceed(run('pnpm', ['pack', '--pack-destination', outDir], path.join(root, pkg.dir)), `pnpm pack ${pkg.name}`)
   const tarball = path.join(outDir, tarballName(pkg))
   const leaked = workspaceRanges(packedManifest(read(tarball)))

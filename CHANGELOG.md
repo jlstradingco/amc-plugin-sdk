@@ -37,6 +37,30 @@ only on the person's own Anthropic API key, for a model the host lists; anything
 failure kinds: `model-unavailable`, `seat-changed`, `label-not-allowed`. Without `model` nothing
 changes.
 
+### Fixed — manifest validation, SDK types and release readiness follow the host
+
+- **Full-power manifest validation.** `omniscio-plugin validate` now accepts every known permission
+  on its own and in any combination, matching the host: `workspace.write`/`workspace.exec` without
+  `workspace.read`, `people.read` without `members.read`, `teamChat.write` without `teamChat.read`,
+  `boards.link` without `boards.read`, `chrome.widget` without `chrome`, `email.fromName` without
+  `email.send`, and `network.upload` without an `uploadHosts` list are no longer rejected. The
+  permission mirror now tracks the host's 106 permissions, including `auth.accountAddon`.
+- **Business field `max_items`.** `business.types.<key>.fields.<field>.rules.max_items` is now
+  validated and typed; the SDK entry-path rule matches the host copy after its relay annotation is stripped.
+- **New bridge surface.** The webview types now declare `ai.rankRowsByMeaning`, `host.intakeLink`
+  and `ocr.languages`, and backend handoff methods are compared from the generic `PluginHandoff`
+  type instead of being reported as drift.
+- **CLI resolves only the plugin's own packages.** `omniscio-plugin test` and the TypeScript
+  compiler lookup walk the plugin's `node_modules` and its ancestors, ignoring an external
+  `NODE_PATH`; a stray global `vitest` or `typescript` can no longer be picked up instead of the
+  plugin's own install.
+- **Read-only release readiness.** The mirror gains a `release-readiness.yml` workflow that runs on
+  package, generated-file, script and build-config changes (not docs-only edits), packs and checks
+  all three packages with `contents: read` only, compares shipped file contents against npm at the
+  same version without any publish authority, and reports `RELEASE NEEDED` in the Actions summary
+  when a version is missing or its content changed (including generated-only changes). Failures in
+  the registry lookup or tarball fetch fail the job instead of reporting no release needed.
+
 ### Fixed — `create --icon` accepts every icon path `package` ships
 
 `omniscio-plugin create` still refused an icon path outside a hardcoded per-template list of

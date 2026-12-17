@@ -1,8 +1,10 @@
 /**
  * Provenance and payload table for the vendored host entry-path rule.
  *
- * `../../validators/manifest-entry-path.ts` is a BYTE-IDENTICAL copy of the host's
- * `src/shared/plugin-manifest-entry-path.ts` (Agent-Orchestrator). The host wrote that module
+ * `../../validators/manifest-entry-path.ts` is a copy of the host's
+ * `src/shared/plugin-manifest-entry-path.ts` (Agent-Orchestrator) with its `@building-block`
+ * annotation lines stripped, because relay copies outside the host catalog scan roots must not
+ * carry catalog tags. Everything else matches the host text exactly. The host wrote that module
  * dependency-free precisely so other build roots could hold an exact copy of it, and it keeps two
  * such copies itself (the marketplace validators). This SDK is a fourth door: before this copy,
  * `amc-plugin validate` checked only "1 to 500 characters" on three fields and never saw the other
@@ -11,15 +13,15 @@
  * host-entry-path-parity.test.ts reads this file. It fails when:
  *  - the vendored copy's git blob SHA stops matching `blobSha` (a hand edit), or
  *  - `reconciledAt` is older than the staleness budget (nobody re-checked the host), or
- *  - AMC_HOST_ENTRY_PATH_PATH points at a host checkout whose file differs from the copy.
+ *  - AMC_HOST_ENTRY_PATH_PATH points at a host checkout whose tag-stripped file differs from the copy.
  *
  * TO RECONCILE: read the host file from GitHub master (a local host checkout can be thousands of
- * commits stale), copy it over the vendored file unchanged, then update all four fields below and
- * re-copy the payload table from the host's
+ * commits stale), copy it over the vendored file with `@building-block` annotation lines stripped,
+ * then update all four fields below and re-copy the payload table from the host's
  * tests/unit/services/plugin/marketplace-plugin-entry-path-parity.guard.test.ts.
  *
  *   gh api repos/jlstradingco/Agent-Orchestrator/contents/src/shared/plugin-manifest-entry-path.ts \
- *     --jq .content | base64 -d > packages/sdk/src/validators/manifest-entry-path.ts
+ *     --jq .content | base64 -d | grep -v '^/\*\* @building-block ' > packages/sdk/src/validators/manifest-entry-path.ts
  *   gh api 'repos/jlstradingco/Agent-Orchestrator/commits?path=src/shared/plugin-manifest-entry-path.ts&per_page=1' \
  *     --jq '.[0].sha'
  *   git hash-object packages/sdk/src/validators/manifest-entry-path.ts
@@ -27,11 +29,11 @@
 export const HOST_ENTRY_PATH_PROVENANCE = {
   hostFile: 'src/shared/plugin-manifest-entry-path.ts',
   /** ISO date the copy was last compared against the host's GitHub master. */
-  reconciledAt: '2026-12-07',
+  reconciledAt: '2026-12-17',
   /** Latest host commit touching hostFile on that date. */
   sourceCommit: '4842815b4ed3baeffa1c208bd3b92a45a959cff2',
-  /** `git hash-object` of hostFile at sourceCommit — and of the vendored copy. */
-  blobSha: 'b7d78723d07014aa9451cd2eb6c19825238116e5',
+  /** `git hash-object` of hostFile at sourceCommit with `@building-block` lines stripped — and of the vendored copy. */
+  blobSha: 'b309264409fc1f41be23221d12ac9c4639b526e6',
 } as const
 
 /**

@@ -80,8 +80,8 @@ reaches the mail service, so it never appears in a log and never collides with a
 #### `fromName`
 
 An optional display name, so a reader's inbox shows `Weekly Digest` instead of the bare agent
-address. It needs the `email.fromName` permission (Tier-1 **elevated**, declared together with
-`email.send`); the person approves it once at install, and an update that adds it asks again.
+address. It needs the `email.fromName` permission (Tier-1 **elevated**; declare `email.send` too when
+the plugin sends mail); the person approves it once at install, and an update that adds it asks again.
 
 - The address never changes: the name only sits beside it.
 - The host removes quotes, angle brackets, `@`, backslashes, invisible and line-break characters, and

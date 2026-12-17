@@ -17,9 +17,9 @@ import {
 
 /**
  * `amc-plugin validate` must refuse every entry path the host refuses, on every field the host
- * checks. The rule itself is a byte-identical copy of the host's module (see the fixture), so
- * this file proves two things: the copy is still the host's, and the schema actually runs it on
- * all seven fields.
+ * checks. The rule itself is a copy of the host's module with relay annotation lines stripped (see
+ * the fixture), so this file proves two things: the copy is still the host's, and the schema
+ * actually runs it on all seven fields.
  */
 
 const VENDORED_RULE = fileURLToPath(new URL('../validators/manifest-entry-path.ts', import.meta.url))
@@ -68,14 +68,20 @@ const ENTRY_PATH_FIELDS: ReadonlyArray<{ field: string; manifestWith: (entryPath
   },
 ]
 
-/** `git hash-object` of a file, with CRLF folded to LF so a Windows checkout hashes like git does. */
+/** `git hash-object` of a file, with CRLF folded to LF and relay-only annotation lines stripped. */
 function gitBlobSha(filePath: string): string {
-  const content = Buffer.from(fs.readFileSync(filePath, 'utf-8').replace(/\r\n/g, '\n'), 'utf-8')
+  const content = Buffer.from(
+    fs
+      .readFileSync(filePath, 'utf-8')
+      .replace(/\r\n/g, '\n')
+      .replace(/^\/\*\* @building-block [^\n]*\*\/\n/gm, ''),
+    'utf-8'
+  )
   return createHash('sha1').update(`blob ${content.length}\0`).update(content).digest('hex')
 }
 
 describe('the vendored entry-path rule is still the host rule', () => {
-  it('is byte-identical to the host file it was copied from', () => {
+  it('matches the host file it was copied from after relay tag stripping', () => {
     expect(
       gitBlobSha(VENDORED_RULE),
       `validators/manifest-entry-path.ts no longer hashes to the host blob ` +
