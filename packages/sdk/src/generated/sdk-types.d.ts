@@ -453,6 +453,7 @@ export interface PluginManifest {
           "pattern"?: string
           "unique"?: boolean
           "indexed"?: true
+          "scan_code"?: boolean
         }
         "target"?: string
       }>

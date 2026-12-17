@@ -461,6 +461,7 @@ export interface PluginBusinessFieldRules {
   pattern?: string
   unique?: boolean
   indexed?: true
+  scan_code?: boolean
 }
 
 /** One field a business record type declares, with how it is shown and what may be disclosed. */

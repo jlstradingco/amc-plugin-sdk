@@ -2036,6 +2036,9 @@
                         },
                         "indexed": {
                           "const": true
+                        },
+                        "scan_code": {
+                          "type": "boolean"
                         }
                       },
                       "additionalProperties": false

@@ -353,6 +353,7 @@ const businessFieldRulesSchema = z
     pattern: z.string().optional(),
     unique: z.boolean().optional(),
     indexed: z.literal(true).optional(),
+    scan_code: z.boolean().optional(),
   })
   .strict()
 
