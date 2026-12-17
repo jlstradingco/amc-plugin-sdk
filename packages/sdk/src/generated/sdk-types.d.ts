@@ -452,6 +452,7 @@ export interface PluginManifest {
           "max_items"?: number
           "pattern"?: string
           "unique"?: boolean
+          "indexed"?: true
         }
         "target"?: string
       }>

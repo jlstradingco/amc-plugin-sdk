@@ -2033,6 +2033,9 @@
                         },
                         "unique": {
                           "type": "boolean"
+                        },
+                        "indexed": {
+                          "const": true
                         }
                       },
                       "additionalProperties": false

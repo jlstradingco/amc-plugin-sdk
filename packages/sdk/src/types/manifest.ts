@@ -460,6 +460,7 @@ export interface PluginBusinessFieldRules {
   max_length?: number
   pattern?: string
   unique?: boolean
+  indexed?: true
 }
 
 /** One field a business record type declares, with how it is shown and what may be disclosed. */

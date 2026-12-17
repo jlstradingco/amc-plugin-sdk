@@ -352,6 +352,7 @@ const businessFieldRulesSchema = z
     max_length: z.number().int().nonnegative().optional(),
     pattern: z.string().optional(),
     unique: z.boolean().optional(),
+    indexed: z.literal(true).optional(),
   })
   .strict()
 
