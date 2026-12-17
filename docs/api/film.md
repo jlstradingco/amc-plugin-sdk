@@ -58,7 +58,9 @@ interface BridgeFilmStartRequest {
 ```
 
 The film page must define `window.__deckFilm` with `version: 1`, its `width` and `height`, `duration`,
-`fps`, `ready`, `renderFrame(t)` and `soundtrack()`. Nothing about it travels over the network.
+`fps`, `ready`, `renderFrame(t)` and `soundtrack()`. A page may also define `frameKey(t)` returning a
+string or number key for the frame at `t`: when the key equals the previous frame's, the previous
+screenshot is reused instead of taking a new one. Nothing about it travels over the network.
 
 On success the answer is `{ ok: true, jobId, queuePosition }`. A refusal is `{ ok: false, reason }`,
 where `reason` is a sentence a person can read.
