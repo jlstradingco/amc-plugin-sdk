@@ -232,7 +232,7 @@ export interface PluginManifest {
     }>
     "hideProjectPanel"?: boolean
     "hideSessionsPane"?: boolean
-    "nativePanel"?: "workspace-hub" | "performance"
+    "nativePanel"?: "workspace-hub" | "performance" | "social-hub"
     "presentation"?: "popup" | "full"
     "mediaControls"?: boolean
     "layout"?: "canvas"
