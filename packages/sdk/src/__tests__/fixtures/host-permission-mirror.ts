@@ -142,6 +142,7 @@ export const HOST_PERMISSIONS = [
   'sprintSignals',
   'film',
   'publicPage',
+  'auth.accountAddon',
   'performance.read',
   'plugins.read',
   'cardService',

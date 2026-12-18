@@ -110,6 +110,15 @@ export interface BridgeTheme {
  * rather than widened for everyone.
  */
 export interface BridgeAi extends Omit<PluginAi, 'generateMessage' | 'generateTextViaSubscription'> {
+  hasOpenAiKey(): Promise<boolean>
+  askOpenAiWebSearch(input: { question: string; model?: string }): Promise<{
+    provider: 'openai'
+    model: string
+    question: string
+    answerText: string
+    citations: string[]
+    checkedAt: string
+  }>
   rankRowsByMeaning(request: {
     docKey: string
     query: string
