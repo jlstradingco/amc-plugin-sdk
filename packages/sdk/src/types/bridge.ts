@@ -1775,6 +1775,20 @@ export interface BridgeHost {
    * another account is refused, so reload the panel after an account change and read it again.
    */
   accountNamespace?(): Promise<string>
+  popOut?(): Promise<void>
+  allowSession?(sessionId: string): Promise<{ ok: true } | { ok: false; code: 'SESSION_NOT_RUNNING' }>
+  listAgentAccess?(): Promise<{
+    allowed: Array<{
+      sessionId: string
+      grantedAt: string
+      source: 'picker' | 'panel'
+      name: string
+      project: string
+      status: string
+    }>
+    candidates: Array<{ sessionId: string; name: string; project: string; status: string }>
+  }>
+  revokeSession?(sessionId: string): Promise<{ ok: true }>
 }
 
 /** A site's answer to {@link BridgeHttp.uploadFile}, as plain data. */
