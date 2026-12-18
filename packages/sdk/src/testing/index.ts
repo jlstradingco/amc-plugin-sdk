@@ -424,9 +424,33 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max)
 }
 
+interface ColumnRange {
+  readonly gte?: unknown
+  readonly lte?: unknown
+}
+
+function isColumnRange(value: unknown): value is ColumnRange {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
+  const keys = Object.keys(value)
+  return keys.length > 0 && keys.every((key) => key === 'gte' || key === 'lte')
+}
+
+function isOrdered(held: unknown, bound: unknown, direction: 'above' | 'below'): boolean {
+  if (typeof held === 'string' && typeof bound === 'string') return direction === 'above' ? held >= bound : held <= bound
+  if (typeof held === 'number' && typeof bound === 'number') return direction === 'above' ? held >= bound : held <= bound
+  return false
+}
+
+function matchesColumn(held: unknown, expected: unknown): boolean {
+  if (!isColumnRange(expected)) return held === expected
+  if ('gte' in expected && !isOrdered(held, expected.gte, 'above')) return false
+  if ('lte' in expected && !isOrdered(held, expected.lte, 'below')) return false
+  return true
+}
+
 function matchesWhere(row: Record<string, unknown>, where?: Record<string, unknown>): boolean {
   if (!where) return true
-  return Object.entries(where).every(([k, v]) => row[k] === v)
+  return Object.entries(where).every(([k, v]) => matchesColumn(row[k], v))
 }
 
 function applyQuery<T extends Record<string, unknown>>(
