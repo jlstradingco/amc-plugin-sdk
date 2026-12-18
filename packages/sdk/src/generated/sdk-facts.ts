@@ -124,6 +124,7 @@ export const PLUGIN_PERMISSIONS = [
   "publicPage",
   "sharedReview",
   "localSigning",
+  "friction",
   "auth.accountAddon"
 ] as const
 

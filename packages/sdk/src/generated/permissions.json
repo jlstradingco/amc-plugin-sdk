@@ -941,6 +941,15 @@
     ]
   },
   {
+    "name": "friction",
+    "label": "Agent Friction",
+    "description": "See the problems your agent sessions report, start a fix or a review with AI, mark problems fixed or won't fix, undo or reopen them, and change Agent Friction settings. Actions taken through a plugin are recorded as yours.",
+    "tier": "elevated",
+    "namespaces": [
+      "friction"
+    ]
+  },
+  {
     "name": "auth.accountAddon",
     "label": "Your Claude accounts",
     "description": "Start sessions on the Claude accounts you sign in to inside this app. It picks which account each session uses, and gives Omniscio one sign-in each time a session starts. The app never falls back to a saved key, your credits or another sign-in method for these sessions.",

@@ -110,6 +110,7 @@ export type PluginPermission =
   | "publicPage"
   | "sharedReview"
   | "localSigning"
+  | "friction"
   | "auth.accountAddon"
 
 export interface PluginManifest {
@@ -376,7 +377,7 @@ export interface PluginManifest {
       }
     }>
   }
-  "permissions"?: Array<"storage" | "secrets" | "sessions" | "ai" | "ai.subscription" | "ai.images" | "ai.imageDelete" | "ai.clips" | "tts" | "stt" | "microphone" | "network" | "network.upload" | "cron" | "cli" | "notifications" | "system" | "rss" | "auth" | "auth.session" | "auth.sharedSignIn" | "auth.actAsUser" | "sessions.readHistory" | "sessions.images" | "boards.read" | "boards.link" | "boards.write" | "tasks.read" | "tasks.write" | "sessions.launchAny" | "sessions.observeStatus" | "sessions.control" | "vault.read" | "vault.write" | "calendar.read" | "timeTracker.read" | "timeTracker.write" | "storageBackup.read" | "calendar.write" | "teamChat.read" | "teamChat.write" | "inbox" | "inbox.read" | "navigation" | "chrome" | "chrome.widget" | "launch" | "mediaKeys" | "youtubeKeySetup" | "firebase" | "recording" | "spend" | "spend.report" | "performance.read" | "marketing" | "coreRead" | "oauth" | "oauth.assistedSignIn" | "channel" | "workspace.read" | "workspace.write" | "workspace.exec" | "documents.read" | "itemFolders" | "print" | "share.images" | "share.video" | "documents.write" | "documents.convert" | "documents.pages" | "documents.uploads" | "members.read" | "members.manage" | "people.read" | "coaching-profile" | "brands" | "teamCloud" | "teamChat.emoji" | "handoff" | "reports" | "feedback" | "email.send" | "sms.send" | "encryption.read" | "pickedItem.read" | "plugins.read" | "limits" | "credits.read" | "webassembly" | "email.fromName" | "live" | "cardService" | "appCloner" | "profile.photo" | "image" | "presence" | "overlayCards" | "snip" | "quickClip" | "phoneUpload" | "sprintSignals" | "film" | "publicPage" | "sharedReview" | "localSigning" | "auth.accountAddon">
+  "permissions"?: Array<"storage" | "secrets" | "sessions" | "ai" | "ai.subscription" | "ai.images" | "ai.imageDelete" | "ai.clips" | "tts" | "stt" | "microphone" | "network" | "network.upload" | "cron" | "cli" | "notifications" | "system" | "rss" | "auth" | "auth.session" | "auth.sharedSignIn" | "auth.actAsUser" | "sessions.readHistory" | "sessions.images" | "boards.read" | "boards.link" | "boards.write" | "tasks.read" | "tasks.write" | "sessions.launchAny" | "sessions.observeStatus" | "sessions.control" | "vault.read" | "vault.write" | "calendar.read" | "timeTracker.read" | "timeTracker.write" | "storageBackup.read" | "calendar.write" | "teamChat.read" | "teamChat.write" | "inbox" | "inbox.read" | "navigation" | "chrome" | "chrome.widget" | "launch" | "mediaKeys" | "youtubeKeySetup" | "firebase" | "recording" | "spend" | "spend.report" | "performance.read" | "marketing" | "coreRead" | "oauth" | "oauth.assistedSignIn" | "channel" | "workspace.read" | "workspace.write" | "workspace.exec" | "documents.read" | "itemFolders" | "print" | "share.images" | "share.video" | "documents.write" | "documents.convert" | "documents.pages" | "documents.uploads" | "members.read" | "members.manage" | "people.read" | "coaching-profile" | "brands" | "teamCloud" | "teamChat.emoji" | "handoff" | "reports" | "feedback" | "email.send" | "sms.send" | "encryption.read" | "pickedItem.read" | "plugins.read" | "limits" | "credits.read" | "webassembly" | "email.fromName" | "live" | "cardService" | "appCloner" | "profile.photo" | "image" | "presence" | "overlayCards" | "snip" | "quickClip" | "phoneUpload" | "sprintSignals" | "film" | "publicPage" | "sharedReview" | "localSigning" | "friction" | "auth.accountAddon">
   "mobile"?: boolean
   "usageActions"?: Array<string>
   "aiCostLabels"?: Array<string>
@@ -784,6 +785,20 @@ export interface AgentMC {
     "file": (...args: unknown[]) => Promise<unknown>
     "remove": (...args: unknown[]) => Promise<unknown>
     "status": (...args: unknown[]) => Promise<unknown>
+  }
+  "friction": {
+    "getSettings": (...args: unknown[]) => Promise<unknown>
+    "markFixed": (...args: unknown[]) => Promise<unknown>
+    "markWontFix": (...args: unknown[]) => Promise<unknown>
+    "openSession": (...args: unknown[]) => Promise<unknown>
+    "release": (...args: unknown[]) => Promise<unknown>
+    "reopen": (...args: unknown[]) => Promise<unknown>
+    "reviewNow": (...args: unknown[]) => Promise<unknown>
+    "setSettings": (...args: unknown[]) => Promise<unknown>
+    "snapshot": (...args: unknown[]) => Promise<unknown>
+    "startFix": (...args: unknown[]) => Promise<unknown>
+    "take": (...args: unknown[]) => Promise<unknown>
+    "undo": (...args: unknown[]) => Promise<unknown>
   }
   "fs": {
     "deleteFile": (...args: unknown[]) => Promise<unknown>
@@ -1513,6 +1528,20 @@ export interface PluginContext {
     "endSignIns": (...args: unknown[]) => Promise<unknown>
     "handle": (...args: unknown[]) => unknown
     "listDevices": (...args: unknown[]) => Promise<unknown>
+  }
+  "friction": {
+    "getSettings": (...args: unknown[]) => Promise<unknown>
+    "markFixed": (...args: unknown[]) => Promise<unknown>
+    "markWontFix": (...args: unknown[]) => Promise<unknown>
+    "openSession": (...args: unknown[]) => Promise<unknown>
+    "release": (...args: unknown[]) => Promise<unknown>
+    "reopen": (...args: unknown[]) => Promise<unknown>
+    "reviewNow": (...args: unknown[]) => Promise<unknown>
+    "setSettings": (...args: unknown[]) => Promise<unknown>
+    "snapshot": (...args: unknown[]) => Promise<unknown>
+    "startFix": (...args: unknown[]) => Promise<unknown>
+    "take": (...args: unknown[]) => Promise<unknown>
+    "undo": (...args: unknown[]) => Promise<unknown>
   }
   "fs": {
     "deleteFile": (...args: unknown[]) => Promise<unknown>

@@ -1559,10 +1559,11 @@
           "publicPage",
           "sharedReview",
           "localSigning",
+          "friction",
           "auth.accountAddon"
         ]
       },
-      "maxItems": 106
+      "maxItems": 107
     },
     "mobile": {
       "type": "boolean"

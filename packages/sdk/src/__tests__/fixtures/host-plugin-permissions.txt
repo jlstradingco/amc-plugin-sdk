@@ -255,6 +255,7 @@ export type PluginPermission =
   | 'publicPage'
   | 'sharedReview'
   | 'localSigning'
+  | 'friction'
 
 export type PluginPermissionTier = 'standard' | 'elevated' | 'outside-sandbox'
 
@@ -951,6 +952,13 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
     label: 'Local PDF Signing',
     description:
       'Ask this computer to sign a copy of a PDF with a certificate already in its own certificate store. You see the document, certificate and destination and confirm every signature in a host dialog. Private keys stay in the store and are never shared with the plugin.',
+    tier: 'elevated'
+  },
+
+  friction: {
+    label: 'Agent Friction',
+    description:
+      'See the problems your agent sessions report, start a fix or a review with AI, mark problems fixed or won\'t fix, undo or reopen them, and change Agent Friction settings. Actions taken through a plugin are recorded as yours.',
     tier: 'elevated'
   }
 }

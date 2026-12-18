@@ -165,6 +165,7 @@ describe('SDK <-> host permission parity', () => {
     cardService: { surface: CTX, key: 'cardService' },
     sharedReview: { surface: BRIDGE, key: 'sharedReview' },
     localSigning: { surface: BRIDGE, key: 'localSigning' },
+    friction: { surface: BRIDGE, key: 'friction' },
   }
 
   const sdk = new Set<string>(PLUGIN_PERMISSIONS)

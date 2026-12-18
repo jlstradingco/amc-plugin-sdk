@@ -89,6 +89,7 @@ export type {
   PluginPerformanceQuery, PluginPerformanceFindingQuery, PluginPerformance,
   // The floor abilities and the proof a plugin with a floor block redeems
   PluginFloorPinAnswer, PluginFloor, PluginPin,
+  FrictionReviewIntervalValue, FrictionReviewIntervalHours, FrictionSettingSource, FrictionReviewModelPair, FrictionReviewIntervalView, FrictionReviewModelView, FrictionProjectReviewView, FrictionReviewPatch, FrictionProject, FrictionMember, FrictionTakenBy, FrictionFixer, FrictionCause, FrictionInProgress, FrictionOutcomeResult, FrictionOutcome, FrictionSpend, FrictionReview, FrictionSnapshot, FrictionHostSettings, FrictionHostPatch, FrictionProjectPatch, FrictionSettings, FrictionSettingsPatch, FrictionSettingsResult, FrictionCloseResult, FrictionReopenResult, FrictionTakeResult, FrictionReleaseResult, FrictionOpenSessionResult, FrictionStartFixResult, FrictionTickOutcome, FrictionTickRoute, FrictionTickBusy, FrictionTickOverseer, FrictionRoundDecision, FrictionProjectRoundResult, FrictionReviewNowResult, PluginFriction,
 } from './context.js'
 
 // Titlebar and sidebar widgets (`chrome.widget`) — declared with the bridge types
@@ -108,5 +109,7 @@ export type {
   BridgeReleaseLane, BridgeReleaseState, BridgeReleaseTone, BridgeReleaseItem,
   BridgeReleaseLink, BridgeReleaseLaneResult, BridgeRelease,
 } from './bridge.js'
+
+export type { BridgeFriction } from './bridge.js'
 
 export type { PluginBackend, PluginActivate } from './backend.js'

@@ -4362,6 +4362,311 @@ export type BookExtractionAnswer =
         | 'internal'
     }
 
+export type FrictionReviewIntervalValue = '6' | '12' | '24' | '48' | '168'
+
+export type FrictionReviewIntervalHours = 6 | 12 | 24 | 48 | 168
+
+export type FrictionSettingSource = 'repo' | 'default'
+
+export interface FrictionReviewModelPair {
+  provider: string
+  model: string
+}
+
+export interface FrictionReviewIntervalView {
+  raw: string
+  effective: FrictionReviewIntervalHours
+  source: FrictionSettingSource
+}
+
+export interface FrictionReviewModelView {
+  raw: string
+  effective: FrictionReviewModelPair | null
+  source: FrictionSettingSource
+  error: string | null
+}
+
+export interface FrictionProjectReviewView {
+  id: string
+  name: string
+  folderPath: string
+  turnedOn: boolean
+  interval: FrictionReviewIntervalView
+  reviewer: FrictionReviewModelView
+  fixer: FrictionReviewModelView
+}
+
+export interface FrictionReviewPatch {
+  turnedOn?: boolean
+  reviewIntervalHours?: number | null
+  reviewerModel?: string | null
+  fixerModel?: string | null
+}
+
+export interface FrictionProject {
+  id: string
+  name: string
+  on: boolean
+}
+
+export interface FrictionMember {
+  fingerprint: string
+  title: string
+  reports: number
+}
+
+export interface FrictionTakenBy {
+  sessionId: string
+  title: string
+  placement: string
+  startedAt: string | null
+}
+
+export interface FrictionFixer {
+  sessionId: string | null
+  status: string
+}
+
+export interface FrictionCause {
+  rootFingerprint: string
+  title: string
+  diagnosis: string | null
+  members: FrictionMember[]
+  reports: number
+  minutesLost: number
+  takenBy: FrictionTakenBy | null
+  fixer: FrictionFixer | null
+  projectOn: boolean
+}
+
+export interface FrictionInProgress {
+  sessionId: string
+  title: string
+  role: string
+  placement: string
+  costUsd: number
+  status: string
+  tookOn: string
+}
+
+export type FrictionOutcomeResult =
+  | 'landed-holding'
+  | 'came-back'
+  | 'did-not-land'
+  | 'wont-fix'
+  | 'marked-fixed'
+  | 'unreadable'
+
+export interface FrictionOutcome {
+  rootFingerprint: string
+  title: string
+  result: FrictionOutcomeResult
+  at: string
+  prUrl: string | null
+  sessionId: string | null
+  markedBy: string | null
+}
+
+export interface FrictionSpend {
+  todayUsd: number
+  capUsd: number
+  fixersToday: number
+  fixersCap: number
+}
+
+export interface FrictionReview {
+  lastAt: string | null
+  nextAt: string | null
+  lastFailed: boolean
+}
+
+export interface FrictionSnapshot {
+  projects: FrictionProject[]
+  causes: FrictionCause[]
+  inProgress: FrictionInProgress[]
+  outcomes: FrictionOutcome[]
+  spend: FrictionSpend
+  review: FrictionReview
+}
+
+export interface FrictionHostSettings {
+  costCapUsd: number
+  fixerDailyCap: number
+  reviewIntervalHours: FrictionReviewIntervalValue
+  reviewerModel: string
+  fixerModel: string
+}
+
+export interface FrictionHostPatch {
+  costCapUsd?: number
+  fixerDailyCap?: number
+  reviewIntervalHours?: FrictionReviewIntervalValue
+  reviewerModel?: string
+  fixerModel?: string
+}
+
+export interface FrictionProjectPatch {
+  projectId: string
+  patch: FrictionReviewPatch
+}
+
+export interface FrictionSettings {
+  host: FrictionHostSettings
+  projects: FrictionProjectReviewView[]
+}
+
+export interface FrictionSettingsPatch {
+  host?: FrictionHostPatch
+  projects?: FrictionProjectPatch[]
+}
+
+export interface FrictionSettingsResult {
+  ok: true
+  settings: FrictionSettings
+}
+
+export type FrictionCloseResult =
+  | {
+      ok: true
+      rootFingerprint: string
+      status: 'resolved' | 'wontfix'
+      closedAt: string | null
+      resolvedReports: number
+      clusterReports: number
+    }
+  | {
+      ok: false
+      reason: 'no-reports' | 'unclaimed' | 'claimed-by-another-session' | 'wontfix-needs-evidence'
+      claimedBySessionId?: string
+    }
+
+export type FrictionReopenResult =
+  | {
+      ok: true
+      rootFingerprint: string
+      reopened: true
+      reopenedReports: number
+      clusterReports: number
+      releasedTakes: number
+      closureAt: string
+    }
+  | { ok: true; rootFingerprint: string; reopened: false; alreadyOpen: true }
+  | { ok: false; reason: 'stale'; rootFingerprint: string; closedAt: string }
+  | { ok: false; reason: 'no-reports'; rootFingerprint: string }
+
+export type FrictionTakeResult =
+  | { ok: true; rootFingerprint: string; heldBySessionId: string; alreadyHeld: boolean }
+  | { ok: false; reason: 'held'; heldBySessionId: string; rootFingerprint: string }
+  | { ok: false; reason: 'closed'; rootFingerprint: string }
+  | { ok: false; reason: 'no-reports'; rootFingerprint: string }
+  | { ok: false; reason: 'no-session'; rootFingerprint: string }
+  | { ok: false; reason: 'project-off'; rootFingerprint: string }
+
+export type FrictionReleaseResult =
+  | { ok: true; rootFingerprint: string; released: boolean }
+  | { ok: false; reason: 'not-holder'; heldBySessionId: string; rootFingerprint: string }
+  | { ok: false; reason: 'no-session'; rootFingerprint: string }
+  | { ok: false; reason: 'project-off'; rootFingerprint: string }
+
+export interface FrictionOpenSessionResult {
+  ok: true
+  sessionId: string
+}
+
+export type FrictionStartFixResult =
+  | {
+      outcome: 'started'
+      fixId: string
+      status: 'placed' | 'starting'
+      sessionId: string | null
+      spawnId: string | null
+      placement: 'box' | 'local'
+      duplicate: boolean
+    }
+  | {
+      outcome: 'at-limit'
+      reason: string
+      fixersUsed?: number
+      fixersCap?: number
+      spentUsd?: number
+      capUsd?: number
+    }
+  | { outcome: 'held'; reason: string; holderSessionId: string | null; fixId?: string }
+  | { outcome: 'no-capacity'; reason: string; mayHaveStarted?: boolean }
+
+export type FrictionTickOutcome =
+  | 'dispatch'
+  | 'awaiting-approval'
+  | 'no-loop-row'
+  | 'skip'
+  | 'budget-exceeded'
+  | 'busy-backoff'
+  | 'kill-switch'
+  | 'off'
+  | 'failed'
+  | 'cant-run-here'
+
+export type FrictionTickRoute = 'standalone' | 'overseer' | 'overseer-busy' | 'none'
+
+export interface FrictionTickBusy {
+  kind: string
+  retryAfterSeconds: number
+  attempts: number
+}
+
+export interface FrictionTickOverseer {
+  route: FrictionTickRoute
+  sessionId: string | null
+  fallbackReason: string | null
+}
+
+export interface FrictionRoundDecision {
+  fingerprint: string
+  decision: string
+  reason: string
+}
+
+export interface FrictionProjectRoundResult {
+  projectId: string
+  projectName: string
+  outcome: FrictionTickOutcome
+  decision: string | null
+  clusters: number
+  picked: number
+  burst: boolean
+  runNumber: number
+  decisions: FrictionRoundDecision[]
+  reviewerSessionId: string | null
+  overseer: FrictionTickOverseer | null
+  busy: FrictionTickBusy | null
+  failure: string | null
+}
+
+export interface FrictionReviewNowResult {
+  outcome: FrictionTickOutcome
+  decision: string | null
+  projects: number
+  rounds: FrictionProjectRoundResult[]
+  failure: string | null
+  busy: FrictionTickBusy | null
+  overseer: FrictionTickOverseer | null
+}
+
+export interface PluginFriction {
+  snapshot(input: { projectId: string | null }): Promise<FrictionSnapshot>
+  startFix(input: { projectId: string; fingerprint: string }): Promise<FrictionStartFixResult>
+  reviewNow(input: { projectId?: string | null }): Promise<FrictionReviewNowResult>
+  markFixed(input: { projectId: string; rootFingerprint: string; note?: string }): Promise<FrictionCloseResult>
+  markWontFix(input: { projectId: string; rootFingerprint: string; note?: string }): Promise<FrictionCloseResult>
+  undo(input: { projectId: string; rootFingerprint: string; at?: string }): Promise<FrictionReopenResult>
+  reopen(input: { projectId: string; rootFingerprint: string; at?: string }): Promise<FrictionReopenResult>
+  take(input: { projectId: string; fingerprint: string; sessionId: string }): Promise<FrictionTakeResult>
+  release(input: { projectId: string; fingerprint: string; sessionId: string }): Promise<FrictionReleaseResult>
+  getSettings(): Promise<FrictionSettings>
+  setSettings(input: FrictionSettingsPatch): Promise<FrictionSettingsResult>
+  openSession(input: { sessionId: string }): Promise<FrictionOpenSessionResult>
+}
+
 export interface PluginContext {
   pluginId: string
   pluginVersion: string
@@ -4533,6 +4838,7 @@ export interface PluginContext {
    */
   coachingProfile?: PluginCoachingProfile
   appCloner?: PluginAppCloner
+  friction?: PluginFriction
   /** Backend only. Requires `storageBackup.read`. See {@link PluginStorageBackup}. Optional for the same reason as `members`. */
   storageBackup?: PluginStorageBackup
   /**

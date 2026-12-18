@@ -1,6 +1,6 @@
 import type { PluginHandoffKind } from './manifest.js'
 import type { SessionDisplay } from './context.js'
-import type { PluginHandoff, PluginOverlayCards, PluginHandoffRefusal, PluginAppCloner, PluginStorage, PluginDb, PluginSettings, PluginEvents, PluginSidebar, PluginToast, PluginAi, PluginLimits, PluginInbox, PluginTts, PluginSessionHistory, PluginFirebase, PluginSpend, PluginCredits, PluginMarketing, PluginPerformance, PluginUsage, SessionStatus, SessionPendingAction, PluginSessionImage, PluginSubjectIdentifiers, PluginMember, PluginTaskListView, PluginTaskAccessOutcome, PluginSessionControlAccessOutcome, PluginVaultAccessOutcome, PluginCalendarAccessOutcome, PluginTeamChatAccessOutcome, PluginProcessOptions, PluginProcessExecOptions, PluginProcessOutput, PluginProcessExit } from './context.js'
+import type { PluginHandoff, PluginOverlayCards, PluginHandoffRefusal, PluginAppCloner, PluginFriction, PluginStorage, PluginDb, PluginSettings, PluginEvents, PluginSidebar, PluginToast, PluginAi, PluginLimits, PluginInbox, PluginTts, PluginSessionHistory, PluginFirebase, PluginSpend, PluginCredits, PluginMarketing, PluginPerformance, PluginUsage, SessionStatus, SessionPendingAction, PluginSessionImage, PluginSubjectIdentifiers, PluginMember, PluginTaskListView, PluginTaskAccessOutcome, PluginSessionControlAccessOutcome, PluginVaultAccessOutcome, PluginCalendarAccessOutcome, PluginTeamChatAccessOutcome, PluginProcessOptions, PluginProcessExecOptions, PluginProcessOutput, PluginProcessExit } from './context.js'
 
 /**
  * Re-exported so a webview author can NAME the types they now receive.
@@ -58,6 +58,8 @@ export interface BridgeSettings extends PluginSettings {
 export interface BridgeAppCloner extends PluginAppCloner {
   deleteStudy?(studyId: string): Promise<void>
 }
+
+export interface BridgeFriction extends PluginFriction {}
 
 export interface BridgeThemeValue {
   mode: string
@@ -3606,6 +3608,7 @@ export interface Omniscio {
   live: BridgeLive
   /** Requires `appCloner`, which only the bundled App Cloner plugin is granted. See {@link PluginAppCloner}. */
   appCloner?: BridgeAppCloner
+  friction?: BridgeFriction
   /** Only the bundled `release-center` plugin may call this. See {@link BridgeRelease}. */
   release?: BridgeRelease
   /** Only the bundled `pr-merging` plugin may call this. See {@link BridgePrMerging}. */
