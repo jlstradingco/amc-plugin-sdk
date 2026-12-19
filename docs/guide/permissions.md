@@ -1248,13 +1248,15 @@ Read a short fixed list of named views from the app, as the person, while your s
 **elevated**, and the roster read returns work email addresses:
 
 - Declare the names you use in the manifest `appReads` list: `hub.roster`, `hub.access`,
-  `hub.receipt`, `hub.health`, `hub.activity`, `hub.verifyActivity`, `erp.employees` and `docsSops.acks`. A version
+  `hub.receipt`, `hub.health`, `hub.activity`, `hub.verifyActivity`, `erp.employees`, `docsSops.acks` and `docsSops.spaces`. A version
   that adds a name asks the person again.
 - A name you did not declare, a name not on the list, and any extra parameter are refused. Hub reads
   are view and verify only; nothing is ever changed. `erp.employees` returns person, role, manager,
   start date, end date and state, never pay or bank fields. `docsSops.acks` takes `spaceId`, `docId`
   and an optional `version` and lists who acknowledged that version of a Docs page (the current
-  published one by default); the person must be an Editor or admin of that Space.
+  published one by default); the person must be an Editor or admin of that Space. `docsSops.spaces`
+  takes no parameters and lists the Docs Spaces the person can publish into (`spaceId`, `name`,
+  `visibility`), archived Spaces left out.
 - A part that is switched off answers `{ status: 'not-available', reason }`; a person who has lost
   the role is refused. Each name is limited to 30 calls a minute per plugin.
 

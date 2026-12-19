@@ -2538,6 +2538,7 @@ export type BridgeAppReadName =
   | 'hub.verifyActivity'
   | 'erp.employees'
   | 'docsSops.acks'
+  | 'docsSops.spaces'
 
 /** What `Omniscio.appReads.read()` resolves to. */
 export type BridgeAppReadResult =
