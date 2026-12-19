@@ -234,6 +234,8 @@ export type PluginPermission =
 
   | 'share.video'
 
+  | 'share.pages'
+
   | 'profile.photo'
 
   | 'image'
@@ -680,6 +682,14 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
     description:
       `Publish an H.264 MP4 video it made as a public link on ${APP_DISPLAY_NAME} Shares, with comments off. ` +
       'It counts against your hosted-video allowance, anyone with the link can watch it, and only this plugin can take its links down.',
+    tier: 'elevated'
+  },
+
+  'share.pages': {
+    label: 'Share Pages',
+    description:
+      `Publish a web page it made as a password-protected link on ${APP_DISPLAY_NAME} Shares, with comments off and a life of at most 30 days. ` +
+      'Anyone with the link and the password can read the page, and only this plugin can update or take its links down.',
     tier: 'elevated'
   },
 

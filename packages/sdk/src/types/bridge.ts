@@ -2387,6 +2387,36 @@ export interface BridgeShareRevokeResult {
   deferred: boolean
 }
 
+/** What to publish with `Omniscio.share.publishPage()`. */
+export interface BridgeSharePublishPageRequest {
+  /** One HTML page, at most 2 MB. */
+  html: string
+  /** 8 to 128 characters. Set inside the same call, so the link is never served without it. */
+  password: string
+  /** The page title. */
+  title?: string
+  /** Who may open the link. Omit it for anyone with the link and the password. */
+  viewAudience?: 'link' | 'workspace'
+  /** How long the link lives, 1 to 30 days. Omit it for 30 days. */
+  expiresInDays?: number
+}
+
+/** What `Omniscio.share.republishPage()` takes. */
+export interface BridgeShareRepublishPageRequest {
+  /** The token `publishPage` returned. */
+  token: string
+  html: string
+  title?: string
+  /** May keep or tighten the audience, never loosen it. */
+  viewAudience?: 'link' | 'workspace'
+}
+
+/** What `Omniscio.share.revokePage()` resolves to. */
+export interface BridgeShareRevokePageResult {
+  /** `pending` means the takedown has not finished yet; `none` means no share of this plugin's has that token. */
+  status: 'revoked' | 'pending' | 'none'
+}
+
 export interface BridgeSnip {
   capture(): Promise<unknown>
 }
@@ -2628,6 +2658,18 @@ export interface BridgeShare {
    * allowance. Webview only.
    */
   publishVideo(opts: BridgeSharePublishVideoRequest): Promise<BridgeSharePublishResult>
+  /**
+   * Publish one HTML page behind a password with comments off. Requires the `share.pages` permission
+   * (`firebase` does not grant it). Webview only.
+   */
+  publishPage(opts: BridgeSharePublishPageRequest): Promise<BridgeSharePublishResult>
+  /**
+   * Replace the page behind a link this plugin published, keeping its password, audience and expiry.
+   * Requires `share.pages`. Webview only.
+   */
+  republishPage(opts: BridgeShareRepublishPageRequest): Promise<BridgeSharePublishResult>
+  /** Take down a page this plugin published. Requires `share.pages`. Webview only. */
+  revokePage(opts: { token: string }): Promise<BridgeShareRevokePageResult>
   /**
    * Take down a link this plugin published. Resolves `{ revoked: false, deferred: false }` for a token
    * that is not one of this plugin's own shares.

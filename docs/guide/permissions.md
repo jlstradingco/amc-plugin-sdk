@@ -1222,6 +1222,24 @@ It is **elevated**, and the `firebase` permission does not grant it:
 
 ---
 
+### `share.pages`
+
+**Grants access to:** `Omniscio.share.publishPage()`, `republishPage()` and `revokePage()` (**webview**)
+
+Publish a web page your plugin made as a password-protected link on Omniscio Shares, with comments off.
+It is **elevated**, and the `firebase` permission does not grant it:
+
+- `publishPage` takes HTML of at most 2 MB and a password of 8 to 128 characters. The password is set
+  inside the same call, so the link is never served without it.
+- The link lives 1 to 30 days (30 when `expiresInDays` is omitted). `viewAudience` may limit it to the
+  workspace.
+- `republishPage` replaces the page behind the same link and keeps its password, audience and
+  expiry. It refuses a weaker audience, and refuses a share this plugin did not publish.
+- `revokePage` takes the link down and resolves `{ status: 'revoked' | 'pending' | 'none' }`;
+  `pending` means the takedown has not finished yet.
+
+---
+
 ### `workspace.read`, `workspace.write`, `workspace.exec`
 
 **Grants access to:** `ctx.workspace` (**backend**) — three separate grants over the projects the
@@ -1569,6 +1587,7 @@ Read the words out of a picture with the text reader built into this computer.
 | `appCloner` | a separate browser the plugin runs itself (**backend**) | Study how a site's screens look and work without touching the person's own browser or sign-ins — elevated |
 | `share.images` | `Omniscio.share.publishImage` (**webview**) | Publish a PNG or GIF the plugin made as a public Shares link with comments off — elevated |
 | `share.video` | `Omniscio.share.publishVideo` (**webview**) | Publish an H.264 MP4 video the plugin made as a public Shares link with comments off — elevated |
+| `share.pages` | `Omniscio.share.publishPage` / `republishPage` / `revokePage` (**webview**) | Publish a web page the plugin made as a password-protected Shares link with comments off — elevated |
 | `profile.photo` | `Omniscio.profile.setPhoto` (**webview**) | Set the person's profile photo to a picture the plugin made, only when they click — elevated |
 | `documents.convert` | `documents.wordToPdf` (**webview**) | Turn a picked Word document into a PDF and report what needs a second look |
 | `documents.read` | Writer namespace, read methods (**webview**) | Open and search the person's documents |
@@ -1583,6 +1602,7 @@ Read the words out of a picture with the text reader built into this computer.
 | `reports` | `Omniscio.reports` (**webview**) | Offer a picture the plugin made for the person to report to Omniscio (the person confirms every send) |
 | `share.images` | `Omniscio.share.publishImage()` (**webview**) | Publish one PNG or GIF the plugin made as a public link with comments off — elevated |
 | `share.video` | `Omniscio.share.publishVideo()` (**webview**) | Publish one H.264 MP4 the plugin made as a public link with comments off, counting against the person's hosted-video allowance — elevated |
+| `share.pages` | `Omniscio.share.publishPage()` (**webview**) | Publish one HTML page the plugin made as a password-protected link with comments off, and update or revoke it later — elevated |
 | `auth.actAsUser` | `AgentMC.auth.getWebAuth()` (**webview**) | Sign in to the shared account as the person -- **elevated**; reads and sends as them |
 | `chrome` | Toolbar / context-menu / navigation (UI bridge) | Contribute chrome and navigate the app shell |
 | `chrome.widget` | `Omniscio.widget` (**webview**) | A live status widget in the titlebar (declare with `chrome` when the chrome capability is also used) |

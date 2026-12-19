@@ -605,6 +605,15 @@
     ]
   },
   {
+    "name": "share.pages",
+    "label": "Share Pages",
+    "description": "Publish a web page it made as a password-protected link on Omniscio Shares, with comments off and a life of at most 30 days. Anyone with the link and the password can read the page, and only this plugin can update or take its links down.",
+    "tier": "elevated",
+    "namespaces": [
+      "share"
+    ]
+  },
+  {
     "name": "documents.write",
     "label": "Create, edit and delete your documents",
     "description": "Change or permanently remove anything you have written in the app, including restoring an older version over your current one",
