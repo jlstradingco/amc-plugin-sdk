@@ -980,6 +980,10 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
       restore: () => Promise.resolve({ restored: 0 })
     },
 
+    crm: {
+      createLead: async () => ({ status: 'refused' })
+    },
+
     launch: {
       open: (request) => {
         harness.launches.push(request)

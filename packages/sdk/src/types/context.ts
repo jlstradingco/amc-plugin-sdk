@@ -956,6 +956,35 @@ export interface PluginExport {
   }): Promise<{ files: { name: string; bytes: number }[] }>
 }
 
+export interface PluginCrmLeadInput {
+  inquiryId: string
+  name: string
+  phone?: string
+  email?: string
+  message: string
+  preferredTime?: string
+  sourceRef: string
+  companyId: string
+}
+
+export type PluginCrmLeadStatus =
+  | 'created'
+  | 'exists'
+  | 'held'
+  | 'refused'
+  | 'busy'
+  | 'erp-off'
+  | 'no-crm'
+
+export interface PluginCrmLeadAnswer {
+  status: PluginCrmLeadStatus
+  leadId?: string
+}
+
+export interface PluginCrm {
+  createLead(input: PluginCrmLeadInput): Promise<PluginCrmLeadAnswer>
+}
+
 export type PluginHttpInit = RequestInit
 
 export interface PluginHttpResponse {
@@ -4709,6 +4738,7 @@ export interface PluginContext {
   fs: PluginFs
   /** See {@link PluginExport}. Optional because an older Omniscio has none. */
   export?: PluginExport
+  crm?: PluginCrm
   http: PluginHttp
   cron: PluginCron
   cli: PluginCli

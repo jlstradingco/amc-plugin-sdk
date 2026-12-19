@@ -986,6 +986,15 @@
     ]
   },
   {
+    "name": "crm-leads",
+    "label": "CRM Leads",
+    "description": "Create leads and notes in your Business Suite CRM as you, from a plugin such as Site Studio. Each lead is filed under a company you choose.",
+    "tier": "elevated",
+    "namespaces": [
+      "crm"
+    ]
+  },
+  {
     "name": "auth.accountAddon",
     "label": "Your Claude sign-in",
     "description": "Start sessions on the Claude account you sign in to inside this app. It gives Omniscio one sign-in each time a session starts. The app never falls back to a saved key, your credits or another sign-in method for these sessions.",

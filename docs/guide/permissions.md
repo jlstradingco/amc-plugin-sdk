@@ -1533,6 +1533,25 @@ The photo is refused, never silently dropped, when your plugin has no running ba
 
 Hear when a Writer Studio focus sprint starts, when typing begins and when it ends. It never sees the writing itself.
 
+### `crm-leads`
+
+**Grants access to:** `ctx.crm.createLead` (**backend**)
+
+File a lead and its showing-request note in the person's desktop Business Suite CRM, as the person.
+It is **elevated**, worker-only, and works only when the Business Suite is switched on and the chosen
+company has the CRM module:
+
+- The call takes the inquiry id, buyer name, phone, email, message, preferred time, listing reference
+  and the chosen company id; the company is always one the person can use in the Business Suite, never
+  one taken from the buyer's form.
+- One inquiry makes one lead and one note. Sending the same inquiry again answers `exists` with the
+  same lead id and makes no second record; after a stop halfway, retrying finishes only the note.
+- Messages up to 5,000 characters are accepted; the note keeps the preferred-time, phone and email
+  lines whole and trims only the message so the note fits the CRM's 500-character limit, ending in
+  `...` when trimmed.
+- Answers `created`, `exists`, `held`, `refused`, `busy`, `erp-off` or `no-crm`, and is limited to 60
+  calls an hour per plugin.
+
 ### `share.images`
 
 **Grants access to:** `Omniscio.share.publishImage` (**webview**)
@@ -1655,6 +1674,7 @@ Read the words out of a picture with the text reader built into this computer.
 | `mediaKeys` | `ctx.media.sendKey` / `ctx.media.nowPlaying` / `ctx.media.like` (**backend**) | Read and control whatever is playing on the person's computer, and add or remove the current Spotify song from Liked Songs |
 | `youtubeKeySetup` | `ctx.youtube.startKeySetup` / `keySetupStatus` / `cancelKeySetup` (**backend**) | Sign the person in to Google in a sealed window and make a YouTube-only key in their own Google Cloud account; the key is handed over once — elevated |
 | `print` | `ctx.print.listPrinters` / `ctx.print.labelImage` / `ctx.print.raw` (**backend only**) | Print labels on the person's printers with no print window, at most 30 jobs a minute; answers *spooled*, which is not *printed* — elevated |
+| `crm-leads` | `ctx.crm.createLead` (**backend only**) | File a lead and its showing-request note in the person's Business Suite CRM, once per inquiry — elevated |
 | `inbox` | `PluginInbox.setItems()` | Contribute rows to the Omniscio inbox |
 | `inbox.read` | `ctx.inbox.listMine()` (**backend**) | See the titles of the person's open inbox items and waiting sessions, never their contents — elevated |
 | `navigation` | *(host-gated; no `ctx` API)* | Navigate Omniscio to sessions, projects, and views |

@@ -264,6 +264,7 @@ export type PluginPermission =
   | 'sharedReview'
   | 'localSigning'
   | 'friction'
+  | 'crm-leads'
 
 export type PluginPermissionTier = 'standard' | 'elevated' | 'outside-sandbox'
 
@@ -998,6 +999,13 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
     label: 'Agent Friction',
     description:
       'See the problems your agent sessions report, start a fix or a review with AI, mark problems fixed or won\'t fix, undo or reopen them, and change Agent Friction settings. Actions taken through a plugin are recorded as yours.',
+    tier: 'elevated'
+  },
+
+  'crm-leads': {
+    label: 'CRM Leads',
+    description:
+      'Create leads and notes in your Business Suite CRM as you, from a plugin such as Site Studio. Each lead is filed under a company you choose.',
     tier: 'elevated'
   }
 }

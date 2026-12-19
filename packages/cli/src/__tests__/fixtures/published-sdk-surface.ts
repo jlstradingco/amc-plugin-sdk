@@ -71,6 +71,7 @@ export const PUBLISHED_PERMISSIONS: string[] = [
   'share.pages',
   'docs.publish',
   'app.reads',
+  'crm-leads',
   'documents.write',
   'documents.convert',
   'documents.pages',
