@@ -134,6 +134,7 @@ export const HOST_PERMISSIONS = [
   'share.video',
   'share.pages',
   'docs.publish',
+  'app.reads',
   'profile.photo',
   'image',
   'presence',

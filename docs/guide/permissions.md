@@ -1240,6 +1240,22 @@ It is **elevated**, and the `firebase` permission does not grant it:
 
 ---
 
+### `app.reads`
+
+**Grants access to:** `Omniscio.appReads.read(name, params)` (**webview**)
+
+Read a short fixed list of named views from the app, as the person, while your screen is open. It is
+**elevated**, and the roster read returns work email addresses:
+
+- Declare the names you use in the manifest `appReads` list: `hub.roster`, `hub.access`,
+  `hub.receipt`, `hub.health`, `hub.activity`, `hub.verifyActivity` and `erp.employees`. A version
+  that adds a name asks the person again.
+- A name you did not declare, a name not on the list, and any extra parameter are refused. Hub reads
+  are view and verify only; nothing is ever changed. `erp.employees` returns person, role, manager,
+  start date, end date and state, never pay or bank fields.
+- A part that is switched off answers `{ status: 'not-available', reason }`; a person who has lost
+  the role is refused. Each name is limited to 30 calls a minute per plugin.
+
 ### `docs.publish`
 
 **Grants access to:** `Omniscio.docsPublish.publishPage()` (**webview**)
@@ -1605,6 +1621,7 @@ Read the words out of a picture with the text reader built into this computer.
 | `share.video` | `Omniscio.share.publishVideo` (**webview**) | Publish an H.264 MP4 video the plugin made as a public Shares link with comments off — elevated |
 | `share.pages` | `Omniscio.share.publishPage` / `republishPage` / `revokePage` (**webview**) | Publish a web page the plugin made as a password-protected Shares link with comments off — elevated |
 | `docs.publish` | `Omniscio.docsPublish.publishPage` (**webview**) | Publish a page the plugin made into a Docs & SOPs Space the person can edit, only when they click — elevated |
+| `app.reads` | `Omniscio.appReads.read` (**webview**) | Read named roster, access, activity and employee-role views the manifest declares — elevated |
 | `profile.photo` | `Omniscio.profile.setPhoto` (**webview**) | Set the person's profile photo to a picture the plugin made, only when they click — elevated |
 | `documents.convert` | `documents.wordToPdf` (**webview**) | Turn a picked Word document into a PDF and report what needs a second look |
 | `documents.read` | Writer namespace, read methods (**webview**) | Open and search the person's documents |
@@ -1621,6 +1638,7 @@ Read the words out of a picture with the text reader built into this computer.
 | `share.video` | `Omniscio.share.publishVideo()` (**webview**) | Publish one H.264 MP4 the plugin made as a public link with comments off, counting against the person's hosted-video allowance — elevated |
 | `share.pages` | `Omniscio.share.publishPage()` (**webview**) | Publish one HTML page the plugin made as a password-protected link with comments off, and update or revoke it later — elevated |
 | `docs.publish` | `Omniscio.docsPublish.publishPage()` (**webview**) | Publish one Markdown page the plugin made into a Docs & SOPs Space the person can edit, as a new numbered version — elevated |
+| `app.reads` | `Omniscio.appReads.read()` (**webview**) | Read the named views its manifest declares, such as the roster with work emails — elevated |
 | `auth.actAsUser` | `AgentMC.auth.getWebAuth()` (**webview**) | Sign in to the shared account as the person -- **elevated**; reads and sends as them |
 | `chrome` | Toolbar / context-menu / navigation (UI bridge) | Contribute chrome and navigate the app shell |
 | `chrome.widget` | `Omniscio.widget` (**webview**) | A live status widget in the titlebar (declare with `chrome` when the chrome capability is also used) |

@@ -88,6 +88,7 @@ export const PLUGIN_PERMISSIONS = [
   "share.video",
   "share.pages",
   "docs.publish",
+  "app.reads",
   "documents.write",
   "documents.convert",
   "documents.pages",

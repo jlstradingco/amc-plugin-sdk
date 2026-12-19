@@ -2388,6 +2388,31 @@ export interface BridgeShareRevokeResult {
   deferred: boolean
 }
 
+/** The names of the app reads a plugin can declare in its manifest `appReads` list. */
+export type BridgeAppReadName =
+  | 'hub.roster'
+  | 'hub.access'
+  | 'hub.receipt'
+  | 'hub.health'
+  | 'hub.activity'
+  | 'hub.verifyActivity'
+  | 'erp.employees'
+
+/** What `Omniscio.appReads.read()` resolves to. */
+export type BridgeAppReadResult =
+  | { status: 'ok'; data: unknown }
+  | { status: 'not-available'; reason: string }
+
+/** Read named lists from the app. Requires `app.reads` and a manifest `appReads` list. Webview only. */
+export interface BridgeAppReads {
+  /**
+   * Read one listed read as the person. Refuses a name the manifest did not declare, extra parameters,
+   * a person who has lost the role, and too many calls a minute. A part that is switched off answers
+   * `not-available` with its reason. Never changes anything.
+   */
+  read(name: BridgeAppReadName, params?: Record<string, unknown>): Promise<BridgeAppReadResult>
+}
+
 /** What to publish with `Omniscio.docsPublish.publishPage()`. */
 export interface BridgeDocsPublishPageRequest {
   /** The Docs & SOPs Space to publish into. The person must be able to edit it. */
@@ -3662,6 +3687,8 @@ export interface Omniscio {
   profile: BridgeProfile
   /** Requires `firebase`. See {@link BridgeShare}. */
   share: BridgeShare
+  /** Requires `app.reads`. See {@link BridgeAppReads}. */
+  appReads: BridgeAppReads
   /** Requires `docs.publish`. See {@link BridgeDocsPublish}. */
   docsPublish: BridgeDocsPublish
   /** Requires `sharedReview`. See {@link BridgeSharedReview}. */

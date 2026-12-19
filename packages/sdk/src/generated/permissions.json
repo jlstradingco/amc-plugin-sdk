@@ -623,6 +623,15 @@
     ]
   },
   {
+    "name": "app.reads",
+    "label": "Read people and workspace records",
+    "description": "Read named lists from the app, only while its screen is open and only the lists its manifest names: the workspace member roster with work email addresses, who can access what, leaving receipts, workspace health, the activity log and its integrity check, and employee role, manager and start and end dates. Pay and bank details are never read, and nothing is changed.",
+    "tier": "elevated",
+    "namespaces": [
+      "appReads"
+    ]
+  },
+  {
     "name": "documents.write",
     "label": "Create, edit and delete your documents",
     "description": "Change or permanently remove anything you have written in the app, including restoring an older version over your current one",
