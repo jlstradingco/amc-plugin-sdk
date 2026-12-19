@@ -383,6 +383,7 @@ export const SESSION_PENDING_ACTIONS = [
   'api_error',
   'auth_error',
   'user_stopped',
+  'spend_cap_stopped',
   'subagent_timeout',
   'wait_timeout',
   'response_aborted',
@@ -400,7 +401,8 @@ export const SESSION_PENDING_ACTIONS = [
   'overseer_handoff',
   'overseer_status_update',
   'spawner_skipped',
-  'review_loop_cap'
+  'review_loop_cap',
+  'declared_wait'
 ] as const
 
 export type SessionPendingAction = (typeof SESSION_PENDING_ACTIONS)[number] | (string & {})
