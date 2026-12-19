@@ -301,9 +301,9 @@ export function accountAddonDoor(): 'shut' | 'open' {
 }
 
 export const ACCOUNT_ADDON_PERMISSION_INFO: PluginPermissionInfo = {
-  label: 'Your Claude accounts',
+  label: 'Your Claude sign-in',
   description:
-    `Start sessions on the Claude accounts you sign in to inside this app. It picks which account each session uses, and gives ${APP_DISPLAY_NAME} one sign-in each time a session starts. The app never falls back to a saved key, your credits or another sign-in method for these sessions.`,
+    `Start sessions on the Claude account you sign in to inside this app. It gives ${APP_DISPLAY_NAME} one sign-in each time a session starts. The app never falls back to a saved key, your credits or another sign-in method for these sessions.`,
   tier: 'elevated'
 }
 
@@ -1085,7 +1085,7 @@ export const ACCOUNT_ADDON_TRUSTED_EXTENSION_CONSENT = {
     `${APP_DISPLAY_NAME} keeps the sign-ins you give it in encrypted storage on this computer, and hands one to Claude when a session starts.`,
     'The app itself can see those sign-ins: its background program and its own panel both have them.',
     "Installing it does not give you the account provider's permission to use that account, and it is not legal clearance. Only use accounts you are allowed to use this way.",
-    'Until you approve, no session starts on your Claude accounts.'
+    'Until you approve, no session starts on your Claude sign-in.'
   ]
 } as const
 
@@ -1206,6 +1206,13 @@ export function normalizeAssistedSignIn(raw: unknown): AssistedSignInGrant | und
   }
 }
 
+export function appReadsNotCovered(
+  approvedReads: readonly string[] | undefined,
+  incomingReads: readonly string[]
+): boolean {
+  return keysNotCovered(approvedReads, incomingReads)
+}
+
 export function uploadHostsNotCovered(
   approvedHosts: readonly string[] | undefined,
   incomingHosts: readonly string[]
@@ -1244,6 +1251,7 @@ export type PowerFamily =
   | 'agentTools'
   | 'localPorts'
   | 'uploadHosts'
+  | 'appReads'
   | 'assistedSignIn'
   | 'itemFolders'
 
@@ -1280,6 +1288,7 @@ export interface PluginDeclaredPowers {
   agentTools?: string[]
   localPorts?: string[]
   uploadHosts?: string[]
+  appReads?: string[]
   assistedSignIn?: AssistedSignInGrant
 }
 
@@ -1292,6 +1301,7 @@ export function approvalCoversPackage(
     agentTools?: string[]
     localPorts?: string[]
     uploadHosts?: string[]
+    appReads?: string[]
     assistedSignIn?: AssistedSignInGrant
   },
   pkg: PluginDeclaredPowers
@@ -1307,6 +1317,8 @@ export function approvalCoversPackage(
     addsUploadHosts:
       approved.uploadHosts !== undefined &&
       uploadHostsNotCovered(approved.uploadHosts, pkg.uploadHosts ?? []),
+    addsAppReads:
+      approved.appReads !== undefined && appReadsNotCovered(approved.appReads, pkg.appReads ?? []),
     addsAssistedSignIn:
       approved.assistedSignIn !== undefined &&
       assistedSignInNotCovered(approved.assistedSignIn, pkg.assistedSignIn)

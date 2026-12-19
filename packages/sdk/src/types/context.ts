@@ -3503,7 +3503,7 @@ export interface PluginAccountHandle {
   limitedModels?: string[]
 }
 
-/** The state the add-on reports when Omniscio asks, for a status card and a switch picker. */
+/** The state the add-on reports when Omniscio asks, for a status card. */
 export interface PluginAccountStatus {
   readiness: PluginAccountReadiness
   activeHandle: string | null
@@ -3580,7 +3580,7 @@ export type PluginAccountReadinessProvider = () => PluginAccountReadiness | Prom
  * exists only in a worker started for an account add-on (a plugin whose manifest declares
  * `auth.accountAddon`), on the computer that runs it, and never on the webview. Register a handler
  * for each thing Omniscio asks: a credential per session start, the release and reconcile notices,
- * the usage and auth events, and the status, switch and readiness questions.
+ * the usage and auth events, and the status and readiness questions.
  *
  * Loop guards are the host's: a `retry-now` answer starts one fresh attempt, and the host parks on a
  * repeated handle, caps attempts per session in a rolling window, cools down, and treats a missing
@@ -3595,9 +3595,9 @@ export interface PluginAccounts {
   onReconcile(fn: PluginAccountReconcileHandler): void
   /** A running session reported a usage limit, a model limit or an authentication error. */
   onEvent(fn: PluginAccountEventHandler): void
-  /** The add-on's accounts and readiness, for the status card and the switch picker. */
+  /** The add-on's account status and readiness, for the status card. */
   provideStatus(fn: PluginAccountStatusProvider): void
-  /** Switch the active account; the person confirms on the desktop before this is asked. */
+  /** Change the sign-in the add-on supplies; the person confirms on the desktop before this is asked. */
   onSwitch(fn: PluginAccountSwitchHandler): void
   /** Whether the add-on can hand over a credential right now. */
   provideReadiness(fn: PluginAccountReadinessProvider): void
