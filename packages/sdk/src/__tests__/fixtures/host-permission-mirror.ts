@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url'
 
 export const HOST_MIRROR_PROVENANCE = {
   hostFile: 'src/shared/plugin-permissions.ts',
-  reconciledAt: '2026-12-18',
-  sourceCommit: '3926bdefe370df52eda7b72aa49c7eb0e459bf55',
-  blobSha: '93678660b051a1976e8afa46f46c1cb09b776ac7',
+  reconciledAt: '2026-12-19',
+  sourceCommit: '8d3ecd31a57c4ac175096a2d647b0158af3fb17b',
+  blobSha: '6a7971a9d6117ca69ad3a39b8024f45382ad7ef7',
 } as const
 
 export const VENDORED_HOST_PERMISSIONS_PATH = fileURLToPath(
@@ -49,6 +49,7 @@ export const HOST_PERMISSIONS = [
   'ai.images',
   'ai.imageDelete',
   'ai.clips',
+  'ai.music',
   'tts',
   'stt',
   'microphone',
@@ -95,6 +96,7 @@ export const HOST_PERMISSIONS = [
   'recording',
   'spend',
   'spend.report',
+  'performance.read',
   'marketing',
   'coreRead',
   'oauth',
@@ -119,8 +121,9 @@ export const HOST_PERMISSIONS = [
   'reports',
   'feedback',
   'email.send',
-  'pickedItem.read',
   'sms.send',
+  'pickedItem.read',
+  'plugins.read',
   'encryption.read',
   'limits',
   'credits.read',
@@ -129,6 +132,7 @@ export const HOST_PERMISSIONS = [
   'live',
   'appCloner',
   'itemFolders',
+  'cardService',
   'print',
   'share.images',
   'share.video',
@@ -145,15 +149,12 @@ export const HOST_PERMISSIONS = [
   'sprintSignals',
   'film',
   'publicPage',
-  'performance.read',
-  'plugins.read',
-  'cardService',
   'sharedReview',
   'localSigning',
-  'friction'
+  'friction',
 ] as const
 
-export const HOST_UNION_SIZE = 107
+export const HOST_UNION_SIZE = 110
 
 export const SDK_AHEAD_PERMISSIONS = [] as const
 

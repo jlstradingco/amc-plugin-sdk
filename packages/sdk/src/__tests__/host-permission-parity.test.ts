@@ -68,6 +68,7 @@ describe('SDK <-> host permission parity', () => {
     'ai.images': { surface: BRIDGE, key: 'ai' },
     'ai.imageDelete': { surface: BRIDGE, key: 'ai' },
     'ai.clips': { surface: BRIDGE, key: 'ai' },
+    'ai.music': { surface: BRIDGE, key: 'ai' },
     tts: { surface: BRIDGE, key: 'tts' },
     stt: { surface: BRIDGE, key: 'stt' },
     microphone: null,

@@ -498,6 +498,14 @@ export interface PluginBusinessReaction {
   filter?: Record<string, unknown>
 }
 
+export interface PluginBusinessRuleFact {
+  command: string
+  fact: string
+  kind: 'boolean'
+  read: string
+  hold: true
+}
+
 /**
  * The live surface this plugin contributes, so a shared board, document or canvas of
  * yours can be opened from an invite link (`omniscio://live/<plugin id>/<room id>`).
@@ -964,6 +972,7 @@ export interface PluginBusinessManifest {
   commands?: Record<string, PluginBusinessCommand>
   events?: Record<string, PluginBusinessEvent>
   reactions?: PluginBusinessReaction[]
+  ruleFacts?: PluginBusinessRuleFact[]
 }
 
 /** Runtime state of a plugin's backend worker. */

@@ -17,7 +17,8 @@ export const PLUGIN_BACKGROUND_SESSIONS_DAILY_CAP = 20
 export const PLUGIN_BACKGROUND_SESSION_DAILY_CAP_BY_PLUGIN: Readonly<Record<string, number>> = {
   prdstack: 50,
   'book-summaries': 20,
-  'seo-suite': 150
+  'seo-suite': 150,
+  'bookmark-hub': 200
 }
 
 export const PLUGIN_BACKGROUND_SESSIONS_DAILY_LIMIT_MAX = 500
@@ -126,6 +127,7 @@ export type PluginPermission =
   | 'ai.images'
   | 'ai.imageDelete'
   | 'ai.clips'
+  | 'ai.music'
   | 'tts'
   | 'stt'
   | 'microphone'
@@ -347,6 +349,11 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
   'ai.clips': {
     label: 'Make Clips',
     description: `Ask to make short silent video clips, paid from your ${APP_DISPLAY_NAME} credit. You confirm the price of every clip, and it has its own daily spending limit.`,
+    tier: 'elevated'
+  },
+  'ai.music': {
+    label: 'Make Music',
+    description: `Ask to make music, paid from your own music key when you have one for the source, and from your ${APP_DISPLAY_NAME} credit otherwise. You confirm every track, and it has its own daily spending limit.`,
     tier: 'elevated'
   },
   tts: { label: 'Text to Speech', description: 'Read text aloud using your configured voice', tier: 'standard' },

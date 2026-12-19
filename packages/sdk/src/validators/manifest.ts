@@ -302,6 +302,9 @@ const BUSINESS_COMMAND = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/
 const BUSINESS_REQUEST_REFERENCE = /^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)*$/
 const BUSINESS_CONTRACT_REFERENCE = /^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)*@[1-9][0-9]{0,8}$/
 const BUSINESS_COMMITMENT_STATES = ['draft', 'issued', 'posted', 'reversed', 'voided'] as const
+const BUSINESS_RULE_FACT_NAME = /^[a-z][a-z0-9_]{0,62}$/
+const BUSINESS_RULE_FACT_READ = /^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)+$/
+const BUSINESS_RULE_FACTS_MAX = 32
 const BUSINESS_FIELD_VISIBILITIES = ['public', 'masked'] as const
 const BUSINESS_DISCLOSURE_CLASSES = ['none', 'summary', 'full'] as const
 const BUSINESS_PLUGIN_PREFIX = 'biz-'
@@ -435,6 +438,34 @@ const businessReactionSchema = z
   })
   .strict()
 
+const businessRuleFactSchema = z
+  .object({
+    command: z
+      .string()
+      .max(MANIFEST_VALUE_BOUNDS.businessCommandMax)
+      .regex(
+        BUSINESS_COMMAND,
+        'must name a command as "<type>.<verb>", lowercase letters, digits, underscores and dots, with the verb last'
+      ),
+    fact: z
+      .string()
+      .max(63)
+      .regex(
+        BUSINESS_RULE_FACT_NAME,
+        'must be a lowercase rule fact name: letters, digits or underscores, starting with a letter, at most 63 characters'
+      ),
+    kind: z.literal('boolean'),
+    read: z
+      .string()
+      .max(200)
+      .regex(
+        BUSINESS_RULE_FACT_READ,
+        'must name a declared read as dotted lowercase segments, such as "retail.hold_for_confirm"'
+      ),
+    hold: z.literal(true),
+  })
+  .strict()
+
 const businessSchema = z
   .object({
     schema: z.literal(1),
@@ -477,6 +508,7 @@ const businessSchema = z
       .optional(),
     events: z.record(businessDefinitionKey, businessEventSchema).optional(),
     reactions: z.array(businessReactionSchema).optional(),
+    ruleFacts: z.array(businessRuleFactSchema).max(BUSINESS_RULE_FACTS_MAX).optional(),
   })
   .strict()
 

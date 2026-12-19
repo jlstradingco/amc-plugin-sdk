@@ -75,6 +75,15 @@
     ]
   },
   {
+    "name": "ai.music",
+    "label": "Make Music",
+    "description": "Ask to make music, paid from your own music key when you have one for the source, and from your Omniscio credit otherwise. You confirm every track, and it has its own daily spending limit.",
+    "tier": "elevated",
+    "namespaces": [
+      "ai"
+    ]
+  },
+  {
     "name": "tts",
     "label": "Text to Speech",
     "description": "Read text aloud using your configured voice",

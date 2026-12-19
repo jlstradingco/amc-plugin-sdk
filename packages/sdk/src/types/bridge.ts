@@ -217,6 +217,37 @@ export interface BridgeAi extends Omit<PluginAi, 'generateMessage' | 'generateTe
    */
   claimClip(requestId: string): Promise<BridgeClipClaim | BridgeClipRefusal>
   /**
+   * List the music sources this person can use, and whether each is ready. Free. Needs the
+   * `ai.music` permission; panel only. `credits` is listed too, with the price Omniscio's own
+   * credit charges for one track.
+   */
+  getMusicSources(): Promise<BridgeMusicSources | BridgeMusicRefusal>
+  /**
+   * Connect a music source's own API key, through Omniscio's own dialog. The key is kept in the
+   * app's main process and never reaches this plugin. Free. Needs the `ai.music` permission;
+   * panel only, and only from a real click.
+   */
+  connectMusicKey(request: { source: BridgeMusicSourceId }): Promise<BridgeMusicConnect | BridgeMusicRefusal>
+  /**
+   * Make ONE music track. A track on the person's own stored key for its source bills that
+   * account instead of their credit; a track on `credits` is priced by Omniscio, confirmed by
+   * the person and paid from their credit, inside this plugin's own daily music limit. Needs
+   * the `ai.music` permission; panel only. Check `getMusicSources` first: a source with no key
+   * answers `no-key`.
+   */
+  generateTrack(
+    request: BridgeMusicRequest,
+    opts?: BridgeMusicRequestOptions
+  ): Promise<BridgeMusicResult | BridgeMusicRefusal>
+  /** Follow a track while it is being made; the return value unsubscribes. */
+  onTrackProgress(callback: (event: BridgeMusicProgressEvent) => void): () => void
+  /**
+   * Get back the track already made and paid for under a `requestId`, for 24 hours after it was
+   * made, including one the app is still waiting on. Free: it never prices, asks or charges.
+   * Needs the `ai.music` permission; panel only.
+   */
+  claimTrack(requestId: string): Promise<BridgeMusicClaim | BridgeMusicRefusal>
+  /**
    * Delete one picture THIS plugin made, from Image Studio's stored library and from the
    * 24-hour copy Omniscio kept of it. Free: it never prices, asks or charges, and a picture
    * already gone counts as done. Needs its own `ai.imageDelete` permission — `ai.images`
@@ -536,6 +567,96 @@ export interface BridgeClipClaim {
 }
 
 export interface BridgeClipProgressEvent {
+  /** Your own `requestId`, or `null` when you gave none. */
+  requestId: string | null
+  state: 'queued' | 'making' | 'made' | 'failed'
+  elapsedSec: number
+}
+
+/** A music source this person can make a track on. */
+export type BridgeMusicSourceId = 'elevenlabs' | 'stability'
+
+/** What `AgentMC.ai.generateTrack` takes. Extra fields are refused. */
+export interface BridgeMusicRequest {
+  /** Where the track is made: the person's own key for that source, or Omniscio credit. */
+  source: BridgeMusicSourceId | 'credits'
+  /** What the track should be, 1 to 2,000 characters. */
+  prompt: string
+  /** Length in whole seconds; 1 to 190 on Stability, 10 to 300 on ElevenLabs. */
+  durationSec: number
+}
+
+export interface BridgeMusicRequestOptions {
+  /** Your own handle, 1 to 64 letters, digits, `-` or `_`. Comes back on every progress event. */
+  requestId?: string
+  /** The most of your credit one track may cost. A track priced above it is refused. */
+  maxPriceUsd?: number
+}
+
+/** One music source, and whether this person can use it now. */
+export interface BridgeMusicSource {
+  id: string
+  label: string
+  ready: boolean
+  /** What one track costs on Omniscio's own credit, on the `credits` source only. */
+  priceUsd?: number
+}
+
+export interface BridgeMusicSources {
+  ok: true
+  sources: BridgeMusicSource[]
+}
+
+export interface BridgeMusicConnect {
+  ok: true
+  source: BridgeMusicSourceId
+  ready: boolean
+}
+
+export interface BridgeMusic {
+  ok: true
+  trackId: string
+  source: string
+  /** The track's own content type, such as `audio/mpeg`. */
+  mimeType: string
+  /** The track's bytes, at most 16 MB. */
+  base64: string
+  costUsd: number
+}
+
+/** What this plugin has spent on music today, and its daily music limit. */
+export interface BridgeMusicLedger {
+  spentTodayUsd?: number
+  capUsd?: number
+}
+
+export interface BridgeMusicResult extends BridgeMusic, BridgeMusicLedger {}
+
+/** Why a track was not made. Branch on `code`; `message` is a sentence for the user. */
+export interface BridgeMusicRefusal {
+  ok: false
+  code:
+    | 'music-off'
+    | 'signed-out'
+    | 'no-key'
+    | 'declined'
+    | 'insufficient-credit'
+    | 'plugin-music-daily-cap'
+    | 'busy'
+    | 'duplicate-request'
+    | 'provider-error'
+    | 'bad-length'
+    | 'bad-price'
+    | 'price-changed'
+  message: string
+}
+
+export interface BridgeMusicClaim {
+  ok: true
+  track: BridgeMusic
+}
+
+export interface BridgeMusicProgressEvent {
   /** Your own `requestId`, or `null` when you gave none. */
   requestId: string | null
   state: 'queued' | 'making' | 'made' | 'failed'
@@ -2397,6 +2518,7 @@ export type BridgeAppReadName =
   | 'hub.activity'
   | 'hub.verifyActivity'
   | 'erp.employees'
+  | 'docsSops.acks'
 
 /** What `Omniscio.appReads.read()` resolves to. */
 export type BridgeAppReadResult =

@@ -483,6 +483,7 @@ export interface SessionDisplay {
 export interface SessionStatusDetail extends SessionStatusInfo {
   display?: SessionDisplay
   status: SessionStatus
+  name?: string
   /** The engine the session actually runs on (the host's default chain may have decided it). */
   provider?: string | null
   /** The model the session actually runs on, or null when the engine default was used. */

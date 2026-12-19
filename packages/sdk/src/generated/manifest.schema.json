@@ -1137,7 +1137,7 @@
         "type": "string"
       },
       "minItems": 1,
-      "maxItems": 7
+      "maxItems": 8
     },
     "itemFolders": {
       "type": "object",
@@ -1470,6 +1470,7 @@
           "ai.images",
           "ai.imageDelete",
           "ai.clips",
+          "ai.music",
           "tts",
           "stt",
           "microphone",
@@ -1574,7 +1575,7 @@
           "auth.accountAddon"
         ]
       },
-      "maxItems": 110
+      "maxItems": 111
     },
     "mobile": {
       "type": "boolean"
@@ -2193,6 +2194,44 @@
             ],
             "additionalProperties": false
           }
+        },
+        "ruleFacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string",
+                "maxLength": 120,
+                "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+              },
+              "fact": {
+                "type": "string",
+                "maxLength": 63,
+                "pattern": "^[a-z][a-z0-9_]{0,62}$"
+              },
+              "kind": {
+                "const": "boolean"
+              },
+              "read": {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)+$"
+              },
+              "hold": {
+                "const": true
+              }
+            },
+            "required": [
+              "command",
+              "fact",
+              "kind",
+              "read",
+              "hold"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 32
         }
       },
       "required": [

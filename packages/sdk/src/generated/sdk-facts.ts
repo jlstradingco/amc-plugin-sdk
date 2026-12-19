@@ -27,6 +27,7 @@ export const PLUGIN_PERMISSIONS = [
   "ai.images",
   "ai.imageDelete",
   "ai.clips",
+  "ai.music",
   "tts",
   "stt",
   "microphone",
