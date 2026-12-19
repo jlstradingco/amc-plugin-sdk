@@ -9,7 +9,7 @@ export async function runLogin(): Promise<void> {
     const github = (await resolveGithubLogin(stored)) ?? stored.github
     ok(`Signed in as ${github} (uid: ${stored.uid})`)
     info(`Credential: ${getTokenPath()}`)
-    info("To switch accounts, run 'omniscio-plugin logout' and then 'omniscio-plugin login'.")
+    info("To use a different account, run 'omniscio-plugin logout' and then 'omniscio-plugin login'.")
     console.log(SWITCH_ACCOUNT_GUIDANCE)
     return
   }

@@ -107,6 +107,16 @@ type HostDocuments = {
     title?: string
   }): Promise<{ saved: false } | { saved: true; names: string[] }>
   forget(grantId: string): Promise<void>
+  origin(handleId: string): Promise<{
+    kind: 'team-chat'
+    senderName: string
+    sent: { sentAt: string; sentMessageId: string } | null
+    upToDate: boolean
+  } | null>
+  sendToOrigin(
+    handleId: string
+  ): Promise<{ ok: true; sentAt: string } | { ok: false; error: string }>
+  openOriginInChat(handleId: string): Promise<{ ok: true } | { ok: false; error: string }>
   pageCount(handleId: string): Promise<HostPdfPageAnswer<number>>
   pageSize(handleId: string, page: number): Promise<HostPdfPageAnswer<HostPdfPageSize>>
   renderPage(handleId: string, page: number, widthPx: number): Promise<HostPdfPageAnswer<string>>

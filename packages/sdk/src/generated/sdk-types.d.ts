@@ -702,12 +702,15 @@ export interface AgentMC {
     "list": (...args: unknown[]) => Promise<unknown>
     "open": (...args: unknown[]) => Promise<unknown>
     "openExtractionSource": (...args: unknown[]) => Promise<unknown>
+    "openOriginInChat": (...args: unknown[]) => Promise<unknown>
+    "origin": (...args: unknown[]) => Promise<unknown>
     "pageCount": (...args: unknown[]) => Promise<unknown>
     "pageSize": (...args: unknown[]) => Promise<unknown>
     "renderPage": (...args: unknown[]) => Promise<unknown>
     "reopen": (...args: unknown[]) => Promise<unknown>
     "saveCopies": (...args: unknown[]) => Promise<unknown>
     "saveCopy": (...args: unknown[]) => Promise<unknown>
+    "sendToOrigin": (...args: unknown[]) => Promise<unknown>
     "stat": (...args: unknown[]) => Promise<unknown>
     "uploadOpen": (...args: unknown[]) => Promise<unknown>
     "uploadRemove": (...args: unknown[]) => Promise<unknown>

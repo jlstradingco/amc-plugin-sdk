@@ -259,7 +259,7 @@ Signed in as: your-github-username (uid: abc123)
 Credential saved to ~/.amc/marketplace-token
 ```
 
-Run it whenever you need the marketplace credential without publishing — a release build of Omniscio has no marketplace sign-in of its own, so its **My Plugins** tab reads the one this command stores. Run it again while signed in and it tells you which account is stored and where. GitHub reuses whatever account your browser is signed into, so read **The GitHub account trap** under [publish](/reference/cli#publish) before switching accounts.
+Run it whenever you need the marketplace credential without publishing — a release build of Omniscio has no marketplace sign-in of its own, so its **My Plugins** tab reads the one this command stores. Run it again while signed in and it tells you which account is stored and where. GitHub reuses whatever account your browser is signed into, so read **The GitHub account trap** under [publish](/reference/cli#publish) before signing in as another GitHub account.
 
 An older CLI has no `login`: run `omniscio-plugin publish` and it signs you in on first use, writing the same file.
 

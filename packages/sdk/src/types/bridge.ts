@@ -1496,6 +1496,25 @@ export interface BridgeDocuments {
    */
   forget(grantId: string): Promise<void>
   /**
+   * Report where a Team Chat edit copy came from, or `null` for any other Document.
+   */
+  origin(handleId: string): Promise<{
+    kind: 'team-chat'
+    senderName: string
+    sent: { sentAt: string; sentMessageId: string } | null
+    upToDate: boolean
+  } | null>
+  /**
+   * Send the edited Team Chat copy back to the thread as the signed-in person.
+   */
+  sendToOrigin(
+    handleId: string
+  ): Promise<{ ok: true; sentAt: string } | { ok: false; error: string }>
+  /**
+   * Open the sent reply, or the original message when none was sent, in Team Chat.
+   */
+  openOriginInChat(handleId: string): Promise<{ ok: true } | { ok: false; error: string }>
+  /**
    * Save ONE new file wherever the person chooses in a native Save window.
    *
    * The window is opened for this call alone and is the consent: the method takes
