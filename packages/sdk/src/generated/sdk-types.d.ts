@@ -647,6 +647,7 @@ export interface AgentMC {
     "publishPage": (...args: unknown[]) => Promise<unknown>
   }
   "docsSops": {
+    "acknowledgePage": (...args: unknown[]) => Promise<unknown>
     "askQuestion": (...args: unknown[]) => Promise<unknown>
     "createPage": (...args: unknown[]) => Promise<unknown>
     "createSpace": (...args: unknown[]) => Promise<unknown>
@@ -666,6 +667,7 @@ export interface AgentMC {
     "listDigests": (...args: unknown[]) => Promise<unknown>
     "listEditableSpaces": (...args: unknown[]) => Promise<unknown>
     "listImportRuns": (...args: unknown[]) => Promise<unknown>
+    "listPageAcks": (...args: unknown[]) => Promise<unknown>
     "listPages": (...args: unknown[]) => Promise<unknown>
     "listSpaceMembers": (...args: unknown[]) => Promise<unknown>
     "listSpaces": (...args: unknown[]) => Promise<unknown>
