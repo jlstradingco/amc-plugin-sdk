@@ -236,6 +236,8 @@ export type PluginPermission =
 
   | 'share.pages'
 
+  | 'docs.publish'
+
   | 'profile.photo'
 
   | 'image'
@@ -690,6 +692,14 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
     description:
       `Publish a web page it made as a password-protected link on ${APP_DISPLAY_NAME} Shares, with comments off and a life of at most 30 days. ` +
       'Anyone with the link and the password can read the page, and only this plugin can update or take its links down.',
+    tier: 'elevated'
+  },
+
+  'docs.publish': {
+    label: 'Publish to Docs & SOPs',
+    description:
+      'Publish a page it made into a Docs & SOPs Space you can edit, as you, only when you click. ' +
+      'Each publish is a new numbered version, so the earlier versions stay in the page history.',
     tier: 'elevated'
   },
 

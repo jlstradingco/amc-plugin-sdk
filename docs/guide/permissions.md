@@ -1240,6 +1240,22 @@ It is **elevated**, and the `firebase` permission does not grant it:
 
 ---
 
+### `docs.publish`
+
+**Grants access to:** `Omniscio.docsPublish.publishPage()` (**webview**)
+
+Publish a page your plugin made into a Docs & SOPs Space the person can edit, as that person. It is
+**elevated**, and the person's own click should start every call:
+
+- It takes `{ spaceId, docId?, title, markdown, expectedPublishedVersion }`; leave `docId` out to
+  create a page, and pass `0` as the version for a new page.
+- It refuses, with a plain reason, a version that is no longer the latest, a Space the person cannot
+  edit, a page someone else is editing, and Docs & SOPs switched off in Labs.
+- It resolves `{ spaceId, docId, publishedVersion, contentHash }`. Every publish is a new numbered
+  version, so earlier versions stay in the page history.
+
+---
+
 ### `workspace.read`, `workspace.write`, `workspace.exec`
 
 **Grants access to:** `ctx.workspace` (**backend**) — three separate grants over the projects the
@@ -1588,6 +1604,7 @@ Read the words out of a picture with the text reader built into this computer.
 | `share.images` | `Omniscio.share.publishImage` (**webview**) | Publish a PNG or GIF the plugin made as a public Shares link with comments off — elevated |
 | `share.video` | `Omniscio.share.publishVideo` (**webview**) | Publish an H.264 MP4 video the plugin made as a public Shares link with comments off — elevated |
 | `share.pages` | `Omniscio.share.publishPage` / `republishPage` / `revokePage` (**webview**) | Publish a web page the plugin made as a password-protected Shares link with comments off — elevated |
+| `docs.publish` | `Omniscio.docsPublish.publishPage` (**webview**) | Publish a page the plugin made into a Docs & SOPs Space the person can edit, only when they click — elevated |
 | `profile.photo` | `Omniscio.profile.setPhoto` (**webview**) | Set the person's profile photo to a picture the plugin made, only when they click — elevated |
 | `documents.convert` | `documents.wordToPdf` (**webview**) | Turn a picked Word document into a PDF and report what needs a second look |
 | `documents.read` | Writer namespace, read methods (**webview**) | Open and search the person's documents |
@@ -1603,6 +1620,7 @@ Read the words out of a picture with the text reader built into this computer.
 | `share.images` | `Omniscio.share.publishImage()` (**webview**) | Publish one PNG or GIF the plugin made as a public link with comments off — elevated |
 | `share.video` | `Omniscio.share.publishVideo()` (**webview**) | Publish one H.264 MP4 the plugin made as a public link with comments off, counting against the person's hosted-video allowance — elevated |
 | `share.pages` | `Omniscio.share.publishPage()` (**webview**) | Publish one HTML page the plugin made as a password-protected link with comments off, and update or revoke it later — elevated |
+| `docs.publish` | `Omniscio.docsPublish.publishPage()` (**webview**) | Publish one Markdown page the plugin made into a Docs & SOPs Space the person can edit, as a new numbered version — elevated |
 | `auth.actAsUser` | `AgentMC.auth.getWebAuth()` (**webview**) | Sign in to the shared account as the person -- **elevated**; reads and sends as them |
 | `chrome` | Toolbar / context-menu / navigation (UI bridge) | Contribute chrome and navigate the app shell |
 | `chrome.widget` | `Omniscio.widget` (**webview**) | A live status widget in the titlebar (declare with `chrome` when the chrome capability is also used) |

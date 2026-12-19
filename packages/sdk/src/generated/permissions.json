@@ -614,6 +614,15 @@
     ]
   },
   {
+    "name": "docs.publish",
+    "label": "Publish to Docs & SOPs",
+    "description": "Publish a page it made into a Docs & SOPs Space you can edit, as you, only when you click. Each publish is a new numbered version, so the earlier versions stay in the page history.",
+    "tier": "elevated",
+    "namespaces": [
+      "docsPublish"
+    ]
+  },
+  {
     "name": "documents.write",
     "label": "Create, edit and delete your documents",
     "description": "Change or permanently remove anything you have written in the app, including restoring an older version over your current one",

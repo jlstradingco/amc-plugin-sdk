@@ -59,7 +59,8 @@ export interface BridgeAppCloner extends PluginAppCloner {
   deleteStudy?(studyId: string): Promise<void>
 }
 
-export interface BridgeFriction extends PluginFriction {}
+export interface BridgeFriction extends PluginFriction {
+}
 
 export interface BridgeThemeValue {
   mode: string
@@ -2387,6 +2388,37 @@ export interface BridgeShareRevokeResult {
   deferred: boolean
 }
 
+/** What to publish with `Omniscio.docsPublish.publishPage()`. */
+export interface BridgeDocsPublishPageRequest {
+  /** The Docs & SOPs Space to publish into. The person must be able to edit it. */
+  spaceId: string
+  /** The page to publish a new version of. Omit it to create a new page. */
+  docId?: string
+  title: string
+  /** The page body as Markdown, at most 400,000 characters. Links other than https are kept as plain text. */
+  markdown: string
+  /** The version the person last saw: 0 for a new page. A newer published version refuses the call. */
+  expectedPublishedVersion: number
+}
+
+/** What `Omniscio.docsPublish.publishPage()` resolves to. */
+export interface BridgeDocsPublishPageResult {
+  spaceId: string
+  docId: string
+  publishedVersion: number
+  /** SHA-256 of the published content. */
+  contentHash: string
+}
+
+/** Publish into Docs & SOPs. Requires the `docs.publish` permission. Webview only. */
+export interface BridgeDocsPublish {
+  /**
+   * Publish one page as the person, as a new numbered version. Refuses a stale version, a Space the
+   * person cannot edit, a page someone else is editing, and Docs & SOPs switched off in Labs.
+   */
+  publishPage(opts: BridgeDocsPublishPageRequest): Promise<BridgeDocsPublishPageResult>
+}
+
 /** What to publish with `Omniscio.share.publishPage()`. */
 export interface BridgeSharePublishPageRequest {
   /** One HTML page, at most 2 MB. */
@@ -3630,6 +3662,8 @@ export interface Omniscio {
   profile: BridgeProfile
   /** Requires `firebase`. See {@link BridgeShare}. */
   share: BridgeShare
+  /** Requires `docs.publish`. See {@link BridgeDocsPublish}. */
+  docsPublish: BridgeDocsPublish
   /** Requires `sharedReview`. See {@link BridgeSharedReview}. */
   sharedReview: BridgeSharedReview
   /** Requires `localSigning`. See {@link BridgeLocalSigning}. */

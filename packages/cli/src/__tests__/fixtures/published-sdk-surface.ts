@@ -69,6 +69,7 @@ export const PUBLISHED_PERMISSIONS: string[] = [
   'share.images',
   'share.video',
   'share.pages',
+  'docs.publish',
   'documents.write',
   'documents.convert',
   'documents.pages',

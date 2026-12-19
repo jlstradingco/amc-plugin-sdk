@@ -1522,6 +1522,7 @@
           "share.images",
           "share.video",
           "share.pages",
+          "docs.publish",
           "documents.write",
           "documents.convert",
           "documents.pages",
@@ -1564,7 +1565,7 @@
           "auth.accountAddon"
         ]
       },
-      "maxItems": 108
+      "maxItems": 109
     },
     "mobile": {
       "type": "boolean"
