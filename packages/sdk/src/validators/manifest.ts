@@ -1065,6 +1065,25 @@ const UPLOAD_HOST_MESSAGE =
 
 const uploadHostSchema = z.string().max(253).refine(isExactHostName, { message: UPLOAD_HOST_MESSAGE })
 
+const APP_READ_NAME_MESSAGE = 'appReads entries must be names from the app read catalog'
+const APP_READ_NAMES: readonly string[] = [
+  'hub.roster',
+  'hub.access',
+  'hub.receipt',
+  'hub.health',
+  'hub.activity',
+  'hub.verifyActivity',
+  'erp.employees',
+  'docsSops.acks',
+]
+const APP_READ_NAME_SET: ReadonlySet<string> = new Set(APP_READ_NAMES)
+const appReadsSchema = z
+  .array(
+    z.string().refine((value) => APP_READ_NAME_SET.has(value), { message: APP_READ_NAME_MESSAGE }),
+  )
+  .min(1)
+  .max(APP_READ_NAMES.length)
+
 const ITEM_FOLDERS_FOLDERS_MAX = 50
 const ITEM_FOLDERS_NOTE_MAX = 200
 const ITEM_FOLDERS_NOTE_MESSAGE =
@@ -1467,6 +1486,7 @@ export const manifestSchema = z.object({
   workspace: z.unknown().optional(),
   linkClaims: z.array(linkClaimSchema).min(1).max(LINK_CLAIMS_MAX).optional(),
   uploadHosts: z.array(uploadHostSchema).min(1).max(10).optional(),
+  appReads: appReadsSchema.optional(),
   itemFolders: itemFoldersSchema.optional(),
   assistedSignIn: assistedSignInSchema.optional(),
   handoffs: handoffsSchema.optional(),

@@ -1,4 +1,5 @@
 import type { PluginCategory, PluginPermission, SidebarWidgetKind, WidgetFaceName } from '../generated/sdk-facts.js'
+import type { BridgeAppReadName } from './bridge.js'
 
 export type { PluginCategory, PluginPermission }
 
@@ -874,6 +875,7 @@ export interface PluginManifest {
    * restricted to a manifest list.
    */
   uploadHosts?: string[]
+  appReads?: BridgeAppReadName[]
   itemFolders?: {
     folders?: string[]
     note?: string
