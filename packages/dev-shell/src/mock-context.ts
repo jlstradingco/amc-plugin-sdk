@@ -303,6 +303,15 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
     deleteFile: (rp) => { memFiles.delete(rp); return Promise.resolve() },
   }
 
+  type MockAlertOpts = Omit<Parameters<PluginContext['inbox']['postAlert']>[0], 'acknowledge'>
+  type MockAlertAck = Awaited<ReturnType<PluginContext['inbox']['postAlert']>>
+  function postAlert(alertOpts: MockAlertOpts): Promise<void>
+  function postAlert(alertOpts: MockAlertOpts & { acknowledge: true }): Promise<MockAlertAck>
+  function postAlert(alertOpts: MockAlertOpts): Promise<MockAlertAck | void> {
+    if (shouldLog) console.log(`${prefix} [inbox] postAlert: ${alertOpts.title}`)
+    return Promise.resolve({ stored: true, created: true })
+  }
+
   return {
     pluginId: opts.pluginId,
     pluginVersion: opts.pluginVersion,
@@ -867,10 +876,7 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
     },
 
     inbox: {
-      postAlert: (alertOpts) => {
-        if (shouldLog) console.log(`${prefix} [inbox] postAlert: ${alertOpts.title}`)
-        return Promise.resolve({ stored: true, created: true })
-      },
+      postAlert,
       setItems: (items) => {
         if (shouldLog) console.log(`${prefix} [inbox] setItems(${items.length} items)`)
         return Promise.resolve()

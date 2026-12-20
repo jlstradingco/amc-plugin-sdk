@@ -9,7 +9,8 @@ import { scanBannedImports } from '../lib/banned-imports.js'
 
 export const buildCommand = new Command('build')
   .description('Compile plugin TypeScript, bundle each panel script, and validate manifest')
-  .action(async () => {
+  .option('--strict', 'Fail when local TypeScript is missing instead of falling back to npx')
+  .action(async (opts: { strict?: boolean }) => {
     const cwd = process.cwd()
     const manifestPath = path.join(cwd, 'manifest.json')
 
@@ -34,7 +35,7 @@ export const buildCommand = new Command('build')
     }
 
     info('Compiling TypeScript and bundling panel scripts...')
-    const bundles = compilePluginOrExit(cwd)
+    const bundles = compilePluginOrExit(cwd, { strict: opts.strict === true })
     bundles.forEach(b => ok(`Bundled ${path.relative(cwd, b.outfile)}`))
 
     warnBannedImports(resolveBannedScanDirs(cwd, manifest))

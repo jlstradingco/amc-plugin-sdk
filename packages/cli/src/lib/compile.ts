@@ -1,7 +1,7 @@
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { buildSync } from 'esbuild'
-import { actionableError } from './output.js'
+import { actionableError, warn } from './output.js'
 import { copyNonTsFiles } from './project.js'
 import { classicParseError, listHtmlFiles, resolvePageScripts } from './page-scripts.js'
 import { runTypeScript, TypeScriptNotInstalledError } from './tsc.js'
@@ -16,8 +16,22 @@ export interface UiBundle {
 
 export type CompileRunner = (cwd: string) => void
 
-const runTsc: CompileRunner = (cwd) => {
-  runTypeScript(cwd, [], 'inherit')
+export interface CompileOptions {
+  strict?: boolean
+  onFallback?: () => void
+}
+
+function runTscWith(options: CompileOptions): CompileRunner {
+  return (cwd) => {
+    runTypeScript(cwd, [], 'inherit', {
+      ...options,
+      onFallback:
+        options.onFallback ??
+        (() => {
+          warn('Local TypeScript is not installed; using npx tsc (legacy fallback). Install typescript in your plugin and pass --strict to fail instead.')
+        })
+    })
+  }
 }
 
 function uiSourceFor(srcUi: string, distUi: string, script: string): string | null {
@@ -58,16 +72,17 @@ export function bundleUiScripts(cwd: string): UiBundle[] {
   return bundles
 }
 
-export function compilePlugin(cwd: string, run: CompileRunner = runTsc): UiBundle[] {
-  run(cwd)
+export function compilePlugin(cwd: string, run?: CompileRunner, options: CompileOptions = {}): UiBundle[] {
+  const runner = run ?? runTscWith(options)
+  runner(cwd)
   const srcUi = path.join(cwd, 'src', 'ui')
   if (fs.existsSync(srcUi)) copyNonTsFiles(srcUi, path.join(cwd, 'dist', 'ui'))
   return bundleUiScripts(cwd)
 }
 
-export function compilePluginOrExit(cwd: string): UiBundle[] {
+export function compilePluginOrExit(cwd: string, options: CompileOptions = {}): UiBundle[] {
   try {
-    return compilePlugin(cwd)
+    return compilePlugin(cwd, undefined, options)
   } catch (err) {
     if (err instanceof TypeScriptNotInstalledError) {
       actionableError('TypeScript is not installed', err.message)

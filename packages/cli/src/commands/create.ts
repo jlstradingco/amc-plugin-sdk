@@ -5,7 +5,7 @@ import * as path from 'node:path'
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
 import { classifyPluginIcon, PLUGIN_CATEGORIES, SIDEBAR_WIDGET_TITLE_MAX } from '@omniscio/plugin-sdk'
-import { ok, fail, info, actionableError } from '../lib/output.js'
+import { ok, fail, info, warn, actionableError } from '../lib/output.js'
 
 const CLI_VERSION: string = createRequire(import.meta.url)('../../package.json').version
 
@@ -29,7 +29,39 @@ function escapeHtml(str: string): string {
 
 const MAX_TAGS = 10
 const MAX_TAG_LEN = 30
-const SCAFFOLD_SDK_RANGE = `^${CLI_VERSION}`
+const SDK_RANGE_PART = '(?:0|[1-9]\\d*)(?:\\.(?:0|[1-9]\\d*|[xX*])){0,2}(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?|[xX*](?:\\.(?:0|[1-9]\\d*|[xX*])){0,2}'
+const SDK_COMPARATOR_RE = new RegExp(`^(?:\\^|~|>=|<=|>|<|=)?\\s*(?:${SDK_RANGE_PART})$`)
+const SDK_HYPHEN_RE = new RegExp(`^(?:${SDK_RANGE_PART})\\s+-\\s+(?:${SDK_RANGE_PART})$`)
+
+export function isValidScaffoldSdkRange(range: string): boolean {
+  const trimmed = range.trim()
+  if (trimmed.length === 0 || trimmed.length > 50) return false
+  const normalized = trimmed.replace(/(\^|~|>=|<=|>|<|=)\s+/g, '$1')
+  return normalized.split(/\s*\|\|\s*/).every((clause) => {
+    const parts = clause.trim().split(/\s+/)
+    if (parts[0] === '') return false
+    if (parts.length === 3 && parts[1] === '-') return SDK_HYPHEN_RE.test(clause.trim())
+    return parts.every((part) => SDK_COMPARATOR_RE.test(part))
+  })
+}
+
+export function resolveScaffoldSdkVersion(requested?: string): string {
+  if (requested === undefined) return CLI_VERSION
+  const candidate = requested.trim()
+  if (!isValidScaffoldSdkRange(candidate)) {
+    actionableError(
+      `Invalid scaffold SDK range: ${candidate}`,
+      'Use a valid semver range such as ^3.7.1 or >=3.6.0 <4.0.0.',
+    )
+    process.exit(1)
+  }
+  return candidate
+}
+
+function scaffoldSdkDependency(range: string): string {
+  if (range === CLI_VERSION) return `^${CLI_VERSION}`
+  return /^\d+\.\d+\.\d+$/.test(range) ? `^${range}` : range
+}
 
 export function parseTagsInput(raw: string | undefined, fallbackCategory: string): string[] {
   const seen = new Set<string>()
@@ -262,8 +294,10 @@ export function buildPackageJson(opts: {
   author: string
   isWebview?: boolean
   hasBackend?: boolean
+  sdkVersion?: string
 }): Record<string, unknown> {
-  const { id, description, author, isWebview = false, hasBackend = false } = opts
+  const { id, description, author, isWebview = false, hasBackend = false, sdkVersion } = opts
+  const scaffoldSdkRange = scaffoldSdkDependency(resolveScaffoldSdkVersion(sdkVersion))
   const pkg: Record<string, unknown> = {
     name: id,
     version: '1.0.0',
@@ -287,8 +321,8 @@ export function buildPackageJson(opts: {
         validate: 'omniscio-plugin validate',
       }
   const devDependencies: Record<string, string> = isWebview
-    ? { '@omniscio/plugin-cli': `^${CLI_VERSION}`, '@omniscio/plugin-sdk': SCAFFOLD_SDK_RANGE }
-    : { '@omniscio/plugin-cli': `^${CLI_VERSION}`, '@omniscio/plugin-sdk': SCAFFOLD_SDK_RANGE, typescript: '^5.5.0' }
+    ? { '@omniscio/plugin-cli': `^${CLI_VERSION}`, '@omniscio/plugin-sdk': scaffoldSdkRange }
+    : { '@omniscio/plugin-cli': `^${CLI_VERSION}`, '@omniscio/plugin-sdk': scaffoldSdkRange, typescript: '^5.5.0' }
   if (hasBackend) {
     scripts.test = 'omniscio-plugin test'
     devDependencies['vitest'] = '^5.1.0'
@@ -297,8 +331,6 @@ export function buildPackageJson(opts: {
   pkg.devDependencies = devDependencies
   return pkg
 }
-
-const SDK_CONTRACT_VERSION = CLI_VERSION
 
 export function buildManifest(opts: {
   id: string
@@ -309,8 +341,10 @@ export function buildManifest(opts: {
   category: string
   tags: string[]
   template: Template
+  sdkVersion?: string
 }): Record<string, unknown> {
-  const { id, displayName, author, description, icon, category, tags, template } = opts
+  const { id, displayName, author, description, icon, category, tags, template, sdkVersion } = opts
+  const scaffoldSdkVersion = resolveScaffoldSdkVersion(sdkVersion)
   const isWebview = template === 'webview' || template === 'widget'
   const hasBackend = template === 'with-backend' || template === 'full'
 
@@ -328,7 +362,7 @@ export function buildManifest(opts: {
     },
     settings: [],
     storage: { collections: {} },
-    sdkVersion: SDK_CONTRACT_VERSION,
+    sdkVersion: scaffoldSdkVersion,
   }
 
   manifest.ui = {
@@ -451,6 +485,7 @@ interface CreateOptions {
   category?: string
   tags?: string
   icon?: string
+  sdkVersion?: string
   skipInstall?: boolean
   skipGit?: boolean
 }
@@ -468,6 +503,7 @@ export const createCommand = new Command('create')
     'Path to your logo inside the package (e.g. assets/icon.svg), or a Lucide icon name for a generic glyph',
     'assets/icon.svg'
   )
+  .option('--sdk-version <range>', 'Semver range for the scaffold sdkVersion and SDK dependency (opt in to targeting an older host)')
   .option('--skip-install', 'Skip npm install')
   .option('--skip-git', 'Skip git init and initial commit')
   .description('Scaffold a new Omniscio plugin project')
@@ -481,6 +517,11 @@ export const createCommand = new Command('create')
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) {
       actionableError('Plugin name must be kebab-case', 'Use lowercase letters, numbers, and hyphens only.')
       process.exit(1)
+    }
+
+    const scaffoldSdkVersion = resolveScaffoldSdkVersion(opts.sdkVersion)
+    if (opts.sdkVersion !== undefined) {
+      warn(`Scaffold targets SDK range ${scaffoldSdkVersion}; APIs newer than that range will be refused by older hosts.`)
     }
 
     let displayName: string
@@ -561,7 +602,7 @@ export const createCommand = new Command('create')
 
     fs.mkdirSync(targetDir, { recursive: true })
 
-    const manifest = buildManifest({ id: name, displayName, author, description, icon, category, tags, template })
+    const manifest = buildManifest({ id: name, displayName, author, description, icon, category, tags, template, sdkVersion: scaffoldSdkVersion })
 
     const isWebview = template === 'webview' || template === 'widget'
     const uiRoot = isWebview ? path.join(targetDir, 'ui') : path.join(targetDir, 'src', 'ui')
@@ -639,7 +680,7 @@ init()
     fs.writeFileSync(
       path.join(targetDir, 'package.json'),
       JSON.stringify(
-        buildPackageJson({ id: name, description, author, isWebview, hasBackend }),
+        buildPackageJson({ id: name, description, author, isWebview, hasBackend, sdkVersion: scaffoldSdkVersion }),
         null,
         2,
       ),

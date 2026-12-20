@@ -9,7 +9,97 @@ Versions listed here cover the published packages `@omniscio/plugin-sdk`,
 `@omniscio/plugin-cli`, and `@omniscio/plugin-dev-shell` (named `@agent-mc/*` before 3.4.0),
 which are released together.
 
-## [Unreleased]
+## [3.8.0] - 2026-12-17
+
+This is the next release after 3.5.0 on npm; 3.8.0 is prepared and not yet published to npm.
+Versions 3.6.0, 3.7.0 and 3.7.1 were stamped in this changelog but never published to npm; every
+entry recorded under them, and every change finished for this release, is first published in
+3.8.0. Everything below is new to a plugin author upgrading from 3.5.0.
+
+### Compatibility with 3.5.0
+
+3.8.0 is a compatible minor release. It restores the 3.5.0 public surface wherever the newer
+behaviour can be supported without weakening security or permissions:
+
+- **`WidgetSpec` is an interface again.** The 3.5.0 compact `WidgetSpec` interface is back, and
+  `BridgeWidget.set` has a matching overload for it. Rich specs and widget selectors stay available
+  through `CompactWidgetSpec`, `RichWidgetSpec`, `AnyWidgetSpec` and the second `set` overload.
+  `BridgeWidget.action` stays available.
+- **`ctx.inbox.postAlert` keeps `Promise<void>` for the 3.5.0 option shape.** The new options
+  `openPlugin`, `ownerNeedsToSee` and `hub` remain on that shape. Pass `acknowledge: true` to type
+  the result as `PluginAlertAck` (`{ stored: true, created }` or `{ stored: false, reason }`); a
+  newer host already resolves that object at runtime and a 3.5.0-style caller ignores it. The test
+  harness resolves `undefined` for the old shape and returns the acknowledgement only when
+  `acknowledge: true` is passed.
+- **Command failures reject with code `'failed'` again.** `settledResult` always throws a
+  `CommandError` whose `code` is `'failed'`, as in 3.5.0. A backend that failed with a more
+  specific `CommandError` code now exposes it as the additive `causeCode` property on the thrown
+  error. The wire `StatusReply` keeps its additive `code` field for existing 3.7.x peers.
+- **`launchWithDraft` accepts `autoSend?: boolean` again, deprecated and ignored.** The field stays
+  in the type so 3.5.0 code compiles; the 3.5.0-era host schema already stripped the field and left
+  the draft unsent, and Omniscio never sends automatically. The session always opens with the draft
+  left in the composer for the person to send.
+- **`REQUIRED_PERMISSION_PARTNERS` is exported again as inert data.** `@omniscio/plugin-sdk/validators`
+  exports the exact 3.5.0 readonly tuple under the same name and type, marked deprecated for
+  compatibility. It is data only: no permission-pairing validation or enforcement exists anywhere,
+  and it does not affect consent.
+- **Zod 3 public types.** The SDK depends on `zod` `^3.23.0` again, so a 3.5.0 consumer's Zod 3
+  `z.infer` and `z.ZodEffects` use of `manifestSchema` compiles without upgrading Zod. The manifest
+  schema stays additive over 3.5.0: every 3.5.0-valid manifest still parses.
+- **The test harness matches 3.5.0 defaults.** `ctx.inbox.postAlert` resolves `undefined` for the
+  old option shape; the new options remain additive.
+
+### Deferred to 4.0.0
+
+These changes stay out of 3.8.0 and wait for the next major release:
+
+- **Removing `autoSend` from `launchWithDraft`'s TypeScript type.** The field is deprecated and
+  ignored in 3.8.0; removing it from the type is deferred to 4.0.0.
+- **Removing the legacy compact `WidgetSpec` interface and its `BridgeWidget.set` overload.** Both
+  stay in 3.8.0 so 3.5.0 code compiles.
+- **Removing the `Promise<void>` `postAlert` overload.** It stays in 3.8.0; a future major can make
+  the acknowledgement the only return shape.
+- **Zod 4.** The SDK range stays `^3.23.0`; moving to Zod 4 is deferred to 4.0.0.
+- **Dropping Electron 39 support from the dev shell.** The dev-shell manifest accepts
+  `^39.0.0 || ^44.9.1`; narrowing it is deferred to 4.0.0.
+
+`REQUIRED_PERMISSION_PARTNERS` is restored only as the deprecated inert data export described
+under Compatibility; its old partner-pairing validation and enforcement stay retired and are never
+reinstated.
+
+### Releasing 3.8.0
+
+- **The mirror sync is live; automatic release preparation is off.** The existing mirror sync
+  copies the committed `plugin-sdk/` folder to its public read-only repository,
+  `github.com/jlstradingco/amc-plugin-sdk`, with the generated reference and verified host
+  evidence. The automatic compatible release preparation (`releasePrep`) ships OFF and nothing
+  auto-releases today.
+- **Only a fresh first-attempt push run on `master` can publish or establish a failure.** Manual
+  rehearsals (`workflow_dispatch`) are read-only dry runs with no publish path and no authority to
+  establish a failure; reruns have neither.
+- **A verified published STABLE host is required first.** A stable SDK needs a verified published
+  STABLE Omniscio host carrying SDK >= the target; experimental hosts never qualify. The newest
+  qualifying stable host is picked by semver, each evidence file is validated, and the check fails
+  closed on conflicting provenance, rollback or no valid qualifying host; invalid files are
+  isolated and reported.
+- **Bounded confirmed-failure recovery.** A retry happens only after a confirmed failed
+  first-attempt push publish at the recorded commit (exact SHA, `run_attempt` 1, `verify` job
+  succeeded and `publish` job failed). If the tip moved, the current tip must also return a
+  complete empty run list (all pages read, no matching run). Candidate, decision, evidence, host
+  and baseline are revalidated, the three-attempt cap and dedupe still apply, and everything else
+  holds with a named reason.
+- **Compatible changes and 4.0.0.** 3.8.0 is a compatible minor over npm 3.5.0: additions, widened
+  parameters, host-provided members, fixes and unenforced partner data are compatible; incompatible
+  additions and the deferred removals wait for 4.0.0. A removed public export is always `major`
+  and is never lowerable by evidence.
+- **Consumer evidence has limits.** Executed rehearsal evidence binds candidate integrity, finding
+  id and `evidenceDigest`; it proves only executed passing cases, lowers only a `major` behavioural
+  finding that a passing case names, and never lowers a `hold` or a removed export. It cannot
+  prove untested behaviour and never whitelists a break; missing, forged, stale or wrong-id
+  records lower nothing.
+- **Nothing auto-releases today.** Release preparation is off; a verified published stable host
+  must be published first; landing and the dependency approval are still pending; and there is no
+  `plugin-sdk/release-decisions/3.8.0.json` decision record and no override.
 
 ### Added - compare-and-set on plugin storage
 
@@ -88,9 +178,8 @@ flagged too.
 
 ## [3.7.1] - 2026-12-12
 
-3.7.0 was stamped in this changelog but never reached npm either, so 3.7.1 is the first release you
-can install after 3.5.x. Read the 3.7.0 section below, and the 3.6.0 one after it, as well: everything
-in them is new to you, and so is everything in this one.
+3.7.1 was stamped in this changelog but never reached npm; its entries are first published in 3.8.0.
+Read the 3.7.0 section below, and the 3.6.0 one after it, as well: everything in them is new to you.
 
 ### Added — a business type may state the `id` other manifests reference
 
@@ -103,8 +192,8 @@ reserved by the host.
 
 ## [3.7.0] - 2026-12-11
 
-3.6.0 was stamped in this changelog but never reached npm. If you are upgrading from 3.5.x, read the
-3.6.0 section below as well: everything in it is new to you, and so is everything in this one.
+3.7.0 was stamped in this changelog but never reached npm; its entries are first published in 3.8.0.
+Read the 3.6.0 section below as well: everything in it is new to you.
 
 ### Fixed — a TypeScript plugin ships every folder its manifest names, `ui/` included
 
@@ -128,16 +217,13 @@ draw the same red, amber and green numbers as Omniscio's own Sessions tab, and a
 reads as running. It is 0 while Focus Mode hides session badges. `sessionsCount` and `needsYouCount` are
 unchanged. An Omniscio older than this release leaves the key out, so read a missing `errorCount` as 0.
 
-### Removed — `session.launchWithDraft` no longer takes `autoSend`
+### Changed - session.launchWithDraft ignores autoSend
 
-- The frontend type no longer declares an `autoSend` option. The host has not honoured it since F003:
-  the arg schema accepts only `{ projectId, draftText }`, and the session opens with the draft left
-  in the composer for the person to send. A plugin that still passes the flag is simply given a draft;
-  nothing is sent on its behalf.
-- **Breaking for a plugin author:** TypeScript code that passed `autoSend` stops compiling. Remove
-  the argument. Runtime behaviour is unchanged, and an older Omniscio build already ignored the flag.
-- It ships in the next MINOR release, not a major: `RELEASING.md` says a breaking change goes out as
-  a minor, and the major moves only together with the host's compatibility rule.
+- The host has not honoured `autoSend` since F003: the arg schema accepts only
+  `{ projectId, draftText }`, and the session opens with the draft left in the composer for the
+  person to send. A plugin that still passes the flag is simply given a draft; nothing is sent on
+  its behalf. In 3.8.0 the TypeScript type declares `autoSend?: boolean` again as deprecated and
+  ignored, so 3.5.0 code compiles; removing the field from the type is deferred to 4.0.0.
 
 ### Added — `ctx.sessions.sendMessage` takes `clientRequestId`
 

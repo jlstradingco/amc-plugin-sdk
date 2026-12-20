@@ -7,11 +7,23 @@ The packages live in **`plugin-sdk/` inside the Omniscio repository**. That fold
 of truth; `github.com/jlstradingco/amc-plugin-sdk` is a read-only mirror the app syncs from it,
 and nothing is ever committed there by hand.
 
-**A release is a version bump that lands on the Omniscio repository's `master`.** The mirror picks
-the folder up on its next sync, and the mirror's `publish.yml` workflow publishes every version npm
-does not have yet. Nobody holds an npm key: npm trusts that one workflow in that one repository
-(npm "trusted publishing"), and every version it publishes carries a public provenance record of
-the commit and run that built it.
+**A compatible release is a version bump whose comparator report against npm has zero `major` and
+zero `hold` findings; a breaking release also needs a verified release decision.** The mirror
+sync is the existing, live mechanism that picks the committed folder up and carries it, with the
+generated kit reference and verified host evidence, to the public read-only repository. The
+automatic compatible release preparation (`releasePrep`) ships OFF, so nothing auto-releases
+today. The mirror's `publish.yml` workflow publishes every version npm does not have yet when a
+fresh first-attempt push run on `master` touches package versions, release decisions,
+mirror-delivered host evidence or retry records. Manual rehearsals (`workflow_dispatch`) are
+read-only dry runs with no publish path and no publishing authority; reruns have neither.
+Only a fresh first-attempt push run on `master` can publish or establish a failure. Nobody holds
+an npm key: npm trusts that one workflow in that one repository (npm "trusted publishing"), and
+every version it publishes carries a public provenance record of the commit and run that built it.
+Before anything is published, a comparator checks the packed candidate against what is already on
+npm; executed consumer-rehearsal evidence can lower a finding only when its candidate integrity
+matches exactly, and a breaking or held release still needs a verified release decision file. The
+3.8.0 release follows the compatible path: it needs no decision file and holds its incompatible
+additions for 4.0.0.
 
 ## The folder stands alone
 
@@ -45,8 +57,13 @@ In the Omniscio repository every file it writes is listed in the root `.gitignor
 clone carries none of them — and `packages/sdk/src` imports from that folder, so `pnpm build` there
 fails until the generator has run. Run it once after cloning, and again whenever a host surface
 changes. In the mirror there is nothing to do: the mirror sync runs the generator itself and commits
-its output with the folder (`scripts/ops/plugin-sdk-mirror.mjs`), so a clone of `amc-plugin-sdk`
-builds as-is.
+its output with the folder (`scripts/ops/plugin-sdk-mirror.mjs`), and release-prep packaging writes
+fresh generated files into its extracted candidate before install and build, so a clean source
+clone with no generated files still packs the candidate. Only `sdk-facts.ts` is compiled into the
+packed SDK's `dist/generated/` and shipped in the npm tarball; `manifest.schema.json`,
+`permissions.json`, `icon-names.json` and `sdk-types.d.ts` remain mirror-source files. A host
+change that only alters a non-shipped generated JSON file is not a published SDK change, and prep
+still reports `no-change` when the packed bytes are identical.
 
 ## What the mirror's workflows run
 
@@ -80,27 +97,372 @@ GitHub reads workflows only at a repository's root, so the three files in `.gith
   reads as "no release needed". The full build, typecheck, examples and test checks remain
   `ci.yml`'s job on every push and pull request; this workflow adds only the build needed to pack
   plus the drift check.
-- **`publish.yml`** — on a push to `master` that changes a `packages/*/package.json`, and on a
-  manual start: install, build, typecheck, test, then `node scripts/publish-unreleased.mjs`.
-  - It never runs on a pull request, and two runs never publish at once.
-  - Its only credential is the short-lived token GitHub issues to that run (`id-token: write`).
-  - A manual start defaults to a **dry run**: every package is packed and checked, each version
-    npm lacks is rehearsed with `npm publish --dry-run` (npm refuses even a rehearsal of a version
-    it already has), and nothing is published.
+- **`publish.yml`** - runs on pushes to `master` that touch `packages/*/package.json`,
+  `release-decisions/**`, `host-release-evidence/**` or `release-retries/**`, and on a manual start
+  (`workflow_dispatch`) with no inputs. It has three jobs: a read-only **verify** job, a read-only
+  **rehearse** job for manual starts and a **publish-only** job.
+  - The verify job has `permissions: contents: read` and no identity token. It installs,
+    builds, typechecks and tests every package, packs the three packages once, writes and checks
+    the artifact digest manifest with `scripts/verify-packed-artifacts.mjs`, and uploads the packed
+    tarballs plus `artifact-digests.json`. It cannot publish anything.
+  - The publish-only job needs verify to pass and runs only for a fresh push to the default branch
+    (`github.event_name == 'push'`, `refs/heads/<default>`, `github.run_attempt == 1` and a
+    successful `needs.verify.result`). A manual dispatch with any inputs, a non-master push, a tag
+    push, a pull request, a failed verification or a workflow re-run cannot enter it. Manual
+    rehearsals (`workflow_dispatch`) and reruns have no publishing authority and can never
+    establish a failure; only a fresh first-attempt push run on `master` can publish or establish a
+    failure. Every guard stays in the publish path: the comparator with consumer evidence and the
+    version decision, the host-first provenance check, the stale-ref refusal and the byte-matched
+    resume. It is the only
+    job that holds `id-token: write`; its only credential is the short-lived token GitHub issues to
+    that run, in the `npm-publish` environment, and it pins the npm CLI to 11.21.0 for OIDC
+    trusted publishing. It refuses a stale ref (when the branch tip moved past the commit being
+    built), downloads the verified artifacts, re-checks the digest manifest, runs
+    `scripts/publish-unreleased.mjs --check-host-first --sdk-version <version>`, and then runs
+    `scripts/publish-unreleased.mjs --from-artifacts packed-artifacts --decision
+    release-decisions/<version>.json` (the flag is always passed; a missing decision file is
+    refused for `major`/`hold` and tolerated for a compatible change). It preflights all three
+    packages first, then publishes each missing version npm lacks directly under the intended tag
+    `latest` in dependency order and waits for the registry to show matching bytes after each
+    publish. **Staging-tag promotion was removed:** npm's OIDC identity does not grant `npm
+    dist-tag` rights, so the job never runs a dist-tag command; `latest` moves with each package's
+    direct publish (non-atomic across the three packages, and a fresh push converges). Two runs
+    never publish at once.
+  - A **manual start is rehearsal only**: the rehearse job runs after verify with read-only
+    permissions, no `id-token`, no `registry-url` and no secrets. It downloads the verified packed
+    artifacts, re-checks their digests, runs the host-first check and runs
+    `publish-unreleased.mjs --from-artifacts packed-artifacts --decision
+    release-decisions/<version>.json --dry-run`. It has no publish path, never enters the publish
+    job, never publishes and never moves a dist-tag, and has no authority to establish a failure.
+    The same goes for reruns; only a fresh first-attempt push run on `master` can publish or
+    establish a failure.
+- **`host-first-check.yml`** - a manual, read-only workflow (`permissions: contents: read`) that
+  runs `node scripts/publish-unreleased.mjs --check-host-first` (optionally with `--sdk-version`)
+  against the mirror's delivered `host-release-evidence/` directory. It reports whether a released
+  host artifact's packaged SDK facts carry a contract version at least the target SDK version.
+  The evidence is not committed by hand: the mirror's ops job derives
+  `host-release-evidence/<hostVersion>.json` from each published host release that carries the
+  `host-sdk-facts.json` release asset, and delivers it to the mirror with a fresh commit. The
+  producer verifies the release metadata (not a draft; prerelease state matches stable or
+  experimental), the feed and facts asset sha256 digests, the feed version/artifact/sha512, the
+  packaged `AMC_PLUGIN_SDK_VERSION` facts, and the source tag commit (`Release-Built-Sha` and
+  parent for stable; the tag commit itself for experimental). Hand-inserted evidence in the source
+  folder is ignored; the publisher re-verifies the cited release metadata, asset digests and
+  packaged facts before trusting an evidence file. Older releases without `host-sdk-facts.json`
+  produce no evidence, so 3.8.0 is refused until a verified published STABLE Omniscio host release
+  carrying the packaged SDK facts asset with `AMC_PLUGIN_SDK_VERSION >= 3.8.0` ships and the
+  mirror delivers its evidence automatically. Eligibility is stable-only: a stable SDK needs a
+  verified published STABLE host carrying SDK >= the target on the same major; experimental hosts
+  never qualify. The newest qualifying stable host is picked by app semantic version, every
+  evidence file is validated independently with unrelated invalid files isolated and reported, and
+  conflicting duplicate provenance, a rollback (a newer stable app carrying a lower SDK than an
+  older stable app) or no valid qualifying host fails closed with a named reason. The
+  same shared owner runs inside the publish-only job, the recovery guard and the read-only CLI
+  before any publish or retry write; `--host-evidence <dir>` points it at another evidence
+  directory.
+
+The packaged facts asset is produced by the app packaging pipeline: `appPackageJson` writes
+`pluginSdkVersion` into the packaged `out/main/package.json`, the Windows `afterAllArtifactBuild`
+hook reads that manifest from the built `app.asar`, combines it with the release source commit
+and version, and writes `dist/host-sdk-facts.json`; both release workflows upload it as a release
+asset. When a host release is published, the mirror ops job sees the release, derives the
+evidence file and pushes the mirror, which triggers `publish.yml` on `host-release-evidence/**`
+with no manifest edit and with release-prep off.
+  - The mirror sync itself is the existing, live mechanism. The release-prep automation
+    (`scripts/ops/plugin-sdk-release-prep.mjs`, run from the mirror's cadence) ships OFF
+    (`releasePrep` stays `false`) and does nothing unless explicitly enabled. Turning it on is a
+    separate change made after the 3.8.0 release is verified on npm.
+    Its `packCandidate` dep installs and builds the committed folder before packing, matching
+    `publish.yml`'s verify job. A compatible candidate (`none`, `patch` or `minor`) gets a
+    deterministic version-only patch that changes only the three package `package.json` `version`
+    fields. The generated `plugin-sdk/packages/sdk/src/generated/sdk-facts.ts` is never tracked or
+    patched: the kit generator reads the SDK version from `plugin-sdk/packages/sdk/package.json`
+    (its one owner) and emits `AMC_PLUGIN_SDK_VERSION` into the untracked generated file at mirror
+    and build time; prep writes that patch under its state directory and submits it through this repository's normal
+    `scripts/finish.mjs` patch road (`--patch`, deterministic `--slug`, `--base`, `--roadmap`,
+    `--test`, `--tools` and the change-summary flags). It never commits directly to `master`,
+    publishes, tags or activates anything. A repeat run for the same candidate key returns
+    `already-submitted` with no new prepare or finish spawn; a changed candidate key creates a new
+    submission and records `supersededRef` on it and `supersededBy` on the prior record; a pending
+    patch whose base is no longer `master` is refused as `stale-candidate`. Submissions are bounded
+    to `RELEASE_PREP_MAX_SUBMIT_ATTEMPTS` = 3 attempts and then record `submission-failed`. A
+    confirmed `major` break raises one notice per distinct break and submits nothing; a `hold` is
+    recorded as `held-for-investigation` with its `holdKey` and sorted `findingIds` and submits
+    nothing; compatible findings never send a notice. Missing `pnpm`, `npm`, `tar` or an unavailable
+    registry/network is recorded as `tools-missing`. In all cases prep reconciles remote and
+    registry drift in its own state only.
+
+## The release comparator and the decision file
+
+Two small modules under `scripts/` decide whether a candidate is safe to publish under the version
+number it carries. Both are plain Node (18 or newer), fetch nothing, and add no dependencies.
+
+- **`scripts/compare-release-surface.mjs`** compares two packed sets: the **baseline** (what npm
+  already publishes) and the **candidate** (what this folder packs to). A packed set is one
+  tarball per package. Array order, archive metadata and gzip headers are ignored, and the
+  comparison reduces each tarball to a digest over its sorted files, so only real content counts.
+  It reports **findings**, each with a stable id, package, kind, path, detail, severity and whether
+  it needs compatibility evidence. The kinds are export added, export removed, type changed,
+  permission added, permission removed, union widened, union narrowed, dependency changed,
+  manifest rule changed, CLI contract changed, runtime contract changed, and unknown change.
+  Severity is one of `none`, `patch`, `minor`, `major` or `hold`.
+  - Ignored as noise: each `package.json` version field, internal `workspace` ranges between the
+    three packages that match the candidate version, the generated version literal in
+    `sdk-facts`, README, CHANGELOG, other `*.md` and LICENSE files, source maps, archive metadata
+    and file order. A change only in those files is not a finding.
+  - **Host gates are compared too.** The per-method host requirements use schema
+    `omniscio.plugin-host-gates/1`, `sdkVersion`, and a `methods` array of
+    `{ method, permissions, gate }` entries generated by
+    `scripts/plugin-kit/generate-host-gates.mjs`. Exact, version-bound, immutable history is kept
+    separately from derived current data:
+    - Every released version tracks its history at
+      `plugin-sdk/release-data/host-gates/<version>.json` (`3.5.0.json` and `3.8.0.json` are
+      tracked). A release creates its history file once from the pinned source commit; an existing
+      history file is never rewritten or regenerated at land time and has no generated-file
+      exemption.
+    - Current candidate gates are **derived** at mirror/prep time from the pinned source commit
+      with `buildCurrentHostGatesAtCommit`, never from the working tree. When the capability source
+      imports `src/shared/unreleased-features-gates.generated.ts`, that table is rendered from the
+      pinned commit's `src/shared/unreleased-features/` entries with the repo renderer, never
+      substituted with an empty table. The mirror delivers them
+      as `plugin-sdk/release-data/host-gates/current.json` alongside the tracked baseline history;
+      `current.json` is never tracked in the source tree.
+    - Prep and publish both require the baseline history for the published baseline version and the
+      current derived data for the candidate version. Missing, malformed or wrong-version gate data
+      is a named `hold` before any submission or publish call; current data is never substituted
+      for history and no early return skips comparison.
+    - `compareReleaseSurface({ baseline, candidate, baselineGates, candidateGates })` validates
+      both documents and binds their digests into the report digest. A gate-only change changes
+      the prep candidate key, dedupe keys and mirror content detection, so it is re-judged even
+      when every package byte is unchanged. A **changed requirement on an existing method** is
+      `major` with `needsEvidence: true`: for example current gates that add `auth.session` to
+      `bridge.auth.getWebAuth` report `permission-added` at
+      `host-gates#bridge.auth.getWebAuth` with detail `method bridge.auth.getWebAuth now requires
+      auth.session`. A requirement removed from a method, or a relaxed gate, is `patch`.
+  - Additions are `minor`. Compatible fixes are `patch`. Changed signature parameters that only
+    widen what callers may pass, and members the host provides (added by the host rather than
+    required from the plugin), are `minor`. Removing or changing a private helper that is not
+    reachable from the public declarations is `patch` with detail `private helper`, not a break.
+    The permission-partner rules (`PERMISSION_PARTNER_RULES`) are unenforced partner data: an
+    added or removed rule is `patch` with detail `unenforced partner data`, never `major`.
+    Generated `sdk-facts` constant tuples are compared strictly as JSON string arrays. A pure
+    end-append is `minor` `union-widened` only when the package is `@omniscio/plugin-sdk`, the
+    original declaration is in `dist/generated/sdk-facts.d.ts`, the name is on this allow-list and
+    every existing entry stays unchanged at its position: `SHARE_HOSTING_ORIGINS` (host-origin
+    allowlist whose primary origin stays first), `PLUGIN_CATEGORIES` (closed catalog category list),
+    `SIDEBAR_GROUP_IDS` (closed sidebar group list), `WIDGET_SHAPES`, `RICH_WIDGET_SHAPES`,
+    `SIDEBAR_WIDGET_KINDS` and `WIDGET_FACE_NAMES` (closed widget shape/kind lists), and
+    `WIDGET_TONES`, `WIDGET_ICON_NAMES`, `WIDGET_ACTION_IDS` and `SIDEBAR_TAG_COLORS` (closed
+    choice/palette lists). A same-named tuple declared in another SDK file or another package is
+    `major`. A re-export (for example from `dist/index.d.ts`) resolves to its original declaration
+    and is judged and reported once at that declaration, never at the re-exporting file and never
+    twice. Removals, reorders, duplicate changes, non-string elements, parse failures, non-listed
+    tuples (including `PROCESS_INTERPRETER_DENYLIST`, a security restriction) and every other
+    changed tuple are `major`; removing `PLUGIN_PERMISSIONS`, `MANIFEST_VALUE_BOUNDS` or
+    `PERMISSION_PARTNER_RULES` still reports a `major` removed export while their changed values
+    keep their dedicated findings without duplicates.
+    Removing a public export, in any entry or format, is always `major` and is never lowerable by
+    consumer evidence. Removals of other public surface, narrowing, tightened host gates,
+    dependency major moves, behavioural changes without evidence, and anything the classifier
+    cannot classify or read (detail `needs investigation`) are `major` or `hold`. A `hold` is not
+    a confirmed break: it is held for planner investigation (`held-for-investigation`) and raises
+    no notice.
+  - The CLI is `node scripts/compare-release-surface.mjs --baseline <dir> --candidate <dir>
+    [--evidence <file>] [--json]`. It exits 0 for `none`/`patch`/`minor`, 3 for `major`, 4 for `hold`, and 1 on error.
+  - `nextVersion(baselineVersion, report)` turns the baseline version and the report into the next
+    semver version, or `null` for `hold`.
+- **Consumer evidence can lower a `major` finding only by executed tests.** The harness in
+  `plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts` builds and runs 3.5.0-era consumers against the
+  packed candidate tarballs (a packed-tarball directory passed in `SDK_PACKED_DIR`, or the workspace
+  packed into a temp directory when it is unset) and writes
+  `omniscio.sdk-consumer-results/1` to `SDK_CONSUMER_EVIDENCE_OUT` when set. Each case lists only
+  the round-5 finding ids it truly exercises. `plugin-sdk/scripts/record-consumer-evidence.mjs
+  --results <file> [--results <file> ...] --candidate <packed dir> --out <file>` turns passing cases
+  from one or more results files (the rehearsal and host-gate specs included) into
+  `plugin-sdk/release-data/consumer-evidence/<version>.json` (`omniscio.sdk-consumer-evidence/1`)
+  with the candidate package integrities and an `evidenceDigest` over canonical JSON. The
+  comparator accepts `--evidence <file>` (or `{ evidence }`) and lowers a finding to `minor` only
+  when the record names its id, its schema and classifier version match, its digest verifies and
+  its candidate integrity set equals the compared candidate exactly. The tracked
+  `consumer-evidence/3.8.0.json` file is immutable historical executed evidence: it is never
+  rebuilt at land time and its records are never hand-edited. If candidate package bytes change
+  before release, re-run the consumer rehearsal against the new packed tarballs and record the
+  new candidate integrities/digest with `record-consumer-evidence.mjs` rather than editing
+  records by hand. Only a behavioural finding
+  marked `needsEvidence` can be lowered; removed public exports (`export-removed`) are never
+  lowerable. Lowered findings
+  stay in the report with `evidence: { spec, case }`. A forged digest, stale integrity, wrong id,
+  missing record or missing file lowers nothing, and a `hold` finding is never lowered. Evidence
+  binds the candidate package integrities (name, version, integrity), each finding id and the
+  canonical `evidenceDigest`; its schema and classifier version must match. It proves only the
+  cases that ran and passed against the exact candidate: it cannot prove untested behaviour,
+  cannot lower a `hold`, and cannot lower a removed public export. Evidence never whitelists a
+  break, and a removed export is never lowerable. Never hand-write an evidence file; integration
+  generates the real 3.8.0 file from the combined pack.
+- **`scripts/release-decision.mjs`** writes and verifies the decision record. A decision file lives
+  at **`plugin-sdk/release-decisions/<version>.json`**. It binds all of these together:
+  - the classifier version and the target version;
+  - the baseline and candidate package lists, each entry a package name, version and
+    `canonicalPackageDigest` (a sha256 over the sorted path-plus-content hash file map of the
+    tarball);
+  - `toolDigest`, a sha256 over the comparator and decision modules (their paths or bytes, consistently);
+  - the migration id and digest (why a breaking or held change was accepted), the report digest,
+    the sorted finding ids, and the approving role (`approvedBy`);
+  - `decisionDigest`, a sha256 over the canonical JSON of the record without `decisionDigest`, so
+    a decision can never refer to itself.
+
+  `verifyDecision` re-checks every binding. It refuses a wrong schema, a digest mismatch, a
+  different classifier version, a baseline or candidate integrity mismatch (a changed tarball), a
+  different finding set, a target version that disagrees with or is lower than a baseline version,
+  and a tool digest mismatch. A decision is replayable: anyone holding the same tool bytes, the
+  same published tarballs and the same candidate can recompute and verify it.
+
+  **A decision file is public-safe by construction.** It contains only digests, version numbers,
+  finding ids, a migration id and an approving role string. It holds no private rationale and no
+  person's name, so it can travel to the public mirror and still be re-checked there. Anything
+  that should stay private belongs in the migration's own private notes, represented here only by
+  its digest.
+
+  **No worker or automation creates a decision file.** It is written only after the planner
+  approves the migration for that release, and only for the exact inputs (tool bytes, baseline
+  tarballs, candidate tarballs) it was built from. If any of them changes, the old decision no
+  longer verifies and a new one must be approved.
 
 ## How a version is published
 
-`scripts/publish-unreleased.mjs` asks npm about each package in dependency order — the SDK, then
-the dev shell, then the CLI — and for each version npm lacks:
+The verify job packs the three packages once. pnpm rewrites the `workspace:^` ranges to real
+versions; `scripts/verify-packed-artifacts.mjs` refuses a tarball whose `package.json` still
+carries one, refuses a version mismatch with the source manifest, and writes
+`artifact-digests.json` (a sha512 per tarball plus an unlisted-tarball check). The publish-only job
+re-checks that manifest against the exact bytes it downloads, then
+`scripts/publish-unreleased.mjs` (`publishVerified` in the module) does the rest in dependency
+order - the SDK, then the dev shell, then the CLI:
 
-1. `pnpm pack` writes the tarball. pnpm rewrites the `workspace:^` ranges to real versions; the
-   script refuses a tarball whose `package.json` still carries one.
-2. `npm publish <tarball> --access public` publishes it through trusted publishing.
+1. **Preflight every package first, publishing nothing on failure.** It reads the registry version
+   list through an injected registry reader: a package with any newer version than the candidate
+   is refused, a target version already on npm must match the artifact's canonical digest or the
+   run is refused as an ambiguous publish, and the baseline (the highest published version below
+   the target) is fetched from npm. It loads `plugin-sdk/release-data/consumer-evidence/<version>.json`
+   when present and compares the exact candidate artifact bytes with that baseline via
+   `compare-release-surface.mjs`, then verifies the release decision via
+   `verifyDecision` when the comparator requires one (a `major` or `hold` bump) or a decision file
+   exists. A compatible change (`none`, `patch` or `minor`) needs no decision file and reaches the
+   dry-run publish path without one. Any failure here throws `PublishRefusedError` and nothing is
+   published.
+2. **Publish directly under `latest`.** `npm publish <tarball> --access public --tag latest`
+   publishes each missing version through trusted publishing. There is no staging tag and no
+   promotion step: npm's OIDC identity does not grant `npm dist-tag`, so the script never runs a
+   dist-tag command. Because each package moves its own `latest` as it publishes, the three-package
+   release is non-atomic; if a later package fails, `latest` points at the new version on the
+   packages already published and the old version on the rest until a fresh first-attempt push
+   run on `master` finishes.
+3. **Wait for the registry with bounded attempts.** After each publish the script polls the
+   registry for the new version and checks its bytes match the packed artifact, with a bounded
+   number of attempts and a fixed delay between them.
 
-A version npm already has is skipped, so a re-run after a partial failure publishes only what is
-missing. An npm lookup that fails for any reason other than "not found" stops the run rather than
-being read as "already published". **Never `npm publish` a package folder by hand**: npm ships
-`workspace:^` literally and every consumer's install breaks.
+The CLI is `node scripts/publish-unreleased.mjs --from-artifacts <dir> --decision <file>
+[--dry-run]`; the old no-flag behaviour (packing from the three package folders) is unchanged for
+compatible cases. A **dry run** packs and checks every package, runs the same preflight (with no
+decision required for a compatible change) and rehearses with `npm publish --tag latest
+--dry-run`, and neither publishes nor moves a dist-tag.
+
+A version npm already has with matching bytes is skipped, so a fresh commit pushed to `master`
+(or a confirmed-failure retry record) after a partial failure publishes only what is missing and
+converges `latest` as each remaining package publishes.
+**Registry lag is normal:** npm's read API can answer `E404` or show an older `latest` for a short
+time after a real publish; the bounded wait in step 3 is what handles it. An npm lookup that fails
+for any reason other than "not found" stops the run rather than being read as "already published".
+Do not conclude a publish failed from one lagging read and never publish a second time to "fix"
+it. **Never `npm publish` a package
+folder by hand**: npm ships `workspace:^` literally and every consumer's install breaks.
+
+## The compatible 3.8.0 path and its three stages
+
+3.8.0 is a compatible minor release over the published 3.5.0: the comparator against the real npm
+3.5.0 packages must report zero `major` and zero `hold` findings, and old consumers must still
+compile and behave. A compatible release needs no `plugin-sdk/release-decisions/<version>.json`;
+that file remains only for a `major` or `hold` release that the planner approves. A break whose
+old behaviour cannot be supported safely stays isolated, remains a named `major` blocker and is
+not lowered by evidence. Incompatible additions are deferred to 4.0.0 rather than shipped in a
+compatible 3.8.0. The release runs in three ordered stages:
+
+1. **Host-first.** The SDK package version is the host's plugin-SDK contract
+   (`AMC_PLUGIN_SDK_VERSION`, generated into `packages/sdk/src/generated/sdk-facts.ts` from
+   `packages/sdk/package.json`). The host refuses a plugin whose manifest `sdkVersion` exceeds that
+   contract (`satisfiesRange` treats a bare version as a minimum, and the relabel rule only covers
+   majors 1 and 2), and the 3.8.0 CLI scaffolds `sdkVersion: "3.8.0"`. Host releases carrying
+   contract 3.6.0 (`v0.1.139`) and 3.7.1 (`v0.1.140-exp.6`) refuse a 3.8.0-scaffolded plugin
+   (`plugins.incompatible.sdkVersion`); the optional author-set `plugin.minAppVersion` is a
+   separate app-version floor and does not change this. A stable SDK needs a verified published
+   STABLE Omniscio host carrying SDK contract >= the target on the same major; experimental hosts
+   never qualify. The newest qualifying stable host is picked by semver, each evidence file is
+   validated with invalid files isolated and reported, and the check fails closed on conflicting
+   provenance, rollback or no valid qualifying host. Ship such a host release first, on host
+   major 3; a 3.8.0 host accepts old ranges (`^3.5.0`, `^3.6.0`, bare floors and relabeled
+   majors). The host release's packaging
+   emits `host-sdk-facts.json` from the packaged app facts; the mirror ops job automatically
+   derives `plugin-sdk/host-release-evidence/<hostVersion>.json` (pinned release feed, artifact,
+   sha512, release metadata, asset digests, source commit and packaged SDK facts) from the
+   published non-draft stable release and delivers it to the mirror. Both
+   `node scripts/publish-unreleased.mjs --check-host-first` and the separate
+   `host-first-check.yml` workflow are read-only; they refuse 3.8.0 against the current evidence
+   until a verified published stable host artifact carries SDK >= 3.8.0. The publish-only job
+   enforces the same check before publishing, re-verifying the evidence's release provenance.
+2. **Guarded publish.** Pack the three packages once, run the consumer rehearsal against those
+   exact tarballs (`SDK_PACKED_DIR=<dir> SDK_CONSUMER_EVIDENCE_OUT=<file>` with the rehearsal spec),
+   and build the evidence record with
+   `node plugin-sdk/scripts/record-consumer-evidence.mjs --results <rehearsal results> --results
+   <host-gate results> --candidate <packed dir> --out
+   plugin-sdk/release-data/consumer-evidence/3.8.0.json`. The comparator runs with
+   `--evidence` against the npm baseline, the tracked host-gates history for that baseline version
+   and the mirror-delivered `release-data/host-gates/current.json` derived from the pinned source
+   commit, and must report zero `major` and zero `hold`. The tracked consumer evidence binds the exact candidate tarballs;
+   when candidate bytes change, rerun the rehearsal and record the new evidence rather than
+   hand-editing it. Publish only through the mirror's trusted-publishing `publish.yml`
+   workflow when a fresh push to `master` lands after the host release is out: its read-only
+   verify job builds, checks and digests the artifacts, and its publish job re-checks the digest
+   manifest and host-first provenance and preflights all three packages before publishing direct
+   under `latest`. The mirror delivers the host evidence automatically, so the first 3.8.0 publish
+   happens with no manifest edit and no human step once the 3.8.0 host release publishes. Never
+   publish a package folder by hand. Manual rehearsals (`workflow_dispatch`) are read-only dry
+   runs with no publish path and no authority to establish a failure; reruns have neither. Only a
+   fresh first-attempt push run on `master` can publish or establish a failure. A bounded
+   deterministic retry record under `release-retries/<candidateKey>.json` is the only automatic
+   recovery road for an interrupted release. A retry happens only after a confirmed failed
+   first-attempt push publish at the recorded commit: the mirror reads the recorded attempt SHA
+   through the GitHub API for fresh `push` runs on `master` at that exact commit and counts only
+   attempt 1 whose `verify` job succeeded and whose `publish` job concluded `failure`. Unknown,
+   unavailable, active, cancelled, skipped, success and manual/rerun states hold with a named
+   reason and never push a retry. If the tip moved, the current tip must also return a complete
+   empty publish-run list (all pages read; `total_count` 0 or every validated row excluded as
+   non-matching, with no valid fresh push run); any run on the current tip, an unavailable or
+   malformed read, a count mismatch or a page cap hit holds with a named reason. Before each retry
+   write it revalidates the candidate integrities and candidate key, decision digest and state,
+   consumer evidence digest, eligible stable host and host evidence key, original baseline and
+   registry state for all three packages; the same candidate, evidence, host, baseline and
+   decision continue on the new tip, while any change holds with a named reason. Concurrent or
+   in-flight runs wait behind a durable lease/backoff, registry propagation lag waits instead of
+   duplicating, attempts are capped at three with one deduped notice on exhaustion, and every
+   mismatched, stale, forged or invalid evidence state is held with a named reason. Consumer
+   evidence records bind by candidate integrity, finding id and evidenceDigest, so host-only spec
+   files excluded from the mirror do not need to exist there for evidence to lower findings;
+   evidence proves only executed passing cases, never lowers a `hold` or a removed export, and
+   never whitelists a break. Release prep records an empty consumer evidence file for the next
+   compatible version only when no finding has `needsEvidence`; a finding that needs executed
+   consumer evidence still requires real records. A compatible release passes without a decision
+   file; a local `--dry-run` exercises artifacts and compatibility without publishing anything.
+3. **Activation.** The mirror sync is the existing, live mechanism; release-prep automation
+   ships inactive (`releasePrep` stays `false`) and does nothing until explicitly enabled. After
+   3.8.0 is verified on npm (versions, integrity, a real install, dependency ranges and
+   provenance), turning release-prep on is a separate change. Once active it may submit only
+   compatible (`none`/`patch`/`minor`) candidates as deterministic version-only patches through
+   the normal finish road; it never submits a `major` or `hold`, never publishes and never
+   activates anything. Nothing auto-releases today: release preparation is off; a verified
+   published STABLE host carrying SDK >= 3.8.0 must be published first (experimental hosts never
+   qualify; newest stable by semver, each file validated, invalid files isolated and reported,
+   check fails closed on conflict, rollback or no valid host); landing and the dependency approval
+   are still pending; and there is no `plugin-sdk/release-decisions/3.8.0.json` decision record and
+   no override.
 
 ## Cutting a release
 
@@ -115,37 +477,220 @@ being read as "already published". **Never `npm publish` a package folder by han
    version was stamped but never published, say so and tell upgraders to read the skipped section
    too — the registry's `latest` is the only version anyone actually has. (`1.1.0` was stamped,
    changelogged and never published; `1.2.0` had to carry its breaking `PluginDb` change forward.)
-4. **Land it on `master`** through the app's normal landing flow, as one commit touching only
-   `plugin-sdk/` (plus the regenerated facts). Then check, rather than assume:
+4. **Run the consumer rehearsal and the comparator** against the published baseline, the packed
+   candidate set and both host gates files, passing the evidence file built from those exact
+   candidate bytes. A compatible candidate reports zero `major` and zero `hold`. If the report
+   still requires a major bump, a confirmed `major` break is announced once to the planner; a
+   `hold` is recorded as `held-for-investigation` (never announced as a break), and both need the
+   planner's decision and a migration record before release. Never force a lower bump.
+5. **Only a `major` or `hold` release writes a decision file**
+   `plugin-sdk/release-decisions/<version>.json` from the comparator report and the approved
+   migration, only after the planner approves it. Run `verifyDecision` against the exact candidate
+   tarballs and tool bytes before landing. A compatible release lands its evidence file and no
+   decision file.
+6. **Land it on `master`** through the app's normal landing flow, as one commit touching only
+   `plugin-sdk/` (plus the regenerated facts). The mirror sync carries the folder, any evidence
+   file and any decision file to the public repository.
+7. **Let the publish job run, then check npm** using the steps under *Checking a release on npm*
+   below rather than assuming the workflow did what it said. Only a fresh first-attempt push run on
+   `master` carrying the release commit runs the publish job; no manual dispatch or rerun
+   publishes or can establish a failure. A manual dispatch (`workflow_dispatch`) is rehearsal
+   only: a read-only verification and dry-run with no publishing authority.
+
+To rehearse without publishing, start the mirror's **Publish** workflow by hand: the verify job
+builds, typechecks, tests, packs and checks the artifacts, and the rehearse job runs the host-first
+check and dry-run publish from those bytes with read-only permissions. The publish-only job is
+skipped, so it never publishes or moves a dist-tag. Manual rehearsals (`workflow_dispatch`) are
+rehearsal only and have no publishing authority and no authority to establish a failure; the same
+goes for reruns. Only a fresh first-attempt push run on `master` can publish or establish a
+failure. The **Host-first check** workflow by hand runs the read-only host ordering check against
+`host-release-evidence/`. For a read-only drift report that needs no publishing credentials, run
+the **Release readiness** workflow by hand or run `node scripts/check-release-readiness.mjs`
+locally after a build.
+
+## When a release goes wrong
+
+Everything here uses the same trusted-publishing identity, so no new npm token, login or secret is
+ever needed. Fix the state by pushing a fresh commit to `master` that touches a watched path (or
+let the bounded retry record run after a confirmed failed first-attempt push publish); manual
+rehearsals (`workflow_dispatch`) and reruns cannot publish or establish a failure; never publish
+by hand.
+
+- **Partial publish** - some of the three packages are on npm and another failed. A workflow
+  re-run and a manual dispatch cannot enter the publish job and have no authority to establish a
+  failure; push a fresh commit to `master` touching a watched path (for example a new manifest or
+  host-evidence commit), or let the bounded retry record proceed after a confirmed failed
+  first-attempt push publish at the recorded commit, to run a new publish job. It skips every
+  version npm already has with matching bytes and publishes only the missing ones in dependency
+  order directly under `latest`, so a fresh push converges. No new decision is needed unless the
+  candidate bytes changed.
+- **Partially moved `latest`** - because direct publishing is non-atomic, a failed run can leave
+  `latest` at the new version on the packages already published and the old version on the rest.
+  Push a fresh commit to `master` touching a watched path to run a new publish job; the remaining
+  direct publishes move the rest of `latest`. Confirm with
+  `npm view <name> dist-tags --json`. Never try `npm dist-tag add` with the OIDC identity (npm's
+  OIDC token does not grant dist-tag rights) and never use a hand-made token. If all three
+  versions published but a tag is still wrong from a failed run, a rerun cannot enter the publish
+  job (it has no publishing authority and can never establish a failure) and cannot move a tag;
+  correct it on npm's side with the owner's account.
+- **Registry lag** - a read right after publishing may still say `E404` or list old dist-tags.
+  Re-run the read-only readiness or verify job after a minute. The publish script treats only a
+  real "not found" as missing and stops on any other lookup error; when the version appears the
+  script skips it, so a fresh first-attempt push run cannot double-publish, and a manual rehearsal
+  or rerun never enters the publish path at all.
+- **Tampered or stale artifact** - if the packed bytes do not match the candidate the decision was
+  built from, or the digest manifest, decision tool digest or finding set no longer matches, the
+  publish job's preflight refuses before anything is published. Do not edit the decision file to
+  make it pass: rebuild the decision from the exact new inputs and get the planner's approval for
+  the changed migration, or fix the branch so it matches the approved inputs.
+- **Host-first refusal** - the publish job or `--check-host-first` reports `host-first ordering
+  refused` because no released host artifact in `host-release-evidence/` carries SDK >= the target
+  version, or the evidence's release provenance does not verify. Do not hand-edit the evidence or
+  bypass the check: ship a host release carrying the packaged facts asset and let the mirror ops
+  job derive and deliver its evidence. The mirror's fresh push to `master` touching
+  `host-release-evidence/**` runs the same guarded publish job for the unchanged package version
+  with no new manifest edit and release-prep off; once the new evidence passes host-first, only
+  missing versions publish and a later fresh push skips the versions npm already has with matching
+  bytes. Hand-inserted evidence in the source folder is ignored and never delivered.
+- **Stale source ref** - the mirror builds from its committed tree, never a working tree, and the
+  publish job refuses to publish when the branch tip moved past the commit it is building. Let the
+  mirror sync finish (or re-run the mirror ops sync job, which is not the publish workflow) so a
+  fresh push lands, and never push straight to the mirror by hand.
+
+## Integration boundaries
+
+Each external integration has one owning module; no other release module builds raw GitHub, npm
+or `/alert` calls:
+
+- **GitHub repository write**: `scripts/ops/plugin-sdk-mirror.mjs` owns the fast-forward
+  `pushCommit` to `github.com/jlstradingco/amc-plugin-sdk` and the GitHub API calls for recovery
+  (`publishStatusReader` via `scripts/lib/gh-api.mjs`). `scripts/ops/plugin-sdk-host-evidence.mjs`
+  owns reading the host release feed JSON for host evidence derivation.
+- **GitHub read/re-verification**: `plugin-sdk/scripts/host-evidence.mjs` re-verifies release
+  feed/facts over the injected `fetchImpl`; `plugin-sdk/scripts/publish-unreleased.mjs` delegates
+  host-first checks to that module and never calls GitHub directly.
+- **npm reads and writes**: `scripts/ops/plugin-sdk-mirror.mjs` and
+  `plugin-sdk/scripts/publish-unreleased.mjs` run `pnpm`/`npm` through their argv-only tool runners
+  (the shared `plugin-sdk/scripts/node-tool-entry.mjs` resolves the JavaScript entry beside the
+  running Node installation; `process.execPath` plus the resolved entry runs with `windowsHide`,
+  never a command string). The public package `@omniscio/plugin-cli` owns its own typecheck
+  fallback in `packages/cli/src/lib/tsc.ts` and resolves `npx-cli.js` the same way.
+- **Local alerts**: `scripts/ops/plugin-sdk-mirror.mjs` (`sendRecoveryNotice`) and
+  `scripts/ops/plugin-sdk-release-prep.mjs` notices both go through `scripts/lib/cli-alert.mjs`
+  `postCliAlert` to `POST /alert`, sending only `contentType`, `dedupKey`, `title` and `text`.
+- **Comparator helpers**: `plugin-sdk/scripts/release-decision.mjs` owns `canonicalJson` (one
+  undefined rule: object properties with `undefined` are omitted; array entries and a top-level
+  `undefined` serialize as `null`), semver parsing/comparison and digests;
+  `plugin-sdk/scripts/release-evidence-schema.mjs` owns consumer-evidence schema/validation;
+  `plugin-sdk/scripts/host-sdk-facts-schema.cjs` owns host-fact constants shared with the
+  electron-builder artifact hook; `plugin-sdk/scripts/release-packages.mjs` owns package names
+  and version-file paths; `plugin-sdk/scripts/node-tool-entry.mjs` owns tool-entry resolution.
+
+## Checking a release on npm
+
+Do all of these once a release has published; each one proves a different promise.
+
+1. **Versions and integrity.** For each of the three packages, read the published version and its
+   integrity hash, and confirm they agree across the three:
    ```sh
-   npm view @omniscio/plugin-sdk version
-   npm view @omniscio/plugin-cli dependencies      # real ranges, never workspace:^
-   npm view @omniscio/plugin-dev-shell version
+   npm view @omniscio/plugin-sdk@3.8.0 version dist.integrity
+   npm view @omniscio/plugin-cli@3.8.0 version dist.integrity
+   npm view @omniscio/plugin-dev-shell@3.8.0 version dist.integrity
    ```
-   Each version's npm page shows its provenance: the mirror commit and the workflow run.
+2. **A real install into an empty folder.** This is the check that matters: it catches a broken
+   tarball, a literal `workspace:^` range or a missing dependency that reading metadata cannot.
+   ```sh
+   mkdir sdk-release-check && cd sdk-release-check
+   npm init -y
+   npm install @omniscio/plugin-sdk@3.8.0 @omniscio/plugin-cli@3.8.0 @omniscio/plugin-dev-shell@3.8.0
+   npm ls @omniscio/plugin-sdk @omniscio/plugin-cli @omniscio/plugin-dev-shell
+   npm audit signatures
+   ```
+   Delete the folder when done. `npm audit signatures` checks the registry signatures and the
+   provenance attestations npm recorded when the workflow published the tarballs.
+3. **Real dependency ranges.** `npm view @omniscio/plugin-cli dependencies` must print concrete
+   version ranges, never `workspace:^`.
+4. **Provenance on the page.** Each version's npm page names the mirror commit and the GitHub
+   Actions run that built it. The commit should be the mirror sync of the release commit.
 
-To rehearse without publishing, start the mirror's **Publish** workflow by hand with *dry run*
-left on. For a read-only drift report that needs no publishing credentials, run the **Release
-readiness** workflow by hand or run `node scripts/check-release-readiness.mjs` locally after a build.
+## The 3.8.0 release - one-off notes
 
-## Release assessment — next version is 3.8.0 (not bumped here)
+As of 2026-12-17 npm's `latest` is `3.5.0` for all three packages, while the committed versions in
+this folder are being prepared as **3.8.0**. **3.6.x and 3.7.x were stamped here but never
+published.** 3.8.0 is a compatible minor bump over the published 3.5.0: its release notes must
+tell upgraders from 3.5.x to read the 3.6.0, 3.7.0 and 3.7.1 sections too, because 3.8.0 is the
+first npm artifact that carries their changes and the `Unreleased` features.
 
-As of 2026-12-17 npm's `latest` is `3.5.0` for all three packages, while `package.json` in this
-folder is `3.7.1` plus `Unreleased`. The next release should be **3.8.0** (a minor bump), not
-`3.5.1`: `Unreleased` adds features (storage compare-and-set, model-pinned `ai.completeText`,
-backend `listAgentAccess`/`revokeSession`, the bridge methods and manifest fields above), and
-`3.6.0`, `3.7.0` and `3.7.1` were stamped here but never reached npm, so a 3.8.0 release is the
-first npm artifact containing them. Its release notes must tell upgraders from 3.5.x to read the
-3.6.0, 3.7.0 and 3.7.1 sections too.
+3.8.0 restores the 3.5.0-era contracts instead of shipping breaking migrations:
 
-**`autoSend` migration.** `3.7.0` removed the `autoSend` option from
-`session.launchWithDraft`. Relative to the published `3.5.0` that is a breaking type change
-shipped in a minor release per this file's semantic-versioning rule. The 3.8.0 notes must carry
-the migration line: delete `autoSend` from the call; the session still opens with the draft in the
-composer for the person to send; runtime behaviour is unchanged, and an older Omniscio already
-ignored the flag. No version bump, changelog restamping or npm publish is part of this readiness
-fix; the release-readiness workflow will report `RELEASE NEEDED` for the existing drift until the
-release commit bumps all three versions and the Publish workflow runs.
+- **Zod stays on the public 3 surface** (`zod` range `^3.23.0`) for the SDK's public types; the app
+  keeps its own Zod 4 internally. The manifest schema stays additive over 3.5.0: every
+  3.5.0-valid manifest still parses.
+- **Electron stays 39-compatible** on the dev shell's side (`^39.0.0 || ^44.9.1`); the app keeps
+  its Electron 44 and is not downgraded.
+- **Old exports, signatures, sync APIs, return/error contracts, testing mocks and CLI defaults are
+  back** where safe: the compact `WidgetSpec` interface and its `BridgeWidget.set` overload stay
+  (rich specs and selectors remain as `CompactWidgetSpec`, `RichWidgetSpec`, `AnyWidgetSpec`, and the
+  second overload); `ctx.inbox.postAlert` keeps `Promise<void>` for the 3.5.0 option shape and
+  returns `PluginAlertAck` only with `acknowledge: true` (the new options are additive); command
+  failures reject with `CommandError` code `'failed'` again with any specific code exposed as
+  additive `causeCode`; the test harness matches the 3.5.0 defaults; deprecated CLI doctor exports
+  and compatibility overloads stay callable; tightened package/validate/preflight/build/test
+  defaults warn and keep `--strict` as the opt-in failure; and the sync `runPluginBuild` signature
+  stays available.
+- **Consent behaviour stays secure.** Nothing restores automatic sending or a consent bypass:
+  `session.launchWithDraft` accepts `autoSend?: boolean` again only as a deprecated, ignored field
+  so 3.5.0 code compiles, and keeps the draft in the composer for the person to send. The 3.5.0
+  SDK declared `autoSend` and its stale JSDoc claimed immediate submission, but the 3.5.0-era
+  host bridge schema already stripped the field and left the draft unsent; the accepted type is
+  restored, the automatic-send behaviour is not. A finding whose old behaviour cannot be supported
+  safely stays isolated and remains a named `major` blocker, and real permissions and host
+  enforcement are never relaxed for old manifests. `REQUIRED_PERMISSION_PARTNERS` is restored as
+  a deprecated data-only export with its exact 3.5.0 value and type: it is inert data, no
+  permission-pairing validation or enforcement exists anywhere, and it changes no consent.
+- **Old-consumer evidence is executed, never hand-written.** The consumer rehearsal builds and
+  runs real 3.5.0-era examples, the bundled palette-creator `^3.6.0` manifest, a
+  marketplace-style `^3.5.0` plugin (including the old optional `autoSend` usage with the draft
+  still unsent), a bare 3.5.0 floor manifest, the dev-shell's synchronous `runPluginBuild`, mock
+  bridge, mock context and shipped shell assets, and a fresh `create` scaffold against the packed
+  candidate tarballs. Every finding lowered below `major` names its executed spec case in
+  `plugin-sdk/release-data/consumer-evidence/3.8.0.json`; any finding without that executed
+  evidence stays `major`.
+
+Deferred to 4.0.0 (not part of the compatible 3.8.0):
+
+- Removing `autoSend` from `session.launchWithDraft`'s TypeScript type. The field is deprecated and
+  ignored in 3.8.0; removing it from the type waits for 4.0.0.
+- Removing the legacy compact `WidgetSpec` interface and its `BridgeWidget.set` overload; both stay
+  in 3.8.0 so 3.5.0 code compiles.
+- Removing the `Promise<void>` `postAlert` overload; it stays in 3.8.0 and a future major can make
+  the acknowledgement the only return shape.
+- Zod 4 public types. The SDK range stays `^3.23.0`; moving to Zod 4 waits for 4.0.0.
+- Dropping Electron 39 support from the dev shell. Its manifest accepts `^39.0.0 || ^44.9.1`;
+  narrowing that range waits for 4.0.0.
+- Any new breaking host-gate requirement that cannot be supported safely for old manifests stays a
+  named `major` blocker rather than being relaxed; real host enforcement stays in place for 3.8.0.
+
+Host-first ordering applies to 3.8.0: an Omniscio host release whose generated contract
+(`AMC_PLUGIN_SDK_VERSION`) is 3.8.0 must ship first, because the 3.8.0 CLI scaffolds
+`sdkVersion: "3.8.0"` and the current host releases (3.6.0 on `v0.1.139`, 3.7.1 on
+`v0.1.140-exp.6`) refuse that plugin. Evidence for each qualifying host release is derived
+automatically from its published release assets by the mirror ops job; no hand-written evidence
+file is committed. **Publication is guarded by the comparator and the executed
+consumer evidence, not a planner decision file**, because 3.8.0 is compatible; no
+`release-decisions/3.8.0.json` is written for it. Nothing in this readiness work publishes or
+enables the release-prep automation; activation is a separate change after 3.8.0 is verified on
+npm.
+
+**Real release prerequisites - nothing auto-releases today.** Release preparation (`releasePrep`)
+is off. A verified published STABLE Omniscio host carrying SDK >= 3.8.0 must be published first;
+experimental hosts never qualify, the newest stable host is picked by semver, each evidence file
+is validated, invalid files are isolated and reported, and the check fails closed on conflict,
+rollback or no valid host. Landing of this change on `master` and the dependency approval are
+still pending. There is no `plugin-sdk/release-decisions/3.8.0.json` decision record and no
+override. Manual rehearsals (`workflow_dispatch`) and reruns have no publishing authority and can
+never establish a failure; only a fresh first-attempt push run on `master` can publish or establish
+a failure.
 
 ## npm's side
 
@@ -238,6 +783,9 @@ who types `npx omniscio-plugin` without the CLI installed never runs a stranger'
 Semantic versioning, against **what is on npm** — not against the last number committed here. A
 stamped-but-unpublished version is not a release.
 
-A breaking change is anything that makes a previously-compiling plugin stop compiling: removing or
-narrowing an exported type, tightening the manifest schema, or changing a method signature. Adding
-a type, adding a permission to the valid set, or adding an optional field is a minor.
+A breaking change is anything that makes a previously-compiling plugin stop compiling or stop
+working under the host contract: removing or narrowing an exported type, tightening the manifest
+schema, changing a method signature, or a host gate that tightens an existing method's permission
+requirement (such as `getWebAuth` requiring `auth.actAsUser`). Adding a type, adding a permission
+to the valid set, widening a parameter type, adding a host-provided member, adding an optional
+field, or changing only unenforced partner data is a minor, patch or none - never a major.

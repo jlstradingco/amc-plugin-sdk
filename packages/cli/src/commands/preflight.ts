@@ -13,6 +13,7 @@ import {
   checkListingCompleteness,
   checkReadmeIsStoreText,
   checkBannedImports,
+  checkPackageSize,
   summarizePreflight,
   type PreflightResult
 } from '../lib/publish-preflight.js'
@@ -39,9 +40,26 @@ export function readmeStoreTextResult(cwd: string): PreflightResult {
   return checkReadmeIsStoreText(readme ? fs.readFileSync(path.join(cwd, readme), 'utf-8') : null)
 }
 
+function preflightPackageSize(packageOnDisk: string, strict: boolean): PreflightResult {
+  if (strict) return packageSizeResult(packageOnDisk)
+  const legacy = checkPackageSize(fs.statSync(packageOnDisk).size)
+  if (legacy.status === 'fail') return legacy
+  const current = packageSizeResult(packageOnDisk)
+  if (current.status === 'fail') {
+    return {
+      ...current,
+      status: 'warn',
+      message: `${current.message} (pass --strict to enforce this as a failure)`
+    }
+  }
+  if (legacy.status === 'warn') return legacy
+  if (current.status === 'warn') return current
+  return legacy
+}
+
 export async function runPreflight(
   cwd: string,
-  opts: { changelog?: string; packagePath?: string } = {}
+  opts: { changelog?: string; packagePath?: string; strict?: boolean } = {}
 ): Promise<PreflightRunResult> {
   const manifestPath = path.join(cwd, 'manifest.json')
   if (!fs.existsSync(manifestPath)) manifestNotFound()
@@ -96,7 +114,7 @@ export async function runPreflight(
   }
   const packageOnDisk = packagePath && fs.existsSync(packagePath) ? packagePath : undefined
   results.push(pageScriptsResult(cwd, manifest, packageOnDisk))
-  if (packageOnDisk) results.push(packageSizeResult(packageOnDisk))
+  if (packageOnDisk) results.push(preflightPackageSize(packageOnDisk, opts.strict === true))
 
   const { hasFailure } = summarizePreflight(results)
   return { results, hasFailure }
@@ -131,11 +149,16 @@ export const preflightCommand = new Command('preflight')
   .description('Run publish readiness checks without uploading')
   .option('--changelog <text>', 'Changelog for this version (checked for presence)')
   .option('--package <path>', 'The .amcplugin to check; required when the folder holds more than one')
-  .action(async (opts: { changelog?: string; package?: string }) => {
+  .option('--strict', 'Fail on the newer marketplace limits instead of warning')
+  .action(async (opts: { changelog?: string; package?: string; strict?: boolean }) => {
     const cwd = process.cwd()
     const packagePath = locatePackage(cwd, opts.package)
 
-    const { results, hasFailure } = await runPreflight(cwd, { changelog: opts.changelog, packagePath })
+    const { results, hasFailure } = await runPreflight(cwd, {
+      changelog: opts.changelog,
+      packagePath,
+      strict: opts.strict === true
+    })
     renderPreflight(results)
 
     if (hasFailure) {

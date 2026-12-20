@@ -1,0 +1,3415 @@
+{
+  "schema": "omniscio.plugin-host-gates/1",
+  "sdkVersion": "3.5.0",
+  "methods": [
+    {
+      "method": "bridge.ai.generateMessage",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.ai.generateStructured",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.ai.generateTextViaSubscription",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.ai.generateTitle",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.ai.isConfigured",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.ai.listEngines",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.assets.listFiles",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.assets.readFile",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.auth.getWebAuth",
+      "permissions": [
+        "auth"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.autohotkey.generateIndex",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.autohotkey.regenerateManagedFile",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.autohotkey.saveScriptFile",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.backend.invoke",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.boardLinks.create",
+      "permissions": [
+        "boards.link"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.boardLinks.listForEntity",
+      "permissions": [
+        "boards.link"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.boardLinks.remove",
+      "permissions": [
+        "boards.link"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.boardLinks.searchItems",
+      "permissions": [
+        "boards.link"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.boards.list",
+      "permissions": [
+        "boards.read"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.boards.requestAccess",
+      "permissions": [
+        "boards.read"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.books.import",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.clipboard.has",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.clipboard.readImage",
+      "permissions": [
+        "system"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.clipboard.readText",
+      "permissions": [
+        "system"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.clipboard.writeImage",
+      "permissions": [
+        "system"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.clipboard.writeText",
+      "permissions": [
+        "system"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.contextMenu.setSessionItems",
+      "permissions": [
+        "chrome"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.cron.list",
+      "permissions": [
+        "cron"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.cron.onTrigger",
+      "permissions": [
+        "cron"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.cron.schedule",
+      "permissions": [
+        "cron"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.cron.unschedule",
+      "permissions": [
+        "cron"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.db.count",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.db.delete",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.db.deleteWhere",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.db.getById",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.db.insert",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.db.query",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.db.stats",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.db.update",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.db.upsert",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.decks.aiBudget",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.decks.assembleBoardContext",
+      "permissions": [
+        "boards.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.decks.assembleContext",
+      "permissions": [
+        "sessions.readHistory"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.decks.assembleFile",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.decks.cancelVideoExport",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.decks.claimHostCopy",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.decks.deleteHostCopy",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.decks.discardDesignerFiles",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.decks.exportPptx",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.decks.exportVideo",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.decks.hostCopyUnowned",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.decks.measureArtifact",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.decks.renderHtml",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.decks.researchTopic",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.decks.videoExportStatus",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.documents.append",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.documents.close",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.documents.forget",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.documents.grants",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.documents.list",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.documents.open",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.documents.reopen",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.documents.saveCopies",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.documents.saveCopy",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.documents.stat",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.events.emit",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.events.on",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.events.onSessionStatus",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.events.subscribe",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.events.unsubscribe",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.export.getDefaultFolder",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.export.openFolder",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.export.pickFolder",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.export.saveFile",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.export.savePdf",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.export.verifyFiles",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.export.writeFiles",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.firebase.listAccounts",
+      "permissions": [
+        "firebase"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.firebase.listProjects",
+      "permissions": [
+        "firebase"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.firebase.listProjectsForAccount",
+      "permissions": [
+        "firebase"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.firebase.setupStatus",
+      "permissions": [
+        "firebase"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.firebase.startLogin",
+      "permissions": [
+        "firebase"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.flashcards.aiDraftCards",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.aiSaveCards",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.cardBulk",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.cardCreate",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.cardDelete",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.cardList",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.cardListByTag",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.cardSetTags",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.cardSnooze",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.cardStats",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.cardUpdate",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.cramStart",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.dailyGoalGet",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.dailyGoalUpdate",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.exportCsv",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.gradeCard",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.gradeUndo",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.importCancel",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.importCommit",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.importParse",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.leechApply",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.leechDismiss",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.leechList",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.leechRewrite",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.mediaDelete",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.mediaGet",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.mediaList",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.mediaUpload",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.packCreate",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.packDelete",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.packGet",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.packList",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.packRename",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.packSessionAttribution",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.packSetTypeAnswerMode",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.pickApkgFile",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.reviewEnd",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.reviewStart",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.reviewStartByTag",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.sessionList",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.sessionOpen",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.sessionStartOnCard",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.sessionStartOnPack",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.settingsGet",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.settingsUpdate",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.stats",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.tagList",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.trashEmpty",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.trashList",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.trashPurge",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.trashRestore",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.trickleDismiss",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.flashcards.trickleEnqueue",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.fs.deleteFile",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.fs.exists",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.fs.listDir",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.fs.mkdir",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.fs.readFile",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.fs.unwatch",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.fs.watch",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.fs.writeFile",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.host.getCapabilities",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.http.fetch",
+      "permissions": [
+        "network"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.http.uploadFile",
+      "permissions": [
+        "network.upload"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.inbox.postAlert",
+      "permissions": [
+        "inbox"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.inbox.setItems",
+      "permissions": [
+        "inbox"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.keybindings.onCommand",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.keybindings.register",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.keybindings.unregister",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.applyCourseProposal",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.cancelImport",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.completeLesson",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.copyCourseFromShareLink",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.copyLibraryListingToDraft",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.createAssignment",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.createConcept",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.createConceptVersion",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.createCourse",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.createCourseShareLink",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.createDeckCard",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.createGlossaryTerm",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.createLesson",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.createModule",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.createResource",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.deleteAssignment",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.deleteConcept",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.deleteConceptVersion",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.deleteCourse",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.deleteDeckCard",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.deleteGlossaryTerm",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.deleteLesson",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.deleteModule",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.deleteResource",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.doceboAiReview",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.lms.doceboAuthComplete",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.doceboAuthStart",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.doceboListCourses",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.enrollInWorkspaceCourse",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.enrollUser",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.flushProgressOutbox",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.generateOutline",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.lms.getCertificate",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.getConcept",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.getCourse",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.getCourseDeckStatus",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.getCourseRetention",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.getCourseShareLink",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.getEnrollment",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.getImportStatus",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.getLearnerCourse",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.getLearnerLessonPage",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.getLessonPage",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.getLibraryListing",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.getLmsSettings",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.getManagerDashboardAgg",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.getMedia",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.getMediaUrl",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.getQuizMisses",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.getTeamProgress",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.glossaryTermsForLesson",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.helperAsk",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.lms.hostReservedKeys",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.importMedia",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.ingestMaterial",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.issueCertificate",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.listCompletionsByEnrollment",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.listConcepts",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.listCourseAssignments",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.listCourseLearnerProgress",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.listCourses",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.listDeckCards",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.listEnrollmentsByCourse",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.listGlossaryTerms",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.listLessonsByModule",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.listLibraryListings",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.listLmsMembers",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.listModulesByCourse",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.listMyAssignments",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.listMyEnrollments",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.listMyLibraryListings",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.listQuizAttempts",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.listResources",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.listWorkspaceCourses",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.notifyMember",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.nudgeLearners",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.prefsGet",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.prefsReset",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.prefsSet",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.proposeCourseFromMaterial",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.lms.proposeCourseFromTopic",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.lms.proposeDeckCards",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.lms.publishToLibrary",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.publishWorkspaceCourse",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.pullWorkspaceCourse",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.reorderConceptVersions",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.reorderDeckCards",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.reorderResources",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.reportLibraryListing",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.restoreCourseDeck",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.retireWorkspaceCourse",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.rewriteBlock",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.lms.search",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.setLmsRoles",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.setMemberManagers",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.startImport",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.submitQuizAttempt",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.turnOffCourseShareLink",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.unpublishLibraryListing",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.updateAssignmentDueAt",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.updateConcept",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.updateConceptVersion",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.updateCourse",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.updateDeckCard",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.updateEnrollmentCurrentLesson",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.updateGlossaryTerm",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.updateLesson",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.updateLmsSettings",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.updateModule",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.updateResource",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.lms.whoAmI",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.locale.onChange",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.members.list",
+      "permissions": [
+        "members.read"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.modelPicker.open",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.navigation.goTo",
+      "permissions": [
+        "navigation"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.nightytidy2.askAi",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.cancelManualRuns",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.clearHistory",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.confirmCloudSpend",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.createCustomAudit",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.deleteCustomAudit",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.deleteRun",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.deleteSubscription",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.getApplyInfo",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.getCloudSessionsAvailable",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.getCloudSpendConfirmed",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.getCompanyLaneModels",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.getCostPreview",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.getCycleSummary",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.getDeck",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.getLaunchRisk",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.getNextRun",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.getNightyTidyLimits",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.getReport",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.getRunFindings",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.getRunReport",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.getRunReportView",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.getShowAlternateProviders",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.launchFixes",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.listAudits",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.listCustomAudits",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.listProjects",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.listRecentReportsByRepo",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.listRunsForAudit",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.listRunsForProject",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.listSubscriptions",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.onCustomAuditsUpdated",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.onRunUpdated",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.onSubscriptionsUpdated",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.reviewFinding",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.runAuditNow",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.setNightyTidyLimits",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.startFixing",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.updateCustomAudit",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.upsertSubscription",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.notifications.clear",
+      "permissions": [
+        "notifications"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.notifications.fire",
+      "permissions": [
+        "notifications"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.ocr.recognize",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.process.exec",
+      "permissions": [
+        "system"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.process.kill",
+      "permissions": [
+        "system"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.process.onExit",
+      "permissions": [
+        "system"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.process.onOutput",
+      "permissions": [
+        "system"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.process.spawn",
+      "permissions": [
+        "system"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.project.create",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.project.findByFolder",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.project.getActive",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.project.listAll",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.project.openAddDialog",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.rpc.call",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.rss.fetchFeed",
+      "permissions": [
+        "rss"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.rss.getRecentEntries",
+      "permissions": [
+        "rss"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.rss.listFeeds",
+      "permissions": [
+        "rss"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.runs.finish",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.runs.heartbeat",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.runs.start",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.runtime.getInstanceId",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.acknowledgeFinding",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.checkSentrySdk",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.dismissFinding",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.exportReport",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.getAttentionItems",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.getClassifiedFindings",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.getDismissedFindings",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.getFindings",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.getPentestTarget",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.getScanDetail",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.getSchedule",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.getSentryOverride",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.listProjectsWithScores",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.listSchedules",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.listSentryProjects",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.resolveFinding",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.savePentestTarget",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.scheduleScan",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.setSentryOverride",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.startPentestScan",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.startScan",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.testSentryConnection",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.scan.undismissFinding",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.secrets.delete",
+      "permissions": [
+        "secrets"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.secrets.get",
+      "permissions": [
+        "secrets"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.secrets.list",
+      "permissions": [
+        "secrets"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.secrets.set",
+      "permissions": [
+        "secrets"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.session.create",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.session.delete",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.session.fanout",
+      "permissions": [
+        "sessions",
+        "sessions.launchAny"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.session.getCost",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.session.getMessages",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.session.getStatus",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.session.launchBuild",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.session.launchWithDraft",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.session.rename",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.session.reregisterLaunched",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.session.sendMessage",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.session.stop",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.sessionHistory.getMessages",
+      "permissions": [
+        "sessions.readHistory"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.sessionHistory.listProjects",
+      "permissions": [
+        "sessions.readHistory"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.sessionHistory.listSessions",
+      "permissions": [
+        "sessions.readHistory"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.sessionHistory.requestAccess",
+      "permissions": [
+        "sessions.readHistory"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.sessionsPane.setContext",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.settings.get",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.settings.getAll",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.settings.onChange",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.settings.set",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.share.publishArtifact",
+      "permissions": [
+        "firebase"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.share.revokeArtifact",
+      "permissions": [
+        "firebase"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.shell.openExternal",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.shell.openPath",
+      "permissions": [
+        "system"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.shell.showItemInFolder",
+      "permissions": [
+        "system"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.shell.showMessageBox",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.shell.showOpenDialog",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.shell.showSaveDialog",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.shotflow.imageCopy",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.shotflow.imageDelete",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.shotflow.imageGet",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.shotflow.imagePut",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.shotflow.importFromWebsite",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.shotflow.parseScript",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.shotflow.projectMediaDelete",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.shotflow.voiceDelete",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.shotflow.voiceGet",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.shotflow.voicePut",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.sidebar.setBadge",
+      "permissions": [
+        "notifications"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.sidebar.setItems",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.spend.getBreakdown",
+      "permissions": [
+        "spend"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.storage.delete",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.storage.get",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.storage.list",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.storage.set",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.stt.isConfigured",
+      "permissions": [
+        "stt"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.stt.transcribe",
+      "permissions": [
+        "stt"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.theme.get",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.theme.onChange",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.toast.notify",
+      "permissions": [
+        "notifications"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.toast.show",
+      "permissions": [
+        "notifications"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.toolbar.setItems",
+      "permissions": [
+        "chrome"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.tray.addMenuItem",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.tray.onMenuItemClick",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.tray.removeMenuItem",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.tray.updateMenuItem",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.tts.isAvailable",
+      "permissions": [
+        "tts"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.tts.synthesize",
+      "permissions": [
+        "tts"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.usage.record",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.widget.clear",
+      "permissions": [
+        "chrome",
+        "chrome.widget"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.widget.set",
+      "permissions": [
+        "chrome",
+        "chrome.widget"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.writer.aiAutocomplete",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.aiChat",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.aiEdit",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.aiOptions",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.chatHistoryGet",
+      "permissions": [
+        "documents.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.clone",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.create",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.createFromSession",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.delete",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.docMove",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.docSetPinned",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.driveImport",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.driveListFiles",
+      "permissions": [
+        "documents.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.driveStatus",
+      "permissions": [
+        "documents.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.exportFile",
+      "permissions": [
+        "documents.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.exportToVault",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.folderCreate",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.folderDelete",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.folderList",
+      "permissions": [
+        "documents.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.folderRename",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.get",
+      "permissions": [
+        "documents.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.getAppearanceSettings",
+      "permissions": [
+        "documents.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.importFromDrive",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.importFromFile",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.importFromVault",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.list",
+      "permissions": [
+        "documents.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.mcCreateAndLink",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.mcGetLink",
+      "permissions": [
+        "documents.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.mcLink",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.mcUnlink",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.pmStatus",
+      "permissions": [
+        "documents.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.publishToGoogleDoc",
+      "permissions": [
+        "documents.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.publishToShares",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.restore",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.saveContent",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.search",
+      "permissions": [
+        "documents.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.sendToPm",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.tagAdd",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.tagList",
+      "permissions": [
+        "documents.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.tagListAll",
+      "permissions": [
+        "documents.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.tagRemove",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.templateCreate",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.templateDelete",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.templateGet",
+      "permissions": [
+        "documents.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.templateList",
+      "permissions": [
+        "documents.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.unpublishFromShares",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.updateMeta",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.versionGet",
+      "permissions": [
+        "documents.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.versionList",
+      "permissions": [
+        "documents.read"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.versionRestore",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.writer.versionSnapshot",
+      "permissions": [
+        "documents.write"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "ctx.ai.generateMessage",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.ai.generateStructured",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.ai.generateTextViaSubscription",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.ai.generateTitle",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.ai.isConfigured",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.ai.listEngines",
+      "permissions": [
+        "ai"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.auth.getGoogleIdToken",
+      "permissions": [
+        "auth"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.auth.getSession",
+      "permissions": [
+        "auth.session"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.auth.getUser",
+      "permissions": [
+        "auth"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.auth.isAuthenticated",
+      "permissions": [
+        "auth"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.auth.onAuthStateChange",
+      "permissions": [
+        "auth"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.auth.requestSignIn",
+      "permissions": [
+        "auth"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.channel.close",
+      "permissions": [
+        "channel"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.channel.connect",
+      "permissions": [
+        "channel"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.channel.send",
+      "permissions": [
+        "channel"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.cli.handle",
+      "permissions": [
+        "cli"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.cli.removeHandler",
+      "permissions": [
+        "cli"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.core.messages.list",
+      "permissions": [
+        "coreRead"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.core.projects.get",
+      "permissions": [
+        "coreRead"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.core.projects.list",
+      "permissions": [
+        "coreRead"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.core.sessions.get",
+      "permissions": [
+        "coreRead"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.core.sessions.list",
+      "permissions": [
+        "coreRead"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.cron.isRegistered",
+      "permissions": [
+        "cron"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.cron.register",
+      "permissions": [
+        "cron"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.cron.unregister",
+      "permissions": [
+        "cron"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.db.count",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.db.delete",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.db.deleteWhere",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.db.getById",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.db.insert",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.db.query",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.db.stats",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.db.update",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.db.upsert",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.email.cancel",
+      "permissions": [
+        "email.send"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.email.list",
+      "permissions": [
+        "email.send"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.email.schedule",
+      "permissions": [
+        "email.send"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.email.send",
+      "permissions": [
+        "email.send"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.email.sender",
+      "permissions": [
+        "email.send"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.email.status",
+      "permissions": [
+        "email.send"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.events.emit",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "ctx.events.on",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "ctx.fs.deleteFile",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.fs.exists",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.fs.listDir",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.fs.readFile",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.fs.writeFile",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.host.getCapabilities",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "ctx.http.fetch",
+      "permissions": [
+        "network"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.inbox.onDismiss",
+      "permissions": [
+        "inbox"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.inbox.postAlert",
+      "permissions": [
+        "inbox"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.inbox.setItems",
+      "permissions": [
+        "inbox"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.launch.open",
+      "permissions": [
+        "launch"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.log.debug",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "ctx.log.error",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "ctx.log.info",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "ctx.log.warn",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "ctx.members.list",
+      "permissions": [
+        "members.read"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.notifications.clear",
+      "permissions": [
+        "notifications"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.notifications.fire",
+      "permissions": [
+        "notifications"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.oauth.authorize",
+      "permissions": [
+        "oauth"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.process.exec",
+      "permissions": [
+        "system"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.process.kill",
+      "permissions": [
+        "system"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.process.spawn",
+      "permissions": [
+        "system"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.recording.get",
+      "permissions": [
+        "recording"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.recording.list",
+      "permissions": [
+        "recording"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.recording.start",
+      "permissions": [
+        "recording"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.recording.stop",
+      "permissions": [
+        "recording"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.rpc.emit",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "ctx.rss.fetchFeed",
+      "permissions": [
+        "rss"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.rss.getRecentEntries",
+      "permissions": [
+        "rss"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.rss.listFeeds",
+      "permissions": [
+        "rss"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.secrets.delete",
+      "permissions": [
+        "secrets"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.secrets.get",
+      "permissions": [
+        "secrets"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.secrets.list",
+      "permissions": [
+        "secrets"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.secrets.set",
+      "permissions": [
+        "secrets"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.sessions.archive",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.sessions.create",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.sessions.delete",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.sessions.fanout",
+      "permissions": [
+        "sessions.launchAny"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.sessions.getMessages",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.sessions.getStatus",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.sessions.offStatusChange",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.sessions.onStatusChange",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.sessions.reveal",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.sessions.sendMessage",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.sessions.stop",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.settings.get",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "ctx.settings.getAll",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "ctx.settings.set",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "ctx.sidebar.setBadge",
+      "permissions": [
+        "notifications"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.sidebar.setItems",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "ctx.spend.getBreakdown",
+      "permissions": [
+        "spend"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.storage.delete",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.storage.get",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.storage.list",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.storage.set",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.toast.notify",
+      "permissions": [
+        "notifications"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.toast.show",
+      "permissions": [
+        "notifications"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.usage.record",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "ctx.workspace.deleteFile",
+      "permissions": [
+        "workspace.write"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.workspace.exec",
+      "permissions": [
+        "workspace.exec"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.workspace.execCancel",
+      "permissions": [
+        "workspace.exec"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.workspace.execResults",
+      "permissions": [
+        "workspace.exec"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.workspace.execStatus",
+      "permissions": [
+        "workspace.exec"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.workspace.exists",
+      "permissions": [
+        "workspace.read"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.workspace.glob",
+      "permissions": [
+        "workspace.read"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.workspace.listProjects",
+      "permissions": [
+        "workspace.read"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.workspace.listWorktrees",
+      "permissions": [
+        "workspace.read"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.workspace.mkdir",
+      "permissions": [
+        "workspace.write"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.workspace.readFile",
+      "permissions": [
+        "workspace.read"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.workspace.readFiles",
+      "permissions": [
+        "workspace.read"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.workspace.requestAccess",
+      "permissions": [
+        "workspace.read"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.workspace.resolve",
+      "permissions": [
+        "workspace.read"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.workspace.run",
+      "permissions": [
+        "workspace.exec"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.workspace.stat",
+      "permissions": [
+        "workspace.read"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.workspace.writeFile",
+      "permissions": [
+        "workspace.write"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.workspace.writeFiles",
+      "permissions": [
+        "workspace.write"
+      ],
+      "gate": "permission"
+    }
+  ]
+}

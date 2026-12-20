@@ -1,4 +1,8 @@
 import { describe, it, expect } from 'vitest'
+import { createRequire } from 'node:module'
+import * as fs from 'node:fs'
+import * as os from 'node:os'
+import * as path from 'node:path'
 import { validateManifest } from '@omniscio/plugin-sdk'
 import {
   WIDGET_PLUGIN_JS,
@@ -6,6 +10,9 @@ import {
   buildManifest,
   buildWidgetDeclarations,
   buildWidgetPageHtml,
+  createCommand,
+  isValidScaffoldSdkRange,
+  resolveScaffoldSdkVersion,
 } from '../commands/create.js'
 
 // Every template `omniscio-plugin create` scaffolds must produce a manifest the SDK's own
@@ -119,6 +126,68 @@ describe('buildManifest', () => {
       const manifest = buildManifest({ ...base, template })
       expect('cron' in manifest).toBe(false)
       expect('migrations' in manifest).toBe(false)
+    }
+  })
+
+  it('defaults the scaffold manifest sdkVersion to the CLI version', () => {
+    const cliVersion: string = createRequire(import.meta.url)('../../package.json').version
+    const manifest = buildManifest({ ...base, template: 'basic' })
+    expect(manifest.sdkVersion).toBe(cliVersion)
+  })
+
+  it('an explicit scaffold sdkVersion range reaches the manifest', () => {
+    const manifest = buildManifest({ ...base, template: 'basic', sdkVersion: '^3.7.1' })
+    expect(manifest.sdkVersion).toBe('^3.7.1')
+  })
+
+  it('resolves the scaffold sdkVersion from the optional range or the CLI version', () => {
+    const cliVersion: string = createRequire(import.meta.url)('../../package.json').version
+    expect(resolveScaffoldSdkVersion('^3.7.1')).toBe('^3.7.1')
+    expect(resolveScaffoldSdkVersion(undefined)).toBe(cliVersion)
+    expect(isValidScaffoldSdkRange('^3.7.1')).toBe(true)
+    expect(isValidScaffoldSdkRange('>=3.6.0 <3.8.0')).toBe(true)
+    expect(isValidScaffoldSdkRange('3.7.x')).toBe(true)
+    expect(isValidScaffoldSdkRange('3.7.1')).toBe(true)
+    expect(isValidScaffoldSdkRange('not-a-range')).toBe(false)
+    expect(isValidScaffoldSdkRange('')).toBe(false)
+  })
+
+  it('create --sdk-version opts into an older SDK range and warns', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'omniscio-create-sdk-'))
+    const previous = process.cwd()
+    const originalWarn = console.warn
+    const warnings: string[] = []
+    console.warn = (...args: unknown[]) => {
+      warnings.push(args.join(' '))
+    }
+    process.chdir(dir)
+    try {
+      await createCommand.parseAsync([
+        'node',
+        'create',
+        'sdk-range-plugin',
+        '--display-name',
+        'SDK Range Plugin',
+        '--description',
+        'Checks the scaffold SDK range.',
+        '--author',
+        'Ada Lovelace',
+        '--category',
+        'productivity',
+        '--sdk-version',
+        '^3.5.0',
+        '--skip-install',
+        '--skip-git',
+      ])
+      const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'sdk-range-plugin', 'manifest.json'), 'utf8'))
+      const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'sdk-range-plugin', 'package.json'), 'utf8'))
+      expect(manifest.sdkVersion).toBe('^3.5.0')
+      expect(Reflect.get(pkg.devDependencies, '@omniscio/plugin-sdk')).toBe('^3.5.0')
+      expect(warnings.filter((line) => line.includes('refused by older hosts'))).toHaveLength(1)
+    } finally {
+      console.warn = originalWarn
+      process.chdir(previous)
+      fs.rmSync(dir, { recursive: true, force: true })
     }
   })
 })

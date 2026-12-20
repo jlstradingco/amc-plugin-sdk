@@ -1,0 +1,37 @@
+name: Host-first check
+
+on:
+  workflow_dispatch:
+    inputs:
+      sdk_version:
+        description: SDK version that a released host artifact must carry (defaults to packages/sdk/package.json)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: host-first-check
+  cancel-in-progress: false
+
+jobs:
+  host-first:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check released host evidence
+        env:
+          SDK_VERSION: ${{ inputs.sdk_version }}
+        run: |
+          if [ -n "${SDK_VERSION}" ]; then
+            node scripts/publish-unreleased.mjs --check-host-first --sdk-version "${SDK_VERSION}"
+          else
+            node scripts/publish-unreleased.mjs --check-host-first
+          fi

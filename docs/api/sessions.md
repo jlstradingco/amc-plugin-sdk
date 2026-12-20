@@ -497,7 +497,8 @@ Open a new session in Omniscio's main UI with pre-filled draft text. Frontend on
 
 Unlike `create()`, this one **does** take a real `projectId` — it launches into one of the user's
 own projects rather than your plugin's virtual one. The draft is left in the composer for the
-person to send; there is no option to send it for them.
+person to send; there is no option to send it for them. `autoSend` is accepted only as deprecated
+3.5.0 compatibility data and is always ignored: the draft always waits for the person to send it.
 
 ```typescript
 await Omniscio.session.launchWithDraft({

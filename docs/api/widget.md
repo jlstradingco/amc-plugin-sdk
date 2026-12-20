@@ -96,7 +96,12 @@ interface CompactWidgetSpec {
 }
 ```
 
-Only `shape` is required.
+Only `shape` is required. `WidgetSpec` is this interface; `AnyWidgetSpec` additionally accepts
+legacy compact specs and the optional-selector overload `set(spec)` for 3.5.0 compatibility.
+`value`/`label` caps are anti-phishing controls (they cannot hold a system-message sentence), the
+`icon` list is a small host allow-list that cannot borrow account/settings glyphs, and `panel`
+defaults to a 320x256 popover (your `ui.widget.entryPoint` page if declared, otherwise your
+plugin panel) while `'none'` makes the widget a non-clickable indicator.
 
 | Field | Notes |
 |---|---|

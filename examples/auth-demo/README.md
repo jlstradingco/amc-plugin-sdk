@@ -4,12 +4,15 @@ Minimal Omniscio plugin demonstrating the **auth** identity API and the **auth.s
 
 ## Requirements
 
-Requires `@omniscio/plugin-sdk` 3.6.0 or newer.
+Requires `@omniscio/plugin-sdk` 3.8.0 or newer.
 
-This example declares `auth.actAsUser` for `getWebAuth()`, a permission the 3.6.0 kit introduced.
-On an older kit the CLI refuses this manifest with `Manifest validation failed` and
+This example declares `auth.actAsUser` for `getWebAuth()`, a permission first published in the 3.8.0
+kit. On an older kit the CLI refuses this manifest with `Manifest validation failed` and
 `Invalid enum value … received 'auth.actAsUser'` — for `build`, `validate`, `dev` and `package`
-alike. `npm install` here brings 3.6.0 or newer, so a fresh copy runs as documented.
+alike. `npm install` here brings 3.8.0 or newer, so a fresh copy runs as documented.
+
+`getWebAuth()` is available only to built-in plugins and to marketplace plugins the marketplace
+classifies as first-party, and the host refuses it unless the manifest declares `auth.actAsUser`.
 
 ## What It Shows
 
@@ -46,5 +49,5 @@ npm run build
 npm run dev
 ```
 
-With a published kit older than 3.6.0 these commands stop at `Manifest validation failed` — see
-**Requirements** above for the commands that work until 3.6.0 ships.
+With a published kit older than 3.8.0 these commands stop at `Manifest validation failed` - 3.8.0 is
+the first published kit that carries `auth.actAsUser`.

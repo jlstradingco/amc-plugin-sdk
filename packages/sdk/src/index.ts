@@ -345,6 +345,7 @@ export type {
   NoteWidgetSpec,
   ProgressWidgetSpec,
   WidgetSpec,
+  AnyWidgetSpec,
   WidgetSelector,
   WidgetActionRequest,
   WidgetActionResult,

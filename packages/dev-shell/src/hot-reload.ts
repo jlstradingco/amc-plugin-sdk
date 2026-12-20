@@ -1,24 +1,16 @@
 import chokidar from 'chokidar'
-import { execFile } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 
 const PLUGIN_CLI_ENTRY_ENV = 'AMC_PLUGIN_CLI_ENTRY'
 
-function runCommand(command: string, args: string[], options: { cwd: string; env: NodeJS.ProcessEnv }): Promise<void> {
-  return new Promise((resolve, reject) => {
-    execFile(command, args, { cwd: options.cwd, env: options.env }, (error) => {
-      if (error) reject(error)
-      else resolve()
-    })
-  })
-}
-
-export async function runPluginBuild(pluginDir: string, env: NodeJS.ProcessEnv = process.env): Promise<void> {
+export function runPluginBuild(pluginDir: string, env: NodeJS.ProcessEnv = process.env): void {
   const cliEntry = env[PLUGIN_CLI_ENTRY_ENV]
   if (cliEntry) {
-    await runCommand(process.execPath, [cliEntry, 'build'], {
+    execFileSync(process.execPath, [cliEntry, 'build'], {
       cwd: pluginDir,
+      stdio: 'pipe',
       env: { ...env, ELECTRON_RUN_AS_NODE: '1' }
     })
     return
@@ -28,7 +20,7 @@ export async function runPluginBuild(pluginDir: string, env: NodeJS.ProcessEnv =
     process.platform === 'win32'
       ? ['/c', 'npx', '--no-install', 'amc-plugin', 'build']
       : ['--no-install', 'amc-plugin', 'build']
-  await runCommand(command, args, { cwd: pluginDir, env })
+  execFileSync(command, args, { cwd: pluginDir, stdio: 'pipe', env })
 }
 
 export interface HotReloadCallbacks {
@@ -145,7 +137,7 @@ async function rebuild(
 ): Promise<void> {
   try {
     console.log(`[hot-reload] Recompiling (${type} change)...`)
-    await runPluginBuild(pluginDir)
+    runPluginBuild(pluginDir)
     if (type === 'manifest') callbacks.onManifestChange()
     else if (type === 'ui') callbacks.onUiChange()
     else callbacks.onBackendChange()

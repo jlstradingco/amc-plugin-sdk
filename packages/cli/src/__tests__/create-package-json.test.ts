@@ -10,6 +10,12 @@ const base = {
   author: 'Ada Lovelace',
 }
 
+function devDependenciesOf(pkg: Record<string, unknown>): object {
+  const deps = pkg.devDependencies
+  if (!deps || typeof deps !== 'object') throw new Error('missing devDependencies')
+  return deps
+}
+
 describe('buildPackageJson', () => {
   it('carries the npm-standard metadata collected during create', () => {
     const pkg = buildPackageJson(base)
@@ -66,5 +72,18 @@ describe('buildPackageJson', () => {
     expect('author' in pkg).toBe(false)
     expect(pkg.name).toBe('bare')
     expect(pkg.license).toBe('UNLICENSED')
+  })
+
+  it('uses an explicit scaffold sdkVersion range for the SDK dev dependency', () => {
+    const ranged = buildPackageJson({ ...base, sdkVersion: '^3.5.0' })
+    expect(Reflect.get(devDependenciesOf(ranged), '@omniscio/plugin-sdk')).toBe('^3.5.0')
+    expect(Reflect.get(devDependenciesOf(ranged), '@omniscio/plugin-cli')).toBe(`^${cliVersion}`)
+    const bare = buildPackageJson({ ...base, sdkVersion: '3.5.0' })
+    expect(Reflect.get(devDependenciesOf(bare), '@omniscio/plugin-sdk')).toBe('^3.5.0')
+  })
+
+  it('keeps the default scaffold SDK dev dependency at the CLI version', () => {
+    const pkg = buildPackageJson(base)
+    expect(Reflect.get(devDependenciesOf(pkg), '@omniscio/plugin-sdk')).toBe(`^${cliVersion}`)
   })
 })

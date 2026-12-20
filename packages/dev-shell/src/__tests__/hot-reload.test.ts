@@ -15,25 +15,45 @@ afterEach(() => {
 })
 
 describe('runPluginBuild', () => {
-  it('rebuilds with the same CLI that launched the dev shell, in the plugin folder', async () => {
+  it('rebuilds synchronously with the same CLI that launched the dev shell, in the plugin folder', () => {
     const fakeCli = path.join(dir, 'fake-cli.mjs')
     fs.writeFileSync(
       fakeCli,
-      "import fs from 'node:fs'\nfs.writeFileSync('ran.json', JSON.stringify({ args: process.argv.slice(2), cwd: process.cwd() }))\n"
+      [
+        "import fs from 'node:fs'",
+        "fs.appendFileSync('order.log', 'build-start\\n')",
+        "fs.writeFileSync('ran.json', JSON.stringify({ args: process.argv.slice(2), cwd: process.cwd() }))",
+        "fs.appendFileSync('order.log', 'build-end\\n')"
+      ].join('\n')
     )
     const plugin = path.join(dir, 'plugin')
     fs.mkdirSync(plugin)
-    await runPluginBuild(plugin, { ...process.env, AMC_PLUGIN_CLI_ENTRY: fakeCli })
+    const returned = runPluginBuild(plugin, { ...process.env, AMC_PLUGIN_CLI_ENTRY: fakeCli })
+    fs.appendFileSync(path.join(plugin, 'order.log'), 'after-return\n')
+    expect(returned).toBeUndefined()
     const ran = JSON.parse(fs.readFileSync(path.join(plugin, 'ran.json'), 'utf-8'))
     expect(ran).toEqual({ args: ['build'], cwd: fs.realpathSync(plugin) })
+    expect(fs.readFileSync(path.join(plugin, 'order.log'), 'utf-8').trim().split('\n')).toEqual([
+      'build-start',
+      'build-end',
+      'after-return'
+    ])
   })
 
-  it('rejects when the build fails, so hot reload reports it instead of reloading a stale page', async () => {
+  it('throws synchronously when the build fails, after the failed build has exited and before any later call', () => {
     const failingCli = path.join(dir, 'failing-cli.mjs')
-    fs.writeFileSync(failingCli, 'process.exit(1)\n')
-    await expect(
-      runPluginBuild(dir, { ...process.env, AMC_PLUGIN_CLI_ENTRY: failingCli })
-    ).rejects.toThrow()
+    fs.writeFileSync(
+      failingCli,
+      ["import fs from 'node:fs'", "fs.appendFileSync('fail-order.log', 'build-start\\n')", 'process.exit(1)'].join('\n')
+    )
+    const plugin = path.join(dir, 'failing-plugin')
+    fs.mkdirSync(plugin)
+    expect(() => runPluginBuild(plugin, { ...process.env, AMC_PLUGIN_CLI_ENTRY: failingCli })).toThrow()
+    fs.appendFileSync(path.join(plugin, 'fail-order.log'), 'after-throw\n')
+    expect(fs.readFileSync(path.join(plugin, 'fail-order.log'), 'utf-8').trim().split('\n')).toEqual([
+      'build-start',
+      'after-throw'
+    ])
   })
 })
 

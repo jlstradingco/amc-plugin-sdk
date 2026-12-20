@@ -1062,6 +1062,16 @@ const backendTimeoutsSchema = z.object({
 
 export { PLUGIN_PERMISSIONS } from '../generated/sdk-facts.js'
 
+/** @deprecated Inert 3.5.0 compatibility data: nothing enforces these pairs or changes consent. */
+export const REQUIRED_PERMISSION_PARTNERS: readonly [readonly ["workspace.write", "workspace.read"], readonly ["workspace.exec", "workspace.read"], readonly ["chrome.widget", "chrome"], readonly ["sessions.images", "sessions"], readonly ["email.fromName", "email.send"], readonly ["boards.link", "boards.read"]] = [
+  ["workspace.write", "workspace.read"],
+  ["workspace.exec", "workspace.read"],
+  ["chrome.widget", "chrome"],
+  ["sessions.images", "sessions"],
+  ["email.fromName", "email.send"],
+  ["boards.link", "boards.read"],
+]
+
 const permissionSchema = z.enum(PLUGIN_PERMISSIONS)
 
 const EXACT_HOST_NAME =

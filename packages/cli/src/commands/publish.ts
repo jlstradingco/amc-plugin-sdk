@@ -27,6 +27,7 @@ export const publishCommand = new Command('publish')
   .option('--as <github-user>', 'Assert the expected GitHub account; aborts on mismatch')
   .option('--switch-account', 'Sign out first and re-authenticate as a different account')
   .option('-y, --yes', 'Skip the upload-identity confirmation prompt (for CI)')
+  .option('--strict', 'Fail on the newer marketplace limits instead of warning')
   .action(async (opts: {
     changelog?: string
     watch?: boolean
@@ -35,6 +36,7 @@ export const publishCommand = new Command('publish')
     as?: string
     switchAccount?: boolean
     yes?: boolean
+    strict?: boolean
   }) => {
     const cwd = process.cwd()
 
@@ -86,7 +88,8 @@ export const publishCommand = new Command('publish')
     if (!opts.skipPreflight) {
       const { results, hasFailure } = await runPreflight(cwd, {
         changelog: opts.changelog,
-        packagePath
+        packagePath,
+        strict: opts.strict === true
       })
       renderPreflight(results)
       if (hasFailure) {

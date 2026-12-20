@@ -40,7 +40,7 @@ Pass `ownerNeedsToSee: true` to declare THIS card one the person should see now:
 | `dedupKey` | `string` | Optional. Suppresses repeats; namespaced to your plugin host-side, so it cannot collide with another plugin's |
 | `ownerNeedsToSee` | `boolean` | Optional. Also page the person's phone about this one card |
 
-**Returns:** `Promise<PluginAlertAck>`, which tells you whether the card was stored. It never rejects because storage failed.
+**Returns:** `Promise<PluginAlertAck>`, which tells you whether the card was stored. It never rejects because storage failed. The 3.5.0 call shape keeps `Promise<void>` for compatibility: a newer host still resolves the acknowledgement object at runtime, the void-typed caller ignores it, and an older host resolves `undefined`. Pass `acknowledge: true` to type the result as `PluginAlertAck` (same fields, same runtime behaviour, never rejects for a storage failure).
 
 | Result | Meaning |
 |---|---|

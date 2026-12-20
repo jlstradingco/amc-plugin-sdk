@@ -938,10 +938,14 @@ export interface BridgeSession {
    * Open a session in a real project with the draft left in its composer, for the
    * person to send. Nothing is sent for you and there is no option to send it: the
    * draft waits until the person presses Send.
+   *
+   * @deprecated `autoSend` is ignored; Omniscio only leaves the draft in the composer.
    */
   launchWithDraft(opts: {
     projectId: string
     draftText: string
+    /** @deprecated Ignored: the draft is left in the composer for the person to send. */
+    autoSend?: boolean
   }): Promise<void>
   /**
    * Launch a session on a REAL project (not your plugin's virtual one), from a
@@ -1806,7 +1810,19 @@ export interface ProgressWidgetSpec extends RichWidgetChrome {
 export type RichWidgetSpec = ListWidgetSpec | ChartWidgetSpec | NoteWidgetSpec | ProgressWidgetSpec
 
 /** The data for one widget, passed to {@link BridgeWidget.set}. */
-export type WidgetSpec = CompactWidgetSpec | RichWidgetSpec
+export interface WidgetSpec {
+  shape: WidgetShape
+  value?: string
+  label?: string
+  tooltip?: string
+  tone?: WidgetTone
+  icon?: WidgetIconName
+  progress?: number
+  series?: number[]
+  panel?: 'popover' | 'none'
+}
+
+export type AnyWidgetSpec = WidgetSpec | CompactWidgetSpec | RichWidgetSpec
 
 /**
  * Which of your declared widgets a call is about: the `id` of one entry in the
@@ -1849,7 +1865,8 @@ export type WidgetActionResult =
  * spec is a no-op, so it is safe to call on every state change.
  */
 export interface BridgeWidget {
-  set(spec: WidgetSpec, selector?: WidgetSelector): Promise<void>
+  set(spec: WidgetSpec): Promise<void>
+  set(spec: AnyWidgetSpec, selector?: WidgetSelector): Promise<void>
   /** Remove the widget's data. */
   clear(selector?: WidgetSelector): Promise<void>
   /**

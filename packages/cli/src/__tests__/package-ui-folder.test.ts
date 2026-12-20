@@ -49,8 +49,8 @@ function writePluginDir(files: Record<string, string>): string {
   return dir
 }
 
-function packagePlugin(dir: string) {
-  return spawnSync(process.execPath, [CLI_ENTRY, 'package'], { cwd: dir, encoding: 'utf-8' })
+function packagePlugin(dir: string, args: string[] = []) {
+  return spawnSync(process.execPath, [CLI_ENTRY, 'package', ...args], { cwd: dir, encoding: 'utf-8' })
 }
 
 function withoutFile(relative: string): Record<string, string> {
@@ -80,16 +80,21 @@ describe('packaging a TypeScript plugin whose pages live outside dist/', () => {
     }
   })
 
-  it('refuses when the manifest page is missing from a folder it would ship', () => {
+  it('warns, but packages, when the manifest page is missing unless --strict is passed', () => {
     const dir = writePluginDir(withoutFile('ui/index.html'))
     try {
-      const run = packagePlugin(dir)
-      expect(run.status).toBe(1)
-      expect(run.stderr).toContain(
+      const warned = packagePlugin(dir)
+      expect(warned.status).toBe(0)
+      expect(warned.stderr).toContain(
         'manifest.json declares ui entry point ui/index.html, but it is not in the package'
       )
-      expect(run.stdout).not.toContain('Packaged:')
-      expect(fs.existsSync(path.join(dir, PACKAGE_NAME))).toBe(false)
+      expect(warned.stdout).toContain(`Packaged: ${PACKAGE_NAME}`)
+      const strict = packagePlugin(dir, ['--strict'])
+      expect(strict.status).toBe(1)
+      expect(strict.stderr).toContain(
+        'manifest.json declares ui entry point ui/index.html, but it is not in the package'
+      )
+      expect(strict.stdout).not.toContain('Packaged:')
     } finally {
       fs.rmSync(dir, { recursive: true, force: true })
     }
@@ -113,17 +118,23 @@ describe('packaging a TypeScript plugin whose pages live outside dist/', () => {
     }
   })
 
-  it('refuses when the manifest page folder is not there at all', () => {
+  it('warns, but packages, when the manifest page folder is absent unless --strict is passed', () => {
     const files = withoutFile('ui/index.html')
     delete files['ui/panel.css']
     const dir = writePluginDir(files)
     try {
-      const run = packagePlugin(dir)
-      expect(run.status).toBe(1)
-      expect(run.stderr).toContain(
+      const warned = packagePlugin(dir)
+      expect(warned.status).toBe(0)
+      expect(warned.stderr).toContain(
         'manifest.json declares ui entry point ui/index.html, but it is not in the package'
       )
-      expect(run.stdout).not.toContain('Packaged:')
+      expect(warned.stdout).toContain(`Packaged: ${PACKAGE_NAME}`)
+      const strict = packagePlugin(dir, ['--strict'])
+      expect(strict.status).toBe(1)
+      expect(strict.stderr).toContain(
+        'manifest.json declares ui entry point ui/index.html, but it is not in the package'
+      )
+      expect(strict.stdout).not.toContain('Packaged:')
     } finally {
       fs.rmSync(dir, { recursive: true, force: true })
     }

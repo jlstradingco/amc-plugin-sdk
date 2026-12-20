@@ -11,7 +11,7 @@ import type {
   PdfPageSize,
   StoredUpload,
   WidgetSelector,
-  WidgetSpec,
+  AnyWidgetSpec,
 } from './bridge.js'
 import type { SidebarTagColor } from '../generated/sdk-facts.js'
 
@@ -1088,7 +1088,7 @@ export interface PluginSidebar {
  */
 export interface PluginBackendWidget {
   /** Replace the widget's spec. The last call in a 250 ms window wins. */
-  set(spec: WidgetSpec, selector?: WidgetSelector): Promise<void>
+  set(spec: AnyWidgetSpec, selector?: WidgetSelector): Promise<void>
   /** Remove the widget's data. */
   clear(selector?: WidgetSelector): Promise<void>
 }
@@ -1245,6 +1245,17 @@ export interface PluginInbox {
      *  `'omniscio'` is the only value: the host owns which project that is. Filing only — it
      *  does not page the phone, so use it for the card that belongs where the person lives. */
     hub?: 'omniscio'
+  }): Promise<void>
+  postAlert(opts: {
+    title: string
+    body: string
+    dedupKey?: string
+    chatRouteTag?: string
+    inboxVisible?: boolean
+    openPlugin?: boolean
+    ownerNeedsToSee?: boolean
+    hub?: 'omniscio'
+    acknowledge: true
   }): Promise<PluginAlertAck>
   resolveAlert(opts: { dedupKey: string; openPlugin?: boolean; hub?: 'omniscio' }): Promise<PluginAlertResolveAck>
   onDismiss(handler: (dismissal: InboxDismissal) => void): () => void

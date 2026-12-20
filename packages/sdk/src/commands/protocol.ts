@@ -51,13 +51,21 @@ const UNKNOWN_OUTCOME =
   'The plugin no longer knows this command: it may have run before a restart, or its result was ' +
   'already collected or expired.'
 
+function failedCommandError(message: string, causeCode: CommandErrorCode | undefined): CommandError {
+  const error = new CommandError('failed', message)
+  if (causeCode !== undefined) {
+    Object.defineProperty(error, 'causeCode', { value: causeCode, enumerable: true })
+  }
+  return error
+}
+
 /** A settled status as the command's result — or the CommandError that says why there is none. */
 export function settledResult(reply: Exclude<StatusReply, { state: 'pending' }>): unknown {
   switch (reply.state) {
     case 'done':
       return reply.result
     case 'failed':
-      throw new CommandError(reply.code ?? 'failed', reply.message)
+      throw failedCommandError(reply.message, reply.code)
     case 'refused':
       throw new CommandError('refused', reply.message)
     default:

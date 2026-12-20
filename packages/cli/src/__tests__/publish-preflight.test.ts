@@ -64,6 +64,12 @@ describe('checkChangelog', () => {
 })
 
 describe('checkPackageSize', () => {
+  it('keeps the legacy compressed-size check callable with a number', () => {
+    expect(checkPackageSize(1024 * 1024).status).toBe('pass')
+    expect(checkPackageSize(30 * 1024 * 1024).status).toBe('warn')
+    expect(checkPackageSize(51 * 1024 * 1024).status).toBe('fail')
+  })
+
   it('passes a small package and says how much it unpacks to', () => {
     const r = checkPackageSize([entry('manifest.json', 1024), entry('dist/backend.js', 2 * MIB)])
     expect(r.status).toBe('pass')

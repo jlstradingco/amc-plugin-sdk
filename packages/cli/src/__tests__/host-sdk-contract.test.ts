@@ -1,62 +1,85 @@
 import { describe, it, expect } from 'vitest'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
+import { PLUGIN_PERMISSIONS, validateManifest } from '@omniscio/plugin-sdk'
 import { buildManifest } from '../commands/create.js'
+import {
+  PUBLISHED_BASELINE_PERMISSIONS,
+  PUBLISHED_BASELINE_SDK_VERSION,
+  PUBLISHED_PERMISSIONS,
+  PUBLISHED_SDK_VERSION
+} from './fixtures/published-sdk-surface.js'
 
-/**
- * A manifest's `sdkVersion` names the Omniscio HOST's plugin-SDK contract, not a
- * version of this package. The host compares it with its own
- * `AMC_PLUGIN_SDK_VERSION` and hides the toolbar button of every plugin that
- * fails — which is what happened to each plugin CLI 3.0.0 scaffolded with
- * `^3.0.0` ("3.x only") against a 2.0.0 host.
- *
- * Copied by hand from Agent-Orchestrator `src/shared/plugin-sdk-version.ts`
- * ('3.7.1' generated from plugin-sdk/packages/sdk/package.json, read 2026-12-12).
- * Deliberately NOT imported from create.ts: checked against its own constant,
- * the scaffold would pass whatever value that constant drifted to. When the host
- * constant moves, re-read it there and update this copy.
- */
-const HOST_PLUGIN_SDK_VERSION = '3.7.1'
-
-/** The only shape the host reads as "this contract or newer". */
+const HOST_PLUGIN_SDK_VERSION = '3.8.0'
 const BARE_VERSION = /^\d+\.\d+\.\d+$/
 
-/**
- * The host's rule for a bare version (`satisfiesRange` in `src/shared/semver.ts`):
- * a minimum, met when the host's own contract is the same or newer.
- */
-function hostAcceptsBare(declared: string): boolean {
+function hostAcceptsBare(declared: string, hostVersion: string = HOST_PLUGIN_SDK_VERSION): boolean {
   const want = declared.split('.').map(Number)
-  const have = HOST_PLUGIN_SDK_VERSION.split('.').map(Number)
+  const have = hostVersion.split('.').map(Number)
   const firstDiff = have.findIndex((part, i) => part !== want[i])
   return firstDiff === -1 || have[firstDiff] > want[firstDiff]
 }
 
-function expectAcceptedByHost(sdkVersion: unknown): void {
+function expectAcceptedByHost(sdkVersion: unknown, hostVersion: string = HOST_PLUGIN_SDK_VERSION): void {
   expect(
     sdkVersion,
-    'sdkVersion must be a bare x.y.z — a caret range is "same major only" and breaks on the next host-contract major',
+    'sdkVersion must be a bare x.y.z - a caret range is "same major only" and breaks on the next host-contract major',
   ).toMatch(BARE_VERSION)
+  if (typeof sdkVersion !== 'string') return
   expect(
-    hostAcceptsBare(sdkVersion as string),
-    `sdkVersion ${String(sdkVersion)} is newer than the host contract ${HOST_PLUGIN_SDK_VERSION}`,
+    hostAcceptsBare(sdkVersion, hostVersion),
+    `sdkVersion ${sdkVersion} is newer than the host contract ${hostVersion}`,
   ).toBe(true)
+}
+
+function makeManifest(template: 'basic' | 'with-backend' | 'full' | 'webview' | 'widget') {
+  return buildManifest({
+    id: 'my-plugin',
+    displayName: 'My Plugin',
+    author: 'Ada Lovelace',
+    description: 'Does a useful thing.',
+    icon: 'puzzle',
+    category: 'productivity',
+    tags: ['productivity'],
+    template,
+  })
 }
 
 const TEMPLATES = ['basic', 'with-backend', 'full', 'webview', 'widget'] as const
 
+describe('target host SDK contract', () => {
+  it('matches the SDK package version this release stamps', () => {
+    const sdkPackagePath = path.resolve(__dirname, '../../../sdk/package.json')
+    const sdkVersion: string = JSON.parse(fs.readFileSync(sdkPackagePath, 'utf-8')).version
+    expect(sdkVersion).toBe(HOST_PLUGIN_SDK_VERSION)
+    expect(PUBLISHED_SDK_VERSION).toBe(HOST_PLUGIN_SDK_VERSION)
+  })
+
+  it('still accepts a plugin built against the last published kit, 3.5.0', () => {
+    expect(PUBLISHED_BASELINE_SDK_VERSION).toBe('3.5.0')
+    expect(PUBLISHED_BASELINE_SDK_VERSION).not.toBe(HOST_PLUGIN_SDK_VERSION)
+    expectAcceptedByHost(PUBLISHED_BASELINE_SDK_VERSION)
+    expect(hostAcceptsBare(HOST_PLUGIN_SDK_VERSION, PUBLISHED_BASELINE_SDK_VERSION)).toBe(false)
+  })
+
+  it('keeps every 3.5.0 permission and matches the published 3.8.0 surface', () => {
+    expect(PUBLISHED_PERMISSIONS).toEqual([...PLUGIN_PERMISSIONS])
+    for (const permission of PUBLISHED_BASELINE_PERMISSIONS) {
+      expect(PLUGIN_PERMISSIONS).toContain(permission)
+    }
+    const result = validateManifest({
+      ...makeManifest('basic'),
+      sdkVersion: PUBLISHED_BASELINE_SDK_VERSION,
+      permissions: ['auth', 'auth.session', 'inbox'],
+    })
+    expect(result.errors).toEqual([])
+    expect(result.valid).toBe(true)
+  })
+})
+
 describe('scaffolded manifest sdkVersion', () => {
   it.each(TEMPLATES)('%s template declares a contract the host accepts', (template) => {
-    const manifest = buildManifest({
-      id: 'my-plugin',
-      displayName: 'My Plugin',
-      author: 'Ada Lovelace',
-      description: 'Does a useful thing.',
-      icon: 'puzzle',
-      category: 'productivity',
-      tags: ['productivity'],
-      template,
-    })
+    const manifest = makeManifest(template)
     expectAcceptedByHost(manifest.sdkVersion)
   })
 })
@@ -64,12 +87,9 @@ describe('scaffolded manifest sdkVersion', () => {
 const examplesDir = path.resolve(__dirname, '../../../../examples')
 const exampleDirs = fs
   .readdirSync(examplesDir, { withFileTypes: true })
-  .filter((e) => e.isDirectory() && fs.existsSync(path.join(examplesDir, e.name, 'manifest.json')))
-  .map((e) => e.name)
+  .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(examplesDir, entry.name, 'manifest.json')))
+  .map((entry) => entry.name)
 
-// The examples are the first thing a developer copies, and the post-release
-// version sweep moved their sdkVersion to each new package range — so they
-// carried the same bug.
 describe('example manifest sdkVersion', () => {
   it.each(exampleDirs)('%s declares a contract the host accepts', (name) => {
     const manifest = JSON.parse(

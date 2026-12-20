@@ -122,6 +122,30 @@ export interface HostProbe {
   hasToken: boolean
 }
 
+export function checkHostReachable(reachable: boolean, port: number): DoctorResult {
+  if (reachable) {
+    return { name: 'Omniscio host', status: 'pass', message: `Reachable on 127.0.0.1:${port}` }
+  }
+  return {
+    name: 'Omniscio host',
+    status: 'warn',
+    message: `No running Omniscio on 127.0.0.1:${port}`,
+    suggestion: 'Start Omniscio to enable local install and hot-reload.'
+  }
+}
+
+export function checkCliToken(exists: boolean): DoctorResult {
+  if (exists) {
+    return { name: 'Omniscio CLI token', status: 'pass', message: 'Omniscio CLI token available' }
+  }
+  return {
+    name: 'Omniscio CLI token',
+    status: 'warn',
+    message: 'No Omniscio CLI token (checked ~/.amc/cli-token and $AMC_CLI_TOKEN)',
+    suggestion: 'Needed to install / hot-reload into a running Omniscio.'
+  }
+}
+
 export function checkHostProbe(probe: HostProbe, port: number): DoctorResult {
   if (!probe.reachable) {
     return {

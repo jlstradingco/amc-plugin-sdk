@@ -3,6 +3,8 @@ import {
   checkNodeVersion,
   checkSdkVersion,
   checkManifest,
+  checkHostReachable,
+  checkCliToken,
   checkHostProbe,
   checkMarketplaceReachable,
   summarizeDoctor,
@@ -78,6 +80,26 @@ describe('checkManifest', () => {
 
   it('passes when the manifest is valid', () => {
     expect(checkManifest({ plugin: {} }, { valid: true, errors: [] }).status).toBe('pass')
+  })
+})
+
+describe('legacy host and token checks', () => {
+  it('keeps checkHostReachable compatible with the 3.5.0 export', () => {
+    expect(checkHostReachable(true, 19519)).toEqual({
+      name: 'Omniscio host',
+      status: 'pass',
+      message: 'Reachable on 127.0.0.1:19519'
+    })
+    expect(checkHostReachable(false, 19519).status).toBe('warn')
+  })
+
+  it('keeps checkCliToken compatible with the 3.5.0 export', () => {
+    expect(checkCliToken(true)).toEqual({
+      name: 'Omniscio CLI token',
+      status: 'pass',
+      message: 'Omniscio CLI token available'
+    })
+    expect(checkCliToken(false).status).toBe('warn')
   })
 })
 

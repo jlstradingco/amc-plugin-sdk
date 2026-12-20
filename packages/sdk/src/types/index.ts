@@ -96,7 +96,7 @@ export type {
 export type {
   WidgetShape, WidgetTone, WidgetIconName, RichWidgetShape, WidgetActionId,
   WidgetButton, WidgetChrome, RichWidgetChrome, CompactWidgetSpec, RichWidgetSpec, ListWidgetSpec, ChartWidgetSpec,
-  NoteWidgetSpec, ProgressWidgetSpec, WidgetSpec, WidgetSelector, WidgetActionRequest,
+  NoteWidgetSpec, ProgressWidgetSpec, WidgetSpec, AnyWidgetSpec, WidgetSelector, WidgetActionRequest,
   WidgetActionResult, BridgeWidget,
 } from './bridge.js'
 

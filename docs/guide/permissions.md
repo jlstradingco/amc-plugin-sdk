@@ -6,6 +6,8 @@ Plugins declare the permissions they use in `manifest.json`. Omniscio shows thes
 
 Permissions gate access to specific API surfaces. Some APIs are available to every plugin without any permission declaration. The full canonical list is exported at runtime as `PLUGIN_PERMISSIONS` from `@omniscio/plugin-sdk`.
 
+`@omniscio/plugin-sdk/validators` also exports `REQUIRED_PERMISSION_PARTNERS` as a deprecated compatibility-only readonly tuple of the six 3.5.0 pairs. It is inert data: no SDK or host code validates or enforces those pairs, and the export changes no permission or consent behavior.
+
 ### Always Available (No Permission Needed)
 
 These APIs are available to all plugins, regardless of permissions:

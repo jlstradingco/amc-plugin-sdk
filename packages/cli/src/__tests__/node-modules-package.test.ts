@@ -5,7 +5,7 @@ import * as path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import { findInstalledPackageDir, resolveInstalledPackageFile } from '../lib/node-modules-package.js'
-import { resolveTypeScriptBinary, TypeScriptNotInstalledError } from '../lib/tsc.js'
+import { resolveNpxCliScript, resolveTypeScriptBinary, runTypeScript, TypeScriptNotInstalledError } from '../lib/tsc.js'
 
 const HELPER = path.resolve(__dirname, '../lib/node-modules-package.ts')
 const createdDirs: string[] = []
@@ -108,5 +108,36 @@ describe('installed package resolution', () => {
       vitest: fs.realpathSync(path.join(localVitest, 'vitest.mjs')),
       tsc: fs.realpathSync(path.join(localTypeScript, 'bin', 'tsc'))
     })
+  })
+
+  it('passes arguments with spaces and cmd metacharacters intact to the plugin-local TypeScript binary', () => {
+    const root = tempDir('amc-tsc-argv-')
+    const specialName =
+      process.platform === 'win32' ? 'plugin & ^ % ( ) spaces' : 'plugin & ^ % " ( ) spaces'
+    const pluginDir = path.join(root, specialName)
+    fs.mkdirSync(pluginDir, { recursive: true })
+    fs.writeFileSync(path.join(pluginDir, 'package.json'), JSON.stringify({ name: 'demo' }))
+    const outFile = path.join(root, 'observed-argv.json')
+    const script = [
+      "const fs = require('node:fs')",
+      `fs.writeFileSync(${JSON.stringify(outFile)}, JSON.stringify({ argv: process.argv.slice(2), cwd: process.cwd() }))`
+    ].join('\n')
+    writePackage(path.join(pluginDir, 'node_modules'), 'typescript', { 'bin/tsc': script })
+    const argument = '--flag & ^ % " ( ) value'
+    runTypeScript(pluginDir, ['--noEmit', argument], 'pipe')
+    const observed = JSON.parse(fs.readFileSync(outFile, 'utf8'))
+    expect(observed.argv).toEqual(['--noEmit', argument])
+    expect(fs.realpathSync(observed.cwd)).toBe(fs.realpathSync(pluginDir))
+  })
+
+  it('resolves the npx CLI script next to the Node installation for the fallback runner', () => {
+    const root = tempDir('amc-npx-resolution-')
+    const binDir = path.join(root, 'bin')
+    const npxCli = path.join(root, 'node_modules', 'npm', 'bin', 'npx-cli.js')
+    fs.mkdirSync(binDir, { recursive: true })
+    fs.mkdirSync(path.dirname(npxCli), { recursive: true })
+    fs.writeFileSync(path.join(binDir, 'node'), '')
+    fs.writeFileSync(npxCli, '')
+    expect(resolveNpxCliScript({ execPath: path.join(binDir, 'node'), env: {} })).toBe(fs.realpathSync(npxCli))
   })
 })

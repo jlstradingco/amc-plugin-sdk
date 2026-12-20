@@ -3,33 +3,29 @@ name: Publish
 on:
   push:
     branches: [master]
-    paths: ['packages/*/package.json']
-  workflow_dispatch:
-    inputs:
-      dry_run:
-        description: Rehearse every package without publishing anything
-        type: boolean
-        default: true
+    paths: ['packages/*/package.json', 'release-decisions/**', 'host-release-evidence/**', 'release-retries/**', 'release-data/host-gates/**']
+  workflow_dispatch: {}
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: npm-publish
   cancel-in-progress: false
 
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
-          registry-url: https://registry.npmjs.org
+          node-version: 22
       - name: Install pnpm
-        run: npm install -g pnpm@11
+        run: npm install -g pnpm@11.17.0
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Build the packages
@@ -38,9 +34,89 @@ jobs:
         run: pnpm run typecheck
       - name: Test all packages
         run: pnpm --workspace-concurrency=1 -r test
-      - name: Publish the versions npm does not have yet
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
-        run: node scripts/publish-unreleased.mjs
-      - name: Rehearse publishing every package
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
-        run: node scripts/publish-unreleased.mjs --dry-run
+      - name: Pack the three packages once
+        run: |
+          mkdir -p packed-artifacts
+          for dir in packages/sdk packages/dev-shell packages/cli; do
+            (cd "$dir" && pnpm pack --pack-destination "$GITHUB_WORKSPACE/packed-artifacts")
+          done
+      - name: Verify packed artifacts and write the digest manifest
+        run: node scripts/verify-packed-artifacts.mjs --dir packed-artifacts --write-manifest
+      - name: Upload the verified packed artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: packed-artifacts
+          path: |
+            packed-artifacts/*.tgz
+            packed-artifacts/artifact-digests.json
+          if-no-files-found: error
+          retention-days: 5
+
+  rehearse:
+    needs: verify
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download the verified packed artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: packed-artifacts
+          path: packed-artifacts
+      - name: Re-check the artifact digests
+        run: node scripts/verify-packed-artifacts.mjs --dir packed-artifacts
+      - name: Check host-first ordering for the rehearsal
+        run: |
+          version=$(node -p "JSON.parse(require('node:fs').readFileSync('packages/sdk/package.json', 'utf8')).version")
+          node scripts/publish-unreleased.mjs --check-host-first --sdk-version "${version}"
+      - name: Rehearse publishing the verified artifacts without changing npm
+        run: |
+          version=$(node -p "JSON.parse(require('node:fs').readFileSync('packages/sdk/package.json', 'utf8')).version")
+          node scripts/publish-unreleased.mjs --from-artifacts packed-artifacts --decision "release-decisions/${version}.json" --dry-run
+
+  publish:
+    needs: verify
+    if: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.run_attempt == 1 && needs.verify.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    environment: npm-publish
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Use an npm CLI with OIDC trusted publishing support
+        run: npm install -g npm@11.21.0
+      - name: Refuse a stale ref
+        run: |
+          git fetch origin "${GITHUB_REF_NAME}"
+          tip=$(git rev-parse FETCH_HEAD)
+          if [ "${GITHUB_SHA}" != "${tip}" ]; then
+            echo "::error::refusing to publish ${GITHUB_SHA}: ${GITHUB_REF_NAME} now points at ${tip}"
+            exit 1
+          fi
+      - name: Download the verified packed artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: packed-artifacts
+          path: packed-artifacts
+      - name: Re-check the artifact digests
+        run: node scripts/verify-packed-artifacts.mjs --dir packed-artifacts
+      - name: Check host-first ordering
+        run: |
+          version=$(node -p "JSON.parse(require('node:fs').readFileSync('packages/sdk/package.json', 'utf8')).version")
+          node scripts/publish-unreleased.mjs --check-host-first --sdk-version "${version}"
+      - name: Publish the verified artifacts
+        run: |
+          version=$(node -p "JSON.parse(require('node:fs').readFileSync('packages/sdk/package.json', 'utf8')).version")
+          node scripts/publish-unreleased.mjs --from-artifacts packed-artifacts --decision "release-decisions/${version}.json"

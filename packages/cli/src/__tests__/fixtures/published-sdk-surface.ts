@@ -1,4 +1,4 @@
-export const PUBLISHED_SDK_VERSION = '3.7.1'
+export const PUBLISHED_SDK_VERSION = '3.8.0'
 
 export const PUBLISHED_PERMISSIONS: string[] = [
   'storage',
@@ -107,5 +107,56 @@ export const PUBLISHED_PERMISSIONS: string[] = [
   'phoneUpload',
   'sprintSignals',
   'film',
+  'publicPage',
+  'sharedReview',
+  'localSigning',
   'auth.accountAddon'
+]
+
+export const PUBLISHED_BASELINE_SDK_VERSION = '3.5.0'
+
+export const PUBLISHED_BASELINE_PERMISSIONS: string[] = [
+  'storage',
+  'secrets',
+  'sessions',
+  'ai',
+  'tts',
+  'stt',
+  'microphone',
+  'network',
+  'network.upload',
+  'cron',
+  'cli',
+  'notifications',
+  'system',
+  'rss',
+  'auth',
+  'auth.session',
+  'auth.sharedSignIn',
+  'sessions.readHistory',
+  'sessions.images',
+  'boards.read',
+  'boards.link',
+  'sessions.launchAny',
+  'sessions.observeStatus',
+  'inbox',
+  'navigation',
+  'chrome',
+  'chrome.widget',
+  'launch',
+  'firebase',
+  'recording',
+  'spend',
+  'coreRead',
+  'oauth',
+  'channel',
+  'workspace.read',
+  'workspace.write',
+  'workspace.exec',
+  'documents.read',
+  'documents.write',
+  'members.read',
+  'email.send',
+  'webassembly',
+  'email.fromName'
 ]

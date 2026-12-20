@@ -20,7 +20,11 @@ import type {
   CliRequest,
   CliResponse,
   SidebarItem,
-  WidgetSpec,
+  AnyWidgetSpec,
+  WidgetSelector,
+  PluginBackendWidget,
+  PluginInbox,
+  PluginAlertAck,
   InboxItem,
   InboxDismissal,
   PluginAuthUser,
@@ -242,7 +246,7 @@ export interface TestHarness {
   /** Latest ctx.sidebar.setItems value. */
   sidebarItems: SidebarItem[]
   /** Latest ctx.widget.set spec per widget, keyed by widgetId (`''` for the default widget). A clear removes it; a clear with no selector removes every one. */
-  widgetSpecs: Record<string, WidgetSpec>
+  widgetSpecs: Record<string, AnyWidgetSpec>
   /** Every ctx.widget.clear call in order, as the widgetId cleared (`''` for the default widget). */
   widgetCleared: string[]
   /** Latest ctx.inbox.setItems value. */
@@ -583,6 +587,43 @@ export function createMockPullRequestLink(
         isDraft: sent?.isDraft === undefined ? (kept?.isDraft ?? null) : sent.isDraft,
         syncedAt
       }
+    }
+  }
+}
+
+type AlertPostOptions = {
+  title: string
+  body: string
+  dedupKey?: string
+  chatRouteTag?: string
+  inboxVisible?: boolean
+  openPlugin?: boolean
+  ownerNeedsToSee?: boolean
+  hub?: 'omniscio'
+}
+
+function postAlertMock(harness: TestHarness): PluginInbox['postAlert'] {
+  function postAlert(opts: AlertPostOptions): Promise<void>
+  function postAlert(opts: AlertPostOptions & { acknowledge: true }): Promise<PluginAlertAck>
+  function postAlert(opts: AlertPostOptions & { acknowledge?: true }): Promise<PluginAlertAck | void> {
+    harness.inboxAlerts.push(opts)
+    return Promise.resolve(opts.acknowledge ? { stored: true, created: true } : undefined)
+  }
+  return postAlert
+}
+
+function widgetMock(harness: TestHarness): PluginBackendWidget {
+  return {
+    set: (spec: AnyWidgetSpec, selector?: WidgetSelector) => {
+      harness.widgetSpecs[selector?.widgetId ?? ''] = spec
+      return Promise.resolve()
+    },
+    clear: (selector?: WidgetSelector) => {
+      const widgetId = selector?.widgetId ?? ''
+      if (selector) delete harness.widgetSpecs[widgetId]
+      else harness.widgetSpecs = {}
+      harness.widgetCleared.push(widgetId)
+      return Promise.resolve()
     }
   }
 }
@@ -1294,19 +1335,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
       setItems: (items) => { harness.sidebarItems = items }
     },
 
-    widget: {
-      set: (spec, selector) => {
-        harness.widgetSpecs[selector?.widgetId ?? ''] = spec
-        return Promise.resolve()
-      },
-      clear: (selector) => {
-        const widgetId = selector?.widgetId ?? ''
-        if (selector) delete harness.widgetSpecs[widgetId]
-        else harness.widgetSpecs = {}
-        harness.widgetCleared.push(widgetId)
-        return Promise.resolve()
-      }
-    },
+    widget: widgetMock(harness),
 
     toast: {
       show: (toastOpts) => { harness.toasts.push(toastOpts) },
@@ -1315,7 +1344,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
 
     inbox: {
       setItems: (items) => { harness.inboxItems = items; return Promise.resolve() },
-      postAlert: (alertOpts) => { harness.inboxAlerts.push(alertOpts); return Promise.resolve({ stored: true, created: true }) },
+      postAlert: postAlertMock(harness),
       resolveAlert: ({ dedupKey, openPlugin }) => {
         harness.inboxAlerts = harness.inboxAlerts.filter(
           (alert) => alert.dedupKey !== dedupKey || Boolean(alert.openPlugin) !== Boolean(openPlugin)

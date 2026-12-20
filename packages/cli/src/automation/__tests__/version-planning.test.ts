@@ -48,7 +48,7 @@ describe('bumpPatch', () => {
   })
 
   it('preserves major and minor', () => {
-    expect(bumpPatch('3.7.0')).toBe('3.7.1')
+    expect(bumpPatch('3.8.0')).toBe('3.8.1')
   })
 
   it('discards a pre-release tag before bumping', () => {

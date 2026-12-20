@@ -48,6 +48,10 @@ export function resolveVitestEntrypoint(cwd: string): string | null {
   return resolveInstalledPackageFile(cwd, 'vitest', 'vitest.mjs')
 }
 
+export function hasInstalledVitest(cwd: string): boolean {
+  return resolveVitestEntrypoint(cwd) !== null || findLocalVitest(cwd) !== null
+}
+
 function windowsCmdQuote(value: string): string {
   if (value === '') return '""'
   return /[\s"&|<>^]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value
@@ -139,8 +143,9 @@ function exitCodeFor(result: { status: number | null; signal: NodeJS.Signals | n
 export const testCommand = new Command('test')
   .description('Run the plugin test suite with vitest')
   .option('--watch', 'Run vitest in watch mode')
+  .option('--strict', 'Fail when vitest is not installed locally instead of falling back to npx')
   .argument('[patterns...]', 'Optional test file patterns to filter')
-  .action((patterns: string[], opts: { watch?: boolean }) => {
+  .action((patterns: string[], opts: { watch?: boolean; strict?: boolean }) => {
     const cwd = process.cwd()
 
     if (!fs.existsSync(path.join(cwd, 'manifest.json'))) {
@@ -156,6 +161,15 @@ export const testCommand = new Command('test')
       actionableError(
         'Could not create a temporary vitest config',
         "Make sure your system temp folder is writable, then run 'omniscio-plugin test' again."
+      )
+      process.exit(1)
+    }
+
+    if (opts.strict === true && !hasInstalledVitest(cwd)) {
+      cleanupInvocation(invocation)
+      actionableError(
+        'Vitest is not installed locally',
+        "Add it as a devDependency ('pnpm add -D vitest'), or re-run without --strict to use npx."
       )
       process.exit(1)
     }

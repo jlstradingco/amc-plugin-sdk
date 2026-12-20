@@ -114,4 +114,8 @@ describe('compilePlugin', { timeout: ESBUILD_TEST_TIMEOUT_MS }, () => {
     })
     expect(ranIn).toBe(dir)
   })
+
+  it('refuses to fall back to npx when --strict is requested', () => {
+    expect(() => compilePlugin(dir, undefined, { strict: true })).toThrow(/npm install/)
+  })
 })

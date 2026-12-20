@@ -42,7 +42,8 @@ function reportEntryPoint(
 
 export const validateCommand = new Command('validate')
   .description('Run all validation checks without building (CI-friendly)')
-  .action(async () => {
+  .option('--strict', 'Fail when local TypeScript is missing instead of falling back to npx')
+  .action(async (opts: { strict?: boolean }) => {
     const cwd = process.cwd()
     let hasErrors = false
 
@@ -129,7 +130,12 @@ export const validateCommand = new Command('validate')
 
     if (!flat) {
       try {
-        runTypeScript(cwd, ['--noEmit'], 'pipe')
+        runTypeScript(cwd, ['--noEmit'], 'pipe', {
+          strict: opts.strict === true,
+          onFallback: () => {
+            warn('Local TypeScript is not installed; using npx tsc (legacy fallback). Install typescript in your plugin and pass --strict to fail instead.')
+          }
+        })
         ok('TypeScript compilation')
       } catch (err) {
         fail(err instanceof TypeScriptNotInstalledError ? `TypeScript is not installed — ${err.message}` : 'TypeScript compilation errors')

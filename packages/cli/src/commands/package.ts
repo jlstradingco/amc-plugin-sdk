@@ -16,7 +16,8 @@ import { packagingProblems } from '../lib/build-freshness.js'
 
 export const packageCommand = new Command('package')
   .description('Bundle plugin into a .amcplugin archive')
-  .action(async () => {
+  .option('--strict', 'Fail on stale builds, version mismatches, missing package entries and source maps')
+  .action(async (opts: { strict?: boolean }) => {
     const cwd = process.cwd()
 
     const manifestPath = path.join(cwd, 'manifest.json')
@@ -34,15 +35,18 @@ export const packageCommand = new Command('package')
 
     const problems = packagingProblems(cwd, manifest.plugin.version)
     if (problems.length) {
-      problems.forEach(problem => actionableError(problem.message, problem.suggestion))
-      process.exit(1)
+      problems.forEach(problem => {
+        if (opts.strict === true) actionableError(problem.message, problem.suggestion)
+        else warn(`${problem.message}. ${problem.suggestion}`)
+      })
+      if (opts.strict === true) process.exit(1)
     }
 
     const flat = !isTypeScriptProject(cwd)
 
     if (!flat && !fs.existsSync(path.join(cwd, 'dist'))) {
       info('No dist/ found, building first...')
-      compilePluginOrExit(cwd)
+      compilePluginOrExit(cwd, { strict: opts.strict === true })
     }
 
     const pageScripts = pageScriptsResult(cwd, manifest)
@@ -51,9 +55,10 @@ export const packageCommand = new Command('package')
       process.exit(1)
     }
 
-    const rootEntries = collectPackageEntries(cwd, manifest).filter(
-      (entry) => !entry.endsWith('.js.map')
-    )
+    const collectedEntries = collectPackageEntries(cwd, manifest)
+    const rootEntries = opts.strict === true
+      ? collectedEntries.filter((entry) => !entry.endsWith('.js.map'))
+      : collectedEntries
 
     for (const name of unshippedTopLevelEntries(cwd, manifest)) {
       warn(
@@ -64,13 +69,13 @@ export const packageCommand = new Command('package')
 
     const missing = missingPackagedEntryPoints(cwd, manifest)
     if (missing.length > 0) {
-      missing.forEach((entryPoint) =>
-        actionableError(
-          `manifest.json declares ${entryPoint.label} ${entryPoint.path}, but it is not in the package`,
-          `Create ${entryPoint.path} (or run 'omniscio-plugin build' if the build produces it), then package again.`
-        )
-      )
-      process.exit(1)
+      missing.forEach((entryPoint) => {
+        const message = `manifest.json declares ${entryPoint.label} ${entryPoint.path}, but it is not in the package`
+        const suggestion = `Create ${entryPoint.path} (or run 'omniscio-plugin build' if the build produces it), then package again.`
+        if (opts.strict === true) actionableError(message, suggestion)
+        else warn(`${message}. ${suggestion}`)
+      })
+      if (opts.strict === true) process.exit(1)
     }
 
     const pluginId = manifest.plugin.id
@@ -102,7 +107,7 @@ export const packageCommand = new Command('package')
         const full = path.join(cwd, entry)
         if (fs.statSync(full).isDirectory()) {
           archive.directory(full, entry, (entryData) =>
-            entryData.name.endsWith('.js.map') ? false : entryData
+            opts.strict === true && entryData.name.endsWith('.js.map') ? false : entryData
           )
         } else {
           archive.file(full, { name: entry })
@@ -117,5 +122,11 @@ export const packageCommand = new Command('package')
     ok(`Packaged: ${outputName} (${sizeMB} MB)`)
 
     const size = packageSizeResult(outputPath)
-    if (size.status === 'fail') warn(`${size.name}: ${size.message}`)
+    if (size.status === 'fail') {
+      if (opts.strict === true) {
+        actionableError(`${size.name}: ${size.message}`, size.suggestion ?? '')
+        process.exit(1)
+      }
+      warn(`${size.name}: ${size.message}`)
+    }
   })

@@ -17,6 +17,9 @@ const VALID_PERMISSIONS: ReadonlySet<string> = new Set<string>(PLUGIN_PERMISSION
 
 const MB = 1024 * 1024
 
+const LEGACY_HARD_LIMIT_MB = 50
+const LEGACY_WARN_LIMIT_MB = 25
+
 const MAX_NAMED_FILES = 3
 
 export const PACKAGE_SIZE_CHECK_NAME = 'Package size'
@@ -112,7 +115,34 @@ function oversizeFilesProblem(files: readonly SizedEntry[]): string | null {
   return `${oversize.length} file(s) over the ${limitLabel(limit)} per-file limit: ${named}${suffix}`
 }
 
-export function checkPackageSize(entries: readonly SizedEntry[]): PreflightResult {
+function checkLegacyPackageSize(bytes: number): PreflightResult {
+  const name = PACKAGE_SIZE_CHECK_NAME
+  const mb = bytes / MB
+  const label = `${mb.toFixed(2)} MB`
+  if (mb > LEGACY_HARD_LIMIT_MB) {
+    return {
+      name,
+      status: 'fail',
+      message: `Package is ${label}, over the ${LEGACY_HARD_LIMIT_MB} MB marketplace limit`,
+      suggestion: `Reduce the package under ${LEGACY_HARD_LIMIT_MB} MB - exclude source maps, tests, and large assets.`
+    }
+  }
+  if (mb > LEGACY_WARN_LIMIT_MB) {
+    return {
+      name,
+      status: 'warn',
+      message: `Package is ${label}, approaching the ${LEGACY_HARD_LIMIT_MB} MB limit`,
+      suggestion: 'Consider trimming bundled assets to keep the download small.'
+    }
+  }
+  return { name, status: 'pass', message: `Package is ${label}` }
+}
+
+export function checkPackageSize(entries: readonly SizedEntry[]): PreflightResult
+export function checkPackageSize(bytes: number): PreflightResult
+export function checkPackageSize(input: readonly SizedEntry[] | number): PreflightResult {
+  if (typeof input === 'number') return checkLegacyPackageSize(input)
+  const entries = input
   const name = PACKAGE_SIZE_CHECK_NAME
   const files = entries.filter(entry => !entry.name.endsWith('/'))
   const totalBytes = files.reduce((sum, file) => sum + file.uncompressedSize, 0)

@@ -112,6 +112,17 @@ function runTestCommand(args: string[]): { code: number | undefined; output: str
   }
 }
 
+describe('strict vitest opt-in', () => {
+  it('refuses to fall back to npx when vitest is not installed and --strict is passed', () => {
+    const pluginDir = makeTempDir('amc-test-command-strict-')
+    writeManifest(pluginDir, 'strict-demo')
+    process.chdir(pluginDir)
+    const result = runTestCommand(['--strict'])
+    expect(result.code).toBe(1)
+    expect(result.output).toContain('Vitest is not installed locally')
+  })
+})
+
 describe('a plugin nested inside a bigger repo', { timeout: NESTED_TEST_TIMEOUT_MS }, () => {
   it('runs the plugin own test where a bare vitest run finds the parent config and fails', () => {
     const repoRoot = makeTempDir('amc-test-command-nested-')
