@@ -526,6 +526,27 @@ export interface PluginLiveSurface {
   openPathTemplate: string
 }
 
+export interface PluginApprovalImpact {
+  reversible: boolean
+  spendsMoney: boolean
+  leavesThisComputer: boolean
+  riskLevel: 'low' | 'medium' | 'high'
+}
+
+export interface PluginApprovalOperation {
+  id: string
+  title: string
+  summary: string
+  targetLabel: string
+  effect?: string
+  declineOutcome?: string
+  undoLimits?: string
+  riskReason?: string
+  recommendation?: string
+  whyNow?: string
+  impact?: PluginApprovalImpact
+}
+
 export interface PluginManifest {
   plugin: {
     id: string
@@ -963,6 +984,7 @@ export interface PluginManifest {
    * live in the company database and change only through the kernel's commands.
    */
   business?: PluginBusinessManifest
+  approvals?: PluginApprovalOperation[]
   permissions?: PluginPermission[]
   cli?: {
     endpoints: PluginCliEndpoint[]

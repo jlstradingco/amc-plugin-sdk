@@ -374,6 +374,41 @@
       "gate": "permission"
     },
     {
+      "method": "bridge.approvals.ack",
+      "permissions": [
+        "approvals"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.approvals.cancel",
+      "permissions": [
+        "approvals"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.approvals.pending",
+      "permissions": [
+        "approvals"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.approvals.request",
+      "permissions": [
+        "approvals"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.approvals.status",
+      "permissions": [
+        "approvals"
+      ],
+      "gate": "permission"
+    },
+    {
       "method": "bridge.assets.listFiles",
       "permissions": [],
       "gate": "none"
@@ -3829,6 +3864,16 @@
     },
     {
       "method": "bridge.siteMonitor.settings",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.siteMonitor.team",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.siteMonitor.workspaces",
       "permissions": [],
       "gate": "none"
     },

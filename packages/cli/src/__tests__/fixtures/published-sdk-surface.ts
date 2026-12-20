@@ -72,6 +72,7 @@ export const PUBLISHED_PERMISSIONS: string[] = [
   'docs.publish',
   'app.reads',
   'crm-leads',
+  'approvals',
   'documents.write',
   'documents.convert',
   'documents.pages',

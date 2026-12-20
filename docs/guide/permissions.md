@@ -1554,6 +1554,16 @@ company has the CRM module:
 - Answers `created`, `exists`, `held`, `refused`, `busy`, `erp-off` or `no-crm`, and is limited to 60
   calls an hour per plugin.
 
+### `approvals`
+
+**Grants access to:** `Omniscio.approvals` (**webview**)
+
+Ask the person to approve or reject an action your plugin declared in its manifest's `approvals`
+list. Every ask becomes a real approval card in the person's Approvals hub and Needs You list, with
+the same Approve and Reject buttons as every other approval. The plugin never draws its own approval
+buttons; the host shows the card. Decisions are stored durably so the plugin can read them back after
+a reload or restart, and disabling or uninstalling the plugin withdraws its open asks.
+
 ### `share.images`
 
 **Grants access to:** `Omniscio.share.publishImage` (**webview**)
@@ -1677,6 +1687,7 @@ Read the words out of a picture with the text reader built into this computer.
 | `youtubeKeySetup` | `ctx.youtube.startKeySetup` / `keySetupStatus` / `cancelKeySetup` (**backend**) | Sign the person in to Google in a sealed window and make a YouTube-only key in their own Google Cloud account; the key is handed over once — elevated |
 | `print` | `ctx.print.listPrinters` / `ctx.print.labelImage` / `ctx.print.raw` (**backend only**) | Print labels on the person's printers with no print window, at most 30 jobs a minute; answers *spooled*, which is not *printed* — elevated |
 | `crm-leads` | `ctx.crm.createLead` (**backend only**) | File a lead and its showing-request note in the person's Business Suite CRM, once per inquiry — elevated |
+| `approvals` | `Omniscio.approvals` (**webview**) | Ask the person to approve or reject an action the plugin declared in its manifest; the host draws the card and records the decision |
 | `inbox` | `PluginInbox.setItems()` | Contribute rows to the Omniscio inbox |
 | `inbox.read` | `ctx.inbox.listMine()` (**backend**) | See the titles of the person's open inbox items and waiting sessions, never their contents — elevated |
 | `navigation` | *(host-gated; no `ctx` API)* | Navigate Omniscio to sessions, projects, and views |

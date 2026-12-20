@@ -2320,6 +2320,68 @@ export interface BridgeConfirm {
   presence(request: BridgePresenceRequest): Promise<BridgePresenceResult>
 }
 
+/** The outcome of one plugin approval ask, as the host delivers it back to the plugin. */
+export interface BridgeApprovalDecision {
+  requestId: string
+  operationId: string
+  decision: 'approved' | 'rejected'
+  decidedAt: string
+}
+
+/** What a plugin sends to ask the person to approve or reject one operation it declared. */
+export interface BridgeApprovalRequest {
+  /** One operation id from `approvals` in the plugin's manifest. */
+  operation: string
+  /** A stable id the plugin chooses for this ask, so the decision can be matched and re-read. */
+  requestId: string
+  /** One line of extra context shown on the approval card. */
+  detail?: string
+  /** The name of the thing being acted on, shown on the approval card. */
+  targetLabel?: string
+}
+
+/** What one approval ask answers with. Every ask is a ledger item shown in the Approvals hub and Needs You. */
+export interface BridgeApprovalRaiseResult {
+  itemId: string
+  requestId: string
+  operationId: string
+  title: string
+  state: 'pending' | 'approved' | 'rejected' | 'closed' | 'unknown'
+  decision?: 'approved' | 'rejected'
+}
+
+/** What reading one approval ask's status answers with. */
+export interface BridgeApprovalStatusResult {
+  requestId: string
+  itemId: string | null
+  operationId: string | null
+  state: 'pending' | 'approved' | 'rejected' | 'closed' | 'unknown'
+  decision?: 'approved' | 'rejected'
+  decidedAt?: string
+  delivered: boolean
+}
+
+/** What cancelling an unanswered ask answers with. */
+export interface BridgeApprovalCancelResult {
+  requestId: string
+  cancelled: boolean
+}
+
+/**
+ * `Omniscio.approvals` - ask the person to approve or reject an operation your manifest declares.
+ * Requires `approvals`. Every ask is raised on the approval ledger as a real approval card, so it
+ * appears in the person's Approvals hub and Needs You list as well as anywhere the host draws it.
+ * The decision is recorded durably: the plugin can read it again after a reload or restart, list
+ * undelivered decisions with `pending`, and confirm delivery with `ack`.
+ */
+export interface BridgeApprovals {
+  request(request: BridgeApprovalRequest): Promise<BridgeApprovalRaiseResult>
+  status(request: { requestId: string }): Promise<BridgeApprovalStatusResult>
+  cancel(request: { requestId: string }): Promise<BridgeApprovalCancelResult>
+  pending(): Promise<{ decisions: BridgeApprovalDecision[] }>
+  ack(request: { requestId: string }): Promise<{ requestId: string; acked: boolean }>
+}
+
 /** A kind of clipboard content, for {@link BridgeClipboard.has}. */
 export type BridgeClipboardFormat = 'text' | 'image' | 'html' | 'rtf'
 
@@ -3842,6 +3904,8 @@ export interface Omniscio {
   clipboard: BridgeClipboard
   /** See {@link BridgeConfirm}. */
   confirm: BridgeConfirm
+  /** Requires `approvals`. See {@link BridgeApprovals}. */
+  approvals: BridgeApprovals
   /** Requires `members.read`; `invite` and `remove` also need `members.manage`. See {@link BridgeMembers}. */
   members: BridgeMembers
   /** Requires `navigation`. See {@link BridgeNavigation}. */

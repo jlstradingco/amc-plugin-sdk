@@ -265,6 +265,7 @@ export type PluginPermission =
   | 'localSigning'
   | 'friction'
   | 'crm-leads'
+  | 'approvals'
 
 export type PluginPermissionTier = 'standard' | 'elevated' | 'outside-sandbox'
 
@@ -1007,6 +1008,13 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
     description:
       'Create leads and notes in your Business Suite CRM as you, from a plugin such as Site Studio. Each lead is filed under a company you choose.',
     tier: 'elevated'
+  },
+
+  approvals: {
+    label: 'Approvals',
+    description:
+      'Ask you to approve or reject actions it wants to take. Every ask is raised on the approval ledger and shows in your Approvals hub and Needs You list with the same Approve and Reject buttons.',
+    tier: 'standard'
   }
 }
 

@@ -1462,6 +1462,62 @@ const helpSchema = z.object({
  * host is optional, so the defaulted output shape an author gets back is
  * unchanged.
  */
+const PLUGIN_APPROVAL_OPERATION_ID_PATTERN = /^[a-z][a-z0-9-]{1,63}$/
+const PLUGIN_APPROVAL_OPERATIONS_MAX = 20
+const controlCharacter = /[\p{Cc}\p{Cf}]/u
+
+function noControlChars(value: string): boolean {
+  return !controlCharacter.test(value)
+}
+
+const pluginApprovalImpactSchema = z
+  .object({
+    reversible: z.boolean(),
+    spendsMoney: z.boolean(),
+    leavesThisComputer: z.boolean(),
+    riskLevel: z.enum(['low', 'medium', 'high']),
+  })
+  .strict()
+
+const pluginApprovalOperationSchema = z
+  .object({
+    id: z.string().min(2).max(64).regex(PLUGIN_APPROVAL_OPERATION_ID_PATTERN),
+    title: z
+      .string()
+      .trim()
+      .min(1)
+      .max(80)
+      .refine(noControlChars, { message: 'approval title must not contain control characters' }),
+    summary: z
+      .string()
+      .trim()
+      .min(1)
+      .max(300)
+      .refine(noControlChars, { message: 'approval summary must not contain control characters' }),
+    targetLabel: z
+      .string()
+      .trim()
+      .min(1)
+      .max(80)
+      .refine(noControlChars, { message: 'approval targetLabel must not contain control characters' }),
+    effect: z.string().trim().min(1).max(300).optional(),
+    declineOutcome: z.string().trim().min(1).max(250).optional(),
+    undoLimits: z.string().trim().min(1).max(250).optional(),
+    riskReason: z.string().trim().min(1).max(250).optional(),
+    recommendation: z.string().trim().min(1).max(250).optional(),
+    whyNow: z.string().trim().min(1).max(250).optional(),
+    impact: pluginApprovalImpactSchema.optional(),
+  })
+  .strict()
+
+const pluginApprovalsSchema = z
+  .array(pluginApprovalOperationSchema)
+  .min(1)
+  .max(PLUGIN_APPROVAL_OPERATIONS_MAX)
+  .refine((operations) => new Set(operations.map((operation) => operation.id)).size === operations.length, {
+    message: 'approvals may not declare the same operation id twice',
+  })
+
 export const manifestSchema = z.object({
   plugin: pluginInfoSchema,
   settings: z.array(settingSchema).default([]),
@@ -1497,6 +1553,7 @@ export const manifestSchema = z.object({
   }).optional(),
   permissions: z.array(permissionSchema).max(PLUGIN_PERMISSIONS.length).optional(),
   cli: z.object({ endpoints: cliEndpointsSchema }).optional(),
+  approvals: pluginApprovalsSchema.optional(),
   cron: z.unknown().optional(),
   // Host-real (plugin-manifest-schema.ts): without it zod strips the one switch that gives a
   // plugin's sessions their built-in tools.

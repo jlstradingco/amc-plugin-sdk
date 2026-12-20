@@ -3854,6 +3854,10 @@ export interface PluginStorageBackup {
 export interface PluginBrandRef {
   kitId: string
   name: string
+  /** The team workspace the brand is shared with, or null when it is private. */
+  workspace: { kind: 'org' | 'workspace'; id: string } | null
+  /** The cloud team brand id when the brand is shared with a team, else null. */
+  teamBrandId: string | null
 }
 
 /** A fact the checker found in a draft, with the words that raised it. */

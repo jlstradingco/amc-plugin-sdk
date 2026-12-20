@@ -995,6 +995,15 @@
     ]
   },
   {
+    "name": "approvals",
+    "label": "Approvals",
+    "description": "Ask you to approve or reject actions it wants to take. Every ask is raised on the approval ledger and shows in your Approvals hub and Needs You list with the same Approve and Reject buttons.",
+    "tier": "standard",
+    "namespaces": [
+      "approvals"
+    ]
+  },
+  {
     "name": "auth.accountAddon",
     "label": "Your Claude sign-in",
     "description": "Start sessions on the Claude account you sign in to inside this app. It gives Omniscio one sign-in each time a session starts. The app never falls back to a saved key, your credits or another sign-in method for these sessions.",

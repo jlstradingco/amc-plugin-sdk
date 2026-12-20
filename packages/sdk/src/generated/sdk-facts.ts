@@ -130,6 +130,7 @@ export const PLUGIN_PERMISSIONS = [
   "localSigning",
   "friction",
   "crm-leads",
+  "approvals",
   "auth.accountAddon"
 ] as const
 

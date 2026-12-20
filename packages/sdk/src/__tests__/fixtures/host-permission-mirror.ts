@@ -153,9 +153,10 @@ export const HOST_PERMISSIONS = [
   'localSigning',
   'friction',
   'crm-leads',
+  'approvals',
 ] as const
 
-export const HOST_UNION_SIZE = 112
+export const HOST_UNION_SIZE = 113
 
 export const SDK_AHEAD_PERMISSIONS = [] as const
 
