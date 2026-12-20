@@ -492,7 +492,7 @@ await AgentMC.ai.clearTemporaryCopies()
 
 - `estimateImage` / `generateImage` / `estimateImageSet` / `generateImageSet` / `onImageSetItem` / `claimImages` / `estimateImagePolish` / `polishImage` / `deleteImage` / `clearTemporaryCopies` work only from the plugin's panel, and their spend has its own per-plugin daily limit (Cost Control → **Plugin pictures**, $2 unless changed), separate from the text-AI limit. A polish counts toward the same limit as the pictures it edits. Deleting is free and does not count toward that limit.
 - `generateTextViaSubscription` runs on the person's Claude plan; every other method here goes through Omniscio's AI service on a stored key.
-- These key calls go through Omniscio's AI service, which requires an API key account. OAuth/login accounts cannot make direct AI calls. If no API key account is available, the call will fail with a descriptive error.
+- These key calls go through Omniscio's AI service, which requires an API key. OAuth/login sign-ins cannot make direct AI calls. If no API key is available, the call will fail with a descriptive error.
 - Call `isConfigured` first when you are about to show a Generate control — it is the difference between a disabled button and a failed click.
 - `generateMessage` is best for short, targeted tasks. For complex multi-turn interactions, use the [Sessions](./sessions) API instead.
 - `generateTitle` is optimized for producing concise titles (typically under 10 words).
