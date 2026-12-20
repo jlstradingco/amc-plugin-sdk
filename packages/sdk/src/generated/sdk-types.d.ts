@@ -939,6 +939,25 @@ export interface AgentMC {
     "postAlert": (...args: unknown[]) => Promise<unknown>
     "setItems": (...args: unknown[]) => Promise<unknown>
   }
+  "inboxOverseers": {
+    "addRule": (...args: unknown[]) => Promise<unknown>
+    "editRule": (...args: unknown[]) => Promise<unknown>
+    "getOverseer": (...args: unknown[]) => Promise<unknown>
+    "getQuietHours": (...args: unknown[]) => Promise<unknown>
+    "grade": (...args: unknown[]) => Promise<unknown>
+    "listHubs": (...args: unknown[]) => Promise<unknown>
+    "listJudgments": (...args: unknown[]) => Promise<unknown>
+    "listRules": (...args: unknown[]) => Promise<unknown>
+    "openJudgedChat": (...args: unknown[]) => Promise<unknown>
+    "patchOverseer": (...args: unknown[]) => Promise<unknown>
+    "removeRule": (...args: unknown[]) => Promise<unknown>
+    "scoreboard": (...args: unknown[]) => Promise<unknown>
+    "setHubMode": (...args: unknown[]) => Promise<unknown>
+    "setQuietHours": (...args: unknown[]) => Promise<unknown>
+    "spend": (...args: unknown[]) => Promise<unknown>
+    "start": (...args: unknown[]) => Promise<unknown>
+    "stop": (...args: unknown[]) => Promise<unknown>
+  }
   "keybindings": {
     "onCommand": (handler: (...args: unknown[]) => void) => () => void
     "register": (...args: unknown[]) => Promise<unknown>

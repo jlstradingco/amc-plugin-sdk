@@ -2005,6 +2005,91 @@
       "gate": "permission"
     },
     {
+      "method": "bridge.inboxOverseers.addRule",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.editRule",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.getOverseer",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.getQuietHours",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.grade",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.listHubs",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.listJudgments",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.listRules",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.openJudgedChat",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.patchOverseer",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.removeRule",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.scoreboard",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.setHubMode",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.setQuietHours",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.spend",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.start",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.stop",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
       "method": "bridge.keybindings.onCommand",
       "permissions": [],
       "gate": "none"
