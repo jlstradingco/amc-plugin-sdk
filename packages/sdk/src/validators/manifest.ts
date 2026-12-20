@@ -242,8 +242,8 @@ const collectionSchema = z
     }
   })
 
-// Mirrors the host's op enum exactly (plugin-manifest-validator.ts:199).
-const NATIVE_PANEL_IDS = ['workspace-hub'] as const
+// Mirrors the host's FIRST_PARTY_NATIVE_PANEL_IDS enum exactly (src/shared/plugin-native-panels.ts).
+const NATIVE_PANEL_IDS = ['workspace-hub', 'performance', 'social-hub'] as const
 const pluginWindowKeyRegex = /^[a-z0-9][a-z0-9-]*$/
 
 const sidebarWidgetSchema = z

@@ -715,10 +715,10 @@ export interface PluginManifest {
     /**
      * Draw this plugin's main panel with a panel that ships inside the app instead of an
      * `entryPoint` page. Only a plugin that ships with the app may use it, and only for its own
-     * id: today `'workspace-hub'` is the one value, so an outside author leaves it out. It cannot
-     * be combined with `entryPoint`.
+     * id: the values are the ids of the plugins that ship inside the app, so an outside author
+     * leaves it out. It cannot be combined with `entryPoint`.
      */
-    nativePanel?: 'workspace-hub'
+    nativePanel?: 'workspace-hub' | 'performance' | 'social-hub'
     /**
      * How the plugin opens. `'popup'` floats it over the current screen in a small
      * surface and lets users pin it to the top bar; `'full'` takes over the main
