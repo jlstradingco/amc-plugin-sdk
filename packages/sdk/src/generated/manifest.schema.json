@@ -523,6 +523,38 @@
           },
           "maxItems": 20
         },
+        "search": {
+          "type": "object",
+          "properties": {
+            "collection": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$"
+            },
+            "titleField": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$"
+            },
+            "snippetField": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$"
+            },
+            "dateField": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$"
+            },
+            "sourceField": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$"
+            }
+          },
+          "required": [
+            "collection",
+            "titleField",
+            "snippetField",
+            "dateField",
+            "sourceField"
+          ]
+        },
         "widget": {
           "type": "object",
           "properties": {

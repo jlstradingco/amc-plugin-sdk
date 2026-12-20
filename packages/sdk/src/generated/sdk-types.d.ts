@@ -213,6 +213,13 @@ export interface PluginManifest {
       "keywords"?: Array<string>
       "route": string
     }>
+    "search"?: {
+      "collection": string
+      "titleField": string
+      "snippetField": string
+      "dateField": string
+      "sourceField": string
+    }
     "widget"?: {
       "entryPoint": string
     }
@@ -822,6 +829,7 @@ export interface AgentMC {
     "openSession": (...args: unknown[]) => Promise<unknown>
     "release": (...args: unknown[]) => Promise<unknown>
     "reopen": (...args: unknown[]) => Promise<unknown>
+    "repoActivity": (...args: unknown[]) => Promise<unknown>
     "reviewNow": (...args: unknown[]) => Promise<unknown>
     "setSettings": (...args: unknown[]) => Promise<unknown>
     "snapshot": (...args: unknown[]) => Promise<unknown>
@@ -1573,6 +1581,7 @@ export interface PluginContext {
     "openSession": (...args: unknown[]) => Promise<unknown>
     "release": (...args: unknown[]) => Promise<unknown>
     "reopen": (...args: unknown[]) => Promise<unknown>
+    "repoActivity": (...args: unknown[]) => Promise<unknown>
     "reviewNow": (...args: unknown[]) => Promise<unknown>
     "setSettings": (...args: unknown[]) => Promise<unknown>
     "snapshot": (...args: unknown[]) => Promise<unknown>

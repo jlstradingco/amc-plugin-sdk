@@ -575,6 +575,7 @@ Declares the frontend entry point, sidebar appearance, and how Omniscio frames y
 | `sidebar.sortable` | boolean | No | — | `true` adds a Sort menu with **Default order**, **Title A–Z** and **Title Z–A**. See [Sidebar](../api/sidebar#views-tags-filtering-and-sorting) |
 | `overlay.entryPoint` | string | No | 500 | A separate always-on-top window Omniscio opens on enable |
 | `settingsPanel.entryPoint` | string | No | 500 | Your own settings screen, opened from a "Settings" button on your plugin's card. The `settings` fields still render |
+| `search` | object | No | — | Declares the saved collection shown in Ctrl+K under a tab named after your plugin: `{ collection, titleField, snippetField, dateField, sourceField }`, every field a declared column of that collection |
 | `widget.entryPoint` | string | No | 500 | The 320 x 256 popover Omniscio opens when your titlebar widget is clicked. Needs `chrome` and `chrome.widget`. **Plugin-relative only**, see below |
 | `windows.<key>.entryPoint` | string | No | 500 | A pop-out surface you open with `window.open(key)`. Up to 4; keys are lowercase letters, digits and hyphens (≤ 40); optional `title` (≤ 120), `width` and `height` (200–10000 px) |
 | `trayPopup.entryPoint` | string | No | 500 | A small window beside the system tray showing this page, opened with `tray.openPopup()`. Optional `title` (≤ 120), `width` and `height` (200–900 px). **See "Tray popup" below** |

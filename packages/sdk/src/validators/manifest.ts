@@ -564,6 +564,15 @@ const uiSchema = z.object({
     )
     .max(MANIFEST_VALUE_BOUNDS.settingsSearchMax)
     .optional(),
+  search: z
+    .object({
+      collection: sqlIdent(),
+      titleField: sqlIdent(),
+      snippetField: sqlIdent(),
+      dateField: sqlIdent(),
+      sourceField: sqlIdent(),
+    })
+    .optional(),
   widget: z.object({ entryPoint: pluginRelativeEntryPath }).optional(),
   widgets: sidebarWidgetsSchema.optional(),
   windows: z

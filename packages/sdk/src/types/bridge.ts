@@ -979,6 +979,13 @@ export interface BridgeSessionsPane {
   openChat(options?: { quote?: string; page?: number }): Promise<void>
   /** Close this plugin's Chat if it is open. */
   closeChat(): Promise<void>
+  /**
+   * Save this plugin's chat layout: `beside` keeps the plugin on the left with the chat in a strip
+   * on the right, `above` stacks the chat above the plugin. Remembered per plugin across restarts.
+   */
+  setChatLayout(options: { layout: 'beside' | 'above' }): Promise<{ layout: 'beside' | 'above' }>
+  /** This plugin's saved chat layout; `beside` until `setChatLayout` saves one. */
+  getChatLayout(): Promise<{ layout: 'beside' | 'above' }>
 }
 
 /**

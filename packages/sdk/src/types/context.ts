@@ -4444,7 +4444,13 @@ export interface FrictionProject {
 export interface FrictionMember {
   fingerprint: string
   title: string
+  plain: string | null
   reports: number
+}
+
+export interface FrictionRepoActivity {
+  projectId: string
+  sessions: number
 }
 
 export interface FrictionTakenBy {
@@ -4466,6 +4472,7 @@ export interface FrictionCause {
   members: FrictionMember[]
   reports: number
   minutesLost: number
+  minutesLostWeek: number
   takenBy: FrictionTakenBy | null
   fixer: FrictionFixer | null
   projectOn: boolean
@@ -4692,6 +4699,7 @@ export interface PluginFriction {
   markWontFix(input: { projectId: string; rootFingerprint: string; note?: string }): Promise<FrictionCloseResult>
   undo(input: { projectId: string; rootFingerprint: string; at?: string }): Promise<FrictionReopenResult>
   reopen(input: { projectId: string; rootFingerprint: string; at?: string }): Promise<FrictionReopenResult>
+  repoActivity(): Promise<FrictionRepoActivity[]>
   take(input: { projectId: string; fingerprint: string; sessionId: string }): Promise<FrictionTakeResult>
   release(input: { projectId: string; fingerprint: string; sessionId: string }): Promise<FrictionReleaseResult>
   getSettings(): Promise<FrictionSettings>

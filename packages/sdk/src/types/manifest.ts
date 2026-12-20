@@ -665,6 +665,17 @@ export interface PluginManifest {
       route: string
     }>
     /**
+     * Show this plugin's saved records in Ctrl+K under a tab named after the plugin. The host
+     * searches only the declared collection and every named field must be a declared column.
+     */
+    search?: {
+      collection: string
+      titleField: string
+      snippetField: string
+      dateField: string
+      sourceField: string
+    }
+    /**
      * The page shown in the popover that opens when the user clicks the plugin's
      * titlebar widget (a 320x256 frame). Requires the `chrome.widget` permission
      * to have any effect; without it, clicking the widget opens the plugin's own
