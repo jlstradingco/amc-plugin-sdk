@@ -1262,7 +1262,9 @@ export interface AgentMC {
   }
   "sessionsPane": {
     "closeChat": (...args: unknown[]) => Promise<unknown>
+    "getChatLayout": (...args: unknown[]) => Promise<unknown>
     "openChat": (...args: unknown[]) => Promise<unknown>
+    "setChatLayout": (...args: unknown[]) => Promise<unknown>
     "setContext": (...args: unknown[]) => Promise<unknown>
   }
   "settings": {
