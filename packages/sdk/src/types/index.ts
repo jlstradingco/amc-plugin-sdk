@@ -112,4 +112,9 @@ export type {
 
 export type { BridgeFriction } from './bridge.js'
 
+export type {
+  BridgeApprovalDecision, BridgeApprovalRequest, BridgeApprovalRaiseResult,
+  BridgeApprovalStatusResult, BridgeApprovalCancelResult, BridgeApprovals,
+} from './bridge.js'
+
 export type { PluginBackend, PluginActivate } from './backend.js'

@@ -405,6 +405,12 @@ export type {
   FrictionReviewNowResult,
   PluginFriction,
   BridgeFriction,
+  BridgeApprovalDecision,
+  BridgeApprovalRequest,
+  BridgeApprovalRaiseResult,
+  BridgeApprovalStatusResult,
+  BridgeApprovalCancelResult,
+  BridgeApprovals,
   // Backend types
   PluginBackend,
   PluginActivate,
