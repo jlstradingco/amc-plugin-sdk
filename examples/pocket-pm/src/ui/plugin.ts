@@ -1,7 +1,11 @@
 import type { Omniscio } from '@omniscio/plugin-sdk/browser'
-import type { ActionResult, ChannelList, StuckSession, UpdateDraft } from '../backend/index'
+import { createCommandClient, type CommandMapOf } from '@omniscio/plugin-sdk/commands'
+import type { PocketPmCommands, StuckSession } from '../backend/index'
+
+type PocketPmCommandMap = CommandMapOf<PocketPmCommands>
 
 const amc: Omniscio = window.Omniscio ?? window.AgentMC
+const pocketPm = createCommandClient<PocketPmCommandMap>('pocket-pm')
 
 const NO_BACKEND =
   'This Omniscio version cannot run the Pocket PM worker yet. Update Omniscio to build and post updates.'
@@ -42,13 +46,16 @@ function plural(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? '' : 's'}`
 }
 
-async function callBackend<T>(method: string, ...args: unknown[]): Promise<T | null> {
+async function runCommand<K extends keyof PocketPmCommandMap & string>(
+  type: K,
+  input: PocketPmCommandMap[K]['input']
+): Promise<PocketPmCommandMap[K]['result'] | null> {
   if (!amc.backend) {
     setStatus(NO_BACKEND)
     return null
   }
   try {
-    return (await amc.backend.invoke(method, ...args)) as T
+    return await pocketPm.run(type, input)
   } catch (error) {
     setStatus(errorMessage(error))
     return null
@@ -67,7 +74,7 @@ function toOption(channel: { id: string; name: string }): HTMLOptionElement {
 }
 
 async function refreshChannels(): Promise<void> {
-  const list = await callBackend<ChannelList>('listChannels')
+  const list = await runCommand('listChannels', null)
   if (!list) return
   channelSelect.replaceChildren(...list.channels.map(toOption))
   channelNote.textContent = list.message
@@ -136,7 +143,7 @@ async function runPicker(open: () => Promise<string>): Promise<void> {
 async function nudge(session: StuckSession, button: HTMLButtonElement): Promise<void> {
   button.disabled = true
   setStatus(`Omniscio will ask you before Pocket PM nudges ${session.name}.`)
-  const result = await callBackend<ActionResult>('nudge', session.id)
+  const result = await runCommand('nudge', { sessionId: session.id })
   button.disabled = false
   if (result) setStatus(result.message)
 }
@@ -172,7 +179,7 @@ function renderStuck(sessions: StuckSession[]): void {
 async function buildUpdate(): Promise<void> {
   buildBtn.disabled = true
   setStatus('Building your update...')
-  const draft = await callBackend<UpdateDraft>('buildUpdate')
+  const draft = await runCommand('buildUpdate', null)
   buildBtn.disabled = false
   if (!draft) return
   draftEl.value = draft.text
@@ -184,7 +191,10 @@ async function buildUpdate(): Promise<void> {
 async function postUpdate(): Promise<void> {
   postBtn.disabled = true
   setStatus('Omniscio will ask you before anything is posted.')
-  const result = await callBackend<ActionResult>('postUpdate', channelSelect.value, draftEl.value)
+  const result = await runCommand('postUpdate', {
+    channelId: channelSelect.value,
+    text: draftEl.value
+  })
   updatePostButton()
   if (result) setStatus(result.message)
 }

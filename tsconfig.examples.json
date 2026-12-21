@@ -23,8 +23,10 @@
     "paths": {
       "@omniscio/plugin-sdk": ["./packages/sdk/dist/index.d.ts"],
       "@omniscio/plugin-sdk/browser": ["./packages/sdk/dist/types/bridge.d.ts"],
+      "@omniscio/plugin-sdk/commands": ["./packages/sdk/dist/commands/index.d.ts"],
       "@agent-mc/plugin-sdk": ["./packages/sdk/dist/index.d.ts"],
-      "@agent-mc/plugin-sdk/browser": ["./packages/sdk/dist/types/bridge.d.ts"]
+      "@agent-mc/plugin-sdk/browser": ["./packages/sdk/dist/types/bridge.d.ts"],
+      "@agent-mc/plugin-sdk/commands": ["./packages/sdk/dist/commands/index.d.ts"]
     }
   },
   "include": ["examples/*/src/**/*.ts"]

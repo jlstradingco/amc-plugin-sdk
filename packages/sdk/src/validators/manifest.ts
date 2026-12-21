@@ -348,6 +348,18 @@ const businessTypeId = z
     'a type id must be lowercase letters, digits, underscores, hyphens and dots, starting with a letter'
   )
 
+const businessTargetParamName = /^[a-z][a-z0-9_]{0,63}$/
+
+const businessCommandTargetSchema = z
+  .object({
+    param: z
+      .string()
+      .max(64)
+      .regex(businessTargetParamName, 'must be a lowercase parameter name, such as "party"'),
+    type: businessTypeId.optional(),
+  })
+  .strict()
+
 const businessFieldRulesSchema = z
   .object({
     min: z.unknown().optional(),
@@ -407,6 +419,7 @@ const businessCommandSchema = z
     to: z.enum(BUSINESS_COMMITMENT_STATES).optional(),
     schedule: z.enum(['daily', 'weekly', 'monthly']).optional(),
     idempotencyKey: z.string().min(1).max(200).optional(),
+    target: businessCommandTargetSchema.optional(),
   })
   .strict()
   .superRefine((command, ctx) => {

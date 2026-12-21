@@ -484,6 +484,12 @@ export interface PluginBusinessCommand {
   to?: PluginBusinessCommitmentState
   schedule?: PluginBusinessSchedule
   idempotencyKey?: string
+  target?: PluginBusinessCommandTarget
+}
+
+export interface PluginBusinessCommandTarget {
+  param: string
+  type?: string
 }
 
 /** One event the module publishes, and the version of its payload. */

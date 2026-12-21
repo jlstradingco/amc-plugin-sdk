@@ -498,6 +498,10 @@ export interface PluginManifest {
       "to"?: "draft" | "issued" | "posted" | "reversed" | "voided"
       "schedule"?: "daily" | "weekly" | "monthly"
       "idempotencyKey"?: string
+      "target"?: {
+        "param": string
+        "type"?: string
+      }
     }>
     "events"?: Record<string, {
       "version": string

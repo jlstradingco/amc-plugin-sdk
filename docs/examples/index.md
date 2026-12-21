@@ -82,7 +82,7 @@ Full-stack plugin with backend. Syncs GitHub issues via cron, caches them locall
 
 ### Pocket PM
 
-**APIs:** `boards.requestAccess/listItems`, `tasks.requestAccess/list`, `people.timeOff.list`, `calendar.requestAccess/events.list`, `sessionControl.requestAccess/list/message`, `teamChat.requestAccess/channels.list/messages.post`, `backend.invoke`, `rpc.handle`
+**APIs:** `boards.requestAccess/listItems`, `tasks.requestAccess/list`, `people.timeOff.list`, `calendar.requestAccess/events.list`, `sessionControl.requestAccess/list/message`, `teamChat.requestAccess/channels.list/messages.post`, `commands.createCommandClient`, `commands.defineCommand`, `commands.createCommandChannel`
 
 A small project manager. The panel opens Omniscio's own pickers one at a time, then asks its backend to build a short update from the picked board and task list, who is away this week, today's calendar and the picked sessions. It never posts by itself: nudging a stuck session and posting the update to Team Chat each ask the person first, and every refusal (such as `DECLINED` or `NOT_FOUND`) comes back as a plain sentence. Needs `boards.read`, `tasks.read`, `members.read`, `people.read`, `calendar.read`, `sessions.control`, `teamChat.read` and `teamChat.write`.
 

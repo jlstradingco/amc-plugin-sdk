@@ -23,9 +23,11 @@ This example declares `tasks.read`, `people.read`, `calendar.read`, `sessions.co
 - `Omniscio.sessionControl.requestAccess()` - pick sessions or projects
 - `Omniscio.teamChat.requestAccess()` - pick Team Chat channels and choose how posts appear
 
-The panel calls its worker through `Omniscio.backend.invoke(...)` and shows the result read-only.
+The panel sends commands to its worker through `createCommandClient` from
+`@omniscio/plugin-sdk/commands` and shows the result read-only.
 
-**Worker (backend):** handlers registered with `ctx.rpc.handle`:
+**Worker (backend):** commands declared with `defineCommand` and served through
+`createCommandChannel` from `@omniscio/plugin-sdk/commands`:
 
 - `buildUpdate()` reads the first picked board's items (`ctx.boards.listItems`), the not-done
   tasks due by the end of today on the first picked list (`ctx.tasks.list`), who is away this week
@@ -37,8 +39,11 @@ The panel calls its worker through `Omniscio.backend.invoke(...)` and shows the 
 - `nudge(sessionId)` sends a short check-in to a stuck session (`ctx.sessionControl.message`).
 - `postUpdate(channelId, text)` posts the update (`ctx.teamChat.messages.post`).
 
-Every change answers a typed result, `{ ok: true, value }` or `{ ok: false, code }`. The worker turns
-each code (`DECLINED`, `NOT_FOUND`, `RATE_LIMITED` and the rest) into a plain sentence for the panel.
+Each command checks its own input in `parse` before the worker accepts it.
+
+Every change answers a typed `ActionResult`, `{ ok: true, code: 'OK', message }` or
+`{ ok: false, code, message }`. The worker turns each code (`DECLINED`, `NOT_FOUND`, `RATE_LIMITED`
+and the rest) into a plain sentence for the panel.
 
 A session counts as waiting on you when its status is `needs_you`, and as stuck when it is
 `stalled` or `error`. Only stuck sessions get a Nudge button.
@@ -55,7 +60,8 @@ Every worker namespace is optional. When one is missing, the update says, for ex
 Omniscio version does not support calendars yet." instead of failing, and a read that is refused
 (for example because its Labs switch is off) shows its reason on its own line while the other lines
 still fill in. When the panel has no `Omniscio.backend`, it says so in plain words and turns off
-the build button.
+the build button. Panel commands need Omniscio v0.1.92 or newer; on an older version the panel says
+to update Omniscio and sends nothing.
 
 ## Permissions
 

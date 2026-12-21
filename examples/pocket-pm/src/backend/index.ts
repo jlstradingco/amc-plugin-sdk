@@ -12,6 +12,7 @@ import type {
   PluginWriteCode,
   PluginWriteResult
 } from '@omniscio/plugin-sdk'
+import { createCommandChannel, defineCommand } from '@omniscio/plugin-sdk/commands'
 
 const READ_LIMIT = 20
 const MAX_CALENDARS = 10
@@ -46,7 +47,7 @@ export interface UpdateDraft {
   stuckSessions: StuckSession[]
 }
 
-export type ActionCode = PluginWriteCode | 'OK' | 'UNSUPPORTED' | 'MISSING_INPUT'
+export type ActionCode = PluginWriteCode | 'OK' | 'UNSUPPORTED'
 
 export interface ActionResult {
   ok: boolean
@@ -74,6 +75,10 @@ function errorMessage(error: unknown): string {
 
 function isFilled(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }
 
 function plural(count: number, noun: string, more = false): string {
@@ -197,8 +202,8 @@ async function buildUpdate(ctx: PluginContext): Promise<UpdateDraft> {
   return { text, stuckSessions: sessions.stuck }
 }
 
-function refused(code: 'UNSUPPORTED' | 'MISSING_INPUT', message: string): ActionResult {
-  return { ok: false, code, message }
+function unsupportedResult(feature: string): ActionResult {
+  return { ok: false, code: 'UNSUPPORTED', message: unsupported(feature) }
 }
 
 function describeWrite<T>(result: PluginWriteResult<T>, success: string): ActionResult {
@@ -212,27 +217,63 @@ async function listChannels(teamChat: PluginTeamChat | undefined): Promise<Chann
   return { channels, message: channels.length === 0 ? 'No Team Chat channel picked yet.' : '' }
 }
 
-async function nudge(control: PluginSessionControl | undefined, sessionId: unknown): Promise<ActionResult> {
-  if (!control) return refused('UNSUPPORTED', unsupported('session control'))
-  if (!isFilled(sessionId)) return refused('MISSING_INPUT', 'Pick a session to nudge first.')
+async function nudge(
+  control: PluginSessionControl | undefined,
+  sessionId: string
+): Promise<ActionResult> {
+  if (!control) return unsupportedResult('session control')
   return describeWrite(await control.message(sessionId, NUDGE_TEXT), 'Nudge sent.')
 }
 
 async function postUpdate(
   teamChat: PluginTeamChat | undefined,
-  channelId: unknown,
-  text: unknown
+  channelId: string,
+  text: string
 ): Promise<ActionResult> {
-  if (!teamChat) return refused('UNSUPPORTED', unsupported('Team Chat'))
-  if (!isFilled(channelId)) return refused('MISSING_INPUT', 'Pick a Team Chat channel first.')
-  if (!isFilled(text)) return refused('MISSING_INPUT', 'Build your update first.')
+  if (!teamChat) return unsupportedResult('Team Chat')
   return describeWrite(await teamChat.messages.post(channelId, text), 'Posted to Team Chat.')
 }
 
+function parseNudgeInput(input: unknown): { sessionId: string } {
+  const sessionId = isRecord(input) ? input.sessionId : undefined
+  if (!isFilled(sessionId)) throw new Error('Pick a session to nudge first.')
+  return { sessionId }
+}
+
+function parsePostUpdateInput(input: unknown): { channelId: string; text: string } {
+  const channelId = isRecord(input) ? input.channelId : undefined
+  const text = isRecord(input) ? input.text : undefined
+  if (!isFilled(channelId)) throw new Error('Pick a Team Chat channel first.')
+  if (!isFilled(text)) throw new Error('Build your update first.')
+  return { channelId, text }
+}
+
+export function createPocketPmCommands(ctx: PluginContext) {
+  return {
+    buildUpdate: defineCommand({
+      mode: 'read',
+      parse: () => null,
+      run: () => buildUpdate(ctx)
+    }),
+    listChannels: defineCommand({
+      mode: 'read',
+      parse: () => null,
+      run: () => listChannels(ctx.teamChat)
+    }),
+    nudge: defineCommand({
+      parse: parseNudgeInput,
+      run: ({ sessionId }) => nudge(ctx.sessionControl, sessionId)
+    }),
+    postUpdate: defineCommand({
+      parse: parsePostUpdateInput,
+      run: ({ channelId, text }) => postUpdate(ctx.teamChat, channelId, text)
+    })
+  }
+}
+
+export type PocketPmCommands = ReturnType<typeof createPocketPmCommands>
+
 export default function activate(ctx: PluginContext): PluginBackend {
-  ctx.rpc?.handle('buildUpdate', () => buildUpdate(ctx))
-  ctx.rpc?.handle('listChannels', () => listChannels(ctx.teamChat))
-  ctx.rpc?.handle('nudge', (sessionId) => nudge(ctx.sessionControl, sessionId))
-  ctx.rpc?.handle('postUpdate', (channelId, text) => postUpdate(ctx.teamChat, channelId, text))
+  createCommandChannel(ctx, { name: 'pocket-pm', commands: createPocketPmCommands(ctx) })
   return {}
 }
