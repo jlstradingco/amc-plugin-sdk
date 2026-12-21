@@ -828,8 +828,9 @@ update that changes one asks again.
 
 ## `agentTools` Block
 
-Adds tool servers to the person's AI sessions. Each server is a program from your plugin that Omniscio
-starts for a session and offers to the AI as tools.
+Adds tool servers the person can switch on for a project or session. They are off by default, and a
+session your plugin starts turns your own server on. Each server is a program from your plugin that
+Omniscio starts for a session and offers to the AI as tools.
 
 ```json
 {
@@ -862,7 +863,7 @@ The three `runtime` kinds:
 | Kind | Fields | What runs |
 |---|---|---|
 | `program` | `program` | A program already declared in `process.pinnedPrograms`. `program` is its `name` |
-| `script` | `path`, `sha256` | A JavaScript file from your plugin folder, run by Omniscio's own Node. `sha256` is the SHA-256 of the exact file |
+| `script` | `path`, `sha256` | A JavaScript file from your plugin folder, run by system Node.js when the computer has one, otherwise by Omniscio's built-in Node. `sha256` is the SHA-256 of the exact file |
 | `npm` | `package`, `version`, `bin` (optional), `lockfile`, `lockfileSha256` | An npm package at an exact version such as `1.2.3`, installed from the lockfile you ship. `lockfileSha256` pins that lockfile |
 
 Every tool name the AI sees is `mcp__pl-<key>__<tool>`, and the whole name may be at most 64
@@ -890,7 +891,8 @@ if (servers.some((server) => server.state === 'failed')) await ctx.agentTools.re
 | `status()` | Each server as `{ key, name, state, reason? }`, where `name` is `pl-<key>`. `state` is `'ready'`, `'installing'`, `'needs-node'` or `'failed'`, and `reason` is a sentence you can show the person |
 | `retry()` | Sets this plugin's servers up again, for example after your backend has downloaded a program listed in `programsOnPath`. It returns once the retry has started; call `status()` to follow it |
 
-Only a `ready` server is added to a session. The person sees the same states in the AI tools picker,
+Only a `ready` server the person turned on for that project or session is added to one; a session
+your plugin starts turns your own server on. The person sees the same states in the AI tools picker,
 with a Retry button on a failed server.
 
 ## `localPorts`
