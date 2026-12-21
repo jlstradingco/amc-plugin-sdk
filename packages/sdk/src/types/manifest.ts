@@ -650,6 +650,8 @@ export interface PluginManifest {
     entryPoint?: string
     sidebar?: {
       title: string
+      /** Short name for the column's list tab (`[tabLabel | Sessions]`), 1 to 40 characters. The sidebar title stays in the rail and elsewhere. Defaults to `title`. */
+      tabLabel?: string
       icon: string
       newItem?: boolean
       /**

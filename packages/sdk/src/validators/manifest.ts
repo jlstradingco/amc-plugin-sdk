@@ -530,6 +530,7 @@ const uiSchema = z.object({
   sidebar: z
     .object({
       title: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.uiSidebarTitleMax),
+      tabLabel: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.uiSidebarTabLabelMax).optional(),
       icon: pluginIcon,
       newItem: z.boolean().optional(),
       gearOpensPluginSettings: z.boolean().optional(),

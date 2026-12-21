@@ -184,6 +184,7 @@ export interface PluginManifest {
     "entryPoint"?: string
     "sidebar"?: {
       "title": string
+      "tabLabel"?: string
       "icon": string
       "newItem"?: boolean
       "gearOpensPluginSettings"?: boolean

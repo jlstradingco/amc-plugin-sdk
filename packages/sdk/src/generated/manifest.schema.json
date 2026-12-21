@@ -387,6 +387,11 @@
               "minLength": 1,
               "maxLength": 50
             },
+            "tabLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
             "icon": {
               "type": "string",
               "minLength": 1,

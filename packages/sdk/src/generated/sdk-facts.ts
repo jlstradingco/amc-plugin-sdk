@@ -433,6 +433,7 @@ export const MANIFEST_VALUE_BOUNDS = {
   settingsSearchKeywordMax: 40,
   settingsSearchRouteMax: 200,
   uiSidebarTitleMax: 50,
+  uiSidebarTabLabelMax: 40,
   uiSidebarIconMax: 50,
   uiSidebarViewsMax: 8,
   uiSidebarViewIdMax: 40,

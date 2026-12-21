@@ -565,6 +565,7 @@ Declares the frontend entry point, sidebar appearance, and how Omniscio frames y
 |---|---|---|---|---|
 | `entryPoint` | string | No | 500 | Path to the HTML file (relative to plugin root) |
 | `sidebar.title` | string | No | 50 | Label shown in Omniscio's sidebar |
+| `sidebar.tabLabel` | string | No | 40 | Short name for the column's list tab (`[tabLabel \| Sessions]`); `sidebar.title` still names the plugin in the rail and elsewhere. Defaults to `sidebar.title` |
 | `sidebar.icon` | string | No | 50 | [Lucide](https://lucide.dev/icons) icon name |
 | `sidebar.newItem` | boolean | No | — | `true` shows a **+** at the top of your sidebar list. Clicking it sends your panel the `createNew` command (`AgentMC.commands.onCommand`), so set it only when you handle that command. Left out, there is no **+** |
 | `sidebar.gearOpensPluginSettings` | boolean | No | — | `true` makes the gear in your sidebar's header ask YOUR plugin to open its own settings — it sends your panel the `openSettings` command — instead of showing Omniscio's settings window for it. Only while your panel is open to receive it; otherwise the settings window opens as usual. This is not `settingsPanel`, which is the screen Settings > Plugins opens. Left out, the gear opens Omniscio's window |
@@ -694,8 +695,8 @@ A plugin that also shows its own sidebar list (`ui.sidebar`, with no `hideProjec
 two columns. Omniscio puts both in **one** column with the standard tab switch at the top,
 `[<sidebar.title> | Sessions]`, the same toggle Mind Maps and Mission Control use:
 
-- The list tab comes first and is the default. It is labelled with `sidebar.title`, or your plugin's
-  name when the sidebar has no title.
+- The list tab comes first and is the default. It is labelled with `sidebar.tabLabel` when set,
+  otherwise `sidebar.title`, or your plugin's name when the sidebar has neither.
 - The Sessions tab carries the live running / needs-you / error count for your plugin's sessions.
 - Omniscio remembers the chosen tab for each plugin until the app restarts.
 - While one of your plugin's chats has the screen, the column shows the Sessions tab, so the
