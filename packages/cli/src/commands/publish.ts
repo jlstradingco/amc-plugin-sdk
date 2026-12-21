@@ -6,11 +6,11 @@ import chalk from 'chalk'
 import {
   authenticate,
   getStoredToken,
-  getStoredTokenIgnoringExpiry,
   getStoredTokenOrRefresh,
-  clearToken,
+  getTokenPath,
   resolveGithubLogin,
-  revokeSessions
+  signedOutMessage,
+  signOutStoredSession
 } from '../lib/auth.js'
 import { uploadPackage, getMyPlugins, MarketplaceApiError } from '../lib/marketplace-api.js'
 import type { SecurityFinding, UploadResult } from '../lib/marketplace-api.js'
@@ -43,11 +43,20 @@ export const publishCommand = new Command('publish')
     const packagePath = locatePackage(cwd, opts.package)
 
     if (opts.switchAccount) {
-      const prev = getStoredTokenIgnoringExpiry()
-      if (prev) {
-        await revokeSessions(prev.token)
-        clearToken()
-        info(`Signed out (was: ${prev.github})`)
+      const signOut = await signOutStoredSession()
+      if (signOut.found) {
+        if (!signOut.removed) {
+          actionableError(
+            `Could not remove the stored credential for ${signOut.github ?? 'this account'}`,
+            `Delete it by hand: ${getTokenPath()}`
+          )
+          process.exitCode = 1
+          return
+        }
+        info(signedOutMessage(signOut.github))
+        if (!signOut.revoked) {
+          info('The marketplace session could not be revoked — sign in and sign out again once you are online.')
+        }
       }
       heading('Switching GitHub account')
       console.log(SWITCH_ACCOUNT_GUIDANCE)

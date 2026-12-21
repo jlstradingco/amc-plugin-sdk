@@ -11,7 +11,7 @@ function bridgeNamespaceNames(): string[] {
   const source = fs.readFileSync(path.join(here, '..', 'types', 'bridge.ts'), 'utf-8')
   const iface = source.slice(source.indexOf('export interface Omniscio {'))
   const body = iface.slice(0, iface.indexOf('\n}'))
-  const names = [...body.matchAll(/^ {2}([a-zA-Z][A-Za-z0-9_]*)\s*:/gm)].map((m) => m[1])
+  const names = [...body.matchAll(/^ {2}([a-zA-Z][A-Za-z0-9_]*)\??\s*:/gm)].map((m) => m[1])
   expect(names.length).toBeGreaterThan(0)
   return names
 }
@@ -53,6 +53,11 @@ describe('SDK <-> host permission parity', () => {
       key: 'credits',
       reason:
         'credits.read gates the same read on BOTH surfaces under one name: ctx.credits.getBalance reads it from a backend, and the bridge credits namespace reads it in a panel. Delete this row the moment either surface renames its own.',
+    },
+    {
+      key: 'friction',
+      reason:
+        'the friction permission gates the same Agent Friction namespace on BOTH surfaces under one name: ctx.friction reads it from a backend, and the bridge friction namespace reads it in a panel. Delete this row the moment either surface renames its own.',
     },
   ]
   const namespaceForPermission: Record<

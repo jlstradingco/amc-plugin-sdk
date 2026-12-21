@@ -377,6 +377,7 @@ export type {
   FrictionProjectReviewView,
   FrictionReviewPatch,
   FrictionProject,
+  FrictionRepoActivity,
   FrictionMember,
   FrictionTakenBy,
   FrictionFixer,

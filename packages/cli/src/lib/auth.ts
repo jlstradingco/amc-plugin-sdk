@@ -234,12 +234,15 @@ export function saveToken(token: StoredToken): void {
   tightenWindowsAcl(TOKEN_PATH)
 }
 
-export async function revokeSessions(token: string): Promise<boolean> {
+export async function revokeSessions(
+  token: string,
+  opts: { timeoutMs?: number } = {}
+): Promise<boolean> {
   try {
-    const res = await globalThis.fetch(`${BASE_URL}/revokeSessions`, {
+    const res = await globalThis.fetch(`${resolveBaseUrl()}/revokeSessions`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, accept: 'application/json' },
-      signal: AbortSignal.timeout(API_TIMEOUT_MS)
+      signal: AbortSignal.timeout(opts.timeoutMs ?? API_TIMEOUT_MS)
     })
     return res.ok
   } catch {
@@ -255,6 +258,36 @@ export function clearToken(): boolean {
   } catch {
     return false
   }
+}
+
+const SIGN_OUT_REVOKE_TIMEOUT_MS = 5000
+
+export interface SignOutOutcome {
+  found: boolean
+  github: string | null
+  revoked: boolean
+  removed: boolean
+}
+
+export async function signOutStoredSession(): Promise<SignOutOutcome> {
+  if (!fs.existsSync(TOKEN_PATH)) {
+    return { found: false, github: null, revoked: false, removed: true }
+  }
+  const stored = getStoredTokenIgnoringExpiry()
+  let revoked = false
+  if (stored) {
+    const expired = !(Date.parse(stored.expiresAt) > Date.now())
+    const fresh = expired ? await tryRefreshStoredToken() : null
+    revoked = await revokeSessions(fresh?.token ?? stored.token, {
+      timeoutMs: SIGN_OUT_REVOKE_TIMEOUT_MS
+    })
+  }
+  const removed = clearToken()
+  return { found: true, github: stored?.github ?? null, revoked, removed }
+}
+
+export function signedOutMessage(github: string | null): string {
+  return github === null ? 'Signed out' : `Signed out (was: ${github})`
 }
 
 export const SIGN_IN_TIMEOUT_MS = 15 * 60 * 1000

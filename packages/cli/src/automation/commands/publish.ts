@@ -27,9 +27,10 @@ import {
 } from '../lib/version-planning.js'
 import {
   authenticate,
-  getStoredToken,
-  clearToken,
+  getTokenPath,
   resolveGithubLogin,
+  signedOutMessage,
+  signOutStoredSession,
   type StoredToken
 } from '../../lib/auth.js'
 import { MarketplaceApiError } from '../../lib/marketplace-api.js'
@@ -162,9 +163,20 @@ export async function runPublish(
 
   // --switch-account forces a fresh sign-in before anything else reads the token.
   if (opts.switchAccount && !opts.token) {
-    const prev = getStoredToken()
-    clearToken()
-    if (prev) info(`Signed out (was: ${prev.github})`)
+    const signOut = await signOutStoredSession()
+    if (signOut.found) {
+      if (!signOut.removed) {
+        actionableError(
+          `Could not remove the stored credential for ${signOut.github ?? 'this account'}`,
+          `Delete it by hand: ${getTokenPath()}`
+        )
+        return { exitCode: 1 }
+      }
+      info(signedOutMessage(signOut.github))
+      if (!signOut.revoked) {
+        info('The marketplace session could not be revoked — sign in and sign out again once you are online.')
+      }
+    }
     heading('Switching GitHub account')
     console.log(SWITCH_ACCOUNT_GUIDANCE)
     console.log('')

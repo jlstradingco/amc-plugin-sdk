@@ -9,6 +9,7 @@ export const PUBLISHED_PERMISSIONS: string[] = [
   'ai.images',
   'ai.imageDelete',
   'ai.clips',
+  'ai.music',
   'tts',
   'stt',
   'microphone',
@@ -71,8 +72,6 @@ export const PUBLISHED_PERMISSIONS: string[] = [
   'share.pages',
   'docs.publish',
   'app.reads',
-  'crm-leads',
-  'approvals',
   'documents.write',
   'documents.convert',
   'documents.pages',
@@ -111,6 +110,9 @@ export const PUBLISHED_PERMISSIONS: string[] = [
   'publicPage',
   'sharedReview',
   'localSigning',
+  'friction',
+  'crm-leads',
+  'approvals',
   'auth.accountAddon'
 ]
 

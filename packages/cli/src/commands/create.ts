@@ -196,7 +196,12 @@ export function buildBasicPageHtml(displayName: string, description: string): st
 </html>`
 }
 
-const SCAFFOLD_GITIGNORE = [
+export const DEV_SHELL_SECRET_FILES = [
+  'amc-dev-settings.json',
+  '.amc-dev/',
+] as const
+
+export const SCAFFOLD_GITIGNORE = [
   '# Dependencies',
   'node_modules/',
   '',
@@ -209,6 +214,7 @@ const SCAFFOLD_GITIGNORE = [
   '.env.*',
   '!.env.example',
   '*.local',
+  ...DEV_SHELL_SECRET_FILES,
   '',
   '# Logs & editor / OS cruft',
   '*.log',
