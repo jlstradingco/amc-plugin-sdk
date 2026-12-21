@@ -197,6 +197,7 @@ export type PluginPermission =
   | 'coaching-profile'
 
   | 'brands'
+  | 'netlify'
 
   | 'teamCloud'
 
@@ -785,6 +786,13 @@ const CORE_PERMISSION_INFO: Record<CorePluginPermission, PluginPermissionInfo> =
     label: 'Your Brands',
     description:
       'Read the brands you accepted and propose changes for you to accept or reject. It can never accept one for you.',
+    tier: 'elevated'
+  },
+
+  netlify: {
+    label: 'Netlify connection',
+    description:
+      'Deploy and manage sites through the Netlify account connected in Settings. It never sees your Netlify token.',
     tier: 'elevated'
   },
 

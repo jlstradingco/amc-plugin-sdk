@@ -1537,22 +1537,26 @@ Hear when a Writer Studio focus sprint starts, when typing begins and when it en
 
 ### `crm-leads`
 
-**Grants access to:** `ctx.crm.createLead` (**backend**)
+**Grants access to:** `ctx.crm.createLead` and `ctx.crm.listCompanies` (**backend**)
 
-File a lead and its showing-request note in the person's desktop Business Suite CRM, as the person.
-It is **elevated**, worker-only, and works only when the Business Suite is switched on and the chosen
-company has the CRM module:
+File a lead and its showing-request note in the person's desktop Business Suite CRM, as the person,
+and list the companies a lead can be filed under. It is **elevated**, worker-only, and works only
+when the Business Suite is switched on and the chosen company has the CRM module:
 
 - The call takes the inquiry id, buyer name, phone, email, message, preferred time, listing reference
   and the chosen company id; the company is always one the person can use in the Business Suite, never
   one taken from the buyer's form.
+- `listCompanies()` takes no arguments and answers `{ status, companies }` with `[{ id, name }]` when
+  `status` is `ok` (or `[]` for `erp-off`, `no-crm`, `busy` or `refused`), so a person picks a company
+  by name and never pastes an id. Discovery carries ids only today, so names use the Business Suite's
+  own labels (`Your company` for one company, else `Company <first 8 characters>`).
 - One inquiry makes one lead and one note. Sending the same inquiry again answers `exists` with the
   same lead id and makes no second record; after a stop halfway, retrying finishes only the note.
 - Messages up to 5,000 characters are accepted; the note keeps the preferred-time, phone and email
   lines whole and trims only the message so the note fits the CRM's 500-character limit, ending in
   `...` when trimmed.
 - Answers `created`, `exists`, `held`, `refused`, `busy`, `erp-off` or `no-crm`, and is limited to 60
-  calls an hour per plugin.
+  calls an hour per plugin, with `listCompanies` and `createLead` sharing that limit.
 
 ### `approvals`
 
@@ -1686,7 +1690,7 @@ Read the words out of a picture with the text reader built into this computer.
 | `mediaKeys` | `ctx.media.sendKey` / `ctx.media.nowPlaying` / `ctx.media.like` (**backend**) | Read and control whatever is playing on the person's computer, and add or remove the current Spotify song from Liked Songs |
 | `youtubeKeySetup` | `ctx.youtube.startKeySetup` / `keySetupStatus` / `cancelKeySetup` (**backend**) | Sign the person in to Google in a sealed window and make a YouTube-only key in their own Google Cloud account; the key is handed over once — elevated |
 | `print` | `ctx.print.listPrinters` / `ctx.print.labelImage` / `ctx.print.raw` (**backend only**) | Print labels on the person's printers with no print window, at most 30 jobs a minute; answers *spooled*, which is not *printed* — elevated |
-| `crm-leads` | `ctx.crm.createLead` (**backend only**) | File a lead and its showing-request note in the person's Business Suite CRM, once per inquiry — elevated |
+| `crm-leads` | `ctx.crm.createLead` / `ctx.crm.listCompanies` (**backend only**) | File a lead and its showing-request note in the person's Business Suite CRM, once per inquiry, and list the companies a lead can go to — elevated |
 | `approvals` | `Omniscio.approvals` (**webview**) | Ask the person to approve or reject an action the plugin declared in its manifest; the host draws the card and records the decision |
 | `inbox` | `PluginInbox.setItems()` | Contribute rows to the Omniscio inbox |
 | `inbox.read` | `ctx.inbox.listMine()` (**backend**) | See the titles of the person's open inbox items and waiting sessions, never their contents — elevated |

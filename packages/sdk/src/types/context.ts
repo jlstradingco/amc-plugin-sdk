@@ -981,8 +981,21 @@ export interface PluginCrmLeadAnswer {
   leadId?: string
 }
 
+export interface PluginCrmCompany {
+  id: string
+  name: string
+}
+
+export type PluginCrmListStatus = 'ok' | 'refused' | 'busy' | 'erp-off' | 'no-crm'
+
+export interface PluginCrmListAnswer {
+  status: PluginCrmListStatus
+  companies: PluginCrmCompany[]
+}
+
 export interface PluginCrm {
   createLead(input: PluginCrmLeadInput): Promise<PluginCrmLeadAnswer>
+  listCompanies(): Promise<PluginCrmListAnswer>
 }
 
 export type PluginHttpInit = RequestInit
@@ -3919,6 +3932,29 @@ export interface PluginBrands {
   }): Promise<{ kitId: string; accepted: false }>
 }
 
+export interface PluginNetlifyStatus {
+  connected: boolean
+  accountId: string | null
+  accountName: string | null
+}
+
+export interface PluginNetlifyHandoverResult {
+  action: 'delete-secret' | 'keep-secret'
+  status: PluginNetlifyStatus
+}
+
+export interface PluginNetlify {
+  status(): Promise<PluginNetlifyStatus>
+  json(
+    method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE',
+    path: string,
+    payload?: unknown
+  ): Promise<Record<string, unknown>>
+  list(path: string): Promise<Record<string, unknown>[]>
+  upload(path: string, content: string | Uint8Array): Promise<Record<string, unknown>>
+  connectFromPlugin(token: string): Promise<PluginNetlifyHandoverResult>
+}
+
 /**
  * A narrow, read-only view of the Omniscio Discover ad catalog, fetched as the signed-in person
  * through Omniscio's own Global Auth. It is reserved to the bundled Ad Studio plugin: the host
@@ -4902,6 +4938,12 @@ export interface PluginContext {
    * Optional so a `PluginContext` double written before the SDK typed it still compiles.
    */
   brands?: PluginBrands
+  /**
+   * Requires `netlify`, and only a first-party plugin is granted it. The host owns the one
+   * Netlify connection and its token; no call ever returns the token. See {@link PluginNetlify}.
+   * Optional so a `PluginContext` double written before the SDK typed it still compiles.
+   */
+  netlify?: PluginNetlify
   /**
    * Backend only, and reserved to the bundled Ad Studio plugin. See {@link PluginAdCatalog}.
    * Optional so a `PluginContext` double written before the SDK typed it still compiles.

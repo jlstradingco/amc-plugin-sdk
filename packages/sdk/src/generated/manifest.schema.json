@@ -1676,6 +1676,7 @@
           "people.read",
           "coaching-profile",
           "brands",
+          "netlify",
           "teamCloud",
           "teamChat.emoji",
           "handoff",
@@ -1711,7 +1712,7 @@
           "auth.accountAddon"
         ]
       },
-      "maxItems": 113
+      "maxItems": 114
     },
     "mobile": {
       "type": "boolean"

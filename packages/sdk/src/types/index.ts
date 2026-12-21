@@ -16,7 +16,7 @@ export type {
   PluginStorageStats, PluginSettings, PluginLogger, PluginEvents,
   PluginSessions, PluginSessionImage, PluginSubjectIdentifiers, PluginSessionCreateOptions, PluginSessionCreateResult, PluginSessionFanoutOptions, PluginSessionFanoutResult,
   PluginPullRequestLink, PluginSessionLinkPullRequestInput, PluginSessionLinkPullRequestResult,
-  SessionStatus, SessionStatusInfo, SessionStatusDetail, SessionPendingAction, SessionMessage, PluginAi, PluginAiStructuredRequest, PluginEngineCatalog, PluginFs, PluginExport, PluginCrm, PluginCrmLeadInput, PluginCrmLeadStatus, PluginCrmLeadAnswer, PluginFileEncoding, PluginHttp, PluginHttpInit, PluginHttpResponse, PluginCron, PluginCli,
+  SessionStatus, SessionStatusInfo, SessionStatusDetail, SessionPendingAction, SessionMessage, PluginAi, PluginAiStructuredRequest, PluginEngineCatalog, PluginFs, PluginExport, PluginCrm, PluginCrmLeadInput, PluginCrmLeadStatus, PluginCrmLeadAnswer, PluginCrmCompany, PluginCrmListStatus, PluginCrmListAnswer, PluginFileEncoding, PluginHttp, PluginHttpInit, PluginHttpResponse, PluginCron, PluginCli,
   PluginSidebar, PluginBackendWidget, PluginToast, PluginContext, PluginRpc, PluginCallOrigin, PluginHost, PluginUsage,
   PluginMemberRole, PluginLaunchKind,
   PluginAuthUser, PluginAuthSession, PluginAuth, WorkerTokenResult, WorkerTokenOptions, InboxItem, InboxDismissal, PluginMyInboxItem, PluginMyInboxQuery, PluginMyInboxPage, PluginInbox, PluginAlertAck, PluginAlertResolveAck,
@@ -90,6 +90,7 @@ export type {
   // The floor abilities and the proof a plugin with a floor block redeems
   PluginFloorPinAnswer, PluginFloor, PluginPin,
   FrictionReviewIntervalValue, FrictionReviewIntervalHours, FrictionSettingSource, FrictionReviewModelPair, FrictionReviewIntervalView, FrictionReviewModelView, FrictionProjectReviewView, FrictionReviewPatch, FrictionProject, FrictionRepoActivity, FrictionMember, FrictionTakenBy, FrictionFixer, FrictionCause, FrictionInProgress, FrictionOutcomeResult, FrictionOutcome, FrictionSpend, FrictionReview, FrictionSnapshot, FrictionHostSettings, FrictionHostPatch, FrictionProjectPatch, FrictionSettings, FrictionSettingsPatch, FrictionSettingsResult, FrictionCloseResult, FrictionReopenResult, FrictionTakeResult, FrictionReleaseResult, FrictionOpenSessionResult, FrictionStartFixResult, FrictionTickOutcome, FrictionTickRoute, FrictionTickBusy, FrictionTickOverseer, FrictionRoundDecision, FrictionProjectRoundResult, FrictionReviewNowResult, PluginFriction,
+  PluginNetlify, PluginNetlifyStatus, PluginNetlifyHandoverResult,
 } from './context.js'
 
 // Titlebar and sidebar widgets (`chrome.widget`) — declared with the bridge types

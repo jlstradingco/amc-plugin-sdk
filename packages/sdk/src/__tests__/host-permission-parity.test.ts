@@ -134,6 +134,7 @@ describe('SDK <-> host permission parity', () => {
     'sessions.control': null,
     'coaching-profile': null,
     brands: { surface: CTX, key: 'brands' },
+    netlify: { surface: CTX, key: 'netlify' },
     teamCloud: { surface: CTX, key: 'teamCloud' },
     'vault.read': null,
     'vault.write': null,

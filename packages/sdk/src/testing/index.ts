@@ -886,6 +886,18 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
       isInstalledAndEnabled: () => Promise.resolve(false)
     },
 
+    netlify: {
+      status: () => Promise.resolve({ connected: false, accountId: null, accountName: null }),
+      json: () => Promise.reject(new Error('Netlify is not connected in this test context.')),
+      list: () => Promise.reject(new Error('Netlify is not connected in this test context.')),
+      upload: () => Promise.reject(new Error('Netlify is not connected in this test context.')),
+      connectFromPlugin: () =>
+        Promise.resolve({
+          action: 'keep-secret' as const,
+          status: { connected: false, accountId: null, accountName: null }
+        })
+    },
+
     brands: {
       list: () => Promise.resolve({ kits: [...(opts.brands ?? [])] }),
       get: ({ kitId }) => Promise.resolve({ kitId, kit: null, ready: false }),
@@ -1022,7 +1034,8 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
     },
 
     crm: {
-      createLead: async () => ({ status: 'refused' })
+      createLead: async () => ({ status: 'refused' }),
+      listCompanies: async () => ({ status: 'refused', companies: [] })
     },
 
     launch: {

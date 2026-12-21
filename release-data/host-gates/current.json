@@ -3536,7 +3536,7 @@
       "permissions": [
         "sessions"
       ],
-      "gate": "permission"
+      "gate": "firstParty"
     },
     {
       "method": "bridge.session.create",
@@ -3642,7 +3642,7 @@
       "permissions": [
         "sessions"
       ],
-      "gate": "permission"
+      "gate": "firstParty"
     },
     {
       "method": "bridge.sessionControl.requestAccess",
@@ -4445,7 +4445,7 @@
       "permissions": [
         "auth"
       ],
-      "gate": "permission"
+      "gate": "firstParty"
     },
     {
       "method": "ctx.auth.getSession",
@@ -4466,7 +4466,7 @@
       "permissions": [
         "auth"
       ],
-      "gate": "permission"
+      "gate": "firstParty"
     },
     {
       "method": "ctx.auth.isAuthenticated",
@@ -4736,6 +4736,13 @@
     },
     {
       "method": "ctx.crm.createLead",
+      "permissions": [
+        "crm-leads"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.crm.listCompanies",
       "permissions": [
         "crm-leads"
       ],
@@ -5394,6 +5401,41 @@
       "gate": "permission"
     },
     {
+      "method": "ctx.netlify.connectFromPlugin",
+      "permissions": [
+        "netlify"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.netlify.json",
+      "permissions": [
+        "netlify"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.netlify.list",
+      "permissions": [
+        "netlify"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.netlify.status",
+      "permissions": [
+        "netlify"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.netlify.upload",
+      "permissions": [
+        "netlify"
+      ],
+      "gate": "firstParty"
+    },
+    {
       "method": "ctx.notifications.clear",
       "permissions": [
         "notifications"
@@ -5614,7 +5656,7 @@
       "permissions": [
         "publicPage"
       ],
-      "gate": "permission"
+      "gate": "firstParty"
     },
     {
       "method": "ctx.quickClip.register",

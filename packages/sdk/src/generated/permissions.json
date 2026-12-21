@@ -720,6 +720,15 @@
     ]
   },
   {
+    "name": "netlify",
+    "label": "Netlify connection",
+    "description": "Deploy and manage sites through the Netlify account connected in Settings. It never sees your Netlify token.",
+    "tier": "elevated",
+    "namespaces": [
+      "netlify"
+    ]
+  },
+  {
     "name": "teamCloud",
     "label": "Share with your team",
     "description": "Read and change only this plugin's own records in the workspace you are signed in to, under cloud rules that keep contact details to the people you allow.",

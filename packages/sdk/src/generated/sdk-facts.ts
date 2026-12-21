@@ -99,6 +99,7 @@ export const PLUGIN_PERMISSIONS = [
   "people.read",
   "coaching-profile",
   "brands",
+  "netlify",
   "teamCloud",
   "teamChat.emoji",
   "handoff",
