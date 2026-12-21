@@ -689,3 +689,30 @@ describe('createTestContext — oauth sign-in', () => {
     expect(await h.ctx.oauth!.cancelAuthorize()).toBe(false)
   })
 })
+
+describe('createTestContext - email.schedule ids stay unique after a cancel', () => {
+  it('never reuses a cancelled schedule id for a later schedule', async () => {
+    const h = createTestContext()
+    const email = h.ctx.email
+    if (email === undefined) throw new Error('this harness has no email namespace')
+    const issue = {
+      to: ['ada@example.test'],
+      subject: 'Hello',
+      html: '<p>Hi</p>',
+      sendAt: '2026-12-25T09:00:00.000Z'
+    }
+    const first = await email.schedule(issue)
+    const second = await email.schedule(issue)
+    if (!first.ok || !second.ok) throw new Error('the fake schedule refused')
+    expect(await email.cancel(first.scheduleId)).toEqual({ ok: true })
+    const third = await email.schedule(issue)
+    if (!third.ok) throw new Error('the fake schedule refused')
+    expect(third.scheduleId).not.toBe(first.scheduleId)
+    expect(third.scheduleId).not.toBe(second.scheduleId)
+    expect(h.scheduledEmails.map((entry) => entry.scheduleId)).toEqual([second.scheduleId, third.scheduleId])
+    expect(await email.status(second.scheduleId)).toMatchObject({
+      ok: true,
+      schedule: { scheduleId: second.scheduleId, subject: 'Hello' }
+    })
+  })
+})

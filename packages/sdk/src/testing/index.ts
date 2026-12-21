@@ -649,6 +649,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
   let teamCloudLockedOpenToMembers = false
   let teamCloudStopped = false
   let teamCloudPresent = false
+  let nextScheduleNumber = 0
 
   const harness: TestHarness = {
     // ctx filled in below
@@ -1415,7 +1416,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
       },
       schedule: (issue) => {
         const schedule: PluginEmailSchedule = {
-          scheduleId: `test-schedule-${harness.scheduledEmails.length + 1}`,
+          scheduleId: `test-schedule-${++nextScheduleNumber}`,
           state: 'scheduled',
           sendAt: issue.sendAt,
           total: issue.to.length,

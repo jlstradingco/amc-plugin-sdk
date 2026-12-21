@@ -34,10 +34,14 @@ function readManifest(): ShellManifest {
   return JSON.parse(fs.readFileSync(manifestPath, 'utf-8'))
 }
 
+function pluginVersionOf(source: ShellManifest): string {
+  return source.plugin?.version ?? '0.0.0'
+}
+
 const manifest = readManifest()
 let currentManifest = manifest
 const pluginName = manifest.plugin?.name ?? manifest.plugin?.id ?? 'Unknown Plugin'
-const pluginVersion = manifest.plugin?.version ?? '0.0.0'
+const pluginVersion = pluginVersionOf(manifest)
 
 const PREVIEW_THROTTLE_MS = 250
 
@@ -127,7 +131,7 @@ async function activateBackend(): Promise<void> {
   const loadId = ++backendLoadId
   const mockCtx = createMockContext({
     pluginId: currentManifest.plugin.id,
-    pluginVersion,
+    pluginVersion: pluginVersionOf(currentManifest),
     logToConsole: true,
     dataDir: path.join(pluginDir, '.amc-dev'),
     settings: devSettings,

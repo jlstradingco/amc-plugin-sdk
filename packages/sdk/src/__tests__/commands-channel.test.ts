@@ -415,6 +415,26 @@ describe('retireRows settles legacy command rows once and never runs them', () =
   })
 })
 
+describe('the unclaimed-result cap drops the oldest finished result, never the one that just finished', () => {
+  it('keeps a slow command result that settles after 200 unclaimed results', async () => {
+    const { double, gates } = setup()
+    const slow = gate()
+    gates.set('slow', slow)
+    const slowId = await acceptedId(double, 'send', { to: 'slow' })
+    const readIds: string[] = []
+    for (let n = 0; n < 200; n++) readIds.push(await acceptedId(double, 'peek', { key: `read-${n}` }))
+    await flush()
+    slow.open()
+    await flush()
+    await expect(status(double, slowId)).resolves.toEqual({ state: 'done', result: { sent: 'slow' } })
+    const oldest = readIds[0]
+    const newest = readIds[199]
+    if (oldest === undefined || newest === undefined) throw new Error('the reads were not accepted')
+    await expect(status(double, oldest)).resolves.toEqual({ state: 'unknown' })
+    await expect(status(double, newest)).resolves.toEqual({ state: 'done', result: 8 })
+  })
+})
+
 /** Compile-time check that the client is typed from the backend's spec. */
 export type _ClientTyping = [
   CommandMapOf<DemoCommands>['send']['input'],

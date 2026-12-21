@@ -147,6 +147,7 @@ interface Entry {
   state: 'queued' | 'running' | Settled
   startedAt: number
   settledAt: number
+  settledOrder: number
   result?: unknown
   message?: string
   code?: CommandErrorCode
@@ -303,6 +304,7 @@ class CommandQueue {
   private readonly waitingReads: Entry[] = []
   private readonly runningReads = new Set<Entry>()
   private runningWrite: Entry | undefined
+  private settledCount = 0
 
   constructor(
     private readonly ctx: PluginContext,
@@ -391,7 +393,7 @@ class CommandQueue {
       markSettled = resolve
     })
     const id = crypto.randomUUID()
-    const entry: Entry = { id, type, mode, settled, markSettled, parsed, state: 'queued', startedAt: 0, settledAt: 0 }
+    const entry: Entry = { id, type, mode, settled, markSettled, parsed, state: 'queued', startedAt: 0, settledAt: 0, settledOrder: 0 }
     this.entries.set(id, entry)
     return entry
   }
@@ -447,6 +449,7 @@ class CommandQueue {
     entry.message = message
     entry.code = code
     entry.settledAt = Date.now()
+    entry.settledOrder = ++this.settledCount
     entry.parsed = undefined
     entry.markSettled()
     this.dropOldestUncollected()
@@ -458,14 +461,11 @@ class CommandQueue {
   }
 
   private dropOldestUncollected(): void {
-    let excess = [...this.entries.values()].filter(isSettled).length - MAX_UNCLAIMED_RESULTS
-    for (const [id, entry] of this.entries) {
-      if (excess <= 0) return
-      if (isSettled(entry)) {
-        this.entries.delete(id)
-        excess--
-      }
-    }
+    const settled = [...this.entries.values()].filter(isSettled)
+    const excess = settled.length - MAX_UNCLAIMED_RESULTS
+    if (excess <= 0) return
+    settled.sort((left, right) => left.settledOrder - right.settledOrder)
+    for (const entry of settled.slice(0, excess)) this.entries.delete(entry.id)
   }
 }
 
