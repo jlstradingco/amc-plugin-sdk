@@ -4,6 +4,7 @@ import * as path from 'node:path'
 import type {
   PluginContext,
   PluginDbRow,
+  PluginDbWriteStep,
   QueryOptions,
   SessionMessage,
   CoreSession,
@@ -246,14 +247,85 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
   // id/created_at/updated_at, query supports where/orderBy/limit/offset, and
   // reads/writes are cloned so held references can't corrupt the store.
   const collections = new Map<string, Map<string, PluginDbRow>>()
-  const collectionOf = (name: string): Map<string, PluginDbRow> => {
-    let col = collections.get(name)
-    if (!col) { col = new Map(); collections.set(name, col) }
+  type Collections = Map<string, Map<string, PluginDbRow>>
+  const collectionIn = (target: Collections, name: string): Map<string, PluginDbRow> => {
+    let col = target.get(name)
+    if (!col) { col = new Map(); target.set(name, col) }
     return col
   }
+  const collectionOf = (name: string): Map<string, PluginDbRow> => collectionIn(collections, name)
+  const collectionsCopy = (): Collections =>
+    new Map(
+      [...collections.entries()].map(([name, rows]) => [
+        name,
+        new Map([...rows.entries()].map(([id, row]) => [id, clone(row)])),
+      ]),
+    )
   const matchesWhere = (row: Record<string, unknown>, where?: Record<string, unknown>): boolean => {
     if (!where) return true
     return Object.entries(where).every(([k, v]) => row[k] === v)
+  }
+  const insertRow = (target: Collections, col: string, data: Record<string, unknown>): PluginDbRow => {
+    const id = crypto.randomUUID()
+    const now = new Date().toISOString()
+    const row: PluginDbRow = { ...clone(data), id, created_at: now, updated_at: now }
+    collectionIn(target, col).set(id, row)
+    if (shouldLog) console.log(`${prefix} [db] insert(${col})`, row)
+    return clone(row)
+  }
+  const deleteRowsWhere = (target: Collections, col: string, where: Record<string, unknown>): number => {
+    const rows = collectionIn(target, col)
+    let removed = 0
+    for (const [id, row] of [...rows.entries()]) {
+      if (matchesWhere(row, where)) {
+        rows.delete(id)
+        removed += 1
+      }
+    }
+    if (shouldLog) console.log(`${prefix} [db] deleteWhere(${col})`, where)
+    return removed
+  }
+  const upsertRow = (
+    targetCollections: Collections,
+    col: string,
+    conflictColumns: string[],
+    data: Record<string, unknown>,
+  ): PluginDbRow => {
+    if (conflictColumns.length === 0) {
+      throw new Error('db.upsert: requires at least one conflict column')
+    }
+    if (Object.keys(data).length === 0) {
+      throw new Error('db.upsert: requires at least one column of data')
+    }
+    for (const key of conflictColumns) {
+      if (!(key in data)) {
+        throw new Error(`db.upsert: conflict column "${key}" must be present in the inserted data`)
+      }
+    }
+
+    const target = collectionIn(targetCollections, col)
+    const hit = [...target.entries()].find(([, row]) =>
+      conflictColumns.every((key) => row[key] === data[key]),
+    )
+    if (hit) {
+      const [id, existing] = hit
+      const updated = { ...existing }
+      for (const [key, value] of Object.entries(clone(data))) {
+        if (conflictColumns.includes(key) || key === 'id' || key === 'created_at') continue
+        updated[key] = value
+      }
+      updated.updated_at = new Date().toISOString()
+      target.set(id, updated)
+      if (shouldLog) console.log(`${prefix} [db] upsert(${col}) -> updated ${id}`)
+      return clone(updated)
+    }
+
+    const id = crypto.randomUUID()
+    const now = new Date().toISOString()
+    const row: PluginDbRow = { ...clone(data), id, created_at: now, updated_at: now }
+    target.set(id, row)
+    if (shouldLog) console.log(`${prefix} [db] upsert(${col}) -> inserted ${id}`)
+    return clone(row)
   }
 
   // --- Sandboxed filesystem -------------------------------------------------
@@ -340,13 +412,38 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
     },
 
     db: {
-      insert: (col, data) => {
-        const id = crypto.randomUUID()
-        const now = new Date().toISOString()
-        const row: PluginDbRow = { ...clone(data), id, created_at: now, updated_at: now }
-        collectionOf(col).set(id, row)
-        if (shouldLog) console.log(`${prefix} [db] insert(${col})`, row)
-        return Promise.resolve(clone(row))
+      insert: (col, data) => Promise.resolve(insertRow(collections, col, data)),
+      writeBatch: (steps: PluginDbWriteStep[]) => {
+        if (!Array.isArray(steps) || steps.length < 1 || steps.length > 500) {
+          return Promise.reject(new Error('writeBatch takes 1 to 500 steps'))
+        }
+        const working = collectionsCopy()
+        const changes: number[] = []
+        try {
+          for (const step of steps) {
+            if (step.op === 'insert') {
+              insertRow(working, step.collection, step.data)
+              changes.push(1)
+              continue
+            }
+            if (step.op === 'upsert') {
+              upsertRow(working, step.collection, step.conflictColumns, step.data)
+              changes.push(1)
+              continue
+            }
+            if (step.op === 'deleteWhere') {
+              changes.push(deleteRowsWhere(working, step.collection, step.where))
+              continue
+            }
+            return Promise.reject(new Error('writeBatch step has an unknown op'))
+          }
+        } catch (error) {
+          return Promise.reject(error)
+        }
+        collections.clear()
+        for (const [name, rows] of working) collections.set(name, rows)
+        if (shouldLog) console.log(`${prefix} [db] writeBatch(${steps.length})`, changes)
+        return Promise.resolve(changes)
       },
       query: (col, options?: QueryOptions) => {
         let rows = [...collectionOf(col).values()].filter((r) => matchesWhere(r, options?.where))
@@ -415,11 +512,7 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
         return Promise.resolve()
       },
       deleteWhere: (col, where) => {
-        const target = collectionOf(col)
-        for (const [id, row] of [...target.entries()]) {
-          if (matchesWhere(row, where)) target.delete(id)
-        }
-        if (shouldLog) console.log(`${prefix} [db] deleteWhere(${col})`, where)
+        deleteRowsWhere(collections, col, where)
         return Promise.resolve()
       },
       // Mirrors the host's `ON CONFLICT (tuple) DO UPDATE`: on a collision the row keeps
@@ -432,43 +525,11 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
       // errors when it is not, and rejects unsafe SQL identifiers. A write that works
       // in the dev shell can still fail on a real host for either reason.
       upsert: (col, conflictColumns, data) => {
-        if (conflictColumns.length === 0) {
-          return Promise.reject(new Error('db.upsert: requires at least one conflict column'))
+        try {
+          return Promise.resolve(upsertRow(collections, col, conflictColumns, data))
+        } catch (error) {
+          return Promise.reject(error)
         }
-        if (Object.keys(data).length === 0) {
-          return Promise.reject(new Error('db.upsert: requires at least one column of data'))
-        }
-        for (const key of conflictColumns) {
-          if (!(key in data)) {
-            return Promise.reject(
-              new Error(`db.upsert: conflict column "${key}" must be present in the inserted data`),
-            )
-          }
-        }
-
-        const target = collectionOf(col)
-        const hit = [...target.entries()].find(([, row]) =>
-          conflictColumns.every((key) => row[key] === data[key]),
-        )
-        if (hit) {
-          const [id, existing] = hit
-          const updated = { ...existing }
-          for (const [key, value] of Object.entries(clone(data))) {
-            if (conflictColumns.includes(key) || key === 'id' || key === 'created_at') continue
-            updated[key] = value
-          }
-          updated.updated_at = new Date().toISOString()
-          target.set(id, updated)
-          if (shouldLog) console.log(`${prefix} [db] upsert(${col}) -> updated ${id}`)
-          return Promise.resolve(clone(updated))
-        }
-
-        const id = crypto.randomUUID()
-        const now = new Date().toISOString()
-        const row: PluginDbRow = { ...clone(data), id, created_at: now, updated_at: now }
-        target.set(id, row)
-        if (shouldLog) console.log(`${prefix} [db] upsert(${col}) -> inserted ${id}`)
-        return Promise.resolve(clone(row))
       },
       // The host throws ("no such table") for a collection the manifest never declared,
       // where this returns 0 — collections here are created by first write. Same caveat

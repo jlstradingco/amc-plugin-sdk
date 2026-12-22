@@ -76,6 +76,30 @@ function cleanPackageEntries(manifest: unknown = MANIFEST): Record<string, strin
   }
 }
 
+function reverseKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(reverseKeys)
+  if (value !== null && typeof value === 'object') {
+    const record = value as Record<string, unknown>
+    return Object.fromEntries(Object.keys(record).reverse().map(key => [key, reverseKeys(record[key])]))
+  }
+  return value
+}
+
+const COMMAND_TABLE_MANIFEST = {
+  ...MANIFEST,
+  storage: {
+    collections: {
+      commands: {
+        columns: {
+          type: { type: 'text' },
+          payload: { type: 'text' },
+          status: { type: 'text' }
+        }
+      }
+    }
+  }
+}
+
 beforeEach(() => {
   vi.mocked(getRegistry).mockReset()
   vi.mocked(getRegistry).mockResolvedValue({ plugins: [] })
@@ -167,6 +191,38 @@ describe('preflight reads the chosen package instead of the folder', () => {
     expect(difference?.status).toBe('warn')
     expect(difference?.message).toContain(PACKAGE_NAME)
     expect(difference?.message).toContain('README.md')
+  })
+
+  it('warns instead of passing when the chosen package holds no code to scan', async () => {
+    const dir = writeFolder(cleanFolderFiles())
+    await writeZip(path.join(dir, PACKAGE_NAME), {
+      'manifest.json': JSON.stringify(reverseKeys(MANIFEST), null, 4),
+      'README.md': CLEAN_README
+    })
+
+    const { results, hasFailure } = await runPreflight(dir, { changelog: 'Update' })
+
+    expect(hasFailure).toBe(false)
+    const banned = results.find(result => result.name === 'Banned imports')
+    expect(banned?.status).toBe('warn')
+    expect(banned?.message).toMatch(/no built output/i)
+    expect(results.find(result => result.name === 'Package contents')).toBeUndefined()
+  })
+
+  it('warns when manifest.json differs and checks command tables from the packaged manifest', async () => {
+    const dir = writeFolder(cleanFolderFiles())
+    await writeZip(path.join(dir, PACKAGE_NAME), cleanPackageEntries(COMMAND_TABLE_MANIFEST))
+
+    const { results, hasFailure } = await runPreflight(dir, { changelog: 'Update' })
+
+    expect(hasFailure).toBe(true)
+    const commandTables = results.find(result => result.name === 'Command tables')
+    expect(commandTables?.status).toBe('fail')
+    expect(commandTables?.message).toContain('commands')
+    const difference = results.find(result => result.name === 'Package contents')
+    expect(difference?.status).toBe('warn')
+    expect(difference?.message).toContain(PACKAGE_NAME)
+    expect(difference?.message).toContain('manifest.json')
   })
 })
 

@@ -37,6 +37,7 @@ export interface PreflightRunResult {
 
 interface FolderChecks {
   readme: string | null
+  manifest: unknown
   bannedHits: string[]
   permissions: string[]
 }
@@ -46,6 +47,7 @@ interface PackageInspection {
   hasReadme: boolean
   readmeUnreadable: boolean
   readme: string | null
+  manifest: unknown
   permissionsValid: boolean
   permissions: string[] | undefined
   bannedHits: string[]
@@ -73,21 +75,33 @@ function folderChecks(cwd: string, manifest: unknown, permissions: string[] | un
   const readme = findRootReadme(cwd)
   return {
     readme: readme ? fs.readFileSync(path.join(cwd, readme), 'utf-8') : null,
+    manifest,
     bannedHits: folderBannedScan(cwd, manifest).hits,
     permissions: permissions ?? []
   }
 }
 
-function parsePermissions(text: string): { permissions: string[] | undefined } | null {
+function parseManifest(text: string): { value: unknown; permissions: string[] | undefined } | null {
   try {
-    const parsed = JSON.parse(text) as { permissions?: unknown } | null
-    const permissions = parsed?.permissions
-    if (permissions === undefined) return { permissions: undefined }
-    if (!Array.isArray(permissions) || permissions.some(value => typeof value !== 'string')) return null
-    return { permissions: permissions as string[] }
+    const value = JSON.parse(text) as { permissions?: unknown } | null
+    const permissions = value?.permissions
+    if (permissions === undefined) return { value, permissions: undefined }
+    if (!Array.isArray(permissions) || permissions.some(item => typeof item !== 'string')) return null
+    return { value, permissions: permissions as string[] }
   } catch {
     return null
   }
+}
+
+function packageScanTargets(names: readonly string[]): number {
+  const folders = new Set<string>()
+  let topLevelCode = 0
+  for (const name of names) {
+    const slash = name.indexOf('/')
+    if (slash > 0) folders.add(name.slice(0, slash))
+    else if (slash === -1 && PACKAGE_CODE.test(name)) topLevelCode += 1
+  }
+  return folders.size + topLevelCode
 }
 
 function inspectPackage(packagePath: string): PackageInspection {
@@ -96,7 +110,7 @@ function inspectPackage(packagePath: string): PackageInspection {
   const readmeName = files.names.find(name => PACKAGE_README.test(name))
   const readme = readmeName ? files.read(readmeName) : null
   const manifestText = files.read('manifest.json')
-  const manifest = manifestText === null ? null : parsePermissions(manifestText)
+  const manifest = manifestText === null ? null : parseManifest(manifestText)
   const codeFiles = files.names.filter(name => PACKAGE_CODE.test(name))
   const bannedHits: string[] = []
   const unreadableCode: string[] = []
@@ -113,11 +127,12 @@ function inspectPackage(packagePath: string): PackageInspection {
     hasReadme: readmeName !== undefined,
     readmeUnreadable: readmeName !== undefined && readme === null,
     readme,
+    manifest: manifest === null ? null : manifest.value,
     permissionsValid: manifest !== null,
     permissions: manifest?.permissions,
     bannedHits,
     unreadableCode,
-    scanned: codeFiles.length > 0 ? codeFiles.length : 1
+    scanned: packageScanTargets(files.names)
   }
 }
 
@@ -170,9 +185,23 @@ function sameStrings(left: readonly string[], right: readonly string[]): boolean
   return a.length === b.length && a.every((value, index) => value === b[index])
 }
 
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`
+  if (value !== null && typeof value === 'object') {
+    const record = value as Record<string, unknown>
+    return `{${Object.keys(record).sort().map(key => `${JSON.stringify(key)}:${canonicalJson(record[key])}`).join(',')}}`
+  }
+  return JSON.stringify(value) ?? 'null'
+}
+
+function sameManifest(left: unknown, right: unknown): boolean {
+  return canonicalJson(left) === canonicalJson(right)
+}
+
 function packageDifferences(folder: FolderChecks, pkg: PackageInspection): string[] {
   const differences: string[] = []
   if (folder.readme !== pkg.readme) differences.push('README.md')
+  if (pkg.manifest === null || !sameManifest(folder.manifest, pkg.manifest)) differences.push('manifest.json')
   if (!sameStrings(folder.permissions, pkg.permissions ?? [])) differences.push('permissions')
   if (!sameStrings(folder.bannedHits, pkg.bannedHits)) differences.push('banned-import results')
   return differences
@@ -219,18 +248,21 @@ function pushFolderChecks(
   results.push(bannedImportsResult(cwd, manifest))
 }
 
+function inspectPackageOrNull(packagePath: string): PackageInspection | null {
+  try {
+    return inspectPackage(packagePath)
+  } catch {
+    return null
+  }
+}
+
 function pushPackageChecks(
   results: PreflightResult[],
   cwd: string,
   manifest: { permissions?: string[]; plugin?: { screenshots?: unknown; links?: unknown } },
-  packageOnDisk: string
+  packageOnDisk: string,
+  pkg: PackageInspection | null
 ): void {
-  let pkg: PackageInspection | null = null
-  try {
-    pkg = inspectPackage(packageOnDisk)
-  } catch {
-    pkg = null
-  }
   if (!pkg) {
     const label = path.basename(packageOnDisk)
     results.push({
@@ -321,7 +353,6 @@ export async function runPreflight(
       : checkVersionNotChecked(manifestVersion)
   )
   results.push(checkChangelog(opts.changelog ?? null))
-  results.push(commandTablesPreflight(manifest))
 
   let packagePath = opts.packagePath
   let packageRefusal: PreflightResult | null = null
@@ -333,8 +364,11 @@ export async function runPreflight(
     if (selection.kind === 'selected') packagePath = selection.path
   }
   const packageOnDisk = packagePath && fs.existsSync(packagePath) ? packagePath : undefined
+  const pkg = packageOnDisk ? inspectPackageOrNull(packageOnDisk) : null
 
-  if (packageOnDisk) pushPackageChecks(results, cwd, manifest, packageOnDisk)
+  results.push(commandTablesPreflight(pkg?.manifest ?? manifest))
+
+  if (packageOnDisk) pushPackageChecks(results, cwd, manifest, packageOnDisk, pkg)
   else pushFolderChecks(results, cwd, manifest)
   if (packageRefusal) results.push(packageRefusal)
 

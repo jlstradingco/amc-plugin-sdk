@@ -77,6 +77,12 @@ const PLUGIN_SUPPLIED_TYPE_RE = /(?:Manifest|Options|Config|Configuration|Input|
 const HOST_PROVIDED_TYPE_RE = /^(?:PluginContext|TestHarness|PluginAi|Omniscio)$|^Plugin[A-Z][A-Za-z0-9_]*$|(?:Context|Bridge[A-Z]\w*|TestHarness|Test[A-Z]\w*|Api|Client|Handle|Connection|Session|Result|Response|Event|Subscription|Logger|Host)$/i
 const UNKNOWN_DETAIL = 'needs investigation'
 const PRIVATE_HELPER_DETAIL = 'private helper'
+const PLUGIN_IMPLEMENTED_ROOTS = ['PluginManifest', 'PluginBackend']
+const HOST_AGGREGATE_RE = /^(?:PluginContext|TestHarness|PluginAi|Omniscio)$/
+const TEST_SUPPORT_FILE_RE = /(?:^|\/)testing\//
+const MANIFEST_ENVIRONMENT_FIELDS = ['type', 'engines', 'os', 'cpu', 'sideEffects']
+const INSTALL_SCRIPTS = ['preinstall', 'install', 'postinstall']
+const CLI_CALL_PATTERN = /(new Command|\.requiredOption|\.option|\.argument)\(\s*(['"])((?:\\.|(?!\2)[\s\S])*?)\2/g
 const UNENFORCED_PARTNER_DETAIL = 'unenforced partner data'
 const NEVER_LOWERABLE_FINDING_KINDS = new Set(['export-removed'])
 
@@ -397,6 +403,61 @@ function compareSdkFacts(pkgName, baseFacts, candFacts, findings) {
   comparePartnerRules(pkgName, SDK_FACTS_PATH, baseFacts, candFacts, findings)
 }
 
+function factsConstants(entries) {
+  const constants = new Map()
+  const buffer = entries.get(SDK_FACTS_PATH)
+  if (!buffer) return constants
+  for (const chunk of stripTsComments(normalizeSdkVersionLiteral(buffer.toString('utf8'))).split(/^(?=export )/m)) {
+    const match = /^export const ([A-Za-z_$][\w$]*)\s*=\s*([\s\S]*?);?\s*$/.exec(chunk)
+    if (!match || match[1] === 'AMC_PLUGIN_SDK_VERSION' || SDK_FACTS_SPECIAL_DECLARATIONS.has(match[1])) continue
+    constants.set(match[1], match[2].replace(/\s+/g, ' '))
+  }
+  return constants
+}
+
+function compareFactsConstants(pkgName, baseEntries, candEntries, findings) {
+  const base = factsConstants(baseEntries)
+  const cand = factsConstants(candEntries)
+  const declared = `${SDK_FACTS_DTS}#`
+  const reported = new Set(findings
+    .filter((finding) => finding.path.startsWith(declared) && finding.detail !== PRIVATE_HELPER_DETAIL)
+    .map((finding) => finding.path.slice(declared.length)))
+  for (const name of [...new Set([...base.keys(), ...cand.keys()])].sort()) {
+    if (reported.has(name) || base.get(name) === cand.get(name)) continue
+    const added = !base.has(name)
+    const event = added ? 'added' : cand.has(name) ? 'changed' : 'removed'
+    findings.push(makeFinding(pkgName, 'runtime-contract-changed', `${SDK_FACTS_PATH}#${name}`,
+      `facts constant ${event}: ${name}`, added ? 'minor' : 'major', !added))
+  }
+}
+
+function compareManifestEnvironment(pkgName, baseManifest, candManifest, findings) {
+  for (const field of MANIFEST_ENVIRONMENT_FIELDS) {
+    const before = canonicalJson(baseManifest[field])
+    const after = canonicalJson(candManifest[field])
+    if (before === after) continue
+    const lifted = field !== 'type' && candManifest[field] === undefined
+    findings.push(makeFinding(pkgName, 'runtime-contract-changed', `package.json#${field}`,
+      `${field} changed ${before} -> ${after}`, lifted ? 'minor' : 'major', !lifted))
+  }
+}
+
+function compareInstallScripts(pkgName, baseManifest, candManifest, findings) {
+  for (const hook of INSTALL_SCRIPTS) {
+    const before = baseManifest.scripts?.[hook]
+    const after = candManifest.scripts?.[hook]
+    if (before === after) continue
+    const filePath = `package.json#scripts.${hook}`
+    if (after === undefined) {
+      findings.push(makeFinding(pkgName, 'runtime-contract-changed', filePath,
+        `install script removed: ${hook}`, 'major', true))
+    } else {
+      findings.push(makeFinding(pkgName, 'unknown-change', filePath,
+        `install script ${before === undefined ? 'added' : 'changed'}: ${hook}`, 'hold', false))
+    }
+  }
+}
+
 function flattenEntryPoints(manifest) {
   const out = new Map()
   for (const field of ['main', 'module', 'types']) {
@@ -453,7 +514,7 @@ function dependencySeverity(oldSpec, newSpec) {
 }
 
 function compareDependencies(pkgName, baseManifest, candManifest, context, findings) {
-  for (const field of ['dependencies', 'peerDependencies']) {
+  for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) {
     const base = baseManifest[field] && typeof baseManifest[field] === 'object' ? baseManifest[field] : {}
     const cand = candManifest[field] && typeof candManifest[field] === 'object' ? candManifest[field] : {}
     const names = [...new Set([...Object.keys(base), ...Object.keys(cand)])].sort()
@@ -468,7 +529,7 @@ function compareDependencies(pkgName, baseManifest, candManifest, context, findi
       }
       if (!had && has) {
         findings.push(makeFinding(pkgName, 'dependency-changed', filePath,
-          `${field}.${dep} added (${cand[dep]})`, 'minor', false))
+          `${field}.${dep} added (${cand[dep]})`, field === 'optionalDependencies' ? 'hold' : 'minor', false))
         continue
       }
       if (base[dep] === cand[dep]) continue
@@ -875,8 +936,8 @@ function parseParam(rawText, index) {
   const text = rawText.replace(/\s+/g, ' ').trim()
   if (text === '') return null
   const match = /^(\.\.\.)?([A-Za-z_$][\w$]*)\s*(\?)?\s*(?::\s*([\s\S]+))?$/.exec(text)
-  if (!match) return { name: `arg${index}`, optional: false, type: text, text }
-  return { name: match[2] || `arg${index}`, optional: match[3] === '?', type: match[4] || '', text }
+  if (!match) return { name: `arg${index}`, optional: false, rest: false, type: text, text }
+  return { name: match[2] || `arg${index}`, optional: match[3] === '?', rest: match[1] === '...', type: match[4] || '', text }
 }
 
 function callableFromText(text, openIndex, name, prefix) {
@@ -922,7 +983,7 @@ let activeDeclarationContext = null
 
 function declarationOwnership(name) {
   if (/^Bridge[A-Z]/.test(name)) return 'host'
-  if (/^(?:PluginContext|TestHarness|PluginAi|Omniscio)$/.test(name)) return 'host'
+  if (HOST_AGGREGATE_RE.test(name)) return 'host'
   if (PLUGIN_SUPPLIED_TYPE_RE.test(name)) return 'plugin'
   if (/^Plugin[A-Z][A-Za-z0-9_]*$/.test(name) || HOST_PROVIDED_TYPE_RE.test(name)) return 'host'
   return 'unknown'
@@ -966,7 +1027,7 @@ function compareTypeExpressions(pkgName, declPath, pathName, oldType, newType, f
   const baseFn = parseFunctionTypeExpression(base)
   const candFn = parseFunctionTypeExpression(cand)
   if (baseFn && candFn) {
-    compareCallableSignature(pkgName, declPath, pathName, baseFn, candFn, findings)
+    compareCallableSignature(pkgName, declPath, pathName, baseFn, candFn, findings, ownership)
     return 'handled'
   }
   const baseWrap = unwrapTypeWrapper(base)
@@ -1003,7 +1064,7 @@ function compareChangedMember(pkgName, declPath, pathName, oldMember, newMember,
     const base = parseCallable(oldMember.text)
     const cand = parseCallable(newMember.text)
     if (!base || !cand || base.prefix !== cand.prefix) return false
-    return compareCallableSignature(pkgName, declPath, pathName, base, cand, findings)
+    return compareCallableSignature(pkgName, declPath, pathName, base, cand, findings, ownership)
   }
   return false
 }
@@ -1081,73 +1142,166 @@ function extendsOnlyOptionalMembers(oldName, newName, context) {
   return [...members.values()].every((member) => member.optional)
 }
 
-function recordParameterTypeChange(pkgName, declPath, paramPath, oldParam, newParam, findings) {
+function recordParameterTypeChange(pkgName, declPath, paramPath, oldParam, newParam, findings, writer) {
+  const fromPlugin = writer === 'plugin'
+  const record = (kind, detail, compatible) => {
+    findings.push(makeFinding(pkgName, kind, declPath, detail, compatible ? 'minor' : 'major', !compatible))
+  }
   const unionClass = classifyUnionChange(oldParam.type, newParam.type)
   if (unionClass === 'union-widened') {
-    findings.push(makeFinding(pkgName, 'union-widened', declPath,
-      `string-literal union widened in ${paramPath}`, 'minor', false))
+    record(unionClass, `string-literal union widened in ${paramPath}`, fromPlugin)
     return
   }
   if (unionClass === 'union-narrowed') {
-    findings.push(makeFinding(pkgName, 'union-narrowed', declPath,
-      `string-literal union narrowed in ${paramPath}`, 'major', true))
+    record(unionClass, `string-literal union narrowed in ${paramPath}`, !fromPlugin)
     return
   }
   if (isWidenedTypeChange(oldParam.type, newParam.type)) {
-    findings.push(makeFinding(pkgName, 'type-changed', declPath,
-      `parameter type widened: ${paramPath}`, 'minor', false))
+    record('type-changed', `parameter type widened: ${paramPath}`, fromPlugin)
+    return
+  }
+  if (!fromPlugin && isWidenedTypeChange(newParam.type, oldParam.type)) {
+    record('type-changed', `parameter type narrowed: ${paramPath}`, true)
     return
   }
   const oldName = normalizeTypeText(oldParam.type)
   const newName = normalizeTypeText(newParam.type)
   if (/^[A-Za-z_$][\w$]*$/.test(oldName) && /^[A-Za-z_$][\w$]*$/.test(newName) &&
       extendsOnlyOptionalMembers(oldName, newName, activeDeclarationContext)) {
-    findings.push(makeFinding(pkgName, 'type-changed', declPath,
-      `parameter type widened: ${paramPath}`, 'minor', false))
+    record('type-changed', `parameter type widened: ${paramPath}`, true)
     return
   }
-  findings.push(makeFinding(pkgName, 'type-changed', declPath,
-    `parameter changed: ${paramPath}`, 'major', true))
+  record('type-changed', `parameter changed: ${paramPath}`, false)
 }
 
-function compareParameter(pkgName, declPath, pathName, oldParam, newParam, findings) {
+function compareParameter(pkgName, declPath, pathName, oldParam, newParam, findings, writer) {
   if (oldParam.text === newParam.text) return
   const paramPath = `${pathName}.${oldParam.name}`
-  if (oldParam.name !== newParam.name || oldParam.optional !== newParam.optional) {
+  if (oldParam.rest !== newParam.rest) {
     findings.push(makeFinding(pkgName, 'type-changed', declPath,
       `parameter changed: ${paramPath}`, 'major', true))
     return
   }
-  const outcome = compareTypeExpressions(pkgName, declPath, paramPath, oldParam.type, newParam.type, findings, 'plugin')
-  if (outcome === 'equal' || outcome === 'handled') return
-  recordParameterTypeChange(pkgName, declPath, paramPath, oldParam, newParam, findings)
-}
-
-function compareReturnType(pkgName, declPath, pathName, oldReturn, newReturn, findings) {
-  if (normalizeTypeText(oldReturn) === normalizeTypeText(newReturn)) return
-  const outcome = compareTypeExpressions(pkgName, declPath, `${pathName}.return`, oldReturn, newReturn, findings, 'host')
-  if (outcome !== 'equal' && outcome !== 'handled') {
+  if (oldParam.name !== newParam.name) {
     findings.push(makeFinding(pkgName, 'type-changed', declPath,
-      `return type changed: ${pathName}`, 'major', true))
+      `parameter renamed: ${paramPath} -> ${newParam.name}`, 'patch', false))
   }
+  if (oldParam.optional !== newParam.optional) {
+    const compatible = newParam.optional === (writer === 'plugin')
+    findings.push(makeFinding(pkgName, 'type-changed', declPath,
+      `parameter made ${newParam.optional ? 'optional' : 'required'}: ${paramPath}`,
+      compatible ? 'minor' : 'major', !compatible))
+  }
+  const outcome = compareTypeExpressions(pkgName, declPath, paramPath, oldParam.type, newParam.type, findings, writer)
+  if (outcome === 'equal' || outcome === 'handled') return
+  recordParameterTypeChange(pkgName, declPath, paramPath, oldParam, newParam, findings, writer)
 }
 
-function compareCallableSignature(pkgName, declPath, pathName, base, cand, findings) {
+function compareReturnType(pkgName, declPath, pathName, oldReturn, newReturn, findings, writer) {
+  if (normalizeTypeText(oldReturn) === normalizeTypeText(newReturn)) return
+  const outcome = compareTypeExpressions(pkgName, declPath, `${pathName}.return`, oldReturn, newReturn, findings, writer)
+  if (outcome === 'equal' || outcome === 'handled') return
+  const accepted = writer === 'plugin' && isWidenedTypeChange(oldReturn, newReturn)
+  findings.push(makeFinding(pkgName, 'type-changed', declPath,
+    `return type ${accepted ? 'widened' : 'changed'}: ${pathName}`, accepted ? 'minor' : 'major', !accepted))
+}
+
+function compareCallableSignature(pkgName, declPath, pathName, base, cand, findings, ownership = 'host') {
+  const callback = ownership === 'plugin'
+  const paramWriter = callback ? 'host' : 'plugin'
   const shared = Math.min(base.params.length, cand.params.length)
   for (let index = 0; index < shared; index += 1) {
-    compareParameter(pkgName, declPath, pathName, base.params[index], cand.params[index], findings)
+    compareParameter(pkgName, declPath, pathName, base.params[index], cand.params[index], findings, paramWriter)
   }
   for (const param of cand.params.slice(base.params.length)) {
     const detail = `${param.optional ? 'optional' : 'required'} parameter added: ${pathName}.${param.name}`
-    findings.push(makeFinding(pkgName, 'type-changed', declPath, detail,
-      param.optional ? 'minor' : 'major', !param.optional))
+    const breaking = !callback && !param.optional
+    findings.push(makeFinding(pkgName, 'type-changed', declPath, detail, breaking ? 'major' : 'minor', breaking))
   }
   for (const param of base.params.slice(cand.params.length)) {
     findings.push(makeFinding(pkgName, 'type-changed', declPath,
       `parameter removed: ${pathName}.${param.name}`, 'major', true))
   }
-  compareReturnType(pkgName, declPath, pathName, base.returnType, cand.returnType, findings)
+  compareReturnType(pkgName, declPath, pathName, base.returnType, cand.returnType, findings, callback ? 'plugin' : 'host')
   return true
+}
+
+function hasMethodMember(members) {
+  return [...members.values()].some((member) => member.kind === 'method')
+}
+
+function memberParameterTypes(member) {
+  if (member.kind === 'method') return parseCallable(member.text)?.params.map((param) => param.type) ?? []
+  if (member.kind !== 'property') return []
+  const fn = parseFunctionTypeExpression(member.type)
+  if (fn) return fn.params.map((param) => param.type)
+  const body = objectTypeBody(member.type)
+  const nested = body === null ? null : parseMembersFromBody(body)
+  return nested ? [...nested.values()].flatMap(memberParameterTypes) : []
+}
+
+function declaredParameterTypes(declText) {
+  const declaration = parseMemberDeclaration(declText)
+  if (declaration) return [...declaration.members.values()].flatMap(memberParameterTypes)
+  if (!FUNCTION_DECLARATION_RE.test(declText)) return []
+  return parseCallable(declText)?.params.map((param) => param.type) ?? []
+}
+
+function pluginWrittenNames(typeText) {
+  const type = normalizeTypeText(typeText)
+  const fn = parseFunctionTypeExpression(type)
+  if (fn) return pluginWrittenNames(fn.returnType)
+  const body = objectTypeBody(type)
+  const members = body === null ? null : parseMembersFromBody(body)
+  if (members) return [...members.values()].flatMap(memberWrittenNames)
+  return type.replace(/'[^']*'|"[^"]*"/g, ' ').match(/[A-Za-z_$][\w$]*/g) ?? []
+}
+
+function memberWrittenNames(member) {
+  if (member.kind === 'property') return pluginWrittenNames(member.type)
+  if (member.kind !== 'method') return pluginWrittenNames(member.text)
+  const callable = parseCallable(member.text)
+  return callable ? pluginWrittenNames(callable.returnType) : []
+}
+
+function declarationWrittenNames(declText) {
+  const declaration = parseMemberDeclaration(declText)
+  if (declaration) {
+    return [...pluginWrittenNames(declaration.header), ...[...declaration.members.values()].flatMap(memberWrittenNames)]
+  }
+  const alias = /^export\s+(?:declare\s+)?type\s[^=]*=([\s\S]*)$/.exec(declText)
+  return alias ? pluginWrittenNames(alias[1]) : []
+}
+
+function pluginWrittenTypes(fileDecls) {
+  const declared = new Map()
+  const roots = new Set(PLUGIN_IMPLEMENTED_ROOTS)
+  const queue = [...roots]
+  for (const [filePath, declarations] of fileDecls) {
+    for (const [name, text] of declarations) {
+      if (/^export\s+(?:type\s+)?\{/.test(text)) continue
+      if (!declared.has(name)) declared.set(name, text)
+      if (TEST_SUPPORT_FILE_RE.test(filePath)) continue
+      for (const type of declaredParameterTypes(text)) queue.push(...pluginWrittenNames(type))
+    }
+  }
+  const written = new Set()
+  while (queue.length > 0) {
+    const name = queue.pop()
+    const text = declared.get(name)
+    if (text === undefined || written.has(name) || HOST_AGGREGATE_RE.test(name)) continue
+    const declaration = parseMemberDeclaration(text)
+    const hostObject = declaration !== null && hasMethodMember(declaration.members) && !PLUGIN_SUPPLIED_TYPE_RE.test(name)
+    if (hostObject && !roots.has(name)) continue
+    written.add(name)
+    queue.push(...declarationWrittenNames(text))
+  }
+  return written
+}
+
+function typeOwnership(name, members) {
+  if (activeDeclarationContext?.pluginWritten.has(name)) return 'plugin'
+  return hasMethodMember(members) ? 'host' : declarationOwnership(name)
 }
 
 function compareFunctionDeclaration(pkgName, declPath, name, oldText, newText, findings) {
@@ -1171,7 +1325,7 @@ function compareMemberDeclarations(pkgName, declPath, name, oldText, newText, fi
     findings.push(makeFinding(pkgName, 'type-changed', declPath,
       `declaration header changed: ${name}`, 'major', true))
   }
-  compareObjectTypeMembers(pkgName, declPath, name, base.members, cand.members, findings, declarationOwnership(name))
+  compareObjectTypeMembers(pkgName, declPath, name, base.members, cand.members, findings, typeOwnership(name, cand.members))
   return true
 }
 
@@ -1525,26 +1679,44 @@ function argumentKey(spec) {
   return match ? match[0] : ''
 }
 
+function cliCalls(text) {
+  const calls = []
+  for (const match of text.matchAll(CLI_CALL_PATTERN)) {
+    const close = matchingParenIndex(text, match.index + match[0].indexOf('('))
+    const end = close < 0 ? match.index + match[0].length : close + 1
+    if (match[1] === 'new Command') {
+      calls.push({ label: 'command', key: match[3], spec: match[3], start: match.index, end })
+      continue
+    }
+    const spec = normalizeOptionSpec(match[3].replace(/\\(['"])/g, '$1'))
+    const label = match[1] === '.argument' ? 'argument' : 'option'
+    const key = label === 'argument' ? argumentKey(spec) : optionKey(spec)
+    if (key) calls.push({ label, key, spec, start: match.index, end })
+  }
+  return calls
+}
+
 function extractCliContract(text) {
   const commands = new Set()
   const options = new Map()
   const args = new Map()
-  const commandRe = /new Command\(\s*(['"])(.*?)\1/g
-  let match
-  while ((match = commandRe.exec(text)) !== null) commands.add(match[2])
-  const optionRe = /\.(?:requiredOption|option)\(\s*(['"])((?:\\.|(?!\1)[\s\S])*?)\1/g
-  while ((match = optionRe.exec(text)) !== null) {
-    const spec = normalizeOptionSpec(match[2].replace(/\\(['"])/g, '$1'))
-    const key = optionKey(spec)
-    if (key) options.set(key, spec)
-  }
-  const argRe = /\.argument\(\s*(['"])((?:\\.|(?!\1)[\s\S])*?)\1/g
-  while ((match = argRe.exec(text)) !== null) {
-    const spec = normalizeOptionSpec(match[2].replace(/\\(['"])/g, '$1'))
-    const key = argumentKey(spec)
-    if (key) args.set(key, spec)
+  for (const call of cliCalls(text)) {
+    if (call.label === 'command') commands.add(call.key)
+    else if (call.label === 'option') options.set(call.key, call.spec)
+    else args.set(call.key, call.spec)
   }
   return { commands, options, args }
+}
+
+function cliRemainder(text, reported) {
+  let out = ''
+  let at = 0
+  for (const call of cliCalls(text)) {
+    if (call.start < at || !reported.has(`${call.label}:${call.key}`)) continue
+    out += text.slice(at, call.start)
+    at = call.end
+  }
+  return (out + text.slice(at)).replace(/\s+/g, '')
 }
 
 function compareCliMap(pkgName, filePath, label, baseMap, candMap, findings, asSet) {
@@ -1796,11 +1968,11 @@ function downgradePrivateFindings(findings) {
   findings.splice(0, findings.length, ...downgraded)
 }
 
-function compareChangedDeclarationFile(pkgName, filePath, baseText, candText, universe, basePublic, candPublic, baseFileDecls, candFileDecls, seenOrigins) {
+function compareChangedDeclarationFile(pkgName, filePath, baseText, candText, universe, basePublic, candPublic, baseFileDecls, candFileDecls, seenOrigins, pluginWritten) {
   const fileFindings = []
   compareStarExportLines(pkgName, filePath, baseText, candText, fileFindings)
   const previousContext = activeDeclarationContext
-  activeDeclarationContext = { baseFileDecls, candFileDecls, filePath }
+  activeDeclarationContext = { baseFileDecls, candFileDecls, filePath, pluginWritten }
   try {
     compareDeclarationFile(pkgName, filePath, baseText, candText, universe, fileFindings, baseFileDecls, candFileDecls, seenOrigins)
   } finally {
@@ -1834,6 +2006,7 @@ function compareDeclarationsForDiff(pkgName, diff, baseEntries, candEntries, bas
   const candPublic = publicDeclarationFiles(candEntries, candManifest)
   const baseFileDecls = collectFileDeclarations(baseEntries)
   const candFileDecls = collectFileDeclarations(candEntries)
+  const pluginWritten = pluginWrittenTypes(candFileDecls)
   const seenOrigins = new Set()
   for (const filePath of diff.all) {
     if (!DECLARATION_RE.test(filePath)) continue
@@ -1842,7 +2015,7 @@ function compareDeclarationsForDiff(pkgName, diff, baseEntries, candEntries, bas
     if (baseText !== null && candText !== null) {
       if (diff.changed.includes(filePath)) {
         findings.push(...compareChangedDeclarationFile(pkgName, filePath, baseText, candText, universe,
-          basePublic, candPublic, baseFileDecls, candFileDecls, seenOrigins))
+          basePublic, candPublic, baseFileDecls, candFileDecls, seenOrigins, pluginWritten))
       }
     } else if (baseText !== null) {
       recordRemovedDeclarationFile(pkgName, filePath, baseText, basePublic.has(filePath), findings,
@@ -1879,7 +2052,11 @@ function compareCliForDiff(pkgName, diff, baseEntries, candEntries, findings) {
     const candText = textOf(candEntries, filePath)
     if (baseText === candText) continue
     const count = compareCliContract(pkgName, filePath, baseText, candText, findings)
-    if (count > 0) handled.add(filePath)
+    if (count === 0) continue
+    const reported = new Set(findings.slice(-count).map((finding) => finding.path.slice(filePath.length + 1)))
+    if (baseText === null || candText === null || cliRemainder(baseText, reported) === cliRemainder(candText, reported)) {
+      handled.add(filePath)
+    }
   }
   return handled
 }
@@ -1935,6 +2112,8 @@ function comparePackage(base, cand, context) {
   const findings = []
   compareEntryPoints(base.name, baseManifest, candManifest, findings)
   compareDependencies(base.name, baseManifest, candManifest, context, findings)
+  compareManifestEnvironment(base.name, baseManifest, candManifest, findings)
+  compareInstallScripts(base.name, baseManifest, candManifest, findings)
   const baseFacts = packageFacts(baseEntries)
   const candFacts = packageFacts(candEntries)
   compareSdkFacts(base.name, baseFacts, candFacts, findings)
@@ -1942,6 +2121,7 @@ function comparePackage(base, cand, context) {
   const diff = diffPathSets(baseEntries, candEntries)
   const handled = new Set(['package.json', SDK_FACTS_PATH, SDK_FACTS_DTS, SDK_FACTS_CJS])
   for (const filePath of compareDeclarationsForDiff(base.name, diff, baseEntries, candEntries, baseManifest, candManifest, universe, findings)) handled.add(filePath)
+  compareFactsConstants(base.name, baseEntries, candEntries, findings)
   for (const filePath of compareManifestRulesForDiff(base.name, diff, baseEntries, candEntries, findings)) handled.add(filePath)
   for (const filePath of compareCliForDiff(base.name, diff, baseEntries, candEntries, findings)) handled.add(filePath)
   compareRemainingForDiff(base.name, diff, baseEntries, candEntries, handled, findings)
@@ -2087,9 +2267,9 @@ function pushPermissionChanges(pkgName, method, filePath, oldGate, newGate, find
 function pushGateKindChange(pkgName, method, filePath, oldGate, newGate, findings) {
   const samePermissions = oldGate.permissions.size === newGate.permissions.size &&
     [...oldGate.permissions].every((permission) => newGate.permissions.has(permission))
-  if (!samePermissions) return
   const oldRank = gateRank(oldGate.gate)
   const newRank = gateRank(newGate.gate)
+  if (!samePermissions && Math.max(oldRank, newRank) < gateRank('firstParty')) return
   if (newRank > oldRank) {
     findings.push(makeFinding(pkgName, 'permission-added', filePath,
       `method ${method} now requires ${newGate.gate} gate`, 'major', true))
@@ -2153,6 +2333,10 @@ function compareHostGates(pkgName, baseInput, candInput, baselineVersion, candid
   const methods = [...baseGates.keys()].filter((method) => candGates.has(method)).sort()
   for (const method of methods) {
     compareExistingHostGate(pkgName, method, baseGates.get(method), candGates.get(method), findings)
+  }
+  for (const method of [...baseGates.keys()].filter((name) => !candGates.has(name)).sort()) {
+    findings.push(makeFinding(pkgName, 'export-removed', `host-gates#${method}`,
+      `host method removed: ${method}`, 'major', true))
   }
   const newMethods = [...candGates.keys()].filter((method) => !baseGates.has(method)).sort()
   for (const method of newMethods) {

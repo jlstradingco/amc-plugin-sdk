@@ -242,7 +242,22 @@ number it carries. Both are plain Node (18 or newer), fetch nothing, and add no 
       `major` with `needsEvidence: true`: for example current gates that add `auth.session` to
       `bridge.auth.getWebAuth` report `permission-added` at
       `host-gates#bridge.auth.getWebAuth` with detail `method bridge.auth.getWebAuth now requires
-      auth.session`. A requirement removed from a method, or a relaxed gate, is `patch`.
+      auth.session`. A requirement removed from a method, or a relaxed gate, is `patch`. A method
+      reserved to first-party or owner plugins, or released from that reservation, is reported even
+      when its permissions change in the same release. A method in the baseline table and missing
+      from the candidate table is `major` `export-removed`.
+  - **The rest of each package is compared too.** In `package.json`, a changed `type`, `engines`,
+    `os`, `cpu` or `sideEffects` is `major` (removing one of the last four is `minor`). An added or
+    changed `preinstall`, `install` or `postinstall` script, and an added optional dependency, are
+    `hold`; a removed install script is `major`. A changed `sdk-facts` constant that the
+    declarations do not already report is `major`. A command file is judged by its CLI contract
+    alone only when nothing else in it changed.
+  - **Who writes a type decides which way a change breaks.** A type is plugin-written when it is
+    the manifest or the backend, or is reachable from a parameter of a host method (test helpers
+    excluded); a required member added to it is `major`. A function the plugin writes (a callback)
+    is judged the other way round from a host method: a widened parameter is breaking, a narrowed
+    or added one is compatible, and a widened return is compatible. Parameters are matched by
+    position, so a rename is `patch`.
   - Additions are `minor`. Compatible fixes are `patch`. Changed signature parameters that only
     widen what callers may pass, and members the host provides (added by the host rather than
     required from the plugin), are `minor`. Removing or changing a private helper that is not

@@ -276,6 +276,48 @@ describe('createMockContext — faithful db', () => {
     expect(stats.collections.find((c) => c.name === 'todos')?.rows).toBe(1)
     expect(stats.totalBytes).toBeGreaterThan(0)
   })
+
+  it('writeBatch applies atomically, counts each step and refuses an empty or oversized batch', async () => {
+    await ctx.db.insert('notes', { tag: 'old', title: 'Old' })
+    const counts = await ctx.db.writeBatch([
+      { op: 'insert', collection: 'notes', data: { tag: 'new', title: 'New' } },
+      {
+        op: 'upsert',
+        collection: 'notes',
+        conflictColumns: ['tag'],
+        data: { tag: 'old', title: 'Updated' },
+      },
+      { op: 'deleteWhere', collection: 'notes', where: { tag: 'new' } },
+      { op: 'deleteWhere', collection: 'notes', where: { tag: 'missing' } },
+    ])
+    expect(counts).toEqual([1, 1, 1, 0])
+    const rows = await ctx.db.query('notes')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.title).toBe('Updated')
+
+    const atomic = createMockContext({ pluginId: 'atomic', pluginVersion: '1.0.0', logToConsole: false })
+    await atomic.db.insert('notes', { tag: 'old', title: 'Old' })
+    await expect(
+      atomic.db.writeBatch([
+        { op: 'insert', collection: 'notes', data: { tag: 'new', title: 'New' } },
+        { op: 'upsert', collection: 'results', conflictColumns: ['tag'], data: { tag: 'a', value: 1 } },
+        { op: 'upsert', collection: 'notes', conflictColumns: [], data: { tag: 'bad', title: 'Bad' } },
+      ]),
+    ).rejects.toThrow()
+    const notesAfter = await atomic.db.query('notes')
+    expect(notesAfter).toHaveLength(1)
+    expect(notesAfter[0]?.tag).toBe('old')
+    expect(await atomic.db.query('results')).toHaveLength(0)
+
+    await expect(ctx.db.writeBatch([])).rejects.toThrow(/1 to 500 steps/)
+    const oversized = Array.from({ length: 501 }, (_, i) => ({
+      op: 'insert' as const,
+      collection: 'notes',
+      data: { tag: `bulk-${i}` },
+    }))
+    await expect(ctx.db.writeBatch(oversized)).rejects.toThrow(/1 to 500 steps/)
+    expect(await ctx.db.count('notes')).toBe(1)
+  })
 })
 
 describe('createMockContext — persisted storage', () => {
