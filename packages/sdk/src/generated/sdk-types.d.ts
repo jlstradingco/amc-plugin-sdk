@@ -481,6 +481,11 @@ export interface PluginManifest {
         "disclosure": "none" | "summary" | "full"
         "kind"?: string
         "values"?: Array<string>
+        "options"?: Record<string, {
+          "label"?: string
+          "color"?: "gray" | "red" | "orange" | "yellow" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink"
+          "done"?: boolean
+        }>
         "rules"?: {
           "min"?: unknown
           "max"?: unknown

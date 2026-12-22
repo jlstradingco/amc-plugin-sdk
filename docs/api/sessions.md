@@ -537,6 +537,11 @@ file) opts in with two manifest keys and one webview call.
 page keeps the left of the panel and the chat takes a strip on the right (360-560 px). The default,
 `"replace"`, shows the chat over your page as before. Desktop only.
 
+Writing `"chatPlacement": "replace"` explicitly pins the whole-panel layout: it beats any layout the
+plugin saved through `sessionsPane.setChatLayout`, so `setChatLayout` has no visible effect for that
+plugin while `sessionsPane.getChatLayout()` still reports the saved value or its default. Leaving
+the key out keeps the saved choice working.
+
 ### A Sessions side panel (`ui.sessions.sidePanel`)
 
 A plugin that already draws its own top tabs can show its chats in a panel on the right instead of the
