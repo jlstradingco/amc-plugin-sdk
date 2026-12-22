@@ -12,8 +12,8 @@ function manifest(): DevShellManifest {
 }
 
 describe('dev-shell package compatibility', () => {
-  it('ships at SDK 3.8.1', () => {
-    expect(manifest().version).toBe('3.8.1')
+  it('ships at SDK 4.0.0', () => {
+    expect(manifest().version).toBe('4.0.0')
   })
 
   it('accepts Electron 39 and the current Electron 44 major without downgrading the app', () => {

@@ -1,6 +1,6 @@
 {
   "name": "@omniscio/plugin-sdk",
-  "version": "3.8.1",
+  "version": "4.0.0",
   "description": "SDK for building Omniscio plugins",
   "repository": {
     "type": "git",

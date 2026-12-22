@@ -17,7 +17,7 @@ import {
   summarizePreflight,
   type PreflightResult
 } from '../lib/publish-preflight.js'
-import { findRootReadme, resolveBannedScanDirs } from '../lib/project.js'
+import { findRootReadme, resolveBannedScanDirs, assertSafeManifestPaths, ManifestPathError } from '../lib/project.js'
 import { readPluginIdentity, selectPackage } from '../lib/package-selection.js'
 import { scanBannedImports } from '../lib/banned-imports.js'
 import { pageScriptsResult } from '../lib/page-scripts.js'
@@ -78,6 +78,25 @@ export async function runPreflight(
         }
       ]
     }
+  }
+
+  try {
+    assertSafeManifestPaths(manifest)
+  } catch (err) {
+    if (err instanceof ManifestPathError) {
+      return {
+        hasFailure: true,
+        results: [
+          {
+            name: 'Manifest paths',
+            status: 'fail',
+            message: err.message,
+            suggestion: "Fix the path in manifest.json, then run 'omniscio-plugin validate'."
+          }
+        ]
+      }
+    }
+    throw err
   }
 
   const pluginId: string = manifest.plugin.id

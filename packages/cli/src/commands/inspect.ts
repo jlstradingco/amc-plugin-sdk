@@ -32,16 +32,27 @@ function manifestFileEntry(entries: ArchiveEntry[]): ArchiveEntry | null {
   return entries.find((entry) => entry.name === 'manifest.json') ?? null
 }
 
+const CONTROL_CHARACTERS_RE = /[\u0000-\u001f\u007f-\u009f]/g
+
+function printable(value: string): string {
+  return value.replace(CONTROL_CHARACTERS_RE, '')
+}
+
 function renderInspection(report: InspectionReport): string {
+  const id = report.manifest.id === null ? 'null' : printable(report.manifest.id)
+  const version = report.manifest.version === null ? 'null' : printable(report.manifest.version)
+  const name = report.manifest.name === null ? 'null' : printable(report.manifest.name)
+  const sdkVersion = report.manifest.sdkVersion === null ? 'not declared' : printable(report.manifest.sdkVersion)
+  const permissions = report.manifest.permissions.map(printable).join(', ') || 'none'
   const lines = [
-    `${report.manifest.id} ${report.manifest.version} — ${report.manifest.name}`,
-    `  sdkVersion  ${report.manifest.sdkVersion ?? 'not declared'}`,
-    `  permissions ${report.manifest.permissions.join(', ') || 'none'}`,
+    `${id} ${version} — ${name}`,
+    `  sdkVersion  ${sdkVersion}`,
+    `  permissions ${permissions}`,
     `  signature   ${report.signature.embedded ? 'embedded' : 'unsigned'} — ${report.signature.note}`,
     `  manifest    ${report.valid ? "valid under the app's manifest schema" : "REFUSED by the app's manifest schema"}`,
-    ...(report.valid ? [] : report.validation.split('\n').map((line) => `    ${line}`)),
+    ...(report.valid ? [] : report.validation.split('\n').map((line) => `    ${printable(line)}`)),
     `  files       ${report.files.length}`,
-    ...report.files.map((file) => `    ${file.path.padEnd(32)} ${file.bytes} bytes`)
+    ...report.files.map((file) => `    ${printable(file.path).padEnd(32)} ${file.bytes} bytes`)
   ]
   return `${lines.join('\n')}\n`
 }

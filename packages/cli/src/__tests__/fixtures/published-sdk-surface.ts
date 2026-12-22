@@ -1,4 +1,4 @@
-export const PUBLISHED_SDK_VERSION = '3.8.1'
+export const PUBLISHED_SDK_VERSION = '4.0.0'
 
 export const PUBLISHED_PERMISSIONS: string[] = [
   'storage',

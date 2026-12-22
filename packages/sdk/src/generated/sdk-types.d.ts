@@ -1147,7 +1147,9 @@ export interface AgentMC {
     "onChange": (handler: (...args: unknown[]) => void) => () => void
   }
   "marketing": {
+    "getDrip": (...args: unknown[]) => Promise<unknown>
     "getReport": (...args: unknown[]) => Promise<unknown>
+    "setDrip": (...args: unknown[]) => Promise<unknown>
   }
   "members": {
     "invite": (...args: unknown[]) => Promise<unknown>
@@ -1754,7 +1756,9 @@ export interface PluginContext {
     "warn": (...args: unknown[]) => unknown
   }
   "marketing": {
+    "getDrip": (...args: unknown[]) => Promise<unknown>
     "getReport": (...args: unknown[]) => Promise<unknown>
+    "setDrip": (...args: unknown[]) => Promise<unknown>
   }
   "media": {
     "like": (...args: unknown[]) => Promise<unknown>

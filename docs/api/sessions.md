@@ -391,8 +391,8 @@ const messages = await Omniscio.session.getMessages(sessionId)
 messages.forEach((m) => console.log(`${m.role}: ${m.content}`))
 ```
 
-For a cleaned, user/assistant-only transcript use [`ctx.sessionHistory.getMessages()`](./session-history.md)
-on the backend instead.
+For a cleaned, user/assistant-only transcript use [`Omniscio.sessionHistory.getMessages()`](./session-history.md)
+from your webview instead (it requires `sessions.readHistory` and a user grant).
 
 ### `getStatus(sessionId: string): Promise<{ status, pendingAction }>`
 

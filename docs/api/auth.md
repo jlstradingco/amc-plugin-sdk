@@ -41,6 +41,10 @@ Return whether a user is currently signed in.
 
 Return a Google ID token for the signed-in user, or `null` if unavailable. Use this to verify identity to your own backend.
 
+::: warning First-party plugins only
+This capability carries the `firstParty` gate. A third-party call is rejected (`auth.getGoogleIdToken is restricted to first-party plugins.`) rather than returning `null`. `getUser()` returns the identity fields the host reports, not a credential your backend can verify on its own; for a scoped API token use `getSession('google', scopes)` with the `auth.session` permission.
+:::
+
 ### `onAuthStateChange(handler: (user: PluginAuthUser | null) => void): () => void`
 
 Subscribe to sign-in state changes. The handler is called with the user (or `null` on sign-out). Returns an unsubscribe function.

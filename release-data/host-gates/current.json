@@ -1,6 +1,6 @@
 {
   "schema": "omniscio.plugin-host-gates/1",
-  "sdkVersion": "3.8.1",
+  "sdkVersion": "4.0.0",
   "methods": [
     {
       "method": "bridge.ai.askOpenAiWebSearch",
@@ -2905,7 +2905,21 @@
       "gate": "permission"
     },
     {
+      "method": "bridge.marketing.getDrip",
+      "permissions": [
+        "marketing"
+      ],
+      "gate": "firstParty"
+    },
+    {
       "method": "bridge.marketing.getReport",
+      "permissions": [
+        "marketing"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.marketing.setDrip",
       "permissions": [
         "marketing"
       ],
@@ -5528,7 +5542,21 @@
       "gate": "none"
     },
     {
+      "method": "ctx.marketing.getDrip",
+      "permissions": [
+        "marketing"
+      ],
+      "gate": "firstParty"
+    },
+    {
       "method": "ctx.marketing.getReport",
+      "permissions": [
+        "marketing"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.marketing.setDrip",
       "permissions": [
         "marketing"
       ],

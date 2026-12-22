@@ -20,6 +20,45 @@ const MANIFEST_MEMBER = 'manifest.json'
 
 const INDEX_SEGMENT_RE = /^\d+$/
 
+const DRIVE_PREFIX_RE = /^[A-Za-z]:/
+
+export class ManifestPathError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'ManifestPathError'
+  }
+}
+
+export function manifestPathSegments(raw: string): string[] {
+  const value = raw.trim()
+  if (value.length === 0) return []
+  if (value.includes('\0')) {
+    throw new ManifestPathError(`Manifest path "${raw}" contains a null character.`)
+  }
+  if (value.startsWith('/') || value.startsWith('\\')) {
+    throw new ManifestPathError(
+      `Manifest path "${raw}" must stay inside the plugin folder; it cannot be an absolute path.`
+    )
+  }
+  if (DRIVE_PREFIX_RE.test(value)) {
+    throw new ManifestPathError(
+      `Manifest path "${raw}" must stay inside the plugin folder; it cannot name a drive.`
+    )
+  }
+  const segments = value.split(/[/\\]/).filter((segment) => segment !== '' && segment !== '.')
+  if (segments.includes('..')) {
+    throw new ManifestPathError(
+      `Manifest path "${raw}" must stay inside the plugin folder; it cannot climb out with "..".`
+    )
+  }
+  if (segments.some((segment) => segment.includes(':'))) {
+    throw new ManifestPathError(
+      `Manifest path "${raw}" must stay inside the plugin folder; it cannot contain ":".`
+    )
+  }
+  return segments
+}
+
 export function findRootReadme(cwd: string): string | null {
   for (const entry of fs.readdirSync(cwd, { withFileTypes: true })) {
     if (entry.isFile() && README_RE.test(entry.name)) return entry.name
@@ -57,13 +96,13 @@ export function manifestEntryPoints(manifest: unknown): ManifestEntryPoint[] {
 }
 
 function topSegment(entryPoint: string): string {
-  return entryPoint.split(/[/\\]/)[0] ?? ''
+  return manifestPathSegments(entryPoint)[0] ?? ''
 }
 
 function manifestIconSegment(manifest: unknown): string | null {
   const icon = (manifest as { plugin?: { icon?: unknown } } | null)?.plugin?.icon
   if (typeof icon !== 'string' || classifyPluginIcon(icon) !== 'packaged-path') return null
-  const segment = topSegment(icon.trim())
+  const segment = topSegment(icon)
   return segment && segment !== MANIFEST_MEMBER ? segment : null
 }
 
@@ -76,6 +115,10 @@ function manifestTopSegments(manifest: unknown): string[] {
   const iconSegment = manifestIconSegment(manifest)
   if (iconSegment) names.add(iconSegment)
   return [...names]
+}
+
+export function assertSafeManifestPaths(manifest: unknown): void {
+  manifestTopSegments(manifest)
 }
 
 export function collectFlatPackageEntries(cwd: string, manifest: unknown): string[] {
@@ -143,7 +186,7 @@ export function entryPointState(
   entryPoint: string,
   compiledFromTs = false
 ): { state: EntryPointState; source: string; buildDir: string } {
-  const segments = entryPoint.split(/[/\\]/).filter(s => s !== '' && s !== '.')
+  const segments = manifestPathSegments(entryPoint)
   const buildDir = segments[0] ?? ''
   const sourceSegments = buildDir === 'dist' ? segments.slice(1) : segments
   const mapped = ['src', ...sourceSegments].join('/')
@@ -165,6 +208,11 @@ export function copyNonTsFiles(src: string, dest: string): void {
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
     const srcPath = path.join(src, entry.name)
     const destPath = path.join(dest, entry.name)
+    if (entry.isSymbolicLink()) {
+      throw new Error(
+        `Cannot copy link "${srcPath}" into the build. Replace it with a real file or folder and build again.`
+      )
+    }
     if (entry.isDirectory()) {
       copyNonTsFiles(srcPath, destPath)
     } else if (!entry.name.endsWith('.ts')) {

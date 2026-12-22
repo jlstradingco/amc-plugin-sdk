@@ -155,9 +155,11 @@ describe('the published-surface rule', () => {
     expect(publishedSurfaceProblems({ name: 'demo', manifest, pinnedRange: '^3.4.0', readme }, authDemoSurface)).toEqual([])
   })
 
-  it('refuses the shipped auth-demo the moment its README stops explaining the permission', () => {
+  it('refuses the shipped auth-demo on a kit older than the 4.0.0 kit it pins', () => {
     const example = readExample('auth-demo')
-    expect(publishedSurfaceProblems(example, authDemoSurface)).toEqual([])
+    expect(publishedSurfaceProblems(example, authDemoSurface)).toEqual([
+      expect.stringContaining('cannot install the last published 3.5.0')
+    ])
     expect(publishedSurfaceProblems({ ...example, readme: '' }, authDemoSurface)).toContainEqual(
       expect.stringContaining('auth.actAsUser')
     )

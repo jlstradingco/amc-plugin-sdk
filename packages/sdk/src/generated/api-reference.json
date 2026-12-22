@@ -4506,7 +4506,21 @@
       "permissionSummary": "`marketing`",
       "permissionDetail": "`marketing` (first-party only)",
       "methods": {
+        "getDrip": {
+          "surfaces": "both",
+          "permission": "marketing",
+          "firstParty": true,
+          "availabilityDetail": "Both (backend `ctx.marketing` / frontend `Omniscio.marketing`)",
+          "permissionDetail": "`marketing` (first-party only)"
+        },
         "getReport": {
+          "surfaces": "both",
+          "permission": "marketing",
+          "firstParty": true,
+          "availabilityDetail": "Both (backend `ctx.marketing` / frontend `Omniscio.marketing`)",
+          "permissionDetail": "`marketing` (first-party only)"
+        },
+        "setDrip": {
           "surfaces": "both",
           "permission": "marketing",
           "firstParty": true,

@@ -9,11 +9,62 @@ Versions listed here cover the published packages `@omniscio/plugin-sdk`,
 `@omniscio/plugin-cli`, and `@omniscio/plugin-dev-shell` (named `@agent-mc/*` before 3.4.0),
 which are released together.
 
+## [4.0.0] - 2026-12-22
+
+This is the next release after 3.5.0 on npm. Versions 3.6.0, 3.7.0, 3.7.1, 3.8.0 (prepared
+2026-12-17) and 3.8.1 were never published to npm, so 4.0.0 is the first published artifact carrying
+every change recorded under them as well as the breaking changes listed here. Read those sections
+too when upgrading from 3.5.0. The items listed under "Deferred to 4.0.0" in the 3.8.0 section
+remain deferred and are not removed in this release.
+
+### Breaking changes
+
+- **`getGoogleIdToken` is first-party only.** `ctx.auth.getGoogleIdToken()` now carries the
+  `firstParty` gate. A third-party call is rejected with an error rather than returning a token;
+  use `ctx.auth.getUser()` for identity and `ctx.auth.getSession('google', scopes)` (with the
+  `auth.session` permission) when you need a Google OAuth access token.
+- **`getCost` can return no dollar amount.** `BridgeSession.getCost()` now returns
+  `{ costUsd: number | null }`; `costUsd` is `null` when the engine reports no dollar cost. Handle
+  `null` before displaying or computing with it.
+- **Licenses are `free` only.** `PluginLicenseType` is now `'free'` (previously
+  `'free' | 'paid' | 'trial'`), and the manifest validator accepts only `license: { type: 'free' }`.
+  Update manifests that declared `paid` or `trial`.
+- **The `manifestSchema` declaration and manifest validator rules changed.** The published
+  TypeScript declaration of `manifestSchema` changed alongside the new manifest fields (for example
+  the `netlify` permission and optional business-event `detail`), so code typed against the 3.5.0
+  declaration should be re-typechecked against 4.0.0. The validator rule set also changed: it now
+  rejects manifests declaring `paid` or `trial` (see Licenses above). 3.5.0-era free-licence
+  manifests still validate (`bare-floor-manifest` and `marketplace-caret-validate`), and the
+  marketplace consumer typecheck passes against the packed 4.0.0 SDK
+  (`marketplace-caret-typecheck`).
+- **`Omniscio.sessionHistory.getMessages` takes a positional `sessionId`.** The webview bridge
+  method `PluginSessionHistory.getMessages` is now `getMessages(sessionId: string)` instead of
+  `getMessages(options: { sessionId: string })`. Change
+  `Omniscio.sessionHistory.getMessages({ sessionId })` to
+  `Omniscio.sessionHistory.getMessages(sessionId)`. This API exists on the webview bridge only
+  (`ctx.sessionHistory` is not part of the backend context). The host already read the first
+  argument as a string, so runtime behaviour is unchanged.
+
+### Flagged but compatible
+
+- **Shipped runtime files changed in the CLI and SDK; no plugin or script change is required.**
+  - `plugin-cli` `dist/commands/logout.js` now uses the shared `signOutStoredSession` helper. If
+    the stored token file is unreadable, it is now deleted and logout prints `Signed out`; 3.5.0
+    printed `Not signed in` and left the file. Expired tokens were already removed in 3.5.0.
+    Evidence: `cli-secrets-signout.test.ts`.
+  - `plugin-sdk` `dist/commands/client.js` now also reads the structured reason a newer host
+    attaches (`host-busy`, `worker-not-ready`) and reports `refused` or `worker-not-ready`. 3.5.0
+    had both codes but answered `outcome-unknown` when it did not recognise the host's wording.
+    Evidence: `commands-client.test.ts`.
+  - `plugin-cli` `dist/automation/lib/version-planning.js` now uses the shared `compareVersions`
+    helper. For the X.Y.Z versions the marketplace accepts, the planned version is unchanged.
+    Evidence: `version-planning.test.ts`.
+
 ## [3.8.1] - 2026-12-21
 
 This is the next release after 3.5.0 on npm. Version 3.8.0 was prepared on 2026-12-17 but never
-published to npm, so 3.8.1 is the first published artifact carrying every change recorded under
-3.8.0 below as well as the fixes listed here.
+published to npm; 3.8.1 was prepared with every change recorded under 3.8.0 below as well as the
+fixes listed here, and was not published to npm either (see 4.0.0 above).
 
 ### Fixed
 
@@ -32,12 +83,14 @@ published to npm, so 3.8.1 is the first published artifact carrying every change
 This is the next release after 3.5.0 on npm; 3.8.0 is prepared and not yet published to npm.
 Versions 3.6.0, 3.7.0 and 3.7.1 were stamped in this changelog but never published to npm; every
 entry recorded under them, and every change finished for this release, is first published in
-3.8.0. Everything below is new to a plugin author upgrading from 3.5.0.
+4.0.0. Everything below is new to a plugin author upgrading from 3.5.0.
 
 ### Compatibility with 3.5.0
 
-3.8.0 is a compatible minor release. It restores the 3.5.0 public surface wherever the newer
-behaviour can be supported without weakening security or permissions:
+3.8.0 was prepared as a minor release on top of the stamped 3.6.0 and 3.7.x line and was never
+published on npm; it is not compatible with npm 3.5.0 (the five breaking changes relative to 3.5.0
+are listed in the [4.0.0] section above). Relative to that line, 3.8.0 restores the 3.5.0 public
+surface wherever the newer behaviour can be supported without weakening security or permissions:
 
 - **`WidgetSpec` is an interface again.** The 3.5.0 compact `WidgetSpec` interface is back, and
   `BridgeWidget.set` has a matching overload for it. Rich specs and widget selectors stay available
@@ -106,9 +159,11 @@ reinstated.
   complete empty run list (all pages read, no matching run). Candidate, decision, evidence, host
   and baseline are revalidated, the three-attempt cap and dedupe still apply, and everything else
   holds with a named reason.
-- **Compatible changes and 4.0.0.** 3.8.0 is a compatible minor over npm 3.5.0: additions, widened
-  parameters, host-provided members, fixes and unenforced partner data are compatible; incompatible
-  additions and the deferred removals wait for 4.0.0. A removed public export is always `major`
+- **Compatible changes and 4.0.0.** Relative to the stamped 3.6.0/3.7.x line, 3.8.0 was a compatible
+  minor: additions, widened parameters, host-provided members, fixes and unenforced partner data
+  are compatible; incompatible additions and the deferred removals wait for 4.0.0. It was never
+  published on npm; against npm 3.5.0 the first published artifact is 4.0.0, a major release with
+  the breaking changes listed in the [4.0.0] section. A removed public export is always `major`
   and is never lowerable by evidence.
 - **Consumer evidence has limits.** Executed rehearsal evidence binds candidate integrity, finding
   id and `evidenceDigest`; it proves only executed passing cases, lowers only a `major` behavioural
@@ -196,7 +251,7 @@ flagged too.
 
 ## [3.7.1] - 2026-12-12
 
-3.7.1 was stamped in this changelog but never reached npm; its entries are first published in 3.8.0.
+3.7.1 was stamped in this changelog but never reached npm; its entries are first published in 4.0.0.
 Read the 3.7.0 section below, and the 3.6.0 one after it, as well: everything in them is new to you.
 
 ### Added — a business type may state the `id` other manifests reference
@@ -210,7 +265,7 @@ reserved by the host.
 
 ## [3.7.0] - 2026-12-11
 
-3.7.0 was stamped in this changelog but never reached npm; its entries are first published in 3.8.0.
+3.7.0 was stamped in this changelog but never reached npm; its entries are first published in 4.0.0.
 Read the 3.6.0 section below as well: everything in it is new to you.
 
 ### Fixed — a TypeScript plugin ships every folder its manifest names, `ui/` included
@@ -605,10 +660,11 @@ packages are released together; update all three to the same version.
 
 ## [3.6.0] - 2026-11-14
 
-### Added — fifteen permissions the published kit lacked now ship
+### Added — fifteen permissions the published kit lacked
 
-This is the first published kit that carries these permissions. A manifest may declare any of them
-from 3.6.0 on, and the consent screen asks for each in its own, plainly worded row:
+These permissions first reach npm in 4.0.0; 3.6.0 was stamped here but never published. A manifest
+may declare any of them from 4.0.0 on, and the consent screen asks for each in its own, plainly
+worded row:
 
 - `ai.images` — ask to make pictures with Image Studio, paid from the person's Omniscio credit.
 - `auth.actAsUser` — sign a webview into the person's own account through `getWebAuth()` (below).

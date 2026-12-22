@@ -3,7 +3,7 @@ import * as path from 'node:path'
 import * as fs from 'node:fs'
 import { validateManifest } from '@omniscio/plugin-sdk'
 import { ok, fail, warn, info, manifestNotFound } from '../lib/output.js'
-import { isTypeScriptProject, resolveBannedScanDirs } from '../lib/project.js'
+import { isTypeScriptProject, resolveBannedScanDirs, assertSafeManifestPaths, ManifestPathError } from '../lib/project.js'
 import { compilePluginOrExit } from '../lib/compile.js'
 import { scanBannedImports } from '../lib/banned-imports.js'
 
@@ -24,6 +24,15 @@ export const buildCommand = new Command('build')
       fail('Manifest validation failed:')
       result.errors.forEach(e => console.error(`  - ${e}`))
       process.exit(1)
+    }
+    try {
+      assertSafeManifestPaths(manifest)
+    } catch (err) {
+      if (err instanceof ManifestPathError) {
+        fail(err.message)
+        process.exit(1)
+      }
+      throw err
     }
     ok('Manifest validated')
 

@@ -8,6 +8,8 @@ import {
   resolveBannedScanDirs,
   entryPointShips,
   entryPointState,
+  assertSafeManifestPaths,
+  ManifestPathError,
 } from '../lib/project.js'
 import { scanBannedImports } from '../lib/banned-imports.js'
 import { reportCommandTables } from '../lib/command-tables.js'
@@ -60,6 +62,17 @@ export const validateCommand = new Command('validate')
       hasErrors = true
     } else {
       ok('Manifest schema')
+    }
+
+    try {
+      assertSafeManifestPaths(manifest)
+    } catch (err) {
+      if (err instanceof ManifestPathError) {
+        fail(err.message)
+        process.exitCode = 1
+        return
+      }
+      throw err
     }
 
     const iconKind = classifyPluginIcon(manifest.plugin?.icon)

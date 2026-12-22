@@ -1,6 +1,6 @@
 {
   "name": "@omniscio/plugin-dev-shell",
-  "version": "3.8.1",
+  "version": "4.0.0",
   "description": "Local dev shell for Omniscio plugins",
   "repository": {
     "type": "git",

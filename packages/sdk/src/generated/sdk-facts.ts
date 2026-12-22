@@ -403,7 +403,7 @@ export const SIDEBAR_GROUP_IDS = [
 
 export type SidebarGroupId = (typeof SIDEBAR_GROUP_IDS)[number]
 
-export const AMC_PLUGIN_SDK_VERSION = "3.8.1"
+export const AMC_PLUGIN_SDK_VERSION = "4.0.0"
 
 export const MARKETPLACE_LIMITS = {
   maxPackageBytes: 20971520,

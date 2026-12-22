@@ -1,0 +1,349 @@
+{
+  "schema": "omniscio.sdk-consumer-evidence/1",
+  "classifierVersion": "sdk-compat/1",
+  "candidate": [
+    {
+      "name": "@omniscio/plugin-cli",
+      "version": "4.0.0",
+      "integrity": "801f0d5104da2253bd55dfd6a749751feddb4a30ac69ec59cdd21c52ca704d55"
+    },
+    {
+      "name": "@omniscio/plugin-dev-shell",
+      "version": "4.0.0",
+      "integrity": "ecd06e706f1d0e9a8702d82ce3189d8c5c9641a649b8dec758740b87eeb4f1b0"
+    },
+    {
+      "name": "@omniscio/plugin-sdk",
+      "version": "4.0.0",
+      "integrity": "55c4e3561a6ecf0e89a01d1d85614ead19925e0dff7218e5e784356872fd394b"
+    }
+  ],
+  "records": [
+    {
+      "findingId": "00cfeb09fd40ab1d",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-install-offline"
+    },
+    {
+      "findingId": "061c95eb96f3a36c",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.db.query"
+    },
+    {
+      "findingId": "071151774768cb75",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.fs.exists"
+    },
+    {
+      "findingId": "079bf627e2594762",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.db.count"
+    },
+    {
+      "findingId": "11d4b4401b306af5",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "legacy-package-defaults"
+    },
+    {
+      "findingId": "2144b2012caa432e",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-publish-stub"
+    },
+    {
+      "findingId": "275c10a9cb1f8a0c",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "dev-shell-legacy"
+    },
+    {
+      "findingId": "281114b9d6354021",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.db.upsert"
+    },
+    {
+      "findingId": "2c85f4c2b8cb2749",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "marketplace-caret-typecheck"
+    },
+    {
+      "findingId": "399f5296df7c21d2",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.db.stats"
+    },
+    {
+      "findingId": "3a074c414204684d",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.fs.listDir"
+    },
+    {
+      "findingId": "3e49b1fb2750e3e6",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.storage.delete"
+    },
+    {
+      "findingId": "3e70530183c28e85",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-login-whoami"
+    },
+    {
+      "findingId": "44af97f353251190",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "marketplace-caret-typecheck"
+    },
+    {
+      "findingId": "45585743d888fbf4",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.fs.writeFile"
+    },
+    {
+      "findingId": "4755f8e073ba015e",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-build"
+    },
+    {
+      "findingId": "495cd628ecf92115",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "legacy-package-defaults"
+    },
+    {
+      "findingId": "495cd628ecf92115",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-validate"
+    },
+    {
+      "findingId": "526c0eaf13717d2f",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "sdk-runtime-imports"
+    },
+    {
+      "findingId": "59fb9fc90f887354",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-install-offline"
+    },
+    {
+      "findingId": "5b4ab40050d25de6",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "ctx.sessions.fanout"
+    },
+    {
+      "findingId": "6023ceba2c4a319a",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-validate"
+    },
+    {
+      "findingId": "67b8e57b5444886c",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-entry-help"
+    },
+    {
+      "findingId": "67de3120708784e5",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "sdk-runtime-imports"
+    },
+    {
+      "findingId": "68a0fe7e1c0e72a1",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.db.update"
+    },
+    {
+      "findingId": "68cd1e2cd3160f1d",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "dev-shell-legacy"
+    },
+    {
+      "findingId": "68d45e378c43b441",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.storage.list"
+    },
+    {
+      "findingId": "6bf6e43475b86648",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "sdk-runtime-imports"
+    },
+    {
+      "findingId": "72d4453bf5f275c2",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.auth.getWebAuth"
+    },
+    {
+      "findingId": "74b67c2f191b887a",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.db.delete"
+    },
+    {
+      "findingId": "75f7e9a152c96335",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.db.deleteWhere"
+    },
+    {
+      "findingId": "76df027fac4e3d47",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-publish-stub"
+    },
+    {
+      "findingId": "774187385ecef4ea",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-preflight"
+    },
+    {
+      "findingId": "7f943d162bc15f02",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "bare-floor-manifest"
+    },
+    {
+      "findingId": "7f943d162bc15f02",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "marketplace-caret-validate"
+    },
+    {
+      "findingId": "7f943d162bc15f02",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "palette-creator-manifest"
+    },
+    {
+      "findingId": "80a3d02399f1d5c3",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.fs.deleteFile"
+    },
+    {
+      "findingId": "824332d44ac81211",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.db.getById"
+    },
+    {
+      "findingId": "86e14615fd255f48",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.decks.researchTopic"
+    },
+    {
+      "findingId": "8767ec252c2219ee",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-test"
+    },
+    {
+      "findingId": "97bdd2f4fb8c6407",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-login-whoami"
+    },
+    {
+      "findingId": "a057450c60060cd2",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-doctor-legacy"
+    },
+    {
+      "findingId": "a3b913b2a11883df",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.fs.readFile"
+    },
+    {
+      "findingId": "a4999fcbf42359c4",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "sdk-runtime-imports"
+    },
+    {
+      "findingId": "a737b1266fa39077",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-update-check"
+    },
+    {
+      "findingId": "aac4fc8506c1d2f8",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-validate"
+    },
+    {
+      "findingId": "ae3a16b95ac077be",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-preflight"
+    },
+    {
+      "findingId": "baf98039d8903910",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-preflight"
+    },
+    {
+      "findingId": "c020b1f8f0f2626d",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "dev-shell-legacy"
+    },
+    {
+      "findingId": "ca295955d0ec23e2",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "dev-shell-legacy"
+    },
+    {
+      "findingId": "cb98ab535ca98b62",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "marketplace-caret-typecheck"
+    },
+    {
+      "findingId": "cc2a1aca83817348",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-automation"
+    },
+    {
+      "findingId": "d3672d0d865b9c78",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "sdk-runtime-imports"
+    },
+    {
+      "findingId": "daa722f40343f9a8",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-login-whoami"
+    },
+    {
+      "findingId": "dd3a5fdd176bda07",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "dev-shell-legacy"
+    },
+    {
+      "findingId": "e07f7dd67243cb2d",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-automation"
+    },
+    {
+      "findingId": "e685ad284cc6efc4",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.storage.set"
+    },
+    {
+      "findingId": "f6923857a258ea0a",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-doctor-legacy"
+    },
+    {
+      "findingId": "f6b7374a124acd48",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.decks.assembleFile"
+    },
+    {
+      "findingId": "f7d4b89a45aa3b6f",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.db.insert"
+    },
+    {
+      "findingId": "fa77ae77b7a459c5",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-validate"
+    },
+    {
+      "findingId": "fbd826300bd7ab05",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "old-cli-doctor-legacy"
+    },
+    {
+      "findingId": "fc445fdf9c572fe1",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "examples-typecheck"
+    },
+    {
+      "findingId": "ff5e8bf2c61e8d15",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-host-gate-consumers.test.ts",
+      "case": "bridge.storage.get"
+    },
+    {
+      "findingId": "ffe5608c1ab88065",
+      "spec": "plugin-sdk/packages/sdk/src/__tests__/host/sdk-release-rehearsal.test.ts",
+      "case": "marketplace-caret-validate"
+    }
+  ],
+  "evidenceDigest": "02e6b2d78e93bf585c3192e53f0902e69b2f5c3b5d292b203e8c8e583ede434b"
+}

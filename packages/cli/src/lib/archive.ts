@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { inflateRawSync } from 'node:zlib'
 
 const EOCD_SIG = 0x06054b50
@@ -206,7 +206,7 @@ export function archiveEntryProblems(entries: readonly ArchiveEntry[], label = '
 }
 
 export function archiveFileSizeProblem(archivePath: string): string | null {
-  const size = readFileSync(archivePath).length
+  const size = statSync(archivePath).size
   return size > MAX_ARCHIVE_FILE_BYTES
     ? `the file is ${size} bytes, past the ${MAX_ARCHIVE_FILE_BYTES}-byte ceiling`
     : null

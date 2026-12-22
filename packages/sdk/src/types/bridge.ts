@@ -935,7 +935,7 @@ export interface BridgeSession {
    *
    * `system` rows ARE included and the body is raw — tool calls and tool output
    * are not stripped. For a cleaned, user/assistant-only transcript use
-   * `ctx.sessionHistory.getMessages()` on the backend instead.
+   * `Omniscio.sessionHistory.getMessages()` (requires `sessions.readHistory` and a user grant) instead.
    */
   getMessages(sessionId: string): Promise<BridgeSessionMessage[]>
   /**

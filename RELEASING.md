@@ -747,7 +747,11 @@ Each of the three packages names one trusted publisher: GitHub Actions, `jlstrad
    version. Never push it to GitHub without the owner's say-so.
 2. **Sweep the version drift.** Places that pin a published range — `examples/*/package.json` and
    any README that names the current version — can only move once the version exists on npm. Land
-   that as a follow-up commit (`docs: sweep SDK version drift after the X.Y.Z release`).
+   that as a follow-up commit (`docs: sweep SDK version drift after the X.Y.Z release`). For a
+   **major** release, move the examples' package pins and README minimums in the release commit
+   itself: an old caret range rejects the new major, and the kit's own tests
+   (`examples-validate`, `examples-install-the-cli`, run in the publish workflow's verify job)
+   fail until they move.
    **Never sweep a manifest `sdkVersion`** — not in `examples/*/manifest.json`, not in the docs,
    not in `packages/cli/src/commands/create.ts`. It is the Omniscio host's plugin-SDK contract
    (`AMC_PLUGIN_SDK_VERSION` in the Omniscio repository's `src/shared/plugin-sdk-version.ts`), not

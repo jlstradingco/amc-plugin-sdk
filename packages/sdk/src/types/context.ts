@@ -1659,7 +1659,7 @@ export interface HistorySession {
 }
 
 /**
- * One message from `ctx.sessionHistory.getMessages()` — the cleanest of the
+ * One message from `Omniscio.sessionHistory.getMessages()` — the cleanest of the
  * three message-read surfaces, and the only one with a closed role union.
  *
  * The host filters `system` rows and still-streaming rows out entirely, then
@@ -1968,8 +1968,65 @@ export interface MarketingReport {
   data: unknown
 }
 
+export interface MarketingDripRequest {
+  windowDays?: number
+}
+
+export interface MarketingDripToggleRequest {
+  enabled: boolean
+  acknowledgedReason?: string
+}
+
+export interface MarketingFlowSwitches {
+  visitorNurture: boolean
+  firstWin: boolean
+  winBack: boolean
+}
+
+export interface MarketingDripSettings {
+  enabled: boolean
+  dailySendCap: number
+  launchAt: string | null
+  updatedAt: string | null
+  disabledReason: string | null
+  flows: MarketingFlowSwitches
+}
+
+export interface MarketingDripStep {
+  step: number
+  dayOffset: number
+  key: string
+}
+
+export interface MarketingDripFlow {
+  name: string
+  label: string
+  audience: 'user' | 'lead'
+  codeEnabled: boolean
+  switchKey: 'visitorNurture' | 'firstWin' | 'winBack' | null
+  switchOn: boolean
+  running: boolean
+  steps: MarketingDripStep[]
+}
+
+export interface MarketingDripState {
+  generatedAt: string
+  windowDays: number
+  switch: MarketingDripSettings
+  flows: MarketingDripFlow[]
+  report: MarketingReport
+}
+
+export interface MarketingDripToggleState {
+  generatedAt: string
+  switch: MarketingDripSettings
+  flows: MarketingDripFlow[]
+}
+
 export interface PluginMarketing {
   getReport(request: MarketingReportRequest): Promise<MarketingReport>
+  getDrip(request?: MarketingDripRequest): Promise<MarketingDripState>
+  setDrip(request: MarketingDripToggleRequest): Promise<MarketingDripToggleState>
 }
 
 /** One public page, read signed out from a site this app lists. */

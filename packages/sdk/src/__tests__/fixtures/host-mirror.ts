@@ -179,7 +179,7 @@ export const HOST_MESSAGE_SURFACES = {
     closedRoleUnion: false,
     extractsText: false,
   },
-  /** `ctx.sessionHistory.getMessages` — `session-history-handler.ts:160-167` */
+  /** `Omniscio.sessionHistory.getMessages` — `session-history-handler.ts:160-167` */
   sessionHistory: {
     textField: 'content',
     filtersPartialRows: true,

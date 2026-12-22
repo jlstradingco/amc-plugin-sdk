@@ -6,12 +6,12 @@ that waits for your approval before it is posted.
 
 ## Requirements
 
-Requires `@omniscio/plugin-sdk` 3.8.0 or newer.
+Requires `@omniscio/plugin-sdk` 4.0.0 or newer.
 
 This example declares `tasks.read`, `people.read`, `calendar.read`, `sessions.control`,
-`teamChat.read` and `teamChat.write`, all first published in the 3.8.0 kit. Earlier published kits
+`teamChat.read` and `teamChat.write`, all first published in the 4.0.0 kit. Earlier published kits
 (3.5.0) do not carry them, so the older CLI refuses this manifest with `Manifest validation failed`.
-`npm install` here brings 3.8.0 or newer.
+`npm install` here brings 4.0.0 or newer.
 
 ## What It Shows
 

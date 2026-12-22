@@ -51,7 +51,7 @@ export function resolveScaffoldSdkVersion(requested?: string): string {
   if (!isValidScaffoldSdkRange(candidate)) {
     actionableError(
       `Invalid scaffold SDK range: ${candidate}`,
-      'Use a valid semver range such as ^3.7.1 or >=3.6.0 <4.0.0.',
+      'Use a valid semver range such as ^4.0.0 or >=4.0.0 <5.0.0.',
     )
     process.exit(1)
   }

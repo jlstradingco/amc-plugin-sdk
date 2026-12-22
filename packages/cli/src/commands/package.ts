@@ -5,9 +5,11 @@ import { validateManifest } from '@omniscio/plugin-sdk'
 import { ok, fail, info, warn, actionableError, manifestNotFound } from '../lib/output.js'
 import {
   isTypeScriptProject,
+  assertSafeManifestPaths,
   collectPackageEntries,
   missingPackagedEntryPoints,
-  unshippedTopLevelEntries
+  unshippedTopLevelEntries,
+  ManifestPathError
 } from '../lib/project.js'
 import { compilePluginOrExit } from '../lib/compile.js'
 import { pageScriptsResult } from '../lib/page-scripts.js'
@@ -31,6 +33,16 @@ export const packageCommand = new Command('package')
       fail('Manifest validation failed:')
       result.errors.forEach(e => console.error(`  - ${e}`))
       process.exit(1)
+    }
+
+    try {
+      assertSafeManifestPaths(manifest)
+    } catch (err) {
+      if (err instanceof ManifestPathError) {
+        fail(err.message)
+        process.exit(1)
+      }
+      throw err
     }
 
     const problems = packagingProblems(cwd, manifest.plugin.version)

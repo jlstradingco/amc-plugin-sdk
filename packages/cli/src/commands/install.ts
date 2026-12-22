@@ -3,7 +3,7 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { validateManifest } from '@omniscio/plugin-sdk'
 import { ok, fail, info, warn, filePath, manifestNotFound, actionableError } from '../lib/output.js'
-import { isTypeScriptProject } from '../lib/project.js'
+import { isTypeScriptProject, assertSafeManifestPaths, ManifestPathError } from '../lib/project.js'
 import { compilePlugin } from '../lib/compile.js'
 import { installPluginToApp } from '../lib/install.js'
 import { readCliToken, reloadPluginInAmc } from '../lib/amc-host.js'
@@ -79,6 +79,15 @@ export const installCommand = new Command('install')
         result.errors.forEach((e) => console.error(`  - ${e}`))
         return false
       }
+      try {
+        assertSafeManifestPaths(manifest)
+      } catch (err) {
+        if (err instanceof ManifestPathError) {
+          fail(err.message)
+          return false
+        }
+        throw err
+      }
       const pluginId = manifest.plugin.id as string
 
       if (opts.build && isTypeScriptProject(cwd)) {
@@ -92,7 +101,11 @@ export const installCommand = new Command('install')
       }
 
       const token = readCliToken()
-      const target = await installPluginToApp(cwd, manifest, pluginId, { token })
+      const target = await installPluginToApp(cwd, manifest, pluginId, { token }).catch((err: unknown) => {
+        fail(err instanceof Error ? err.message : String(err))
+        return null
+      })
+      if (target === null) return false
       ok(`Installed ${filePath(pluginId)} → ${filePath(target.destDir)}`)
       if (target.source === 'fallback') {
         warn(`Could not ask a running Omniscio for its plugins folder (${target.reason}).`)

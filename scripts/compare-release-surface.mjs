@@ -4,7 +4,6 @@ import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
-import { tarballFiles } from './check-release-readiness.mjs'
 import {
   canonicalJson,
   compareSemver,
@@ -178,8 +177,35 @@ function digestFileHashes(files) {
   return hash.digest('hex')
 }
 
+const DEPENDENCY_MAPS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']
+
+function canonicalManifestBytes(bytes) {
+  let parsed
+  try {
+    parsed = JSON.parse(bytes.toString('utf8'))
+  } catch {
+    return bytes
+  }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return bytes
+  const normalized = { ...parsed }
+  for (const key of DEPENDENCY_MAPS) {
+    const map = parsed[key]
+    if (map === null || typeof map !== 'object' || Array.isArray(map)) continue
+    const sorted = {}
+    for (const dependency of Object.keys(map).sort()) sorted[dependency] = map[dependency]
+    normalized[key] = sorted
+  }
+  return Buffer.from(JSON.stringify(normalized), 'utf8')
+}
+
 export function canonicalPackageDigest(tarball) {
-  return digestFileHashes(tarballFiles(Buffer.isBuffer(tarball) ? tarball : Buffer.from(tarball)))
+  const files = tarEntries(Buffer.isBuffer(tarball) ? tarball : Buffer.from(tarball))
+  const hashes = new Map()
+  for (const [filePath, bytes] of files) {
+    const content = filePath === 'package.json' ? canonicalManifestBytes(bytes) : bytes
+    hashes.set(filePath, createHash('sha256').update(content).digest('hex'))
+  }
+  return digestFileHashes(hashes)
 }
 
 function isVersionCarryingFile(filePath) {
@@ -193,9 +219,10 @@ export function versionedPackageDigest(tarball, fromVersion, toVersion) {
   const files = tarEntries(Buffer.isBuffer(tarball) ? tarball : Buffer.from(tarball))
   const hashes = new Map()
   for (const [filePath, bytes] of files) {
-    const content = isVersionCarryingFile(filePath)
+    const replaced = isVersionCarryingFile(filePath)
       ? Buffer.from(bytes.toString('utf8').split(fromVersion).join(toVersion), 'utf8')
       : bytes
+    const content = filePath === 'package.json' ? canonicalManifestBytes(replaced) : replaced
     hashes.set(filePath, createHash('sha256').update(content).digest('hex'))
   }
   return digestFileHashes(hashes)

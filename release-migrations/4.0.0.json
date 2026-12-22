@@ -1,0 +1,53 @@
+{
+  "schema": "omniscio.sdk-release-migration/1",
+  "targetVersion": "4.0.0",
+  "migrationId": "plugin-sdk-4.0.0",
+  "notes": "Omniscio Plugin SDK 4.0.0 is the first published release after 3.5.0 on npm. Versions 3.6.0, 3.7.0, 3.7.1, 3.8.0 and 3.8.1 were prepared but never published, so 4.0.0 also carries every change recorded under them. Upgrading from 3.5.0 has five breaking changes: (1) ctx.auth.getGoogleIdToken is now first-party only and a third-party call is rejected with an error; (2) BridgeSession.getCost returns { costUsd: number | null }; (3) PluginLicenseType is 'free' only and manifests declaring paid or trial are rejected; (4) the exported manifestSchema TypeScript declaration and manifest validator rules changed, so code typed against the 3.5.0 declaration should be re-typechecked against 4.0.0 (free-licence 3.5.0 manifests still validate and the marketplace consumer typecheck passes against the packed 4.0.0 SDK); (5) the webview bridge method Omniscio.sessionHistory.getMessages now takes a positional sessionId string instead of an options object. The remaining four comparator majors are flagged-but-compatible shipped runtime file changes and need no plugin source change: version-planning.js swaps its internal semver comparator for the shared compareVersions helper with unchanged planning for marketplace X.Y.Z versions; logout.js uses the shared signOutStoredSession helper and now deletes an unreadable token file printing Signed out where 3.5.0 printed Not signed in and left the file (expired tokens were already removed in 3.5.0); client.js reads the structured host reasons host-busy and worker-not-ready and reports refused or worker-not-ready where 3.5.0 answered outcome-unknown on unfamiliar wording; markers.js changes only a JSDoc comment that names Omniscio.sessionHistory.getMessages() instead of ctx.sessionHistory, with no executable code change. The items listed as deferred to 4.0.0 in the 3.8.0 changelog entry are still deferred and are not removed in this release.",
+  "findings": [
+    {
+      "findingId": "b2616f43028df7a1",
+      "reason": "BREAKING: ctx.auth.getGoogleIdToken now carries the firstParty gate, so a third-party plugin can no longer call it (3.5.0 only required the auth permission). The host rejects a third-party call with an error instead of returning a token.",
+      "migration": "First-party plugins keep using ctx.auth.getGoogleIdToken() unchanged. Third-party plugins must stop calling it: use ctx.auth.getUser() for identity and ctx.auth.getSession('google', scopes) with the auth.session permission when they need a Google OAuth access token."
+    },
+    {
+      "findingId": "731b12c126c1db9b",
+      "reason": "BREAKING: BridgeSession.getCost().return.costUsd changed from number to number | null. costUsd is null when the engine reports no dollar cost.",
+      "migration": "Treat costUsd as nullable: check for null before displaying or computing with it, for example show a not-reported state or skip cost accounting when costUsd is null."
+    },
+    {
+      "findingId": "34eaa9d8b008f344",
+      "reason": "BREAKING: PluginLicenseType narrowed from 'free' | 'paid' | 'trial' to 'free'. The manifest validator rejects license.type values other than 'free'.",
+      "migration": "Declare license: { type: 'free' } in plugin manifests and remove 'paid' or 'trial' license types."
+    },
+    {
+      "findingId": "62098d2f53349c4d",
+      "reason": "BREAKING: the exported manifestSchema TypeScript declaration changed (type-changed declaration in dist/validators/manifest.d.ts) alongside the additive manifest fields such as the netlify permission and optional business-event detail; the manifest validator rules also changed and now reject paid or trial licences. Code typed against the 3.5.0 declaration should be re-typechecked against 4.0.0.",
+      "migration": "Upgrade @omniscio/plugin-sdk to 4.0.0, declare license: { type: 'free' }, and re-typecheck code that uses manifestSchema or validateManifest. Free-licence 3.5.0 manifests still validate and the marketplace consumer typecheck passes against the packed 4.0.0 SDK."
+    },
+    {
+      "findingId": "b1a6282b57aec8e3",
+      "reason": "BREAKING: the webview bridge method PluginSessionHistory.getMessages (Omniscio.sessionHistory.getMessages) changed from getMessages(options: { sessionId: string }) to getMessages(sessionId: string); old callers fail the TypeScript check.",
+      "migration": "Change Omniscio.sessionHistory.getMessages({ sessionId }) to Omniscio.sessionHistory.getMessages(sessionId). The host already reads the first argument as a string, so runtime behaviour is unchanged. This API is on the webview bridge only; ctx.sessionHistory is not part of the backend context."
+    },
+    {
+      "findingId": "f06c928f87d1acc0",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped CLI runtime file dist/automation/lib/version-planning.js changed only by swapping its internal semver comparator from compareSemver to compareVersions. Evidence: the exported helpers bumpPatch, latestSubmittedVersion, planDefaultVersion and versionAlreadyUsed keep their signatures and behaviour, and for the X.Y.Z versions the marketplace accepts the planned version is unchanged, covered by version-planning.test.ts.",
+      "migration": "No plugin or script change is required; keep using the existing automation helpers and CLI commands."
+    },
+    {
+      "findingId": "db42f8377729af42",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped CLI runtime file dist/commands/logout.js now uses the shared signOutStoredSession helper. Evidence: 3.5.0 already removed expired tokens, but its logout printed Not signed in and left an unreadable token file on disk; 4.0.0 deletes that file and prints Signed out (and that the session could not be revoked). The command name and description are unchanged, and cli-secrets-signout.test.ts covers expired-token and corrupt-file logout.",
+      "migration": "No plugin or script change is required; omniscio-plugin logout keeps working. If a script relied on an unreadable token file being left in place, logout now removes it and reports Signed out."
+    },
+    {
+      "findingId": "2378a60001dac840",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped SDK runtime file dist/commands/client.js now also reads the structured reason a newer host attaches (host-busy, worker-not-ready) and reports refused or worker-not-ready. Evidence: 3.5.0 already had both CommandError codes but answered outcome-unknown when the host used unfamiliar wording; the existing message-based branches and CommandError class are unchanged, and commands-client.test.ts covers both structured reasons.",
+      "migration": "No caller change is required; existing code catching CommandError keeps working and may now inspect the more specific code when the host reports host-busy or worker-not-ready."
+    },
+    {
+      "findingId": "bcc9bd738d168f8d",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped SDK runtime file dist/types/markers.js changed only in a JSDoc comment: its documentation text now names Omniscio.sessionHistory.getMessages() instead of the nonexistent ctx.sessionHistory. Evidence: diffing 3.5.0 against 4.0.0 markers.js shows only that comment line changed and no executable declaration or statement changed; the exported markers API is unchanged.",
+      "migration": "No plugin or script change is required; no runtime or exported behavior changed."
+    }
+  ]
+}

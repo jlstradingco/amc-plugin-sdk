@@ -1,6 +1,6 @@
 import * as fs from 'node:fs'
 import * as path from 'node:path'
-import { collectPackageEntries } from './project.js'
+import { collectPackageEntries, manifestPathSegments } from './project.js'
 import { resolvePluginsDirForInstall, type PluginsDirLookupOptions } from './amc-host.js'
 
 interface ManifestLike {
@@ -12,6 +12,60 @@ export interface InstallTarget {
   destDir: string
   source: 'app' | 'fallback'
   reason?: string
+}
+
+const RESERVED_DATA_ENTRY = 'data'
+
+function isWithin(root: string, target: string): boolean {
+  const relative = path.relative(root, target)
+  return relative !== '' && relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative)
+}
+
+function relativeLabel(root: string, target: string): string {
+  const relative = path.relative(root, target).split(path.sep).join('/')
+  return relative === '' ? target : relative
+}
+
+function lstatIfPresent(target: string): fs.Stats | null {
+  try {
+    return fs.lstatSync(target)
+  } catch {
+    return null
+  }
+}
+
+function assertPluginId(pluginId: string): void {
+  const segments = manifestPathSegments(pluginId)
+  if (segments.length !== 1 || segments[0] !== pluginId) {
+    throw new Error(`Cannot install plugin "${pluginId}": its id must be a single folder name.`)
+  }
+}
+
+function assertNoLinksInSource(root: string, target: string): void {
+  const stat = lstatIfPresent(target)
+  if (stat === null) return
+  if (stat.isSymbolicLink()) {
+    throw new Error(
+      `Cannot install "${relativeLabel(root, target)}": it is a link. Replace it with a real file or folder and install again.`
+    )
+  }
+  if (!stat.isDirectory()) return
+  for (const name of fs.readdirSync(target)) {
+    assertNoLinksInSource(root, path.join(target, name))
+  }
+}
+
+function assertSafeEntryName(entry: string): void {
+  if (entry === '' || entry === '.' || entry === '..' || /[/\\:\0]/.test(entry)) {
+    throw new Error(`Cannot install entry "${entry}": it must be a single folder or file name inside the plugin.`)
+  }
+}
+
+function assertDestinationEntrySafe(entry: string, dest: string): void {
+  const stat = lstatIfPresent(dest)
+  if (stat?.isSymbolicLink()) {
+    throw new Error(`Cannot install "${entry}": ${dest} is a link. Remove it and install again.`)
+  }
 }
 
 /**
@@ -26,6 +80,7 @@ export async function installPluginToApp(
   pluginId: string,
   opts: PluginsDirLookupOptions = {},
 ): Promise<InstallTarget> {
+  assertPluginId(pluginId)
   const target = await resolvePluginsDirForInstall(opts)
   const destDir = path.join(target.dir, pluginId)
   copyPluginToDir(cwd, manifest, destDir)
@@ -44,22 +99,51 @@ export async function installPluginToApp(
  * Returns the top-level entry names that were copied.
  */
 export function copyPluginToDir(cwd: string, manifest: ManifestLike, destDir: string): string[] {
-  fs.mkdirSync(destDir, { recursive: true })
-
-  // manifest.json always lives at the root.
-  fs.copyFileSync(path.join(cwd, 'manifest.json'), path.join(destDir, 'manifest.json'))
-
+  const sourceRoot = path.resolve(cwd)
+  const targetRoot = path.resolve(destDir)
   const entries = collectPackageEntries(cwd, manifest)
+
+  const manifestSource = path.join(sourceRoot, 'manifest.json')
+  if (!isWithin(sourceRoot, manifestSource) || lstatIfPresent(manifestSource) === null) {
+    throw new Error(`Cannot install: manifest.json was not found in "${cwd}".`)
+  }
+  assertNoLinksInSource(sourceRoot, manifestSource)
+
+  const plans: Array<{ entry: string; src: string; dest: string; directory: boolean }> = []
   for (const entry of entries) {
-    const src = path.join(cwd, entry)
-    if (!fs.existsSync(src)) continue
-    const dest = path.join(destDir, entry)
-    if (fs.statSync(src).isDirectory()) {
-      // Clear the destination dir so stale (since-deleted) files don't linger.
-      fs.rmSync(dest, { recursive: true, force: true })
-      fs.cpSync(src, dest, { recursive: true })
+    assertSafeEntryName(entry)
+    if (entry === RESERVED_DATA_ENTRY) {
+      throw new Error(`Cannot install "${entry}": that folder holds the plugin's saved data and must not be replaced.`)
+    }
+    const src = path.join(sourceRoot, entry)
+    if (!isWithin(sourceRoot, src) || lstatIfPresent(src) === null) continue
+    assertNoLinksInSource(sourceRoot, src)
+    const srcStat = lstatIfPresent(src)
+    if (srcStat === null) continue
+    const dest = path.join(targetRoot, entry)
+    if (!isWithin(targetRoot, dest)) {
+      throw new Error(`Cannot install "${entry}": it would land outside "${destDir}".`)
+    }
+    plans.push({ entry, src, dest, directory: srcStat.isDirectory() })
+  }
+
+  const targetStat = lstatIfPresent(targetRoot)
+  if (targetStat?.isSymbolicLink()) {
+    throw new Error(`Cannot install into "${destDir}": it is a link.`)
+  }
+  if (targetStat !== null && !targetStat.isDirectory()) {
+    throw new Error(`Cannot install into "${destDir}": it is not a folder.`)
+  }
+  for (const plan of plans) assertDestinationEntrySafe(plan.entry, plan.dest)
+
+  fs.mkdirSync(targetRoot, { recursive: true })
+  fs.copyFileSync(manifestSource, path.join(targetRoot, 'manifest.json'))
+  for (const plan of plans) {
+    if (plan.directory) {
+      fs.rmSync(plan.dest, { recursive: true, force: true })
+      fs.cpSync(plan.src, plan.dest, { recursive: true })
     } else {
-      fs.copyFileSync(src, dest)
+      fs.copyFileSync(plan.src, plan.dest)
     }
   }
 

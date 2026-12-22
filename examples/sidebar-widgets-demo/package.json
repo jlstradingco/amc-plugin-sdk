@@ -8,6 +8,6 @@
     "validate": "omniscio-plugin validate"
   },
   "devDependencies": {
-    "@omniscio/plugin-cli": "^3.5.0"
+    "@omniscio/plugin-cli": "^4.0.0"
   }
 }

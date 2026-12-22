@@ -5,7 +5,7 @@
  * When an agent session runs in AMC, every tool call and every tool result is
  * rendered as its own transcript line, each prefixed with a single reserved
  * character — one glyph for a call, a different one for a result. A plugin
- * that reads session transcripts (NDJSON exports, `ctx.sessionHistory`,
+ * that reads session transcripts (NDJSON exports, `Omniscio.sessionHistory.getMessages()`,
  * search indexing, custom renderers, …) needs to tell "the agent said this"
  * apart from "a tool did this," and today the only way to do that is to
  * recognize these two characters at the start of a line.

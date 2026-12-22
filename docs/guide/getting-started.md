@@ -20,7 +20,7 @@ Verify the installation:
 
 ```bash
 omniscio-plugin --version
-# 3.6.0
+# 4.0.0
 ```
 
 ## Scaffold a New Plugin
