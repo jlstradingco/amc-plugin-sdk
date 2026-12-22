@@ -536,6 +536,63 @@ describe('business.types.<id>.fields (host: one visibility and one disclosure pe
   })
 })
 
+describe('business.types.<id>.fields.<key>.options (host: optional label, color and done per enum value)', () => {
+  const businessManifest = (fields: unknown) => ({
+    ...withPlugin({ id: 'biz-ledger' }),
+    business: {
+      schema: 1,
+      namespace: 'ledger',
+      types: { invoice: { kind: 'master', version: '1', fields } },
+    },
+  })
+
+  it('accepts and keeps label, color and done options', () => {
+    const fields = {
+      status: {
+        visibility: 'public',
+        disclosure: 'none',
+        kind: 'enum',
+        values: ['open', 'closed'],
+        options: {
+          open: { label: 'Open', color: 'green', done: false },
+          closed: { label: '  Closed  ', color: 'gray', done: true },
+        },
+      },
+    }
+    const result = validateManifest(businessManifest(fields))
+    expect(result.errors).toEqual([])
+    expect(result.manifest?.business?.types?.invoice?.fields).toEqual(fields)
+  })
+
+  it.each([
+    { color: 'mauve' },
+    { label: '' },
+    { label: '   ' },
+    { label: 'x'.repeat(81) },
+    { done: 'yes' },
+    { hidden: true },
+  ])('refuses an option with %j', (option) => {
+    expect(
+      errorsOf(
+        businessManifest({
+          status: { visibility: 'public', disclosure: 'none', options: { open: option } },
+        })
+      )
+    ).toMatch(/^business\.types\.invoice\.fields\.status\.options\.open/m)
+  })
+
+  it('is a published type field', () => {
+    const fields = {
+      status: {
+        visibility: 'public',
+        disclosure: 'none',
+        options: { open: { label: 'Open', color: 'green', done: false } },
+      },
+    } satisfies NonNullable<NonNullable<PluginManifest['business']>['types']>[string]['fields']
+    expect(fields.status.options?.open.color).toBe('green')
+  })
+})
+
 describe('business.types.<id>.id (host: a stated type id, optional)', () => {
   const typedManifest = (id: unknown) => ({
     ...withPlugin({ id: 'biz-ledger' }),

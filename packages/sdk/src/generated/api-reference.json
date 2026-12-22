@@ -7001,7 +7001,7 @@
     },
     "tray": {
       "availability": "Both",
-      "availabilityDetail": "Both (backend `ctx.tray` / frontend `Omniscio.tray`) - webview only: `onMenuItemClick`",
+      "availabilityDetail": "Both (backend `ctx.tray` / frontend `Omniscio.tray`)",
       "permissionSummary": "None",
       "permissionDetail": "None",
       "methods": {
@@ -7018,9 +7018,9 @@
           "permissionDetail": "None"
         },
         "onMenuItemClick": {
-          "surfaces": "webview",
+          "surfaces": "both",
           "permission": "none",
-          "availabilityDetail": "Webview only (`Omniscio.tray`)",
+          "availabilityDetail": "Both (backend `ctx.tray` / frontend `Omniscio.tray`)",
           "permissionDetail": "None"
         },
         "openPopup": {
@@ -7080,8 +7080,8 @@
     "vault": {
       "availability": "Both",
       "availabilityDetail": "Both (backend `ctx.vault` / frontend `Omniscio.vault`) - backend only: `createNote`, `deleteNote`, `getNote`, `listNotes`, `moveNote`, `renameNote`, `search`, `updateNote`; webview only: `requestAccess`",
-      "permissionSummary": "`vault.write` + `vault.read` (elevated), `vault.read` (elevated)",
-      "permissionDetail": "`vault.write` + `vault.read` (elevated) for `createNote`, `deleteNote`, `moveNote`, `renameNote`, `updateNote`; `vault.read` (elevated) for `getNote`, `listNotes`, `requestAccess`, `search`",
+      "permissionSummary": "`vault.write` + `vault.read` (elevated), `vault.read` (elevated) (some methods need none)",
+      "permissionDetail": "`vault.write` + `vault.read` (elevated) for `createNote`, `deleteNote`, `moveNote`, `renameNote`, `updateNote`; `vault.read` (elevated) for `getNote`, `listNotes`, `search`; None for `requestAccess`",
       "methods": {
         "createNote": {
           "surfaces": "backend",
@@ -7133,9 +7133,9 @@
         },
         "requestAccess": {
           "surfaces": "webview",
-          "permission": "vault.read",
+          "permission": "none",
           "availabilityDetail": "Webview only (`Omniscio.vault`)",
-          "permissionDetail": "`vault.read` (elevated)"
+          "permissionDetail": "None"
         },
         "search": {
           "surfaces": "backend",

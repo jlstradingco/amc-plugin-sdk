@@ -22,7 +22,7 @@ Both permissions are elevated. Omniscio describes them to the user as "Team Chat
 }
 ```
 
-A manifest that lists `teamChat.write` without `teamChat.read` is rejected.
+`teamChat.write` is accepted on its own; declare `teamChat.read` alongside it when the plugin also reads Team Chat.
 
 ## Choosing conversations (panel)
 

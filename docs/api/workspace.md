@@ -68,7 +68,7 @@ while it ran would be useless.
 nor stops the rest. Check every element.
 
 **`run` and `exec` are not interchangeable, and their names do not say so.** `run` is one-shot
-and bounded (30s default, 120s ceiling). `exec` starts a job that can run for hours and is
+and bounded (1s to 120s, default 30s; a value outside the range is refused). `exec` starts a job that can run for hours and is
 polled. See [The two exec paths](#the-two-exec-paths).
 
 ## Permissions
@@ -179,7 +179,7 @@ run(request: {
   scope: WorkspaceScope
   command: string          // bare NAME, e.g. 'git' -- not a shell line
   args: string[]           // up to 64, each <= 1024 chars
-  timeoutMs?: number       // clamped to 5s..120s; default 30s
+  timeoutMs?: number       // 1000..120000 ms; default 30000; outside is refused
 }): Promise<{
   exitCode: number | null  // null on timeout or spawn failure
   stdout: string           // capped at 1 MiB
@@ -211,8 +211,8 @@ manifest-declared command slots.
 | | `run` | `exec` |
 |---|---|---|
 | Shape | one promise, resolves at exit | returns a `jobId`, you poll |
-| Lifetime | 30s default, **120s ceiling** | hours -- reaped on **silence**, not age |
-| `timeoutMs` | accepted, clamped to 5s..120s | **no such field** -- see below |
+| Lifetime | **1s to 120s**, default 30s | hours -- reaped on **silence**, not age |
+| `timeoutMs` | 1000 to 120000 ms, default 30000; outside the range is **refused**, not adjusted | **no such field** -- see below |
 | Confirm dialog | skipped for `git status --porcelain` / `--short` | **always**, no exceptions |
 | PATH | project-local bins **stripped** | `node_modules/.bin` chain **prepended** |
 | Single-flight | yes | no |
@@ -255,7 +255,7 @@ for (;;) {
   results = r.resultsCursor
   console_ = r.consoleCursor
   for (const line of r.records) handle(JSON.parse(line))   // always WHOLE JSONL lines
-  if (r.state !== 'starting' && r.state !== 'running') break
+  if (r.state !== 'starting' && r.state !== 'running' && r.state !== 'stopping') break
   await sleep(500)
 }
 ```
@@ -297,14 +297,13 @@ host shipped the job runner afterwards.
 
 ## Encoding
 
-UTF-8 text throughout. `readFile`, `writeFile`, `writeFiles` and `deleteFile` each take an
-`encoding` option for forward compatibility; the host accepts `'utf-8'` and `'utf8'`, and
-`'utf-8'` is the spelling to prefer.
+Reads are UTF-8 text only. `readFile` and `readFiles` accept an `encoding` option whose only
+accepted values are `'utf-8'` and `'utf8'`; `'base64'` is refused rather than silently mangled.
 
-The option is **reserved, not functional** -- v1 is text only, and it exists so binary support
-can be added without breaking these signatures. `deleteFile` accepts it and ignores it (a
-delete has no bytes); it is there so the option is reserved on both write signatures rather
-than one. Passing anything else, `'base64'` included, is refused rather than silently mangled.
+Writes accept binary. `writeFile` and `writeFiles` take `encoding: 'utf-8'` (the default: `content`
+is text, `'utf8'` is accepted too) or `encoding: 'base64'` (`content` is the base64 of the raw bytes,
+written exactly, so images, PDFs and archives survive). `deleteFile` accepts and ignores `encoding`
+(a delete has no bytes). `'utf-8'` is the spelling to prefer.
 
 ## Permission map
 

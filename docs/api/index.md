@@ -1,6 +1,6 @@
 # API Reference
 
-The Omniscio Plugin SDK exposes 48 APIs to plugins. Some are available on both the frontend (via the `Omniscio` bridge) and the backend (via the `PluginContext`); others are backend-only or frontend-only.
+The Omniscio Plugin SDK exposes APIs to plugins. Each one is available on the frontend (via the `Omniscio` bridge), on the backend (via the `PluginContext`), or on both.
 
 ## API Summary
 
@@ -53,9 +53,19 @@ const count = await Omniscio.backend?.invoke('notes:count')
 
 - Needs Omniscio v0.1.92. Both members are `undefined` on older hosts, so check before you call.
 - Read `ctx.rpc.callOrigin()` at the top of the handler and pass it down: it is reset on every call, and a timer or interval started inside a phone call keeps the phone origin when it fires. Call it as `ctx.rpc.callOrigin?.()`; it is `undefined` on older hosts.
-- Arguments and the result travel as JSON, and a thrown error reaches the panel as its message only.
+- Arguments and the result travel as JSON. A handler's thrown error reaches the panel as an `Error` whose message is your handler's own message, or one of the host's when the call never arrived. When the host has a request id it appends ` (Reference: <requestId>)` to the message: keep that suffix when you log or show the message, because it is how support traces the call. The error also carries `code` (the host's classified failure code), `reason` (a finer refusal label when the call never reached a handler), and `requestId` (when the host has one).
 - The host gives up on a call after 240 seconds, and refuses more than 100 calls in flight per plugin.
 - For anything that changes data, use the [command channel](../guide/commands) instead: it checks input, runs changes one at a time and reports honest outcomes on top of these calls.
+
+These five errors mean the call never reached your worker:
+
+| Message | Meaning | Next step |
+|---|---|---|
+| `Plugin backend is not running` | The plugin's background worker is not running (stopped, crashed, or not started). | Check the plugin has a backend and is enabled, then try again after it restarts. |
+| `plugin runtime is not ready` | Omniscio's plugin runtime has not finished starting. | Wait for startup to finish and retry. |
+| `plugin "<id>" has no running backend to invoke` | The plugin has no active background worker to take the call. | Confirm the manifest's `backend` entry exists and the plugin is enabled, then reload the plugin. |
+| `No backend handler registered for '<method>'` | The worker is running but has no handler for that method name. | Check the method name and register the handler with `ctx.rpc.handle` inside your backend before calling it. |
+| `Too many in-flight backend calls (max N)` | The plugin already has the maximum number of calls waiting on its worker. | Await or limit outstanding calls, then retry. |
 
 ## Host Capabilities
 
@@ -83,13 +93,14 @@ const picked = await Omniscio.modelPicker.open({
 
 Every row needs a `group` (its heading); `disabled` + `reason` shows a row that cannot be picked yet. Only `''`, `null` or one of your enabled values ever comes back.
 
-## Bridge-Only APIs
+## Frontend APIs
 
-The following APIs are available **only on the frontend** through the `Omniscio` bridge. They do not have backend equivalents and do not require permissions.
+The following APIs are available on the frontend through the `Omniscio` bridge. Unless a method says otherwise they need no permission. Export also has a backend method (`ctx.export.writePdfs`, needs `storage`) and one method that needs `workspace.read`, noted in its section.
 
 ### Theme
 
-Read and react to Omniscio's current theme.
+Read Omniscio's current theme. For live colors and surfaces, use the CSS custom properties Omniscio
+sets on your page's `:root` — see [Theming](../guide/theming).
 
 ```typescript
 // Get the current theme — this is a PROMISE
@@ -100,17 +111,19 @@ const theme = await Omniscio.theme.get()
 // The whole active theme, both modes, every custom-theme key (null until the app reports it)
 const full = await Omniscio.theme.getFull()
 // full: { id: string; mode: 'dark' | 'light'; dark: Record<string, string>; light: Record<string, string> } | null
-
-// Listen for theme changes
-const unsubscribe = Omniscio.theme.onChange((theme) => {
-  document.body.className = theme.mode
-})
 ```
 
 | Method | Returns | Description |
 |---|---|---|
 | `get()` | `Promise<{ mode: string; accent: string; surfaces: Record<string, unknown> }>` | Current theme. `visualTheme` never existed; `get()` is async |
-| `onChange(callback)` | `() => void` | Subscribe to theme changes. Returns an unsubscribe function |
+| `getFull()` | `Promise<{ id: string; mode: 'dark' \| 'light'; dark: Record<string, string>; light: Record<string, string> } \| null>` | The whole active theme, both modes. `null` until the app has reported its theme once since it started |
+| `onChange(callback)` | `() => void` | Subscribes to a channel the host never emits, so the callback never fires. Use the CSS tokens from [Theming](../guide/theming) for live values |
+
+::: warning `theme.onChange` never fires
+The preload subscribes to `plugin:theme-change`, but no host code sends on that channel. The call is
+harmless and returns an unsubscribe; do not wait on it for a theme change. Read the live CSS custom
+properties on `:root` instead.
+:::
 
 ### Locale
 
@@ -161,10 +174,12 @@ const saved = await Omniscio.export.savePdf({
 })
 if (!saved.saved) console.log('user cancelled')
 
-// Let the user pick a folder
-const folder = await Omniscio.export.pickFolder({
+// Let the user pick a folder. The answer is an object, not a path string.
+const picked = await Omniscio.export.pickFolder({
   title: 'Choose output directory',
 })
+if (!picked.selected) return
+const folder = picked.path
 
 // Write multiple files to a directory
 await Omniscio.export.writeFiles({
@@ -183,14 +198,34 @@ await Omniscio.export.verifyFiles({
 
 // Open a folder in the system file manager
 await Omniscio.export.openFolder({ path: folder })
+
+// Stream a file out of your plugin's data folder to where the user chooses
+await Omniscio.export.saveDataFile({ name: 'backups/latest.zip' })
+
+// Bring a file the user picks into your plugin's data folder
+await Omniscio.export.openDataFile({ name: 'upload.csv' })
+
+// Render HTML files to PDFs in a folder you picked (no dialog)
+await Omniscio.export.writePdfs({
+  directory: folder,
+  files: [{ name: 'report.pdf', html: reportHtml }],
+})
+
+// The host's default export folder
+const { path: defaultFolder } = await Omniscio.export.getDefaultFolder()
 ```
 
 | Method | Description |
 |---|---|
 | `saveFile(opts)` | Show a Save As dialog and write a file. Resolves `{ saved }` — never the file's path |
 | `savePdf(opts)` | Render **HTML** to PDF and save. Resolves `{ saved }` — never the file's path. (`savePDF` with that casing does not exist) Pass `pdfDate` (an ISO date-time such as `2026-12-01T15:30:00Z`) to set the PDF's created and modified dates, so the same page printed twice is the same file. |
-| `pickFolder(opts?)` | Show a folder picker dialog, returns the selected path |
-| `writeFiles(opts)` | Write multiple files to a directory |
+| `saveDataFile(opts)` | Show a Save window and stream one file out of your plugin's data folder to the place the person chose. Resolves `{ saved }` — never the destination path; large files have no size cap |
+| `saveCopy(opts)` | The same for a file in a granted project folder. Needs `workspace.read` and a `workspace.requestAccess` grant. Resolves `{ saved }` |
+| `openDataFile(opts?)` | Show an Open window and stream the chosen file into your plugin's data folder. Resolves `{ opened: true, name }` (name relative to the data folder) or `{ opened: false }` |
+| `pickFolder(opts?)` | Show a folder picker dialog. Resolves `{ selected: true, path }` or `{ selected: false }` |
+| `getDefaultFolder()` | Resolves `{ path }`, the host's default export folder |
+| `writeFiles(opts)` | Write multiple files to a directory; each file is text (`'utf8'`, the default) or raw bytes (`'base64'`) |
+| `writePdfs(opts)` | Render each file's `html` to a PDF and write it into a folder you picked, with no dialog (1 to 32 files). On the backend `ctx.export.writePdfs` does the same into the plugin's own data folder and needs the `storage` permission |
 | `verifyFiles(opts)` | Check that files exist in a directory |
 | `openFolder(opts)` | Open a folder in the OS file manager |
 
@@ -269,7 +304,9 @@ if (!doc) return
 const bytes = await (await fetch(doc.url)).arrayBuffer()
 
 // Append. Always stat() first — expectedLength is only loosely checked.
-const base64Delta = btoa('appended text')
+// btoa() accepts Latin-1 only, so encode text as UTF-8 bytes first for accents and emoji.
+const textBytes = new TextEncoder().encode('appended text')
+const base64Delta = btoa(Array.from(textBytes, (byte) => String.fromCharCode(byte)).join(''))
 const { length } = await Omniscio.documents.stat(doc.id)
 await Omniscio.documents.append(doc.id, base64Delta, { expectedLength: length })
 
@@ -297,6 +334,8 @@ const many = await Omniscio.documents.saveCopies({
 | `close(handleId)` | `Promise<void>` | Drop the Handle; the file itself is untouched |
 | `saveCopy(options)` | `Promise<{ saved: false } \| { saved: true, names: string[] }>` | Save one NEW file where the user chooses; may replace, atomically |
 | `saveCopies(options)` | `Promise<{ saved: false } \| { saved: true, names: string[] }>` | Save several NEW files into a folder the user chooses; never replaces |
+
+`btoa()` accepts only Latin-1 characters, so text with accents or emoji must be encoded to UTF-8 bytes first (`new TextEncoder().encode(text)`), then base64-encoded, as in the append example.
 
 `saveCopy` and `saveCopies` are the copy half of the namespace. Neither takes a path or a folder, neither leaves a folder grant or a Handle behind, and neither touches the document you opened — so a helper that saves three files asks the user three times, and should be designed to do so. `saveCopy` may replace a file the user picked in the Save window, but only once the whole new copy is ready, so an interrupted save leaves the old file intact. `saveCopies` reserves every name exclusively and adds a number on a clash (`report (2).pdf`); the `names` in the reply are what was actually written. A call that fails part-way removes the copies it had already written. Names must be bare file names, and one call carries about 24 MiB of decoded bytes.
 

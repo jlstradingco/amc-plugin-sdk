@@ -22,7 +22,7 @@ The People API is available when the person has turned on **Plugin access to peo
 }
 ```
 
-A manifest that lists `people.read` without `members.read` is rejected.
+`people.read` is accepted on its own; declare `members.read` alongside it when the plugin also reads members.
 
 ## Backend methods
 

@@ -19,7 +19,7 @@
 
 Omniscio Plugin SDK is a monorepo providing everything you need to build, test, and distribute plugins for [Omniscio](https://omniscio.com) — an Electron desktop app for managing multiple concurrent Claude Code sessions across projects.
 
-The SDK gives plugin authors a sandboxed `PluginContext` and a typed `Omniscio` panel bridge covering 41 documented APIs, a CLI for scaffolding and packaging, and an Electron-based dev shell for offline development with hot-reload and mock APIs.
+The SDK gives plugin authors a sandboxed `PluginContext` and a typed `Omniscio` panel bridge covering the documented plugin APIs, a CLI for scaffolding and packaging, and an Electron-based dev shell for offline development with hot-reload and mock APIs.
 
 > **Where this lives.** The SDK is developed inside the Omniscio repository, in the `plugin-sdk/` folder. [github.com/jlstradingco/amc-plugin-sdk](https://github.com/jlstradingco/amc-plugin-sdk) is a read-only mirror that the app syncs from this folder — never commit there. The documentation is built from this folder and served at [docs.omniscio.com/sdk](https://docs.omniscio.com/sdk/). The development commands below run inside `plugin-sdk/`.
 
@@ -45,7 +45,7 @@ Full TypeScript types and Zod validators for the plugin manifest format. Catches
 <tr>
 <td>
 
-**41 Sandboxed APIs**
+**Sandboxed APIs**
 
 Storage, database, sessions, AI, filesystem, HTTP, cron, CLI endpoints, sidebar, toasts, events, settings, inbox, email, boards, clipboard, shell, process, OAuth, live channels and more — all scoped per-plugin and gated by the permissions the user approves.
 
@@ -360,7 +360,7 @@ The docs source is `plugin-sdk/docs/` here — VitePress, built into the Omnisci
 published at **[docs.omniscio.com/sdk/](https://docs.omniscio.com/sdk/)**, covering:
 
 - **[Getting Started](https://docs.omniscio.com/sdk/guide/getting-started)** — scaffold, build, and install your first plugin
-- **[API Reference](https://docs.omniscio.com/sdk/api/)** — all 41 APIs documented
+- **[API Reference](https://docs.omniscio.com/sdk/api/)** — every API documented
 - **[Publishing](https://docs.omniscio.com/sdk/guide/publishing)** — submit to the Omniscio Marketplace
 - **[Examples](https://docs.omniscio.com/sdk/examples/)** — ten reference plugins with full source
 

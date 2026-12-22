@@ -475,12 +475,19 @@ export interface PluginBusinessFieldRules {
   scan_code?: boolean
 }
 
+export interface PluginBusinessFieldOption {
+  label?: string
+  color?: 'gray' | 'red' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'indigo' | 'purple' | 'pink'
+  done?: boolean
+}
+
 /** One field a business record type declares, with how it is shown and what may be disclosed. */
 export interface PluginBusinessField {
   visibility: PluginBusinessFieldVisibility
   disclosure: PluginBusinessDisclosureClass
   kind?: string
   values?: string[]
+  options?: Record<string, PluginBusinessFieldOption>
   rules?: PluginBusinessFieldRules
   target?: string
 }

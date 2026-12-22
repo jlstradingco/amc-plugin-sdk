@@ -318,6 +318,19 @@ const BUSINESS_RULE_FACTS_MAX = 32
 const BUSINESS_EVENT_DETAIL_MAX = 32
 const BUSINESS_FIELD_VISIBILITIES = ['public', 'masked'] as const
 const BUSINESS_DISCLOSURE_CLASSES = ['none', 'summary', 'full'] as const
+const BUSINESS_FIELD_OPTION_COLORS = [
+  'gray',
+  'red',
+  'orange',
+  'yellow',
+  'green',
+  'teal',
+  'blue',
+  'indigo',
+  'purple',
+  'pink',
+] as const
+const BUSINESS_FIELD_OPTION_LABEL_MAX = 80
 const BUSINESS_PLUGIN_PREFIX = 'biz-'
 
 const businessVersion = z
@@ -384,6 +397,25 @@ const businessFieldRulesSchema = z
   })
   .strict()
 
+const businessFieldOptionLabelFits = (label: string): boolean => {
+  const length = label.trim().length
+  return length >= 1 && length <= BUSINESS_FIELD_OPTION_LABEL_MAX
+}
+
+const businessFieldOptionSchema = z
+  .object({
+    label: z
+      .string()
+      .refine(
+        businessFieldOptionLabelFits,
+        `a label is 1 to ${BUSINESS_FIELD_OPTION_LABEL_MAX} characters after trimming`
+      )
+      .optional(),
+    color: z.enum(BUSINESS_FIELD_OPTION_COLORS).optional(),
+    done: z.boolean().optional(),
+  })
+  .strict()
+
 const businessFieldSchema = z
   .object({
     visibility: z.enum(BUSINESS_FIELD_VISIBILITIES),
@@ -392,6 +424,9 @@ const businessFieldSchema = z
     values: z
       .array(z.string().max(MANIFEST_VALUE_BOUNDS.businessFieldValueMax))
       .max(MANIFEST_VALUE_BOUNDS.businessFieldValuesMax)
+      .optional(),
+    options: z
+      .record(z.string().max(MANIFEST_VALUE_BOUNDS.businessFieldValueMax), businessFieldOptionSchema)
       .optional(),
     rules: businessFieldRulesSchema.optional(),
     target: z.string().optional(),

@@ -4,12 +4,14 @@ Simple key-value storage for persisting plugin data across sessions and restarts
 
 <ApiGate namespace="storage" />
 
-::: warning AI agents can read and write this storage
-An AI agent session on the person's computer can list, read, change and delete your plugin's storage
-keys through Omniscio's local control server. Never keep secrets here (use [`ctx.secrets`](./secrets)
+::: warning AI agents can read and change this storage
+By default an AI agent session on the person's computer can list and read your plugin's storage keys
+through Omniscio's local control server. It can change or delete a key only when your manifest opts in
+with `storage.kv.agentWritable: true`, and you can close reads with `storage.kv.agentReadable: false`
+or hide single keys with `storage.kv.agentHidden`. Never keep secrets here (use [`ctx.secrets`](./secrets)
 for credentials), and never act on a stored value as if it were an instruction without checking it
 yourself. To take commands from your panel safely, use the [command channel](../guide/commands),
-which keeps nothing in storage.
+which keeps nothing in storage. See [the manifest storage options](../guide/manifest#the-key-value-store-storagekv).
 :::
 
 ## Methods
@@ -24,7 +26,7 @@ Retrieve a stored value by its key.
 |---|---|---|
 | `key` | `string` | The key to look up |
 
-**Returns:** `Promise<unknown>` -- the stored value, or `undefined` if the key does not exist.
+**Returns:** `Promise<unknown>` -- the stored value, or `null` if the key does not exist. (The `createTestContext()` and dev shell mocks answer `undefined` for a missing key instead.)
 
 **Example:**
 
@@ -67,6 +69,15 @@ await ctx.storage.set('config', { theme: 'dark', limit: 50 })
 
 ### `getVersioned(key: string): Promise<{ value: unknown; version: number }>`
 
+Optional: `ctx.storage.getVersioned` is typed optional and is absent in `createTestContext()` and
+the dev shell's mock context, so guard before you call it:
+
+```typescript
+if (ctx.storage.getVersioned) {
+  const held = await ctx.storage.getVersioned('spend')
+}
+```
+
 Read a value together with its version. Every write bumps the version by one. A key that was never
 written (or was deleted) has version `0` and value `null`.
 
@@ -80,13 +91,26 @@ version. On a conflict nothing is written, and the answer carries the CURRENT ve
 you can merge and try again. Use `ifVersion: 0` to create a key only if it does not exist yet.
 
 ```typescript
-const read = await ctx.storage.getVersioned('spend')
-const next = { total: Number(read.value ?? 0) + cost }
-const answer = await ctx.storage.set('spend', next, { ifVersion: read.version })
-if (answer && !answer.ok) {
-  // another window wrote first: answer.value is the newer figure, answer.version its version
+type Spend = { total: number }
+
+async function addSpend(ctx: PluginContext, cost: number): Promise<void> {
+  if (!ctx.storage.getVersioned) return
+  const read = await ctx.storage.getVersioned('spend')
+  const stored = read.value
+  const total =
+    typeof stored === 'object' && stored !== null && 'total' in stored
+      ? Number(stored.total)
+      : 0
+  const next: Spend = { total: total + cost }
+  const answer = await ctx.storage.set('spend', next, { ifVersion: read.version })
+  if (answer && !answer.ok) {
+    // another window wrote first: answer.value is the newer figure, answer.version its version
+  }
 }
 ```
+
+The mock context's `set` ignores `ifVersion` and returns nothing, so test conditional writes against
+a real Omniscio build.
 
 Deleting a key resets its version to `0`, so a writer holding `ifVersion: 0` can recreate it.
 

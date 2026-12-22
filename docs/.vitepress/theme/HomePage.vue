@@ -230,7 +230,7 @@ onMounted(() => {
 const features = [
   {
     icon: Blocks,
-    title: '13 Sandboxed APIs',
+    title: 'Sandboxed APIs',
     description: 'Storage, database, sessions, AI, filesystem, HTTP, cron, CLI endpoints, sidebar, toasts, settings, events, and logging.'
   },
   {

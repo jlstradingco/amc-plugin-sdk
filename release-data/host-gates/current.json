@@ -4253,10 +4253,8 @@
     },
     {
       "method": "bridge.vault.requestAccess",
-      "permissions": [
-        "vault.read"
-      ],
-      "gate": "permission"
+      "permissions": [],
+      "gate": "none"
     },
     {
       "method": "bridge.widget.action",
@@ -6469,6 +6467,11 @@
     },
     {
       "method": "ctx.tray.closePopup",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "ctx.tray.onMenuItemClick",
       "permissions": [],
       "gate": "none"
     },

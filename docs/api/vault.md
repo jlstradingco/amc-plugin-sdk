@@ -25,7 +25,7 @@ The whole Vault API is available when the person has turned on **Plugin access t
 }
 ```
 
-A manifest that lists `vault.write` without `vault.read` is rejected, so the install card always shows everything the plugin holds.
+Each permission is accepted on its own. Declare `vault.read` alongside `vault.write` when the plugin also reads notes, so the install card matches what the plugin holds. The folder picker needs neither: a plugin holding only `vault.write` can call `requestAccess()` to let the user choose its folders.
 
 The user can review each grant, and every change your plugin made, in the same review panel as other plugin grants. They can revoke a grant there. Disabling or uninstalling the plugin revokes them.
 
@@ -66,7 +66,26 @@ Each backend method is on `ctx.vault`. Reads are limited to 60 a minute per plug
 
 Search the notes your plugin may read, by their words. `query` is 1 to 500 characters and cannot be only spaces. `limit` is 1 to 50 and defaults to 20; a larger number is refused.
 
-Each hit has the note's `noteId`, `title`, `path` and a `snippet` with the matching words wrapped in `<mark>` tags. This is the plain word search. There is no meaning-based search and no AI summary.
+Each hit has the note's `noteId`, `title`, `path` and a `snippet`. `snippet` is raw text cut from the note, not HTML: the only markup is the matched words wrapped in `<mark>` and `</mark>` tags, and every other character is whatever the note contains, unescaped. If you render it as HTML, escape the text first and keep only the `<mark>` tags as markup:
+
+```typescript
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function renderSnippet(snippet: string): string {
+  return snippet
+    .split(/(<\/?mark>)/)
+    .map((part) => (part === '<mark>' || part === '</mark>' ? part : escapeHtml(part)))
+    .join('')
+}
+```
+
+This is the plain word search. There is no meaning-based search and no AI summary.
 
 Omniscio runs the search across the whole Vault, then keeps only the hits inside your granted folders. It looks at up to four times `limit` candidates (at most 200), so a plugin that holds a small folder can get **fewer results than it asked for**, even when more matches exist. Narrow the query, or use `notes.list`, when you need them all.
 
@@ -96,9 +115,11 @@ A note larger than 5 MB comes back with `body: null` and `bodyTooLarge: true`. S
 
 ### `notes.create(input: { folder: string; name: string; body: string }): Promise<PluginWriteResult<{ id: string; path: string; updatedAt: string }>>`
 
-Add a note. `folder` must be inside a grant (the empty string only with the "all" grant) and may name a subfolder that does not exist yet. `name` is trimmed, cannot contain `/` or `\`, is at most 200 characters, and gets `.md` added when it is missing. `body` is at most 5 MB.
+Add a note. `folder` must be inside a grant (the empty string only with the "all" grant) and may name a subfolder that does not exist yet. `body` is at most 5 MB.
 
-A note already at that path (even a hidden one) resolves `CONFLICT`. A `name` that is only spaces, contains `/` or `\`, or is a reserved name resolves `INVALID`, as does a `folder` containing `..` or naming a reserved folder — but a `name` that is empty, or longer than 200 characters, is rejected before the change is considered. A folder outside your grants resolves `NOT_FOUND`.
+`name` is trimmed and at most 200 characters; `.md` is added when it is missing. The name (without `.md`) is checked as a file name the Vault can store on Windows too: it cannot be empty or only spaces, cannot be `.` or `..`, cannot contain `/` or `\`, cannot contain any of `< > : " | ? *` or a control or invisible character, cannot contain `#`, `[`, `]` or `^` (they break wiki links), cannot end with a dot or space, and cannot be a Windows reserved name (`CON`, `PRN`, `AUX`, `NUL`, `COM1` to `COM9`, `LPT1` to `LPT9`, with or without an extension).
+
+A note already at that path (even a hidden one) resolves `CONFLICT`. A `name` that breaks the rule above resolves `INVALID`, as does a `folder` containing `..` or naming a reserved folder — but a `name` that is an empty string, or longer than 200 characters, is rejected before the change is considered. A folder outside your grants resolves `NOT_FOUND`.
 
 **Never asks.**
 
@@ -176,7 +197,7 @@ interface PluginVaultSearchHit {
   noteId: string
   title: string
   path: string
-  /** Matching words are wrapped in <mark> tags. */
+  /** Raw note text with matches wrapped in <mark> tags; not HTML-escaped. */
   snippet: string
 }
 

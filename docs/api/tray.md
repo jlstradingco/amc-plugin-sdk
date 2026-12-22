@@ -33,20 +33,33 @@ Change a row's label, gray it out with `enabled: false`, or show a check mark. A
 
 ### `onMenuItemClick(callback: (itemId: string) => void): () => void`
 
-Fires when the person clicks one of your rows. Returns the unsubscribe function. On the backend `ctx.tray` is optional, because an older Omniscio has none; check for it before you use it.
+Fires when the person clicks one of your rows, on both the backend (`ctx.tray.onMenuItemClick`) and your panel (`Omniscio.tray.onMenuItemClick`). Returns the unsubscribe function. On the backend `ctx.tray` is optional, because an older Omniscio has none; check for it before you use it.
 
 ## Lifetime
 
 Your rows belong to your plugin. They disappear when it is disabled, and a click on a row that was removed while the menu was open is dropped.
 
+## Language
+
+Tray row labels and the submenu title are drawn exactly as your plugin passes them; Omniscio does
+not translate them. In a panel, read the person's language from `window.__AMC_LOCALE__.uiLanguage`
+(see [Locale](./index#locale)) and pass localized labels in `addMenuItem` and `updateMenuItem`; a
+backend can keep its own language setting or ask its panel for the labels.
+
 ## Example (backend)
 
 ```typescript
-export async function onEnable(ctx: PluginContext) {
-  if (!ctx.tray) return
-  await ctx.tray.addMenuItem({ id: 'draw', label: 'Draw a card' })
-  ctx.tray.onMenuItemClick((itemId) => {
-    if (itemId === 'draw') void showDrawnCard(ctx)
-  })
-}
+import type { PluginActivate, PluginContext } from '@omniscio/plugin-sdk'
+
+const activate: PluginActivate = (ctx) => ({
+  async onEnable() {
+    if (!ctx.tray) return
+    await ctx.tray.addMenuItem({ id: 'draw', label: 'Draw a card' })
+    ctx.tray.onMenuItemClick((itemId) => {
+      if (itemId === 'draw') void showDrawnCard(ctx)
+    })
+  }
+})
+
+export default activate
 ```

@@ -25,7 +25,7 @@ The whole Calendar API is available when the person has turned on **Plugin acces
 }
 ```
 
-A manifest that lists `calendar.write` without `calendar.read` is rejected.
+`calendar.write` is accepted on its own; declare `calendar.read` alongside it when the plugin also reads events, so the install card matches what the plugin holds.
 
 The user can review each grant, and every change your plugin made, in the same review panel as other plugin grants. They can revoke a grant there. Disabling or uninstalling the plugin revokes them.
 

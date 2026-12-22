@@ -65,16 +65,11 @@ ctx.events.on('task:cancel', (data) => {
 })
 ```
 
-::: danger There is no backend unsubscribe, and there is no fix in flight
-The host's `ctx.events.on` has no return statement, the worker protocol has no unsubscribe
+::: danger There is no backend unsubscribe
+The host's `ctx.events.on` returns nothing (`void`). The worker protocol has no unsubscribe
 message, and the handler set is append-only -- so a subscription lives until the worker exits.
-
-This page previously typed the return as `() => void` and called the gap "a host fix in
-flight", **while both the mock context and the test harness returned a working
-unsubscribe.** That is the same failure this SDK cites as its cautionary tale about
-`ctx.events`: green tests over a dead production path. As of 2026-08-11 the type says
-`void` and both mocks return nothing, so the compiler now catches `off()` instead of
-letting it throw at runtime.
+Both the mock context and the test harness return nothing too, so the compiler catches `off()`
+instead of letting it throw at runtime.
 
 If you need to detach a handler, gate inside it -- hold your own flag or `Set` and return
 early. Do not build teardown into `onDisable` expecting it to work.
@@ -88,7 +83,7 @@ early. Do not build teardown into `onDisable` expecting it to work.
 
 Emit on a channel. It reaches your backend worker's `ctx.events.on` handlers and your own webview subscribers.
 
-It resolves once Omniscio accepts the bridge call. It does not tell you whether anyone was listening. A rejected call carries the bridge's stable error `code`, so you can handle an oversized payload or permission failure directly.
+It resolves once Omniscio accepts the bridge call. It does not tell you whether anyone was listening. A call that breaks a limit (a channel name over 200 characters, a payload over 1 MiB) or is refused rejects the returned promise, carrying the bridge's stable error `code`, so you can handle an oversized payload or permission failure directly.
 
 ```typescript
 await Omniscio.events.emit('sync:request', null)
@@ -137,12 +132,24 @@ unsubscribe()
 
 ## Host channels
 
-Everything above is *your* bus: you emit, your plugin hears it. The host also broadcasts on a
-small reserved namespace, prefixed `host.`. You subscribe with the ordinary `on` -- there is
-no separate API -- but you cannot emit on it, and a channel outside the host's allow-list is
-never delivered no matter what emits it.
+Everything above is *your* bus: you emit, your plugin hears it. The host also sends on a
+reserved namespace, prefixed `host.`. You subscribe with the ordinary `on` -- there is no
+separate API -- but you cannot emit on it, and a channel the host does not allow is never
+delivered no matter what emits it.
 
-**There is exactly one channel today.**
+The host sends these channels today:
+
+| Channel | Sent to | Payload |
+|---|---|---|
+| `host.activeProjectChanged` | every plugin, on both surfaces, when the user switches the active project | `{ projectId, name }` |
+| `host.sessionOutput` | the owning plugin's webview only, for a session your plugin started | streamed session output |
+| `host.sessionTurnFinished` | the owning plugin's webview only, for a session your plugin started | `{ sessionId, turnId }` |
+
+Channel names are plain strings of 1 to 200 characters; the host's own channels do not follow one
+fixed pattern. Besides the three above, a plugin can receive `quickClip.clip` (permission
+`quickClip`), `phone-upload` (permission `phoneUpload`), and `presence:locked`,
+`presence:unlocked`, `presence:suspended`, `presence:resumed` and `presence:idle` (permission
+`presence`). Subscribe to those exact names.
 
 ### `host.activeProjectChanged`
 
@@ -163,11 +170,8 @@ projects you have never been granted. Treat `projectId` as a hint to re-check
 [`listProjects()`](./workspace#workspace-read), never as an authorisation.
 :::
 
-::: tip If you were told there are two
-An internal spec listed two `host.*` channels. The host's broadcast allow-list has only ever
-contained this one, verified against `origin/master`; the second was never built. If you are
-subscribed to another `host.*` name, it is silently never firing.
-:::
+`host.sessionOutput` and `host.sessionTurnFinished` are described under [Session turn
+completion](#session-turn-completion) below.
 
 ## Patterns
 
@@ -177,22 +181,30 @@ Several entry points produce the same outcome; one listener reacts to all of the
 
 ```typescript
 export function activate(ctx: PluginContext) {
-  const runSync = async () => {
-    const data = await fetchExternalData()
-    await ctx.db.insert('synced', { data, timestamp: Date.now() })
-    ctx.events.emit('sync:complete', { count: data.length })
+  let runningSync: Promise<void> | null = null
+
+  const runSync = (): Promise<void> => {
+    if (runningSync) return runningSync
+    runningSync = (async () => {
+      const data = await fetchExternalData()
+      await ctx.db.insert('synced', { data, timestamp: Date.now() })
+      await ctx.events.emit('sync:complete', { count: data.length })
+    })().finally(() => {
+      runningSync = null
+    })
+    return runningSync
   }
 
-  // Cron job emits when sync finishes
+  // Cron job runs the sync
   ctx.cron.register('sync', '0 */6 * * *', runSync)
 
-  // CLI endpoint emits on manual trigger
+  // CLI endpoint runs it on manual trigger
   ctx.cli.handle('sync/trigger', async () => {
     await runSync()
     return { status: 200, body: { ok: true } }
   })
 
-  // Single listener handles both sources
+  // Single listener handles every run
   ctx.events.on('sync:complete', (data) => {
     const { count } = data as { count: number }
     ctx.toast.show({ type: 'success', message: `Synced ${count} records` })
@@ -200,6 +212,12 @@ export function activate(ctx: PluginContext) {
   })
 }
 ```
+
+The shared `runningSync` promise allows one sync at a time: a cron fire, a CLI trigger and a panel
+button all await the run already in flight instead of starting a second one. Use the same `runSync()`
+in the `sync:request` listener below. Each run inserts a row with `ctx.db.insert`; if you want one
+row per record key instead of a new row every run, `ctx.db.upsert(collection, conflictColumns, data)`
+writes by key.
 
 ### Keeping the UI live without polling
 
@@ -225,17 +243,17 @@ ctx.events.on('sync:request', () => {
 })
 ```
 
-`emit` is fire-and-forget: it tells you nothing about whether the other surface was listening. If the backend has not started, or the panel is closed, the event is simply not received by that side. Render an optimistic state as above, and let the next real event correct it.
+Once accepted, `emit` is fire-and-forget: it tells you nothing about whether the other surface was listening. If the backend has not started, or the panel is closed, the event is simply not received by that side. Render an optimistic state as above, and let the next real event correct it.
 
 ## Notes
 
 - Events are scoped to your plugin. You cannot emit or listen for events from other plugins, and no other plugin can reach yours.
 - Event data must be JSON-serializable. It crosses a process boundary, so a `Date` arrives as an ISO string, `undefined` object properties are dropped, and a `Map` or `Set` arrives as `{}`.
-- `emit` is fire-and-forget on both surfaces. It returns nothing, does not wait for handlers, and does not report whether anyone was listening.
-- A channel name is capped at 200 characters and a payload at 1 MiB. Exceed either and the emit fails without throwing.
+- `emit` returns a promise and is fire-and-forget in delivery on both surfaces: it does not wait for handlers and does not report whether anyone was listening.
+- A channel name is capped at 200 characters and a payload at 1 MiB. Exceed either and the returned promise rejects (it does not fail silently, and it does not throw synchronously); a value that cannot be serialized as JSON rejects the same way.
 - You may hold at most 200 live subscriptions at a time.
 - If a handler throws, the other handlers on that channel still run and the error is logged.
-- Always unsubscribe when you no longer need to listen, to avoid memory leaks -- subject to the host gap noted above for the backend half.
+- Always unsubscribe when you no longer need to listen, to avoid memory leaks; the backend half has no unsubscribe, so gate inside the handler there (see above).
 - No permission is required. Every plugin can use the Events API.
 
 ## Session turn completion
