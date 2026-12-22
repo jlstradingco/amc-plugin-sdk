@@ -74,6 +74,71 @@ describe('packaging path safety', () => {
     }
   })
 
+  it('packages only direct children for ././ and .// page, backend and icon paths', () => {
+    const manifest = {
+      ...MANIFEST,
+      plugin: { ...MANIFEST.plugin, icon: '././assets/icon.png' },
+      ui: { ...MANIFEST.ui, entryPoint: '././ui/index.html' },
+      backend: { entryPoint: './/backend/index.js' },
+    }
+    const { workspace, pluginDir } = writePlugin({
+      'ui/index.html': '<!doctype html><html><body>ok</body></html>\n',
+      'backend/index.js': 'export {}\n',
+      'assets/icon.png': 'png',
+      'private.txt': 'do not ship',
+      '.env': 'TOKEN=secret',
+    })
+    fs.writeFileSync(path.join(pluginDir, 'manifest.json'), JSON.stringify(manifest, null, 2))
+    try {
+      const run = packagePlugin(pluginDir)
+      expect(run.status).toBe(0)
+      const archive = readPackageFiles(path.join(pluginDir, PACKAGE_NAME))
+      expect(archive?.names).toEqual(
+        expect.arrayContaining(['assets/icon.png', 'backend/index.js', 'ui/index.html'])
+      )
+      expect(archive?.names).not.toContain('private.txt')
+      expect(archive?.names).not.toContain('.env')
+    } finally {
+      fs.rmSync(workspace, { recursive: true, force: true })
+    }
+  })
+
+  it('packages only the ui folder for a dot-backslash page path', () => {
+    const manifest = { ...MANIFEST, ui: { ...MANIFEST.ui, entryPoint: '.\\ui\\index.html' } }
+    const { workspace, pluginDir } = writePlugin({
+      'ui/index.html': '<!doctype html><html><body>ok</body></html>\n',
+      'private.txt': 'do not ship',
+    })
+    fs.writeFileSync(path.join(pluginDir, 'manifest.json'), JSON.stringify(manifest, null, 2))
+    try {
+      const run = packagePlugin(pluginDir)
+      expect(run.status).toBe(0)
+      const archive = readPackageFiles(path.join(pluginDir, PACKAGE_NAME))
+      expect(archive?.names).toContain('ui/index.html')
+      expect(archive?.names).not.toContain('private.txt')
+    } finally {
+      fs.rmSync(workspace, { recursive: true, force: true })
+    }
+  })
+
+  it('drops a bare dot entry point instead of packaging the whole project folder', () => {
+    const manifest = { ...MANIFEST, ui: { ...MANIFEST.ui, entryPoint: '.' } }
+    const { workspace, pluginDir } = writePlugin({
+      'ui/index.html': '<!doctype html><html><body>ok</body></html>\n',
+      'private.txt': 'do not ship',
+      '.env': 'TOKEN=secret',
+    })
+    fs.writeFileSync(path.join(pluginDir, 'manifest.json'), JSON.stringify(manifest, null, 2))
+    try {
+      const run = packagePlugin(pluginDir)
+      expect(run.status).toBe(0)
+      const archive = readPackageFiles(path.join(pluginDir, PACKAGE_NAME))
+      expect(archive?.names).toEqual(['manifest.json'])
+    } finally {
+      fs.rmSync(workspace, { recursive: true, force: true })
+    }
+  })
+
   it('refuses a ../ entry point in an unchecked block with a plain message naming the value', () => {
     const { workspace, pluginDir } = writePlugin(
       { 'ui/index.html': '<!doctype html><html><body>ok</body></html>\n' },

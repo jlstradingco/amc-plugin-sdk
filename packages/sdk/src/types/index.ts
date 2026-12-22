@@ -13,6 +13,7 @@ export type {
   QueryOptions, SidebarItem, SidebarTagColor, CliRequest, CliResponse, CliHandler,
   PluginCliRequest, PluginCliResponse,
   PluginStorage, PluginSecrets, PluginDb, PluginDbRow, PluginDbQueryOptions,
+  PluginDbWriteStep,
   PluginStorageStats, PluginSettings, PluginLogger, PluginEvents,
   PluginSessions, PluginSessionImage, PluginSubjectIdentifiers, PluginSessionCreateOptions, PluginSessionCreateResult, PluginSessionFanoutOptions, PluginSessionFanoutResult,
   PluginPullRequestLink, PluginSessionLinkPullRequestInput, PluginSessionLinkPullRequestResult,
@@ -104,6 +105,8 @@ export type {
 } from './bridge.js'
 
 export type { ModelPickOption, ModelPickRequest, BridgeModelPicker } from './bridge.js'
+
+export type { PluginSessionLauncherValue, BridgeSessionLauncher } from './bridge.js'
 
 export type { BridgeOcr, BridgeOcrBox, BridgeOcrLine, BridgeOcrWord } from './bridge.js'
 

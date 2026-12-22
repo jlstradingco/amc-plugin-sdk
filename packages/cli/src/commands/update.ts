@@ -13,7 +13,7 @@ const INSTALLABLE_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-
 export type LatestLookup =
   | { status: 'found'; version: string }
   | { status: 'absent' }
-  | { status: 'unreachable' }
+  | { status: 'unreachable'; detail?: string }
   | { status: 'unusable'; version: string }
 
 export interface UpdateDeps {
@@ -43,10 +43,11 @@ async function fetchLatest(): Promise<Response | null> {
   }
 }
 
-async function lookupLatest(): Promise<LatestLookup> {
+export async function lookupLatest(): Promise<LatestLookup> {
   const response = await fetchLatest()
   if (!response) return { status: 'unreachable' }
-  if (!response.ok) return { status: 'absent' }
+  if (response.status === 404) return { status: 'absent' }
+  if (!response.ok) return { status: 'unreachable', detail: `HTTP ${response.status}` }
   const data = (await response.json().catch(() => null)) as { version?: unknown } | null
   const version = data?.version
   if (typeof version !== 'string' || !INSTALLABLE_VERSION.test(version)) {
@@ -69,7 +70,8 @@ function reportLookupFailure(latest: Exclude<LatestLookup, { status: 'found' }>)
     return
   }
   if (latest.status === 'unreachable') {
-    fail('Could not reach npm registry')
+    const detail = latest.detail ? ` (${latest.detail})` : ''
+    fail(`Could not reach npm registry${detail} - the update check could not be made`)
     return
   }
   fail(`The npm registry reported an unusable version: ${latest.version}`)

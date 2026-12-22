@@ -246,6 +246,7 @@ export interface PluginManifest {
       "title"?: string
       "width"?: number
       "height"?: number
+      "alwaysOnTop"?: boolean
     }>
     "hideProjectPanel"?: boolean
     "hideSessionsPane"?: boolean
@@ -679,6 +680,7 @@ export interface AgentMC {
     "update": (...args: unknown[]) => Promise<unknown>
     "updateIf": (...args: unknown[]) => Promise<unknown>
     "upsert": (...args: unknown[]) => Promise<unknown>
+    "writeBatch": (...args: unknown[]) => Promise<unknown>
   }
   "decks": {
     "aiBudget": (...args: unknown[]) => Promise<unknown>
@@ -1353,6 +1355,10 @@ export interface AgentMC {
     "listSessions": (...args: unknown[]) => Promise<unknown>
     "requestAccess": (...args: unknown[]) => Promise<unknown>
   }
+  "sessionLauncher": {
+    "onChange": (handler: (...args: unknown[]) => void) => () => void
+    "set": (...args: unknown[]) => Promise<unknown>
+  }
   "sessionsPane": {
     "closeChat": (...args: unknown[]) => Promise<unknown>
     "getChatLayout": (...args: unknown[]) => Promise<unknown>
@@ -1644,6 +1650,7 @@ export interface PluginContext {
     "update": (...args: unknown[]) => Promise<unknown>
     "updateIf": (...args: unknown[]) => Promise<unknown>
     "upsert": (...args: unknown[]) => Promise<unknown>
+    "writeBatch": (...args: unknown[]) => Promise<unknown>
   }
   "documents": {
     "closeExtractionSource": (...args: unknown[]) => Promise<unknown>
@@ -1981,7 +1988,9 @@ export interface PluginContext {
   }
   "tray": {
     "addMenuItem": (...args: unknown[]) => Promise<unknown>
+    "closePopup": (...args: unknown[]) => Promise<unknown>
     "onMenuItemClick": (...args: unknown[]) => unknown
+    "openPopup": (...args: unknown[]) => Promise<unknown>
     "removeMenuItem": (...args: unknown[]) => Promise<unknown>
     "updateMenuItem": (...args: unknown[]) => Promise<unknown>
   }

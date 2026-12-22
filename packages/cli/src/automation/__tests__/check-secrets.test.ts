@@ -273,6 +273,213 @@ describe('checkSecrets', () => {
   })
 })
 
+describe('widened secret shapes', () => {
+  const secret = ['v4lue', '9f8K7j6H5g4F3d2S1a0Z'].join('_')
+
+  const assignmentCases = [
+    ['an uppercase OpenAI env var', ['OPENAI_API_KEY', secret].join('=')],
+    ['an uppercase GitHub env var', ['GITHUB_TOKEN', secret].join('=')],
+    ['an uppercase DB password env var', ['DB_PASSWORD', secret].join('=')],
+    ['a quoted JSON key', ['{"api_key": "', secret, '"}'].join('')],
+    ['a single-quoted JSON key', ["{'api_key': '", secret, "'}"].join('')],
+    ['a hyphenated header name', ['x-api-key: ', secret].join('')],
+    ['a camelCase apiKey', ['apiKey = "', secret, '"'].join('')],
+    ['a camelCase clientSecret', ['clientSecret: "', secret, '"'].join('')],
+    ['a kebab-case client-secret', ['client-secret = "', secret, '"'].join('')],
+    ['a no-separator apikey name', ['apikey = "', secret, '"'].join('')],
+    ['a public API key in capitals', ['PUBLIC_API_KEY: ', secret].join('')]
+  ]
+
+  it.each(assignmentCases)('flags %s', (_label, input) => {
+    expect(codes(withPrompt(input))).toContain('possible-secret')
+  })
+
+  it('flags an OpenAI project key with dashes', () => {
+    const key = ['sk', 'proj', 'A'.repeat(12), 'B'.repeat(12)].join('-')
+    expect(codes(withPrompt(`use ${key}`))).toContain('possible-secret')
+  })
+
+  it.each([
+    ['a --token flag', ['run tool --', 'token=', secret].join('')],
+    ['a --password flag', ['run tool --', 'password=', secret].join('')]
+  ])('flags %s', (_label, input) => {
+    expect(codes(withPrompt(input))).toContain('possible-secret')
+  })
+
+  it.each([
+    ['a quoted value longer than 512 characters', ['token: "', 'aB3dE5fG7hJ9'.repeat(50), '"']],
+    ['a long unclosed quoted value', ['token: "', 'aB3dE5fG7hJ9'.repeat(50)]],
+    [
+      'a long unclosed quoted value followed by prose',
+      ['token: "', 'aB3dE5fG7hJ9'.repeat(50), ' and more']
+    ]
+  ])('flags %s', (_label, parts) => {
+    const input = parts.join('')
+    expect(input.length).toBeGreaterThan(600)
+    expect(codes(withPrompt(input))).toContain('possible-secret')
+  })
+
+  it.each([
+    [
+      'a secret assignment inside quoted command words',
+      ['command: "tool ', 'token=', secret, '"'].join('')
+    ],
+    [
+      'an export assignment inside quoted words',
+      ['command: "export ', 'API_TOKEN=', secret, '"'].join('')
+    ]
+  ])('flags %s', (_label, input) => {
+    expect(codes(withPrompt(input))).toContain('possible-secret')
+  })
+
+  it.each([
+    ['api_key = "abcdefghijkl1234"'],
+    ['password: hunter2hunter2hunter2']
+  ])('still flags %s caught by the previous pattern', (input) => {
+    expect(codes(withPrompt(input))).toContain('possible-secret')
+  })
+
+  it.each([
+    ['apiKey', { apiKey: secret }],
+    ['clientSecret', { clientSecret: secret }],
+    ['API_KEY', { API_KEY: secret }],
+    ['DB_PASSWORD', { DB_PASSWORD: secret }],
+    ['x-api-key', { 'x-api-key': secret }],
+    ['password', { password: secret }],
+    ['secret', { secret: secret }]
+  ])('flags a value stored under the secret-looking key %s', (_key, parameters) => {
+    const found = checkSecrets({ name: 'r', parameters, steps: [] })
+    expect(found.map((f) => f.code)).toContain('possible-secret')
+    expect(found.every((f) => f.severity === 'warning')).toBe(true)
+  })
+
+  it('names the key path of a secret-named parameter field', () => {
+    const found = checkSecrets({
+      name: 'r',
+      parameters: [{ name: 'k', default: { apiKey: secret } }],
+      steps: []
+    })
+    expect(found[0]?.message).toContain('parameters[0].default.apiKey')
+  })
+
+  it('flags a parameter default beside a secret-looking parameter name', () => {
+    const found = checkSecrets({
+      name: 'r',
+      parameters: [
+        { name: 'OPENAI_API_KEY', label: 'OpenAI key', type: 'text', default: secret }
+      ],
+      steps: []
+    })
+    expect(found.map((f) => f.code)).toContain('possible-secret')
+    expect(found[0]?.severity).toBe('warning')
+    expect(found[0]?.message).toContain('parameters[0].default')
+  })
+
+  it('does not flag a parameter default beside a non-secret name or placeholder', () => {
+    expect(
+      checkSecrets({
+        name: 'r',
+        parameters: [
+          { name: 'max_tokens', label: 'Max tokens', type: 'number', default: '4096' },
+          { name: 'OPENAI_API_KEY', label: 'Key', type: 'text', default: '{{token}}' }
+        ],
+        steps: []
+      })
+    ).toEqual([])
+  })
+
+  it('never prints the value in the warning', () => {
+    const found = checkSecrets({
+      name: 'r',
+      description: ['OPENAI_API_KEY=', secret].join(''),
+      parameters: { apiKey: secret },
+      steps: [{ name: 'a', prompt: ['clientSecret: "', secret, '"'].join('') }]
+    })
+    expect(found.length).toBeGreaterThanOrEqual(3)
+    for (const finding of found) {
+      expect(finding.message).not.toContain(secret)
+      expect(finding.fix ?? '').not.toContain(secret)
+    }
+  })
+
+  const quietCases = [
+    ['a template placeholder', 'Use {{token}} to continue.'],
+    ['an env var placeholder', ['OPENAI_API_KEY=', '${API_KEY}'].join('')],
+    ['a process.env reference', ['OPENAI_API_KEY=', 'process.env.OPENAI_API_KEY'].join('')],
+    [
+      'a quoted process.env reference',
+      ['{"api_key": "', 'process.env.OPENAI_API_KEY', '"}'].join('')
+    ],
+    ['an angle-bracket placeholder', ['apiKey = <', 'your key', '>'].join('')],
+    ['a quoted angle-bracket placeholder', ['apiKey: "<', 'your api key here', '>"'].join('')],
+    ['a quoted template placeholder', ['{"apiKey": "', '{{your_api_key_here}}', '"}'].join('')],
+    ['a quoted env placeholder', ['apiKey: "', '${OPENAI_API_KEY}', '"'].join('')],
+    ['ordinary prose mentioning token', 'The token is rotated every morning.'],
+    ['ordinary prose mentioning password', 'Ask the user to reset their password.'],
+    ['prose after a secret-style label', ['password: "', 'please choose something stronger', '"'].join('')],
+    ['numeric token settings', 'max_tokens: 4096 and tokenCount: 12345'],
+    ['a long numeric token setting', ['tokenCount: ', '1'.repeat(20)].join('')],
+    ['a long numeric max tokens setting', ['max_tokens: ', '1'.repeat(20)].join('')]
+  ]
+
+  it.each(quietCases)('does not flag %s', (_label, input) => {
+    expect(checkSecrets(withPrompt(input))).toEqual([])
+  })
+
+  it('does not flag a secret-named field with no value', () => {
+    expect(checkSecrets({ name: 'r', parameters: { apiKey: '' }, steps: [] })).toEqual([])
+    expect(checkSecrets({ name: 'r', parameters: { apiKey: null }, steps: [] })).toEqual([])
+    expect(
+      checkSecrets({ name: 'r', parameters: [{ name: 'k', default: 'api_key: ""' }], steps: [] })
+    ).toEqual([])
+    expect(checkSecrets(withPrompt(['OPENAI_API_KEY=', ''].join('')))).toEqual([])
+    expect(checkSecrets(withPrompt('{"apiKey": ""}'))).toEqual([])
+  })
+
+  it('does not flag a placeholder stored under a secret-looking key', () => {
+    const parameters = {
+      apiKey: '{{token}}',
+      clientSecret: '${API_KEY}',
+      password: '<your key>',
+      token: 'process.env.X'
+    }
+    expect(checkSecrets({ name: 'r', parameters, steps: [] })).toEqual([])
+  })
+
+  it('does not flag number settings under secret-looking keys', () => {
+    expect(
+      checkSecrets({ name: 'r', parameters: { tokenCount: 42, max_tokens: 4096 }, steps: [] })
+    ).toEqual([])
+    expect(
+      checkSecrets({
+        name: 'r',
+        parameters: { tokenCount: '4096', max_tokens: '4096' },
+        steps: []
+      })
+    ).toEqual([])
+  })
+
+  it('stays quick on a long hostile text', () => {
+    const hostile = [
+      'a'.repeat(100_000),
+      'api_key:'.repeat(10_000),
+      '"'.repeat(20_000),
+      'a='.repeat(20_000),
+      '{{'.repeat(10_000)
+    ].join(' ')
+    const started = Date.now()
+    expect(() => checkTextSecrets('changelog', hostile)).not.toThrow()
+    expect(Date.now() - started).toBeLessThan(2000)
+  })
+
+  it('stays quick on repeated quoted phrases', () => {
+    const text = 'name="words with spaces" '.repeat(20_000)
+    const started = Date.now()
+    expect(() => checkTextSecrets('changelog', text)).not.toThrow()
+    expect(Date.now() - started).toBeLessThan(2000)
+  })
+})
+
 // F065: a standalone text field (the --changelog flag) publishes alongside the recipe
 // but is never merged into it, so it is scanned on its own with the same patterns.
 describe('checkTextSecrets', () => {

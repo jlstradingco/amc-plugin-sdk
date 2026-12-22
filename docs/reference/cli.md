@@ -93,6 +93,8 @@ omniscio-plugin build
 
 **Exit codes:** `0` success, `1` manifest invalid, TypeScript compilation failed, or a panel script import could not be resolved.
 
+A plugin with no `tsconfig.json` is flat: `build` validates the manifest and scans for banned imports, then says plainly that nothing was compiled or bundled. If `package.json` defines its own `build` script, `build` names it and says it did not run it.
+
 `dev`, `install`, `package` (when `dist/` is missing) and the dev shell's hot reload all build the same way.
 
 ---
@@ -201,16 +203,21 @@ Bundle the plugin into a `.amcplugin` archive (zip) for distribution or marketpl
 omniscio-plugin package
 ```
 
-**Options:** None.
+**Options:**
+
+| Flag | Description | Default |
+|---|---|---|
+| `--strict` | Fail instead of warning on a stale build, a `package.json`/`manifest.json` version mismatch, a missing package entry or manifest entry point, or an oversize package; also leaves `.js.map` source maps out of the archive | `false` |
 
 **What it does:**
 
 1. Validates `manifest.json`.
-2. Builds if `dist/` does not exist.
-3. Checks that every page script loads ([Panel scripts](#panel-scripts)) and stops before writing the archive if one would not.
-4. Creates `<plugin-id>-<version>.amcplugin` in the project root.
-5. Includes `manifest.json`, `dist/`, `assets/` (if present) and the root `README.md` (if present — the marketplace renders it as the listing's long description; CLI 3.1 and later).
-6. Warns if the package is over a marketplace size limit: 20 MB unpacked in total, 5 MB for any one file, or 10,000 entries ([how it is measured](#preflight)). The archive is still written.
+2. Warns on a `package.json`/`manifest.json` version mismatch or a `dist/` older than `src/`, naming the file or folder and suggesting a fix; the archive is still written unless `--strict` is passed, which stops here with a non-zero exit.
+3. Builds if `dist/` does not exist.
+4. Checks that every page script loads ([Panel scripts](#panel-scripts)) and stops before writing the archive if one would not.
+5. Creates `<plugin-id>-<version>.amcplugin` in the project root.
+6. Includes `manifest.json`, `dist/`, `assets/` (if present) and the root `README.md` (if present — the marketplace renders it as the listing's long description; CLI 3.1 and later).
+7. Warns if the package is over a marketplace size limit: 20 MB unpacked in total, 5 MB for any one file, or 10,000 entries ([how it is measured](#preflight)). The archive is still written; `--strict` makes the size failure stop the package.
 
 **Example:**
 
@@ -219,7 +226,7 @@ omniscio-plugin package
 # Packaged: my-plugin-1.0.0.amcplugin (0.12 MB)
 ```
 
-**Exit codes:** `0` success, `1` manifest invalid, build failed, or a page script would not load.
+**Exit codes:** `0` success (warnings allowed), `1` manifest invalid, a warning made fatal by `--strict`, build failed, or a page script would not load.
 
 ---
 
@@ -287,17 +294,19 @@ omniscio-plugin preflight [options]
 
 | Check | Fails when | Warns when |
 |---|---|---|
-| Version | Manifest version is already published (marketplace versions are **immutable**) or older than the latest published version | &mdash; |
+| Version | Manifest version is already published (marketplace versions are **immutable**) or older than the latest published version | The marketplace registry is unreachable, so the version was not checked |
 | Changelog | &mdash; | No changelog provided |
 | Permissions | An unknown permission is declared | Duplicate permissions |
 | Command tables | A table can hold a runnable command ([the rule](#command-tables)) and carries no valid waiver | A fuzzier command-like shape |
 | Banned imports | The shipped files import a banned module ([details](#validate)) | There is no built output to scan |
 | Panel scripts | A page in the archive loads a script that is missing from the archive, or that fails to load as the page declares it ([details](#panel-scripts)) | &mdash; |
-| Package | The folder holds more than one `.amcplugin` and no `--package` was given, or the chosen archive is not named `<id>-<version>.amcplugin` for the manifest version, or its own `manifest.json` says another version or a `-test.N` label | &mdash; |
+| Package | The folder holds more than one `.amcplugin` and no `--package` was given, or the chosen archive is not named `<id>-<version>.amcplugin` for the manifest version, or its own `manifest.json` carries another plugin id, another version or a `-test.N` label | &mdash; |
 | Package size | The package unpacks to more than 20 MB, any one file is over 5 MB, or it holds more than 10,000 entries ([details](#package-size)), or the archive cannot be read | &mdash; |
 | Listing | &mdash; | No `README.md` at the plugin root, an absent or empty `plugin.screenshots`, or an absent or empty `plugin.links` — the marketplace detail page would be bare (see [Publishing → What your listing shows](../guide/publishing.md#what-your-listing-shows)) |
 
-If the marketplace registry is unreachable, the version check is skipped rather than blocking.
+If the marketplace registry is unreachable, the Version check **warns** that the version was not checked instead of reporting a first release or blocking.
+
+When a package is chosen, the README, permissions and banned-import checks read the files **inside** the archive, not the folder, because that is what publish sends. If the folder and the archive differ, preflight warns that the package differs from the folder and names the archive file.
 
 #### Package size
 
@@ -431,7 +440,7 @@ signed into the correct GitHub account first, or sign out at
 
 - **No package at all:** `omniscio-plugin package` runs first, then the result is checked like any other.
 - **More than one package, no `--package`:** refused. The message lists every file; name the one to upload with `--package <path>`.
-- **Exactly one package, or the one named by `--package`:** it must be called `<plugin id>-<manifest version>.amcplugin`, and the `manifest.json` inside it must carry that same version. Anything else is refused.
+- **Exactly one package, or the one named by `--package`:** it must be called `<plugin id>-<manifest version>.amcplugin`, and the `manifest.json` inside it must carry that same plugin id and version. Anything else is refused.
 - **A `-test.N` label** in `manifest.json`, in the file name or in the version inside the archive is refused. Store releases carry a plain version, so a test build is never uploaded by accident.
 
 ::: tip Older CLIs
@@ -481,7 +490,7 @@ omniscio-plugin media upload <files...> [options]
 
 | Option | Description |
 |---|---|
-| `--json` | Print only the JSON array (nothing else on stdout). |
+| `--json` | Print only a JSON document on stdout (the entries array on success, or a JSON failure payload). |
 
 **What it prints:**
 
@@ -500,7 +509,9 @@ the shape a scene file uses for its `loop` and `tracks` entries:
 ```
 
 The command re-downloads the file's public URL header after upload and refuses to report success
-unless the stored size matches the file it sent. A file larger than 31 MB goes through
+unless the stored size matches the file it sent. With `--json`, a failed command prints one JSON
+object with `ok: false`, an `error` message, the uploaded `entries`, and a `failed` list naming each
+file and reason. A file larger than 31 MB goes through
 `firebase/marketplace/scripts/upload-plugin-programs.mjs` instead, which needs Google Cloud access.
 
 Inside the Omniscio repository the same command is available as `npm run media:upload -- <files...>`.

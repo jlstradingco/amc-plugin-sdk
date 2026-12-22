@@ -2,7 +2,8 @@ import { Command } from 'commander'
 import * as path from 'node:path'
 import * as fs from 'node:fs'
 import { validateManifest } from '@omniscio/plugin-sdk'
-import { ok, fail, info, warn, actionableError, manifestNotFound } from '../lib/output.js'
+import { ok, fail, info, warn, actionableError } from '../lib/output.js'
+import { readManifestOrExit } from '../lib/manifest.js'
 import {
   isTypeScriptProject,
   assertSafeManifestPaths,
@@ -23,11 +24,7 @@ export const packageCommand = new Command('package')
     const cwd = process.cwd()
 
     const manifestPath = path.join(cwd, 'manifest.json')
-    if (!fs.existsSync(manifestPath)) {
-      manifestNotFound()
-    }
-
-    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'))
+    const manifest = readManifestOrExit(cwd)
     const result = validateManifest(manifest)
     if (!result.valid) {
       fail('Manifest validation failed:')
@@ -45,7 +42,7 @@ export const packageCommand = new Command('package')
       throw err
     }
 
-    const problems = packagingProblems(cwd, manifest.plugin.version)
+    const problems = packagingProblems(cwd, manifest.plugin?.version ?? '')
     if (problems.length) {
       problems.forEach(problem => {
         if (opts.strict === true) actionableError(problem.message, problem.suggestion)
@@ -90,8 +87,8 @@ export const packageCommand = new Command('package')
       if (opts.strict === true) process.exit(1)
     }
 
-    const pluginId = manifest.plugin.id
-    const version = manifest.plugin.version
+    const pluginId = manifest.plugin?.id ?? ''
+    const version = manifest.plugin?.version ?? ''
     const outputName = `${pluginId}-${version}.amcplugin`
     const outputPath = path.join(cwd, outputName)
 

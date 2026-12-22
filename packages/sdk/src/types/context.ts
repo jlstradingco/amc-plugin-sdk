@@ -195,8 +195,24 @@ export interface PluginDbRow {
 
 export type PluginDbQueryOptions = QueryOptions
 
+export type PluginDbWriteStep =
+  | { op: 'insert'; collection: string; data: Record<string, unknown> }
+  | {
+      op: 'upsert'
+      collection: string
+      conflictColumns: string[]
+      data: Record<string, unknown>
+    }
+  | { op: 'deleteWhere'; collection: string; where: Record<string, unknown> }
+
 export interface PluginDb {
   insert(collection: string, data: Record<string, unknown>): Promise<PluginDbRow>
+  /**
+   * Apply 1 to 500 insert, upsert or deleteWhere steps across this plugin's own declared
+   * collections in one transaction: every step commits together or none does. Resolves with one
+   * affected-row count per step, in order.
+   */
+  writeBatch(steps: PluginDbWriteStep[]): Promise<number[]>
   query(collection: string, options?: QueryOptions): Promise<PluginDbRow[]>
   getById(collection: string, id: string): Promise<PluginDbRow | null>
   update(collection: string, id: string, fields: Record<string, unknown>): Promise<PluginDbRow>
@@ -471,6 +487,17 @@ export interface PluginSessionCreateOptions {
   access?: 'text' | 'web'
   startedBy?: 'me' | 'agent'
   name?: string
+  thinkingLevel?: 'auto' | 'minimal' | 'low' | 'medium' | 'high' | 'max' | 'xhigh' | 'ultra' | null
+  route?: string | null
+  customProviderId?: string | null
+  engineInstanceId?: string | null
+  mcpOverrides?: Record<string, boolean>
+  skillPreferences?: Record<string, 'inherit' | 'on' | 'off'>
+  sshRemoteId?: string | null
+  wslDistro?: string | null
+  location?: 'local' | 'cloud' | 'auto' | 'pool'
+  computerId?: string
+  machineId?: string
 }
 
 export interface PluginSessionCreateResult {
@@ -637,6 +664,9 @@ export interface PluginSessions {
   /**
    * The handler's second argument carries `pendingAction` and
    * `recoveryTerminal`. An older host calls it with the status only.
+   *
+   * Watching a session that is gone does nothing: the refused subscription is
+   * logged and the plugin backend keeps running.
    */
   onStatusChange(
     sessionId: string,
@@ -1072,7 +1102,8 @@ export interface PluginTrayMenuItem {
 /**
  * `ctx.tray` - the backend's rows in the system tray menu. Rows belong to the plugin and
  * disappear when it is disabled; adding a row with an id you already used replaces it.
- * A click reaches `onMenuItemClick` without opening Omniscio's main window.
+ * A click reaches `onMenuItemClick` without opening Omniscio's main window. The popup
+ * page declared under `ui.trayPopup` opens beside the tray with `openPopup`.
  */
 export interface PluginTray {
   addMenuItem(item: PluginTrayMenuItem): Promise<void>
@@ -1081,6 +1112,15 @@ export interface PluginTray {
     itemId: string,
     fields: { label?: string; enabled?: boolean; checked?: boolean }
   ): Promise<void>
+  /**
+   * Opens your `ui.trayPopup` page beside the tray, or brings it forward when it is already
+   * open. Resolves `'opened'` for a new popup, `'already-open'` when the existing one was
+   * brought forward, and `'refused'` when it could not be shown. Rejects without a tray
+   * click in the last 5 seconds or when the manifest declares no `ui.trayPopup` page.
+   */
+  openPopup(): Promise<'opened' | 'already-open' | 'refused'>
+  /** Closes your tray popup if it is open. Needs no tray click. */
+  closePopup(): Promise<void>
   /** Fires when the person clicks one of your rows. Returns the unsubscribe function. */
   onMenuItemClick(callback: (itemId: string) => void): () => void
 }
@@ -1088,10 +1128,13 @@ export interface PluginTray {
 /**
  * `ctx.window` - open one of this plugin's own declared pages in a separate window.
  *
- * The key names a page declared under `ui.windows` in the manifest. The window runs on the
+ * The key names a page declared under `ui.windows` in the manifest; set that declaration's
+ * `alwaysOnTop` to true to keep the window above other windows. The window runs on the
  * plugin's own origin and session, cannot open further windows, and cannot navigate away from
  * that origin. It remembers where the person last moved and sized it, and never reopens by
- * itself at launch. `window:closed` reaches the plugin with the window's key.
+ * itself at launch. `window:closed` reaches the plugin with the window's key, and
+ * `window:visibility` carries `{ key, state }` for `shown`, `hidden`, `minimized`, `restored`
+ * and `closed`.
  */
 export interface PluginWindow {
   open(key: string): Promise<'opened' | 'already-open' | 'refused'>
@@ -2715,7 +2758,7 @@ export interface PluginProcess {
 }
 
 /**
- * One person in the active workspace, as a plugin may see them. Deliberately only these four fields:
+ * One person in the active workspace, as a plugin may see them. Deliberately only these five fields:
  * no email address, invite state or anything else about the person is ever included.
  */
 export interface PluginMember {
@@ -2725,6 +2768,8 @@ export interface PluginMember {
   /** `null` when the person has no profile picture. */
   avatarUrl: string | null
   role: PluginMemberRole
+  /** The person's IANA time zone when they have set one in their profile, otherwise `null`. */
+  timeZone: string | null
 }
 
 /**
@@ -2747,6 +2792,7 @@ export type PluginWriteCode =
   | 'FORBIDDEN'
   | 'INVALID'
   | 'CONFLICT'
+  | 'bad-parent'
   | 'RATE_LIMITED'
   | 'DECLINED'
   | 'BUSY'
@@ -2934,6 +2980,7 @@ export interface PluginTaskInput {
   text: string
   dueAt?: string
   dueIsDateOnly?: boolean
+  parentId?: string
 }
 
 export interface PluginTaskPatch {

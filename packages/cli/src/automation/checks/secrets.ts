@@ -11,6 +11,7 @@ import { pickPortableStep } from '../lib/portable-step.js'
  */
 const SECRET_PATTERNS: ReadonlyArray<{ re: RegExp; hint: string }> = [
   { re: /sk-ant-[A-Za-z0-9-]{8,}/, hint: 'looks like an Anthropic API key' },
+  { re: /\bsk-proj-[A-Za-z0-9_-]{20,}/, hint: 'looks like an OpenAI project key' },
   { re: /sk-[A-Za-z0-9]{20,}/, hint: 'looks like an API key' },
   { re: /\b(?:ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}\b/, hint: 'looks like a GitHub token' },
   { re: /github_pat_[A-Za-z0-9_]{20,}/, hint: 'looks like a GitHub token' },
@@ -18,13 +19,83 @@ const SECRET_PATTERNS: ReadonlyArray<{ re: RegExp; hint: string }> = [
   { re: /\bxox[baprs]-[A-Za-z0-9-]{10,}/, hint: 'looks like a Slack token' },
   { re: /\bAKIA[A-Z0-9]{16}\b/, hint: 'looks like an AWS access key' },
   { re: /Bearer\s+[A-Za-z0-9._-]{16,}/, hint: 'looks like a bearer token' },
-  {
-    re: /\b(?:api[_-]?key|secret|password|passwd|token)\b\s*[:=]\s*['"]?[A-Za-z0-9._\-/+]{12,}/i,
-    hint: 'looks like a secret assignment'
-  },
   { re: /[A-Za-z]:\\Users\\[^\\/\n]+/, hint: 'contains an absolute Windows user path' },
   { re: /\/(?:Users|home)\/[^/\n]+/, hint: 'contains an absolute user path' }
 ]
+
+const SECRET_NAME_WORDS = new Set([
+  'token',
+  'secret',
+  'password',
+  'passwd',
+  'pwd',
+  'credential',
+  'credentials',
+  'apikey'
+])
+
+const SECRET_KEY_PREFIXES = new Set([
+  'api',
+  'access',
+  'private',
+  'secret',
+  'auth',
+  'signing',
+  'encryption',
+  'client'
+])
+
+const ASSIGNMENT_RE =
+  /(?<![A-Za-z0-9_$.])(['"]?)([A-Za-z_$][A-Za-z0-9_$.-]{0,63})\1\s*[:=]\s*(?:'([^'\n]{12,4096})'|"([^"\n]{12,4096})"|['"]([A-Za-z0-9._\-/+=]{12,4096})|([A-Za-z0-9._\-/+=]{12,4096}))/g
+
+function isPlaceholder(value: string): boolean {
+  if (/\{\{[^{}]*\}\}/.test(value)) return true
+  if (/\$\{[^{}]*\}/.test(value)) return true
+  if (/^<[^<>]*>$/.test(value)) return true
+  if (/^(?:process\.env|env|os\.environ|import\.meta\.env)(?:\.|\[)/i.test(value)) return true
+  if (/^\$[A-Za-z_][A-Za-z0-9_]*$/.test(value)) return true
+  if (/^%[A-Za-z_][A-Za-z0-9_]*%$/.test(value)) return true
+  return false
+}
+
+function isSecretName(name: string): boolean {
+  const words = name
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+  if (words.length === 0) return false
+  const last = words[words.length - 1]
+  if (SECRET_NAME_WORDS.has(last)) return true
+  return (
+    last === 'key' &&
+    words.length > 1 &&
+    SECRET_KEY_PREFIXES.has(words[words.length - 2])
+  )
+}
+
+function looksLikeSecretValue(value: string): boolean {
+  const trimmed = value.trim()
+  if (trimmed.length < 12 || trimmed.length > 4096) return false
+  if (/\s/.test(trimmed)) return false
+  if (!/[A-Za-z]/.test(trimmed)) return false
+  return !isPlaceholder(trimmed)
+}
+
+function scanAssignment(text: string): string | null {
+  ASSIGNMENT_RE.lastIndex = 0
+  let match: RegExpExecArray | null
+  while ((match = ASSIGNMENT_RE.exec(text)) !== null) {
+    const name = match[2] ?? ''
+    const value = match[3] ?? match[4] ?? match[5] ?? match[6] ?? ''
+    if (isSecretName(name) && looksLikeSecretValue(value)) {
+      return 'looks like a secret assignment'
+    }
+    ASSIGNMENT_RE.lastIndex = match.index + (match[1]?.length ?? 0) + name.length
+  }
+  return null
+}
 
 /**
  * Walked separately, by `collectAllSteps`, so their findings can name the step rather
@@ -50,12 +121,22 @@ function scan(text: string): string | null {
   for (const { re, hint } of SECRET_PATTERNS) {
     if (re.test(text)) return hint
   }
-  return null
+  return scanAssignment(text)
 }
 
-function inspect(findings: Finding[], path: string, value: unknown, stepName?: string): void {
+function inspect(
+  findings: Finding[],
+  path: string,
+  value: unknown,
+  stepName?: string,
+  keyName?: string
+): void {
   if (typeof value !== 'string' || value.length === 0) return
-  const hint = scan(value)
+  const hint =
+    scan(value) ??
+    (keyName && isSecretName(keyName) && looksLikeSecretValue(value)
+      ? 'looks like a secret value'
+      : null)
   if (!hint) return
   findings.push({
     severity: 'warning',
@@ -77,10 +158,11 @@ function inspectDeep(
   path: string,
   value: unknown,
   depth = 0,
-  stepName?: string
+  stepName?: string,
+  keyName?: string
 ): void {
   if (typeof value === 'string') {
-    inspect(findings, path, value, stepName)
+    inspect(findings, path, value, stepName, keyName)
     return
   }
   if (depth >= MAX_SCAN_DEPTH || value === null || typeof value !== 'object') return
@@ -91,8 +173,14 @@ function inspectDeep(
     )
     return
   }
-  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
-    inspectDeep(findings, `${path}.${key}`, entry, depth + 1, stepName)
+  const record = value as Record<string, unknown>
+  const parameterName = typeof record.name === 'string' ? record.name : null
+  for (const [key, entry] of Object.entries(record)) {
+    const keyName =
+      key === 'default' && parameterName !== null && isSecretName(parameterName)
+        ? parameterName
+        : key
+    inspectDeep(findings, `${path}.${key}`, entry, depth + 1, stepName, keyName)
   }
 }
 

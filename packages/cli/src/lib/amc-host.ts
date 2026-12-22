@@ -117,12 +117,87 @@ export interface PluginsDirLookupOptions {
 }
 
 const APP_DATA_LOOKUP_TIMEOUT_MS = 2000
+const DEFAULT_REQUEST_TIMEOUT_MS = 20_000
 
 function lookupFailureReason(err: unknown): string {
   if (err instanceof Error && err.name === 'TimeoutError') return 'Omniscio did not answer in time'
   const code = (err as { cause?: { code?: string } } | null)?.cause?.code
   if (code === 'ECONNREFUSED') return 'Omniscio is not running'
   return err instanceof Error ? err.message : String(err)
+}
+
+function tokenRejectedReason(status: number): string {
+  return `the CLI token was rejected - Omniscio answered HTTP ${status}. Regenerate it in Settings -> CLI Control and save the new token.`
+}
+
+export interface AmcControlRequestOptions {
+  token?: string | null
+  port?: number
+  baseUrl?: string
+  route: string
+  method?: string
+  body?: unknown
+  sourceSessionId?: string
+  timeoutMs?: number
+  fetchImpl?: typeof fetch
+}
+
+export interface AmcControlReply {
+  ok: boolean
+  status: number
+  json: Record<string, unknown> | null
+  error?: string
+  serverError?: string
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return null
+  const record: Record<string, unknown> = {}
+  for (const [key, item] of Object.entries(value)) record[key] = item
+  return record
+}
+
+export function amcControlData(json: Record<string, unknown> | null): Record<string, unknown> | null {
+  return asRecord(json?.data)
+}
+
+export async function requestAmcControl(opts: AmcControlRequestOptions): Promise<AmcControlReply> {
+  const port = opts.port ?? amcControlPort()
+  const baseUrl = (opts.baseUrl ?? `http://127.0.0.1:${port}`).replace(/\/+$/, '')
+  const headers: Record<string, string> = {}
+  if (opts.token) headers.Authorization = `Bearer ${opts.token}`
+  if (opts.sourceSessionId) headers['X-AMC-Source-Session-Id'] = opts.sourceSessionId
+  const hasBody = opts.body !== undefined
+  if (hasBody) headers['Content-Type'] = 'application/json'
+  const doFetch = opts.fetchImpl ?? fetch
+
+  let res: Response
+  try {
+    res = await doFetch(`${baseUrl}${opts.route}`, {
+      method: opts.method ?? 'GET',
+      headers,
+      ...(hasBody ? { body: JSON.stringify(opts.body) } : {}),
+      signal: AbortSignal.timeout(opts.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS),
+    })
+  } catch (err) {
+    return { ok: false, status: 0, json: null, error: lookupFailureReason(err) }
+  }
+
+  let json: Record<string, unknown> | null = null
+  try {
+    const body: unknown = await res.json()
+    json = asRecord(body)
+  } catch {
+    json = null
+  }
+  const rawError = json && typeof json.error === 'string' ? json.error.trim() : ''
+  const serverError = rawError.length > 0 ? rawError : undefined
+
+  if (res.ok) return { ok: true, status: res.status, json }
+  if (res.status === 401 || res.status === 403) {
+    return { ok: false, status: res.status, json, serverError, error: tokenRejectedReason(res.status) }
+  }
+  return { ok: false, status: res.status, json, serverError }
 }
 
 /**
@@ -144,24 +219,23 @@ export async function resolvePluginsDirForInstall(
   const token = opts.token !== undefined ? opts.token : readCliToken()
   if (!token) return fallback('no control token (~/.amc/cli-token or $AMC_CLI_TOKEN)')
 
-  const port = opts.port ?? amcControlPort()
-  const doFetch = opts.fetchImpl ?? fetch
-
-  try {
-    const res = await doFetch(`http://127.0.0.1:${port}/app/user-data-path`, {
-      headers: { Authorization: `Bearer ${token}` },
-      signal: AbortSignal.timeout(APP_DATA_LOOKUP_TIMEOUT_MS),
-    })
-    if (!res.ok) return fallback(`Omniscio answered HTTP ${res.status}`)
-    const body = (await res.json().catch(() => null)) as { data?: { path?: unknown } } | null
-    const userDataDir = body?.data?.path
-    if (typeof userDataDir !== 'string' || userDataDir.trim() === '' || !path.isAbsolute(userDataDir)) {
-      return fallback('Omniscio did not return a usable data folder')
-    }
-    return { dir: path.join(userDataDir, 'plugins'), source: 'app' }
-  } catch (err) {
-    return fallback(lookupFailureReason(err))
+  const reply = await requestAmcControl({
+    token,
+    port: opts.port,
+    route: '/app/user-data-path',
+    timeoutMs: APP_DATA_LOOKUP_TIMEOUT_MS,
+    fetchImpl: opts.fetchImpl,
+  })
+  if (!reply.ok) {
+    if (reply.error) return fallback(reply.error)
+    const detail = reply.serverError ? `: ${reply.serverError}` : ''
+    return fallback(`Omniscio answered HTTP ${reply.status}${detail}`)
   }
+  const userDataDir = amcControlData(reply.json)?.path
+  if (typeof userDataDir !== 'string' || userDataDir.trim() === '' || !path.isAbsolute(userDataDir)) {
+    return fallback('Omniscio did not return a usable data folder')
+  }
+  return { dir: path.join(userDataDir, 'plugins'), source: 'app' }
 }
 
 export interface ReloadResult {
@@ -177,25 +251,20 @@ export interface ReloadResult {
  */
 export async function reloadPluginInAmc(
   pluginId: string,
-  opts: { token: string; port?: number; sourceSessionId?: string } = { token: '' },
+  opts: { token: string; port?: number; sourceSessionId?: string; fetchImpl?: typeof fetch } = { token: '' },
 ): Promise<ReloadResult> {
-  const port = opts.port ?? amcControlPort()
-  const headers: Record<string, string> = {
-    Authorization: `Bearer ${opts.token}`,
-  }
-  if (opts.sourceSessionId) headers['X-AMC-Source-Session-Id'] = opts.sourceSessionId
-
-  try {
-    const res = await fetch(`http://127.0.0.1:${port}/plugins/${encodeURIComponent(pluginId)}/reload`, {
-      method: 'POST',
-      headers,
-    })
-    if (!res.ok) {
-      const body = (await res.json().catch(() => null)) as { error?: string } | null
-      return { ok: false, status: res.status, error: body?.error ?? `HTTP ${res.status}` }
-    }
-    return { ok: true, status: res.status }
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) }
+  const reply = await requestAmcControl({
+    token: opts.token,
+    port: opts.port,
+    route: `/plugins/${encodeURIComponent(pluginId)}/reload`,
+    method: 'POST',
+    sourceSessionId: opts.sourceSessionId,
+    fetchImpl: opts.fetchImpl,
+  })
+  if (reply.ok) return { ok: true, status: reply.status }
+  return {
+    ok: false,
+    ...(reply.status > 0 ? { status: reply.status } : {}),
+    error: reply.error ?? reply.serverError ?? `HTTP ${reply.status}`,
   }
 }

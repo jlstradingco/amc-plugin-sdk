@@ -689,6 +689,12 @@ What Omniscio guarantees:
   you would not show on screen.
 - **Sizes.** `width` and `height` are optional, whole pixels, between 200 and 900; the defaults are
   360 x 440. The popup is clamped on screen, so it is never larger than the display's work area.
+- **Only after a tray click, within 5 seconds.** A click on one of your tray menu items grants one
+  `openPopup` call, and that grant expires 5 seconds after the click. Calling `openPopup` without a
+  fresh tray click — at startup, from a timer, or more than 5 seconds later — is refused with an error
+  saying it may open its tray popup only in direct response to a tray click. Call `openPopup` directly
+  from your tray click handler (or your backend's tray click handler). The click grant is used up by
+  the first `openPopup` call; `closePopup` has no click requirement.
 
 `title` (≤ 120) sets the window title. A phone never gets a tray popup, and the method is refused
 there.

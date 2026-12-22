@@ -14,7 +14,12 @@ export interface InstallTarget {
   reason?: string
 }
 
-const RESERVED_DATA_ENTRY = 'data'
+const RESERVED_ENTRY_NAMES = new Set(['data', '.amc-install'])
+const MANIFEST_NAME = 'manifest.json'
+
+function normalizeEntryName(entry: string): string {
+  return entry.replace(/[. ]+$/, '').toLowerCase()
+}
 
 function isWithin(root: string, target: string): boolean {
   const relative = path.relative(root, target)
@@ -103,17 +108,17 @@ export function copyPluginToDir(cwd: string, manifest: ManifestLike, destDir: st
   const targetRoot = path.resolve(destDir)
   const entries = collectPackageEntries(cwd, manifest)
 
-  const manifestSource = path.join(sourceRoot, 'manifest.json')
+  const manifestSource = path.join(sourceRoot, MANIFEST_NAME)
   if (!isWithin(sourceRoot, manifestSource) || lstatIfPresent(manifestSource) === null) {
-    throw new Error(`Cannot install: manifest.json was not found in "${cwd}".`)
+    throw new Error(`Cannot install: ${MANIFEST_NAME} was not found in "${cwd}".`)
   }
   assertNoLinksInSource(sourceRoot, manifestSource)
 
   const plans: Array<{ entry: string; src: string; dest: string; directory: boolean }> = []
   for (const entry of entries) {
     assertSafeEntryName(entry)
-    if (entry === RESERVED_DATA_ENTRY) {
-      throw new Error(`Cannot install "${entry}": that folder holds the plugin's saved data and must not be replaced.`)
+    if (RESERVED_ENTRY_NAMES.has(normalizeEntryName(entry))) {
+      throw new Error(`Cannot install "${entry}": that folder is reserved by Omniscio and must not be replaced.`)
     }
     const src = path.join(sourceRoot, entry)
     if (!isWithin(sourceRoot, src) || lstatIfPresent(src) === null) continue
@@ -135,9 +140,11 @@ export function copyPluginToDir(cwd: string, manifest: ManifestLike, destDir: st
     throw new Error(`Cannot install into "${destDir}": it is not a folder.`)
   }
   for (const plan of plans) assertDestinationEntrySafe(plan.entry, plan.dest)
+  const manifestDest = path.join(targetRoot, MANIFEST_NAME)
+  assertDestinationEntrySafe(MANIFEST_NAME, manifestDest)
 
   fs.mkdirSync(targetRoot, { recursive: true })
-  fs.copyFileSync(manifestSource, path.join(targetRoot, 'manifest.json'))
+  fs.copyFileSync(manifestSource, manifestDest)
   for (const plan of plans) {
     if (plan.directory) {
       fs.rmSync(plan.dest, { recursive: true, force: true })

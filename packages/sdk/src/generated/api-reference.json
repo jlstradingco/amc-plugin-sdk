@@ -1294,6 +1294,12 @@
           "permission": "storage",
           "availabilityDetail": "Both (backend `ctx.db` / frontend `Omniscio.db`)",
           "permissionDetail": "`storage`"
+        },
+        "writeBatch": {
+          "surfaces": "both",
+          "permission": "storage",
+          "availabilityDetail": "Both (backend `ctx.db` / frontend `Omniscio.db`)",
+          "permissionDetail": "`storage`"
         }
       }
     },
@@ -6106,6 +6112,26 @@
           "permission": "sessions.readHistory",
           "availabilityDetail": "Webview only (`Omniscio.sessionHistory`)",
           "permissionDetail": "`sessions.readHistory` (elevated)"
+        }
+      }
+    },
+    "sessionLauncher": {
+      "availability": "Webview only",
+      "availabilityDetail": "Webview only (`Omniscio.sessionLauncher`)",
+      "permissionSummary": "None",
+      "permissionDetail": "None",
+      "methods": {
+        "onChange": {
+          "surfaces": "webview",
+          "permission": "none",
+          "availabilityDetail": "Webview only (`Omniscio.sessionLauncher`)",
+          "permissionDetail": "None"
+        },
+        "set": {
+          "surfaces": "webview",
+          "permission": "none",
+          "availabilityDetail": "Webview only (`Omniscio.sessionLauncher`)",
+          "permissionDetail": "None"
         }
       }
     },

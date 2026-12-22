@@ -45,7 +45,7 @@ Packaged: my-plugin-1.0.0.amcplugin (0.01 MB)
 ```
 
 ::: tip
-If you skip the package step, the `publish` command runs it automatically.
+If the plugin folder holds no `.amcplugin` yet, the `publish` command runs `package` for you. Once a package from an earlier release exists, run `omniscio-plugin package` again for the new version first: `publish` refuses a package whose name or inside version does not match `manifest.json`. Remove the previous release's `.amcplugin` from the plugin folder, or name the new one with `--package <path>`, because `publish` also refuses when the folder holds more than one package.
 :::
 
 ## What Your Listing Shows
@@ -184,13 +184,16 @@ After a rejection or when publishing an update:
 
 1. Fix the issues or make your changes
 2. Bump the version in `manifest.json` (in the `plugin.version` field)
-3. Rebuild, validate, and publish:
+3. Rebuild, validate, package, and publish:
 
 ```bash
 npm run build
 npx -p @omniscio/plugin-cli omniscio-plugin validate
-npx -p @omniscio/plugin-cli omniscio-plugin publish --changelog "Fixed onEnable error handling"
+npx -p @omniscio/plugin-cli omniscio-plugin package
+npx -p @omniscio/plugin-cli omniscio-plugin publish --package my-plugin-1.0.1.amcplugin --changelog "Fixed onEnable error handling"
 ```
+
+Replace `1.0.1` with the new version. The `package` step writes `<id>-<new version>.amcplugin`; remove the previous release's `.amcplugin` from the plugin folder, or name the new file with `--package <path>` as shown, because `publish` refuses when it finds more than one package and refuses a package named for an older version.
 
 Each submission is tracked independently. You can see the full history with `omniscio-plugin status`.
 

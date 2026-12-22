@@ -690,6 +690,9 @@
                 "type": "integer",
                 "minimum": 200,
                 "maximum": 10000
+              },
+              "alwaysOnTop": {
+                "type": "boolean"
               }
             },
             "required": [

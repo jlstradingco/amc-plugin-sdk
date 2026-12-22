@@ -1,7 +1,7 @@
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { inflateRawSync } from 'node:zlib'
-import { manifestNotFound } from './output.js'
+import { readManifestOrExit } from './manifest.js'
 import type { PackageFiles } from './page-scripts.js'
 
 const PACKAGE_EXTENSION = '.amcplugin'
@@ -29,9 +29,7 @@ export function packageFileName(identity: PluginIdentity): string {
 }
 
 export function readPluginIdentity(dir: string): PluginIdentity {
-  const manifestPath = path.join(dir, MANIFEST_MEMBER)
-  if (!fs.existsSync(manifestPath)) manifestNotFound()
-  const plugin = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'))?.plugin
+  const plugin = readManifestOrExit(dir).plugin
   return { id: String(plugin?.id ?? ''), version: String(plugin?.version ?? '') }
 }
 
@@ -50,6 +48,7 @@ interface ZipEntry {
   name: string
   method: number
   compressedSize: number
+  uncompressedSize: number
   localOffset: number
 }
 
@@ -65,6 +64,7 @@ function listZipEntries(archive: Buffer): ZipEntry[] | null {
       name: archive.toString('utf-8', offset + 46, offset + 46 + nameLength),
       method: archive.readUInt16LE(offset + 10),
       compressedSize: archive.readUInt32LE(offset + 20),
+      uncompressedSize: archive.readUInt32LE(offset + 24),
       localOffset: archive.readUInt32LE(offset + 42)
     })
     offset += 46 + nameLength + archive.readUInt16LE(offset + 30) + archive.readUInt16LE(offset + 32)
@@ -73,7 +73,7 @@ function listZipEntries(archive: Buffer): ZipEntry[] | null {
 }
 
 function readZipEntry(archive: Buffer, entry: ZipEntry): Buffer | null {
-  return readLocalData(archive, entry.localOffset, entry.method, entry.compressedSize)
+  return readLocalData(archive, entry.localOffset, entry.method, entry.compressedSize, entry.uncompressedSize)
 }
 
 function readZipMember(archive: Buffer, member: string): Buffer | null {
@@ -102,23 +102,57 @@ function findEndRecord(archive: Buffer): number {
   return -1
 }
 
-function readLocalData(archive: Buffer, localOffset: number, method: number, compressedSize: number): Buffer | null {
-  const dataStart = localOffset + 30 + archive.readUInt16LE(localOffset + 26) + archive.readUInt16LE(localOffset + 28)
+function dataEndLimit(archive: Buffer): number {
+  const end = findEndRecord(archive)
+  return end < 0 ? archive.length : archive.readUInt32LE(end + 16)
+}
+
+function readLocalData(
+  archive: Buffer,
+  localOffset: number,
+  method: number,
+  compressedSize: number,
+  uncompressedSize: number
+): Buffer | null {
+  if (localOffset < 0 || localOffset + 30 > archive.length) return null
+  const localCompressed = archive.readUInt32LE(localOffset + 18)
+  const localUncompressed = archive.readUInt32LE(localOffset + 22)
+  if (localCompressed !== 0 && localCompressed !== compressedSize) return null
+  if (localUncompressed !== 0 && localUncompressed !== uncompressedSize) return null
+  const dataStart =
+    localOffset + 30 + archive.readUInt16LE(localOffset + 26) + archive.readUInt16LE(localOffset + 28)
+  if (dataStart + compressedSize > dataEndLimit(archive)) return null
   const raw = archive.subarray(dataStart, dataStart + compressedSize)
-  if (method === STORED) return raw
-  if (method === DEFLATED) return inflateRawSync(raw)
+  if (raw.length !== compressedSize) return null
+  if (method === STORED) return raw.length === uncompressedSize ? raw : null
+  if (method === DEFLATED) {
+    const data = inflateRawSync(raw)
+    return data.length === uncompressedSize ? data : null
+  }
   return null
 }
 
-export function readPackagedVersion(file: string): string | null {
+function readPackagedManifest(file: string): { id: unknown; version: unknown } | null {
   try {
     const manifest = readZipMember(fs.readFileSync(file), MANIFEST_MEMBER)
     if (!manifest) return null
-    const version = JSON.parse(manifest.toString('utf-8'))?.plugin?.version
-    return typeof version === 'string' ? version : null
+    const parsed = JSON.parse(manifest.toString('utf-8')) as { plugin?: { id?: unknown; version?: unknown } } | null
+    if (!parsed?.plugin || typeof parsed.plugin !== 'object') return null
+    return { id: parsed.plugin.id, version: parsed.plugin.version }
   } catch {
     return null
   }
+}
+
+export function readPackagedVersion(file: string): string | null {
+  const version = readPackagedManifest(file)?.version
+  return typeof version === 'string' ? version : null
+}
+
+export function readPackagedIdentity(file: string): PluginIdentity | null {
+  const packaged = readPackagedManifest(file)
+  if (!packaged || typeof packaged.id !== 'string' || typeof packaged.version !== 'string') return null
+  return { id: packaged.id, version: packaged.version }
 }
 
 function refuse(message: string, suggestion: string): PackageSelection {
@@ -140,23 +174,29 @@ function refuseWrongFile(dir: string, file: string, identity: PluginIdentity): P
 }
 
 function checkContents(dir: string, file: string, identity: PluginIdentity): PackageSelection | null {
-  const packaged = readPackagedVersion(file)
+  const packaged = readPackagedIdentity(file)
   const expected = packageFileName(identity)
   if (packaged === null) {
     return refuse(
-      `Could not read manifest.json inside ${display(dir, file)}, so its version cannot be checked`,
+      `Could not read manifest.json inside ${display(dir, file)}, so its plugin id and version cannot be checked`,
       `Rebuild it with 'omniscio-plugin package' and publish ${expected}.`
     )
   }
-  if (TEST_LABEL.test(packaged)) {
+  if (TEST_LABEL.test(packaged.version)) {
     return refuse(
-      `${display(dir, file)} contains version ${packaged}, a test build label`,
+      `${display(dir, file)} contains version ${packaged.version}, a test build label`,
       `Store releases stay plain (${identity.version}). Re-package with manifest.json at ${identity.version} and publish ${expected}.`
     )
   }
-  if (packaged !== identity.version) {
+  if (packaged.version !== identity.version) {
     return refuse(
-      `${display(dir, file)} contains version ${packaged}, but manifest.json declares ${identity.version}`,
+      `${display(dir, file)} contains version ${packaged.version}, but manifest.json declares ${identity.version}`,
+      `Rebuild it with 'omniscio-plugin package' and publish ${expected}.`
+    )
+  }
+  if (packaged.id !== identity.id) {
+    return refuse(
+      `${display(dir, file)} contains plugin id ${packaged.id}, but this plugin is ${identity.id}`,
       `Rebuild it with 'omniscio-plugin package' and publish ${expected}.`
     )
   }

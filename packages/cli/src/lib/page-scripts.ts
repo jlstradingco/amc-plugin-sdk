@@ -25,7 +25,7 @@ export interface PackageFiles {
 export interface PageScriptProblem {
   page: string
   script: string
-  reason: 'missing' | 'not-a-classic-script'
+  reason: 'missing' | 'not-a-classic-script' | 'unreadable-page' | 'unreadable-script'
   detail?: string
 }
 
@@ -77,16 +77,28 @@ function pageScriptNames(page: string, html: string): string[] {
 
 export function findPageScriptProblems(files: PackageFiles): PageScriptProblem[] {
   const shipped = new Set(files.names)
-  return files.names
-    .filter((name) => name.endsWith('.html'))
-    .flatMap((page) =>
-      pageScriptNames(page, files.read(page) ?? '').flatMap((script): PageScriptProblem[] => {
-        const code = shipped.has(script) ? files.read(script) : null
-        if (code === null) return [{ page, script, reason: 'missing' }]
-        const detail = classicParseError(code, script)
-        return detail ? [{ page, script, reason: 'not-a-classic-script', detail }] : []
-      })
-    )
+  const problems: PageScriptProblem[] = []
+  for (const page of files.names.filter((name) => name.endsWith('.html'))) {
+    const html = files.read(page)
+    if (html === null) {
+      problems.push({ page, script: '', reason: 'unreadable-page' })
+      continue
+    }
+    for (const script of pageScriptNames(page, html)) {
+      if (!shipped.has(script)) {
+        problems.push({ page, script, reason: 'missing' })
+        continue
+      }
+      const code = files.read(script)
+      if (code === null) {
+        problems.push({ page, script, reason: 'unreadable-script' })
+        continue
+      }
+      const detail = classicParseError(code, script)
+      if (detail) problems.push({ page, script, reason: 'not-a-classic-script', detail })
+    }
+  }
+  return problems
 }
 
 function workingTreeFiles(cwd: string, manifest: Parameters<typeof collectPackageEntries>[1]): PackageFiles {
@@ -97,6 +109,8 @@ function workingTreeFiles(cwd: string, manifest: Parameters<typeof collectPackag
 }
 
 function describeProblem(problem: PageScriptProblem): string {
+  if (problem.reason === 'unreadable-page') return `${problem.page} could not be read from the package`
+  if (problem.reason === 'unreadable-script') return `${problem.page} loads ${problem.script}, which could not be read from the package`
   if (problem.reason === 'missing') return `${problem.page} loads ${problem.script}, which is not in the package`
   return `${problem.page} loads ${problem.script} as a plain script, but it fails to load (${problem.detail})`
 }

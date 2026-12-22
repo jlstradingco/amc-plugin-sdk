@@ -115,11 +115,63 @@ describe('copyPluginToDir path safety', () => {
     expect(fs.readFileSync(path.join(destDir, 'data', 'state.json'), 'utf-8')).toBe('{"keep":true}')
   })
 
-  it('refuses a manifest entry that names the plugin data folder', () => {
-    writeManifest({ ui: { entryPoint: 'data/index.html' } })
-    writeFile(path.join(projectDir, 'data', 'index.html'), '<html></html>')
+  it.each(['data', 'Data', 'data.', 'data ', '.amc-install'])(
+    'refuses reserved entry %s and keeps saved data',
+    (name) => {
+      const manifest = { ui: { entryPoint: `${name}/index.html` } }
+      writeManifest(manifest)
+      writeFile(path.join(projectDir, name, 'index.html'), '<html></html>')
 
-    expect(() => copyPluginToDir(projectDir, { ui: { entryPoint: 'data/index.html' } }, destDir)).toThrow('data')
+      expect(() => copyPluginToDir(projectDir, manifest, destDir)).toThrow(name)
+      expect(fs.readFileSync(path.join(destDir, 'data', 'state.json'), 'utf-8')).toBe('{"keep":true}')
+      expect(fs.existsSync(path.join(destDir, name, 'index.html'))).toBe(false)
+    }
+  )
+
+  it('refuses a linked destination manifest before writing anything', () => {
+    if (process.platform === 'win32') return
+    const manifest = { ui: { entryPoint: 'ui/index.html' } }
+    writeManifest(manifest)
+    writeFile(path.join(projectDir, 'ui', 'index.html'), '<html></html>')
+    const outside = path.join(root, 'outside', 'target-manifest.json')
+    writeFile(outside, 'keep')
+    fs.rmSync(path.join(destDir, 'manifest.json'))
+    fs.symlinkSync(outside, path.join(destDir, 'manifest.json'), 'file')
+
+    expect(() => copyPluginToDir(projectDir, manifest, destDir)).toThrow('manifest.json')
+    expect(fs.readFileSync(outside, 'utf-8')).toBe('keep')
+    expect(fs.existsSync(path.join(destDir, 'ui'))).toBe(false)
+    expect(fs.readFileSync(path.join(destDir, 'data', 'state.json'), 'utf-8')).toBe('{"keep":true}')
+  })
+
+  it.each([
+    ['././', '././ui/index.html', '././backend/index.js', '././assets/icon.png'],
+    ['.//', './/ui/index.html', './/backend/index.js', './/assets/icon.png'],
+    ['.\\', '.\\ui\\index.html', '.\\backend\\index.js', 'assets/icon.png'],
+  ])('keeps only direct children for %s page, backend and icon paths', (_spelling, page, backend, icon) => {
+    const manifest = { ui: { entryPoint: page }, backend: { entryPoint: backend }, plugin: { icon } }
+    writeManifest(manifest)
+    writeFile(path.join(projectDir, 'ui', 'index.html'), '<html></html>')
+    writeFile(path.join(projectDir, 'backend', 'index.js'), 'export {}')
+    writeFile(path.join(projectDir, 'assets', 'icon.png'), 'png')
+    writeFile(path.join(projectDir, 'private.txt'), 'secret')
+
+    const entries = copyPluginToDir(projectDir, manifest, destDir).sort()
+
+    expect(entries).toEqual(['assets', 'backend', 'ui'])
+    expect(fs.existsSync(path.join(destDir, 'private.txt'))).toBe(false)
+    expect(fs.readFileSync(path.join(destDir, 'data', 'state.json'), 'utf-8')).toBe('{"keep":true}')
+  })
+
+  it('drops a bare dot instead of selecting the project folder', () => {
+    const manifest = { ui: { entryPoint: '.' } }
+    writeManifest(manifest)
+    writeFile(path.join(projectDir, 'private.txt'), 'secret')
+
+    const entries = copyPluginToDir(projectDir, manifest, destDir)
+
+    expect(entries).toEqual([])
+    expect(fs.existsSync(path.join(destDir, 'private.txt'))).toBe(false)
     expect(fs.readFileSync(path.join(destDir, 'data', 'state.json'), 'utf-8')).toBe('{"keep":true}')
   })
 

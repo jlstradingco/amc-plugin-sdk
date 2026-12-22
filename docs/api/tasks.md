@@ -89,7 +89,7 @@ One task, archived or not.
 
 ### `create(input: PluginTaskInput): Promise<PluginWriteResult<{ id: string }>>`
 
-Add a task. `input.listId` is required: pass a shared list's id, or `null` for a task on no list (which needs the all-lists choice). `input.text` is 1 to 2,000 characters.
+Add a task. `input.listId` is required: pass a shared list's id, or `null` for a task on no list (which needs the all-lists choice). `input.text` is 1 to 2,000 characters. `input.parentId` is optional: pass the id of a task in the same shared list to make this task a subtask under it; a parent that is missing, not shared with your plugin, or on a different list resolves `bad-parent` and adds nothing.
 
 ---
 
@@ -139,6 +139,7 @@ A change never throws because it was refused. It resolves `{ ok: false, code }`,
 | `NOT_FOUND` | The task or list does not exist, is not the signed-in user's, or is not shared with your plugin. These all look the same on purpose |
 | `FORBIDDEN` | The user themselves may not make this change |
 | `INVALID` | The change does not fit: text or a date in the wrong shape, an attempt to move a task onto no list, or a move combined with a text or due date change (move separately) |
+| `bad-parent` | `input.parentId` names a task that does not exist, is not shared with your plugin, or sits on a different list than the new task |
 | `CONFLICT` | The task changed since your plugin read it, or the change could not be completed right now. Read the task again and retry |
 | `RATE_LIMITED` | More than 10 changes in a minute |
 | `DECLINED` | The user said no when asked |
@@ -202,6 +203,7 @@ interface PluginTaskInput {
   text: string
   dueAt?: string
   dueIsDateOnly?: boolean
+  parentId?: string
 }
 
 interface PluginTaskPatch {
@@ -217,7 +219,7 @@ interface PluginTaskReorder {
 
 type PluginWriteCode =
   | 'FEATURE_OFF' | 'NOT_FOUND' | 'FORBIDDEN' | 'INVALID'
-  | 'CONFLICT' | 'RATE_LIMITED' | 'DECLINED' | 'BUSY' | 'FAILED'
+  | 'CONFLICT' | 'bad-parent' | 'RATE_LIMITED' | 'DECLINED' | 'BUSY' | 'FAILED'
 
 type PluginWriteResult<T> = { ok: true; value: T } | { ok: false; code: PluginWriteCode }
 ```

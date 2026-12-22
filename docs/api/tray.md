@@ -6,6 +6,8 @@ Add rows to the system tray menu. Your rows appear in a submenu titled with your
 
 A click on one of your rows reaches your backend and your open pages **without opening Omniscio's main window**, so a row works while Omniscio sits in the tray.
 
+Your plugin can also open its own small popup window beside the tray, showing the page declared under `ui.trayPopup` in the manifest.
+
 ## TrayMenuItem
 
 ```typescript
@@ -31,9 +33,25 @@ Remove one row. Removing an id you never added does nothing.
 
 Change a row's label, gray it out with `enabled: false`, or show a check mark. A row with `checked` set is drawn as a checkbox row.
 
+### `openPopup(): Promise<'opened' | 'already-open' | 'refused'>`
+
+Opens your `ui.trayPopup` page in a small window beside the system tray. Resolves `'opened'` when a new popup appeared, `'already-open'` when your popup was already open and was brought forward instead, and `'refused'` when it could not be shown (the declared page resolves outside your package, or there is no display to place it on). It rejects when your manifest declares no `ui.trayPopup` page, or without a fresh tray click.
+
+**Only after a tray click, within 5 seconds.** A click on one of your tray menu items grants one `openPopup` call, and that grant expires 5 seconds after the click. Calling `openPopup` without a fresh tray click - at startup, from a timer, or more than 5 seconds later - is refused with an error saying it may open its tray popup only in direct response to a tray click. Call `openPopup` directly from your tray click handler (or your backend's tray click handler). The click grant is used up by the first `openPopup` call; `closePopup` has no click requirement. A phone never gets a tray popup, and the method is refused there.
+
+### `closePopup(): Promise<void>`
+
+Closes your tray popup if it is open. Needs no tray click.
+
 ### `onMenuItemClick(callback: (itemId: string) => void): () => void`
 
 Fires when the person clicks one of your rows, on both the backend (`ctx.tray.onMenuItemClick`) and your panel (`Omniscio.tray.onMenuItemClick`). Returns the unsubscribe function. On the backend `ctx.tray` is optional, because an older Omniscio has none; check for it before you use it.
+
+## Tray popup
+
+Declare the page under `ui.trayPopup` in your manifest. The window loads only `trayPopup.entryPoint` and nothing else. It is one at a time: asking again while your popup is open brings the existing window forward instead of opening a second one.
+
+The popup closes itself when the person clicks elsewhere after it has taken focus, presses Escape, or your plugin is switched off. It is not restored when Omniscio restarts, so open it again from your own code each time. It cannot open another window or navigate away from itself, and it runs sandboxed with context isolation on and Node off. `width` and `height` are optional whole pixels between 200 and 900, defaulting to 360 x 440, and the popup is clamped on screen.
 
 ## Lifetime
 

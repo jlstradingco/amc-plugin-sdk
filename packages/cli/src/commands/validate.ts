@@ -2,7 +2,8 @@ import { Command } from 'commander'
 import * as path from 'node:path'
 import * as fs from 'node:fs'
 import { validateManifest, classifyPluginIcon } from '@omniscio/plugin-sdk'
-import { ok, fail, warn, manifestNotFound } from '../lib/output.js'
+import { ok, fail, warn } from '../lib/output.js'
+import { readManifestOrExit } from '../lib/manifest.js'
 import {
   isTypeScriptProject,
   resolveBannedScanDirs,
@@ -49,12 +50,7 @@ export const validateCommand = new Command('validate')
     const cwd = process.cwd()
     let hasErrors = false
 
-    const manifestPath = path.join(cwd, 'manifest.json')
-    if (!fs.existsSync(manifestPath)) {
-      manifestNotFound()
-    }
-
-    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'))
+    const manifest = readManifestOrExit(cwd)
     const result = validateManifest(manifest)
     if (!result.valid) {
       fail('Manifest validation')
@@ -93,11 +89,11 @@ export const validateCommand = new Command('validate')
       )
       hasErrors = true
     } else if (iconKind === 'packaged-path') {
-      const iconFile = path.join(cwd, manifest.plugin.icon)
+      const iconFile = path.join(cwd, manifest.plugin?.icon ?? '')
       if (fs.existsSync(iconFile)) {
-        ok(`Icon file present (${manifest.plugin.icon})`)
+        ok(`Icon file present (${manifest.plugin?.icon ?? ''})`)
       } else {
-        fail(`Icon file not found in the package: ${manifest.plugin.icon}`)
+        fail(`Icon file not found in the package: ${manifest.plugin?.icon ?? ''}`)
         hasErrors = true
       }
     }

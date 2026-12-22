@@ -23,30 +23,53 @@ function report(outcome: MediaFileOutcome): void {
   fail(`${outcome.file} -> ${outcome.reason}`)
 }
 
+function printJsonFailure(error: string, failed: Array<{ file: string; reason: string }> = []): void {
+  console.log(JSON.stringify({ ok: false, error, entries: [], failed }, null, 2))
+}
+
+function failureReason(message: string, json: boolean | undefined): number {
+  if (json) printJsonFailure(message)
+  else fail(message)
+  return 1
+}
+
 export async function runMediaUpload(
   files: string[],
   opts: { json?: boolean } = {}
 ): Promise<number> {
   if (files.length === 0) {
-    fail('Name at least one file to upload.')
-    return 1
+    return failureReason('Name at least one file to upload.', opts.json)
   }
 
   const token = await getStoredTokenOrRefresh()
   if (!token) {
-    fail(NOT_SIGNED_IN)
-    return 1
+    return failureReason(NOT_SIGNED_IN, opts.json)
   }
 
-  if (!opts.json) heading('Uploading media to the Omniscio Marketplace')
   const outcomes = await uploadMediaFiles(token, files)
-  if (!opts.json) for (const outcome of outcomes) report(outcome)
-
   const entries = entriesOf(outcomes)
-  if (entries.length > 0) console.log(JSON.stringify(entries, null, 2))
-  if (entries.length === 0) info('Nothing was uploaded.')
+  const hasFailed = anyFailed(outcomes)
 
-  return anyFailed(outcomes) ? 1 : 0
+  if (opts.json) {
+    if (hasFailed) {
+      const failed = outcomes.flatMap((outcome) =>
+        outcome.kind === 'failed' ? [{ file: outcome.file, reason: outcome.reason }] : []
+      )
+      console.log(
+        JSON.stringify({ ok: false, error: 'Some files failed to upload.', entries, failed }, null, 2)
+      )
+    } else {
+      console.log(JSON.stringify(entries, null, 2))
+    }
+    return hasFailed ? 1 : 0
+  }
+
+  heading('Uploading media to the Omniscio Marketplace')
+  for (const outcome of outcomes) report(outcome)
+  if (entries.length > 0) console.log(JSON.stringify(entries, null, 2))
+  else info('Nothing was uploaded.')
+
+  return hasFailed ? 1 : 0
 }
 
 export const mediaCommand = new Command('media')

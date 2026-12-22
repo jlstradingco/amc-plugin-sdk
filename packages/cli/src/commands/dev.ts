@@ -4,7 +4,8 @@ import * as fs from 'node:fs'
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { validateManifest } from '@omniscio/plugin-sdk'
-import { ok, fail, info, filePath, manifestNotFound, actionableError } from '../lib/output.js'
+import { ok, fail, info, filePath, actionableError } from '../lib/output.js'
+import { readManifestOrExit } from '../lib/manifest.js'
 import { isTypeScriptProject } from '../lib/project.js'
 import { compilePluginOrExit } from '../lib/compile.js'
 import { DEV_SHELL_PACKAGE_NAMES, firstResolved } from '../lib/package-names.js'
@@ -26,13 +27,7 @@ export const devCommand = new Command('dev')
   .option('--no-build', 'Skip the initial build')
   .action(async (opts: { build: boolean }) => {
     const cwd = process.cwd()
-    const manifestPath = path.join(cwd, 'manifest.json')
-
-    if (!fs.existsSync(manifestPath)) {
-      manifestNotFound()
-    }
-
-    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'))
+    const manifest = readManifestOrExit(cwd)
     const result = validateManifest(manifest)
     if (!result.valid) {
       fail('Manifest validation failed:')

@@ -657,6 +657,7 @@ const uiSchema = z.object({
         title: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.windowTitleMax).optional(),
         width: z.number().int().min(MANIFEST_VALUE_BOUNDS.windowSizeMin).max(MANIFEST_VALUE_BOUNDS.windowSizeMax).optional(),
         height: z.number().int().min(MANIFEST_VALUE_BOUNDS.windowSizeMin).max(MANIFEST_VALUE_BOUNDS.windowSizeMax).optional(),
+        alwaysOnTop: z.boolean().optional(),
       })
     )
     .refine(

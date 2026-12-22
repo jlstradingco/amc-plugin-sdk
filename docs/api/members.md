@@ -6,7 +6,7 @@ permission, invite someone or remove a member there.
 <ApiGate namespace="members" />
 
 ::: tip The minimum, on purpose
-Each person comes back with four fields: an id, a display name, an avatar address and a role. Email addresses, invite state and anything else about a person are never included. Omniscio describes the permission to the user as "See your workspace's people: Read the names, pictures and roles of the people in the workspace you are using. Never their email addresses."
+Each person comes back with five fields: an id, a display name, an avatar address, a role and their time zone (an IANA name such as `America/New_York`, or `null` when they have not set one). Email addresses, invite state and anything else about a person are never included. Omniscio describes the permission to the user as "See your workspace's people: Read the names, pictures, roles and time zones of the people in the workspace you are using. Never their email addresses."
 :::
 
 ## Permissions
@@ -78,6 +78,8 @@ interface PluginMember {
   /** `null` when the person has no profile picture. */
   avatarUrl: string | null
   role: 'owner' | 'admin' | 'member' | 'guest'
+  /** The person's IANA time zone when they have set one in their profile, otherwise `null`. */
+  timeZone: string | null
 }
 
 interface BridgeMemberInviteResult {

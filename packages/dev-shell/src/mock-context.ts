@@ -959,6 +959,48 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
           data: {},
         })
       },
+      getDrip: (request) => {
+        const windowDays = request?.windowDays ?? 28
+        const generatedAt = new Date(0).toISOString()
+        if (shouldLog) console.log(`${prefix} [marketing] getDrip`, { windowDays })
+        return Promise.resolve({
+          generatedAt,
+          windowDays,
+          switch: {
+            enabled: false,
+            dailySendCap: 50,
+            launchAt: null,
+            updatedAt: null,
+            disabledReason: null,
+            flows: { visitorNurture: false, firstWin: false, winBack: false },
+          },
+          flows: [],
+          report: {
+            report: 'email-marketing',
+            windowDays,
+            period: 'current' as const,
+            window: null,
+            comparable: false,
+            generatedAt,
+            data: {},
+          },
+        })
+      },
+      setDrip: (request) => {
+        if (shouldLog) console.log(`${prefix} [marketing] setDrip`, { enabled: request.enabled })
+        return Promise.resolve({
+          generatedAt: new Date(0).toISOString(),
+          switch: {
+            enabled: request.enabled,
+            dailySendCap: 50,
+            launchAt: null,
+            updatedAt: null,
+            disabledReason: null,
+            flows: { visitorNurture: false, firstWin: false, winBack: false },
+          },
+          flows: [],
+        })
+      },
     },
 
     // The dev shell has no browser, so it echoes the address back with an empty page. The real

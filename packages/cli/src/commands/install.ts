@@ -3,6 +3,7 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { validateManifest } from '@omniscio/plugin-sdk'
 import { ok, fail, info, warn, filePath, manifestNotFound, actionableError } from '../lib/output.js'
+import { readManifestFile, reportUnreadableManifest } from '../lib/manifest.js'
 import { isTypeScriptProject, assertSafeManifestPaths, ManifestPathError } from '../lib/project.js'
 import { compilePlugin } from '../lib/compile.js'
 import { installPluginToApp } from '../lib/install.js'
@@ -72,7 +73,15 @@ export const installCommand = new Command('install')
     if (!fs.existsSync(manifestPath)) manifestNotFound()
 
     const runOnce = async (): Promise<boolean> => {
-      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'))
+      const loaded = readManifestFile(cwd)
+      if (loaded.kind === 'missing') {
+        manifestNotFound()
+      }
+      if (loaded.kind === 'unreadable') {
+        reportUnreadableManifest(loaded.error)
+        return false
+      }
+      const manifest = loaded.manifest
       const result = validateManifest(manifest)
       if (!result.valid) {
         fail('Manifest validation failed:')
@@ -88,7 +97,7 @@ export const installCommand = new Command('install')
         }
         throw err
       }
-      const pluginId = manifest.plugin.id as string
+      const pluginId = manifest.plugin?.id ?? ''
 
       if (opts.build && isTypeScriptProject(cwd)) {
         info('Building plugin...')

@@ -229,8 +229,13 @@ export interface BridgeAi extends Omit<PluginAi, 'generateMessage' | 'generateTe
    * shows the user its own confirmation (unless this plugin is built in) and spends only on
    * their yes, inside this plugin's daily picture limit. Needs the `ai.images` permission;
    * panel only. Only a picture THIS plugin made can be polished; any other answers `not-found`.
+   * Pass an optional `{ requestId }` to name the polish: a repeat is refused
+   * `duplicate-request`, and `claimImages(requestId)` returns the kept picture for 24 hours.
    */
-  polishImage(polish: BridgeImagePolish): Promise<BridgeImageResult | BridgeImageRefusal>
+  polishImage(
+    polish: BridgeImagePolish,
+    opts?: BridgeImageRequestOptions
+  ): Promise<BridgeImageResult | BridgeImageRefusal>
   /**
    * Omniscio's own price for ONE short silent clip. Free. Needs the `ai.clips` permission;
    * panel only (the worker is refused).
@@ -2259,6 +2264,38 @@ export interface BridgeModelPicker {
   open(request: ModelPickRequest): Promise<{ value: string } | null>
 }
 
+/**
+ * The session setup a plugin's webview keeps for its AI work, in the same shape the host's own
+ * session picker produces. An empty object means "use the default".
+ */
+export interface PluginSessionLauncherValue {
+  provider?: string
+  route?: string | null
+  model?: string | null
+  thinkingLevel?: string | null
+  location?: 'local' | 'cloud' | 'auto' | 'pool'
+  mcpOverrides?: Record<string, boolean>
+  customProviderId?: string | null
+  engineInstanceId?: string | null
+  sshRemoteId?: string | null
+  wslDistro?: string | null
+  computerId?: string
+  machineId?: string
+  startOnBusy?: true
+  skillPreferences?: Record<string, 'inherit' | 'on' | 'off'>
+}
+
+/**
+ * `Omniscio.sessionLauncher` - let the host draw its own session setup picker over this plugin's
+ * panel. Optional: absent on hosts without the 'session-launcher' token.
+ */
+export interface BridgeSessionLauncher {
+  /** Show the host's session setup picker for this plugin's project, resting on the value sent. */
+  set(value: PluginSessionLauncherValue): Promise<PluginSessionLauncherValue>
+  /** Hear each pick the person makes in the host's picker. */
+  onChange(callback: (change: { value: PluginSessionLauncherValue }) => void): () => void
+}
+
 /** One board the person has shared with this plugin. */
 export interface BridgeGrantedBoard {
   id: string
@@ -2467,7 +2504,7 @@ export interface BridgeMemberInviteResult {
  * `members.read` permission. Also available to the backend as `ctx.members`, read-only.
  */
 export interface BridgeMembers {
-  /** The people in the active workspace: id, name, avatar and role, nothing else. */
+  /** The people in the active workspace: id, name, avatar, role and time zone, nothing else. */
   list(): Promise<PluginMember[]>
   /**
    * Invite someone by email to the active company workspace. Requires `members.manage`; webview
@@ -3468,13 +3505,15 @@ export interface BridgeTray {
  * `Omniscio.window` — open one of your OWN pages in a separate window.
  *
  * The key names a page you declared under `ui.windows` in your manifest; a key
- * you did not declare is refused and no window appears. The window runs on your
- * plugin's own origin and session, so it shares storage with your panel, cannot
- * open further windows and cannot navigate away from your origin.
+ * you did not declare is refused and no window appears. Set that declaration's
+ * `alwaysOnTop` to true to keep the window above other windows. The window runs
+ * on your plugin's own origin and session, so it shares storage with your panel,
+ * cannot open further windows and cannot navigate away from your origin.
  *
  * It remembers where the person last moved and sized it, and it never reopens by
  * itself when Omniscio restarts. Your plugin hears `window:closed` with the
- * window's key once it closes.
+ * window's key once it closes, and `window:visibility` with `{ key, state }`
+ * when the window is `shown`, `hidden`, `minimized`, `restored` or `closed`.
  */
 export interface BridgeWindow {
   /** Opens your declared window, or brings it forward if it is already open. */
@@ -3980,6 +4019,8 @@ export interface Omniscio {
   usage?: PluginUsage
   /** Optional: absent on hosts without the 'model-picker' token. See {@link BridgeModelPicker}. */
   modelPicker?: BridgeModelPicker
+  /** Optional: absent on hosts without the 'session-launcher' token. See {@link BridgeSessionLauncher}. */
+  sessionLauncher?: BridgeSessionLauncher
   reports?: BridgeReports
   /** Requires `feedback`. See {@link BridgeFeedback}. */
   feedback: BridgeFeedback

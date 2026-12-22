@@ -15,9 +15,7 @@ import {
   type InstalledSdk
 } from '../lib/doctor-checks.js'
 import { SDK_PACKAGE_NAMES, firstResolved } from '../lib/package-names.js'
-import { readCliToken } from '../lib/amc-host.js'
-
-const DEFAULT_CLI_PORT = 19519
+import { readCliToken, amcControlPort, requestAmcControl } from '../lib/amc-host.js'
 
 interface FetchOutcome {
   res: Response | null
@@ -93,7 +91,7 @@ export const doctorCommand = new Command('doctor')
   .option('--json', 'Output results as JSON')
   .action(async (opts: { json?: boolean }) => {
     const cwd = process.cwd()
-    const port = Number(process.env.AMC_CLI_PORT) || DEFAULT_CLI_PORT
+    const port = amcControlPort()
 
     // Manifest
     const manifestPath = path.join(cwd, 'manifest.json')
@@ -110,14 +108,15 @@ export const doctorCommand = new Command('doctor')
     }
 
     const token = readCliToken()
-    const hostFetch = await fetchWithTimeout(
-      `http://127.0.0.1:${port}/projects`,
-      1500,
-      token ?? undefined
-    )
+    const hostReply = await requestAmcControl({
+      baseUrl: `http://127.0.0.1:${port}`,
+      route: '/projects',
+      token,
+      timeoutMs: 1500
+    })
     const hostProbe = {
-      reachable: hostFetch.res !== null,
-      status: hostFetch.res ? hostFetch.res.status : null,
+      reachable: hostReply.status > 0,
+      status: hostReply.status > 0 ? hostReply.status : null,
       hasToken: Boolean(token)
     }
 

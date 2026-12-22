@@ -165,6 +165,37 @@ describe('db.upsert — atomic insert-or-update on a key tuple', () => {
   })
 })
 
+describe('db.writeBatch - atomic multi-step writes', () => {
+  it('applies insert, upsert and deleteWhere steps and answers one change count per step', async () => {
+    const { ctx } = createTestContext()
+    await ctx.db.insert('notes', { tag: 'old', title: 'Old' })
+
+    const result = await ctx.db.writeBatch([
+      { op: 'insert', collection: 'notes', data: { tag: 'new', title: 'New' } },
+      { op: 'upsert', collection: 'notes', conflictColumns: ['tag'], data: { tag: 'old', title: 'Updated' } },
+      { op: 'deleteWhere', collection: 'notes', where: { tag: 'new' } }
+    ])
+
+    expect(result).toEqual([1, 1, 1])
+    const rows = await ctx.db.query('notes')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.title).toBe('Updated')
+  })
+
+  it('commits nothing when a later step is refused', async () => {
+    const { ctx } = createTestContext()
+
+    await expect(
+      ctx.db.writeBatch([
+        { op: 'insert', collection: 'notes', data: { title: 'First' } },
+        { op: 'upsert', collection: 'notes', conflictColumns: [], data: { title: 'Bad' } }
+      ])
+    ).rejects.toThrow()
+
+    expect(await ctx.db.query('notes')).toHaveLength(0)
+  })
+})
+
 describe('db.updateIf — conditional update with the host’s win and loss answers', () => {
   it('writes and reports updated:true when every expectation holds', async () => {
     const { ctx } = createTestContext()

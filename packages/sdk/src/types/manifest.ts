@@ -730,9 +730,10 @@ export interface PluginManifest {
      * Pop-out surfaces the plugin may open in their own OS window, keyed by the
      * name it passes to `window.open(key)`. At most 4; keys are lowercase
      * letters, digits and hyphens (up to 40 characters); width and height are
-     * 200-10000 px.
+     * 200-10000 px. Set `alwaysOnTop` to true to open the window above other
+     * windows; it defaults to false.
      */
-    windows?: Record<string, { entryPoint: string; title?: string; width?: number; height?: number }>
+    windows?: Record<string, { entryPoint: string; title?: string; width?: number; height?: number; alwaysOnTop?: boolean }>
     /**
      * A small window beside the system tray, opened by the plugin's own code with
      * `tray.openPopup()` and closed again on blur or Escape. `entryPoint` must be

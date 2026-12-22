@@ -8,6 +8,7 @@ import { getRegistry } from '../lib/marketplace-api.js'
 import { commandTablesPreflight } from '../lib/command-tables.js'
 import {
   checkVersionAgainstRegistry,
+  checkVersionNotChecked,
   checkChangelog,
   checkDeclaredPermissions,
   checkListingCompleteness,
@@ -18,26 +19,172 @@ import {
   type PreflightResult
 } from '../lib/publish-preflight.js'
 import { findRootReadme, resolveBannedScanDirs, assertSafeManifestPaths, ManifestPathError } from '../lib/project.js'
-import { readPluginIdentity, selectPackage } from '../lib/package-selection.js'
-import { scanBannedImports } from '../lib/banned-imports.js'
+import { readPackageFiles, readPluginIdentity, selectPackage } from '../lib/package-selection.js'
+import { findBannedImports, scanBannedImports } from '../lib/banned-imports.js'
 import { pageScriptsResult } from '../lib/page-scripts.js'
 import { packageSizeResult } from '../lib/package-size.js'
-import { ok, fail, warn, info, heading, actionableError, manifestNotFound } from '../lib/output.js'
+import { ok, fail, warn, info, heading, actionableError } from '../lib/output.js'
+import { readManifestOrExit } from '../lib/manifest.js'
+
+const PACKAGE_README = /^readme\.md$/i
+const PACKAGE_CODE = /\.(?:js|mjs|cjs)$/
+const MAX_NAMED_MEMBERS = 3
 
 export interface PreflightRunResult {
   results: PreflightResult[]
   hasFailure: boolean
 }
 
-export function bannedImportsResult(cwd: string, manifest: unknown): PreflightResult {
+interface FolderChecks {
+  readme: string | null
+  bannedHits: string[]
+  permissions: string[]
+}
+
+interface PackageInspection {
+  label: string
+  hasReadme: boolean
+  readmeUnreadable: boolean
+  readme: string | null
+  permissionsValid: boolean
+  permissions: string[] | undefined
+  bannedHits: string[]
+  unreadableCode: string[]
+  scanned: number
+}
+
+function folderBannedScan(cwd: string, manifest: unknown): { hits: string[]; scanned: number } {
   const scanDirs = resolveBannedScanDirs(cwd, manifest as Parameters<typeof resolveBannedScanDirs>[1])
   const hits = scanDirs.flatMap(scanBannedImports).map(hit => hit.split(cwd + path.sep).join(''))
-  return checkBannedImports(hits, scanDirs.length)
+  return { hits, scanned: scanDirs.length }
+}
+
+export function bannedImportsResult(cwd: string, manifest: unknown): PreflightResult {
+  const { hits, scanned } = folderBannedScan(cwd, manifest)
+  return checkBannedImports(hits, scanned)
 }
 
 export function readmeStoreTextResult(cwd: string): PreflightResult {
   const readme = findRootReadme(cwd)
   return checkReadmeIsStoreText(readme ? fs.readFileSync(path.join(cwd, readme), 'utf-8') : null)
+}
+
+function folderChecks(cwd: string, manifest: unknown, permissions: string[] | undefined): FolderChecks {
+  const readme = findRootReadme(cwd)
+  return {
+    readme: readme ? fs.readFileSync(path.join(cwd, readme), 'utf-8') : null,
+    bannedHits: folderBannedScan(cwd, manifest).hits,
+    permissions: permissions ?? []
+  }
+}
+
+function parsePermissions(text: string): { permissions: string[] | undefined } | null {
+  try {
+    const parsed = JSON.parse(text) as { permissions?: unknown } | null
+    const permissions = parsed?.permissions
+    if (permissions === undefined) return { permissions: undefined }
+    if (!Array.isArray(permissions) || permissions.some(value => typeof value !== 'string')) return null
+    return { permissions: permissions as string[] }
+  } catch {
+    return null
+  }
+}
+
+function inspectPackage(packagePath: string): PackageInspection {
+  const files = readPackageFiles(packagePath)
+  if (!files) throw new Error(`Could not read ${packagePath}`)
+  const readmeName = files.names.find(name => PACKAGE_README.test(name))
+  const readme = readmeName ? files.read(readmeName) : null
+  const manifestText = files.read('manifest.json')
+  const manifest = manifestText === null ? null : parsePermissions(manifestText)
+  const codeFiles = files.names.filter(name => PACKAGE_CODE.test(name))
+  const bannedHits: string[] = []
+  const unreadableCode: string[] = []
+  for (const name of codeFiles) {
+    const content = files.read(name)
+    if (content === null) {
+      unreadableCode.push(name)
+      continue
+    }
+    for (const module of findBannedImports(content)) bannedHits.push(`${name}: ${module}`)
+  }
+  return {
+    label: path.basename(packagePath),
+    hasReadme: readmeName !== undefined,
+    readmeUnreadable: readmeName !== undefined && readme === null,
+    readme,
+    permissionsValid: manifest !== null,
+    permissions: manifest?.permissions,
+    bannedHits,
+    unreadableCode,
+    scanned: codeFiles.length > 0 ? codeFiles.length : 1
+  }
+}
+
+function packageReadmeResult(pkg: PackageInspection): PreflightResult {
+  const name = 'README'
+  if (pkg.readmeUnreadable) {
+    return {
+      name,
+      status: 'fail',
+      message: `Could not read README.md inside ${pkg.label}`,
+      suggestion: "Run 'omniscio-plugin package' to rebuild it."
+    }
+  }
+  const result = checkReadmeIsStoreText(pkg.readme)
+  return result.status === 'fail' ? { ...result, message: `In ${pkg.label}: ${result.message}` } : result
+}
+
+function packagePermissionsResult(pkg: PackageInspection): PreflightResult {
+  if (!pkg.permissionsValid) {
+    return {
+      name: 'Permissions',
+      status: 'fail',
+      message: `Could not read permissions from manifest.json inside ${pkg.label}`,
+      suggestion: "Run 'omniscio-plugin package' to rebuild it."
+    }
+  }
+  const result = checkDeclaredPermissions(pkg.permissions)
+  return result.status === 'pass' ? result : { ...result, message: `In ${pkg.label}: ${result.message}` }
+}
+
+function packageBannedImportsResult(pkg: PackageInspection): PreflightResult {
+  const name = 'Banned imports'
+  if (pkg.unreadableCode.length > 0) {
+    const named = pkg.unreadableCode.slice(0, MAX_NAMED_MEMBERS).join(', ')
+    const rest = pkg.unreadableCode.length - MAX_NAMED_MEMBERS
+    return {
+      name,
+      status: 'fail',
+      message: `Could not read ${named}${rest > 0 ? ` (+${rest} more)` : ''} inside ${pkg.label} to check banned imports`,
+      suggestion: "Run 'omniscio-plugin package' to rebuild it."
+    }
+  }
+  const result = checkBannedImports(pkg.bannedHits, pkg.scanned)
+  return result.status === 'fail' ? { ...result, message: `In ${pkg.label}: ${result.message}` } : result
+}
+
+function sameStrings(left: readonly string[], right: readonly string[]): boolean {
+  const a = [...left].map(value => value.replace(/\\/g, '/')).sort()
+  const b = [...right].map(value => value.replace(/\\/g, '/')).sort()
+  return a.length === b.length && a.every((value, index) => value === b[index])
+}
+
+function packageDifferences(folder: FolderChecks, pkg: PackageInspection): string[] {
+  const differences: string[] = []
+  if (folder.readme !== pkg.readme) differences.push('README.md')
+  if (!sameStrings(folder.permissions, pkg.permissions ?? [])) differences.push('permissions')
+  if (!sameStrings(folder.bannedHits, pkg.bannedHits)) differences.push('banned-import results')
+  return differences
+}
+
+function packageDifferenceResult(label: string, differences: string[]): PreflightResult {
+  return {
+    name: 'Package contents',
+    status: 'warn',
+    message: `${label} differs from the plugin folder (${differences.join(', ')}); preflight checked the copy inside ${label} because that is what publish sends`,
+    suggestion: `Run 'omniscio-plugin package' to rebuild ${label} from the current folder, or make the folder match it.`
+  }
 }
 
 function preflightPackageSize(packageOnDisk: string, strict: boolean): PreflightResult {
@@ -57,14 +204,70 @@ function preflightPackageSize(packageOnDisk: string, strict: boolean): Preflight
   return legacy
 }
 
+function pushFolderChecks(
+  results: PreflightResult[],
+  cwd: string,
+  manifest: { permissions?: string[]; plugin?: { screenshots?: unknown; links?: unknown } }
+): void {
+  results.push(checkDeclaredPermissions(manifest.permissions))
+  results.push(checkListingCompleteness({
+    hasReadme: findRootReadme(cwd) !== null,
+    screenshots: manifest.plugin?.screenshots,
+    links: manifest.plugin?.links
+  }))
+  results.push(readmeStoreTextResult(cwd))
+  results.push(bannedImportsResult(cwd, manifest))
+}
+
+function pushPackageChecks(
+  results: PreflightResult[],
+  cwd: string,
+  manifest: { permissions?: string[]; plugin?: { screenshots?: unknown; links?: unknown } },
+  packageOnDisk: string
+): void {
+  let pkg: PackageInspection | null = null
+  try {
+    pkg = inspectPackage(packageOnDisk)
+  } catch {
+    pkg = null
+  }
+  if (!pkg) {
+    const label = path.basename(packageOnDisk)
+    results.push({
+      name: 'Package',
+      status: 'fail',
+      message: `Could not read ${label} to check its README, permissions and banned imports`,
+      suggestion: "Run 'omniscio-plugin package' to rebuild it."
+    })
+    results.push(checkListingCompleteness({
+      hasReadme: false,
+      screenshots: manifest.plugin?.screenshots,
+      links: manifest.plugin?.links
+    }))
+    return
+  }
+  const permissions = packagePermissionsResult(pkg)
+  const readme = packageReadmeResult(pkg)
+  const banned = packageBannedImportsResult(pkg)
+  results.push(permissions)
+  results.push(checkListingCompleteness({
+    hasReadme: pkg.hasReadme,
+    screenshots: manifest.plugin?.screenshots,
+    links: manifest.plugin?.links
+  }))
+  results.push(readme)
+  results.push(banned)
+  if ([permissions, readme, banned].every(result => result.status !== 'fail')) {
+    const differences = packageDifferences(folderChecks(cwd, manifest, manifest.permissions), pkg)
+    if (differences.length > 0) results.push(packageDifferenceResult(pkg.label, differences))
+  }
+}
+
 export async function runPreflight(
   cwd: string,
   opts: { changelog?: string; packagePath?: string; strict?: boolean } = {}
 ): Promise<PreflightRunResult> {
-  const manifestPath = path.join(cwd, 'manifest.json')
-  if (!fs.existsSync(manifestPath)) manifestNotFound()
-
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'))
+  const manifest = readManifestOrExit(cwd)
   const validation = validateManifest(manifest)
   if (!validation.valid) {
     return {
@@ -99,39 +302,42 @@ export async function runPreflight(
     throw err
   }
 
-  const pluginId: string = manifest.plugin.id
-  const manifestVersion: string = manifest.plugin.version
+  const pluginId = manifest.plugin?.id ?? ''
+  const manifestVersion = manifest.plugin?.version ?? ''
 
   let publishedVersion: string | null = null
+  let registryChecked = true
   try {
     const registry = await getRegistry()
     publishedVersion = registry.plugins.find(p => p.id === pluginId)?.version ?? null
   } catch {
+    registryChecked = false
   }
 
   const results: PreflightResult[] = []
-  results.push(checkVersionAgainstRegistry(manifestVersion, publishedVersion))
+  results.push(
+    registryChecked
+      ? checkVersionAgainstRegistry(manifestVersion, publishedVersion)
+      : checkVersionNotChecked(manifestVersion)
+  )
   results.push(checkChangelog(opts.changelog ?? null))
-  results.push(checkDeclaredPermissions(manifest.permissions))
   results.push(commandTablesPreflight(manifest))
-  results.push(checkListingCompleteness({
-    hasReadme: findRootReadme(cwd) !== null,
-    screenshots: manifest.plugin.screenshots,
-    links: manifest.plugin.links
-  }))
-
-  results.push(readmeStoreTextResult(cwd))
-  results.push(bannedImportsResult(cwd, manifest))
 
   let packagePath = opts.packagePath
+  let packageRefusal: PreflightResult | null = null
   if (!packagePath) {
     const selection = selectPackage(cwd, { id: pluginId, version: manifestVersion })
     if (selection.kind === 'refused') {
-      results.push({ name: 'Package', status: 'fail', message: selection.message, suggestion: selection.suggestion })
+      packageRefusal = { name: 'Package', status: 'fail', message: selection.message, suggestion: selection.suggestion }
     }
     if (selection.kind === 'selected') packagePath = selection.path
   }
   const packageOnDisk = packagePath && fs.existsSync(packagePath) ? packagePath : undefined
+
+  if (packageOnDisk) pushPackageChecks(results, cwd, manifest, packageOnDisk)
+  else pushFolderChecks(results, cwd, manifest)
+  if (packageRefusal) results.push(packageRefusal)
+
   results.push(pageScriptsResult(cwd, manifest, packageOnDisk))
   if (packageOnDisk) results.push(preflightPackageSize(packageOnDisk, opts.strict === true))
 

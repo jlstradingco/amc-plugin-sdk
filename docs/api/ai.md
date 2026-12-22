@@ -370,9 +370,9 @@ if (spend.ok) showGuard(spend.todayUsd, spend.dailyLimitUsd, spend.monthUsd)
 
 ### `opts.requestId` — name a request
 
-`generateImage(request, opts?)` takes an optional `{ requestId }`, and `generateImageSet(requests, opts?)` an optional `{ requestId, referenceImages }`: your own handle for that request, 1 to 64 letters, digits, `-` or `_`, plus, on a set, the photos every picture in it uses. Any other value, or any other field in `opts`, is refused before anything is priced or asked. The person never sees the id. On a set it comes back on every `onImageSetItem` event.
+`generateImage(request, opts?)` takes an optional `{ requestId }`, `generateImageSet(requests, opts?)` an optional `{ requestId, referenceImages }`, and `polishImage(polish, opts?)` an optional `{ requestId }`: your own handle for that request, 1 to 64 letters, digits, `-` or `_`, plus, on a set, the photos every picture in it uses. Any other value, or any other field in `opts`, is refused before anything is priced or asked. The person never sees the id. On a set it comes back on every `onImageSetItem` event.
 
-Every picture made under a `requestId` is kept by Omniscio on this computer for 24 hours, so a panel that closed or lost its answer can get it back with `claimImages`. An id can be used once: a request whose id was already used in the last 24 hours is refused `duplicate-request` before anything is priced or asked, so a resent request never pays twice. A request that was declined or refused before it was paid leaves its id free. Use a new id for every new paid try.
+Every picture made under a `requestId` — a made picture or a polished picture — is kept by Omniscio on this computer for 24 hours, so a panel that closed or lost its answer can get it back with `claimImages`. An id can be used once: a request whose id was already used in the last 24 hours is refused `duplicate-request` before anything is priced or asked, so a resent request never pays twice. A request that was declined or refused before it was paid leaves its id free. Use a new id for every new paid try.
 
 ### `onImageSetItem(callback): () => void` (panel only)
 
@@ -414,7 +414,7 @@ const quote = await AgentMC.ai.estimateImagePolish({ op: 'upscale', imageId, sca
 if (quote.ok) showPrice(quote.priceUsd)
 ```
 
-### `polishImage(polish): Promise<BridgeImageResult | BridgeImageRefusal>` (panel only)
+### `polishImage(polish, opts?): Promise<BridgeImageResult | BridgeImageRefusal>` (panel only)
 
 Enlarge one of this plugin's pictures, or remove its background, through Image Studio. The picture's own pixels are kept — it is transformed, never redrawn, and the original is untouched. Paid from the person's Omniscio credit: Omniscio prices it, shows the person its own confirmation and spends only on their yes, inside this plugin's daily picture limit. Needs the `ai.images` permission.
 
@@ -422,7 +422,9 @@ Enlarge one of this plugin's pictures, or remove its background, through Image S
 
 **Returns:** the same picture result `generateImage` returns — `{ ok: true, imageId, base64, model, costUsd }` — where `imageId` is the NEW picture. Polish it again and the result is itself polishable.
 
-**Retries:** Omniscio never retries a paid polish by itself, because a re-run of a billable change re-bills. The picture service's own key means a retry of the identical request is one charge, and asking again after a picture was delivered is a new paid call. A polish that fails charges nothing.
+**`opts`:** optional `{ requestId }`, with the same rules as a picture's — your own handle, 1 to 64 letters, digits, `-` or `_`, and nothing else in `opts`. The polished picture is kept on this computer for 24 hours, a repeat of the id is refused `duplicate-request`, and `claimImages(requestId)` returns it.
+
+**Retries:** Omniscio never retries a paid polish by itself, because a re-run of a billable change re-bills. Without a `requestId`, a retry of the identical polish inside the short retry window reuses the same paid-call key, so it is one charge, and asking again after a picture was delivered is a new paid call. A polish refused before it is paid charges nothing.
 
 ```typescript
 const polished = await AgentMC.ai.polishImage({ op: 'remove-background', imageId })

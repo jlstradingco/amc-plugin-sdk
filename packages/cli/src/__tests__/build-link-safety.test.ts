@@ -45,7 +45,7 @@ describe('build non-TypeScript file copying', () => {
     writeFile(path.join(outside, 'nested.txt'), 'private')
     fs.symlinkSync(outside, path.join(srcUi, 'linked'), 'dir')
 
-    expect(() => copyNonTsFiles(srcUi, destUi)).toThrow('linked')
+    expect(() => copyNonTsFiles(srcUi, destUi)).toThrow(/Cannot copy link.*linked/)
     expect(fs.existsSync(path.join(destUi, 'linked'))).toBe(false)
   })
 

@@ -1115,7 +1115,7 @@ clock.
 
 **Grants access to:** `Omniscio.members.list()` (**webview** and backend — `ctx.members.list()`)
 
-Read the names, pictures and roles of the people in the workspace the person is using. It never sees
+Read the names, pictures, roles and time zones of the people in the workspace the person is using. It never sees
 email addresses, and it grants nothing about their sessions or their content.
 
 ---
@@ -1486,6 +1486,7 @@ Pin one card over the screen and offer short-lived cards the person can close. T
 - `unpin()` removes your pin. The person can also close it, which unpins it.
 - `offer({ cardId })` returns `{ offerId }`. Your plugin keeps one live offer; a new one replaces it, and it goes away after ten minutes or when the person picks Not now.
 - `dismissOffer({ offerId })` takes your own offer back.
+- While Sticky Notes is turned off in Settings, `pin` and `offer` are refused with a plain sentence, and no card is stored or shown.
 - Emit `ctx.events.emit('overlayCards.changed', { masked })` when the card's words or lock state change: `masked: true` hides the card's words at once while your plugin is locked, `masked: false` shows them again, and an omitted `masked` asks for a fresh face without changing the mask. No other event your plugin emits refreshes a card.
 - **Omniscio never stores the card's words.** Each time a card shows, it asks your background worker, so register a handler:
 
@@ -1668,7 +1669,7 @@ Read the words out of a picture with the text reader built into this computer.
 | `documents.write` | Writer namespace, write methods (**webview**) | Create, change and delete the person's documents — elevated |
 | `documents.pages` | `documents.pageCount` / `pageSize` / `renderPage` (**webview** and backend) | Draw the pages of a PDF the person picked |
 | `documents.uploads` | `documents.uploadSave` / `uploadOpen` / `uploadRemove` / `uploadRemoveForDocument` (**webview** and backend) | Keep the files the person uploads for signing |
-| `members.read` | `Omniscio.members.list()` (webview + backend) | See the names, pictures and roles of the workspace's people |
+| `members.read` | `Omniscio.members.list()` (webview + backend) | See the names, pictures, roles and time zones of the workspace's people |
 | `members.manage` | `Omniscio.members.invite()` / `remove()` (**webview**) | Invite and remove the workspace's people, each change confirmed by the person -- **elevated** (declare with `members.read` when reads are also needed) |
 | `people.read` | `ctx.people.schedules.list()` / `ctx.people.timeOff.list()` (**backend**) | See when the workspace's people work and when they are away, never more than the person could see (declare with `members.read` when reads are also needed) |
 | `handoff` | `Omniscio.handoff` (webview) and `ctx.handoff` (backend) | Hand ideas, pictures and clips to another plugin that names this one back, and read the short lists it shares |

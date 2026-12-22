@@ -53,6 +53,15 @@ export function checkVersionAgainstRegistry(
   }
 }
 
+export function checkVersionNotChecked(manifestVersion: string): PreflightResult {
+  return {
+    name: 'Version',
+    status: 'warn',
+    message: `Version not checked: could not reach the marketplace to see whether ${manifestVersion} is already published`,
+    suggestion: 'Run preflight again when the marketplace is reachable, or check the published version yourself before publishing.'
+  }
+}
+
 export function checkChangelog(changelog: string | null | undefined): PreflightResult {
   const name = 'Changelog'
   if (!changelog || changelog.trim().length === 0) {

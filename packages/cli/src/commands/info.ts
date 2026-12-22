@@ -1,8 +1,7 @@
 import { Command } from 'commander'
-import * as path from 'node:path'
-import * as fs from 'node:fs'
 import { validateManifest } from '@omniscio/plugin-sdk'
-import { ok, fail, label, heading, manifestNotFound } from '../lib/output.js'
+import { ok, fail, label, heading } from '../lib/output.js'
+import { readManifestOrExit } from '../lib/manifest.js'
 import { getStoredTokenOrRefresh } from '../lib/auth.js'
 import { getMyPlugins } from '../lib/marketplace-api.js'
 
@@ -11,13 +10,7 @@ export const infoCommand = new Command('info')
   .option('--json', 'Output as JSON')
   .action(async (opts: { json?: boolean }) => {
     const cwd = process.cwd()
-    const manifestPath = path.join(cwd, 'manifest.json')
-
-    if (!fs.existsSync(manifestPath)) {
-      manifestNotFound()
-    }
-
-    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'))
+    const manifest = readManifestOrExit(cwd)
 
     if (opts.json) {
       const result = validateManifest(manifest)

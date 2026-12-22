@@ -260,7 +260,8 @@ export type RequirableCapability = (typeof REQUIRABLE_CAPABILITIES)[number]
 export const RESERVED_BUSINESS_TYPE_ID_PREFIXES = [
   "custom.",
   "biz.",
-  "fin."
+  "fin.",
+  "resource."
 ] as const
 
 export const RESERVED_EMAIL_TAG_HANDLES = [

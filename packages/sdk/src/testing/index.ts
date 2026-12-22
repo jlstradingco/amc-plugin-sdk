@@ -767,6 +767,79 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
         collections.set(collection, rows)
         return Promise.resolve({ ...row })
       },
+      writeBatch: (steps) => {
+        if (!Array.isArray(steps) || steps.length < 1 || steps.length > 500) {
+          return Promise.reject(new Error('writeBatch takes 1 to 500 steps'))
+        }
+        const working = new Map<string, PluginDbRow[]>(
+          [...collections.entries()].map(([name, rows]) => [name, rows.map((row) => ({ ...row }))])
+        )
+        const changes: number[] = []
+        for (const step of steps) {
+          if (step.op === 'insert') {
+            const rows = working.get(step.collection) ?? []
+            rows.push({
+              ...step.data,
+              id: crypto.randomUUID(),
+              created_at: nowIso(),
+              updated_at: nowIso()
+            })
+            working.set(step.collection, rows)
+            changes.push(1)
+            continue
+          }
+          if (step.op === 'deleteWhere') {
+            const rows = working.get(step.collection) ?? []
+            const kept = rows.filter((row) => !matchesWhere(row, step.where))
+            working.set(step.collection, kept)
+            changes.push(rows.length - kept.length)
+            continue
+          }
+          if (step.op === 'upsert') {
+            if (step.conflictColumns.length === 0 || Object.keys(step.data).length === 0) {
+              return Promise.reject(
+                new Error('writeBatch upsert step needs a conflict column and data')
+              )
+            }
+            for (const col of step.conflictColumns) {
+              if (!(col in step.data)) {
+                return Promise.reject(
+                  new Error(
+                    `writeBatch upsert conflict column "${col}" must be present in the inserted data`
+                  )
+                )
+              }
+            }
+            const rows = working.get(step.collection) ?? []
+            const existing = rows.find((row) =>
+              step.conflictColumns.every((c) => row[c] === step.data[c])
+            )
+            if (existing) {
+              for (const [k, v] of Object.entries(step.data)) {
+                if (step.conflictColumns.includes(k) || k === 'id' || k === 'created_at') continue
+                existing[k] = v
+              }
+              existing.updated_at = nowIso()
+              working.set(step.collection, rows)
+              changes.push(1)
+              continue
+            }
+            rows.push({
+              ...step.data,
+              id: crypto.randomUUID(),
+              created_at: nowIso(),
+              updated_at: nowIso()
+            })
+            working.set(step.collection, rows)
+            changes.push(1)
+            continue
+          }
+          return Promise.reject(new Error('writeBatch step has an unknown op'))
+        }
+        collections.clear()
+        for (const [name, rows] of working) collections.set(name, rows)
+        return Promise.resolve(changes)
+      },
       query: (collection, options) =>
         Promise.resolve(applyQuery(collections.get(collection) ?? [], options).map((r) => ({ ...r }))),
       getById: (collection, id) => {
