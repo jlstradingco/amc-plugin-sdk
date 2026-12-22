@@ -5097,6 +5097,13 @@
       "gate": "permission"
     },
     {
+      "method": "ctx.documents.wordToPdf",
+      "permissions": [
+        "documents.convert"
+      ],
+      "gate": "permission"
+    },
+    {
       "method": "ctx.email.cancel",
       "permissions": [
         "email.send"

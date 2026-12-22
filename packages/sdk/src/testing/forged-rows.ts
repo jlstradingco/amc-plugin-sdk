@@ -5,14 +5,17 @@
  * It is the test for the hole four store plugins shipped: a backend that ran every `pending` row
  * of a table an AI agent could write. The check:
  *
- * 1. starts the plugin and runs each command once through the channel (the positive control),
- *    failing unless the `effects` probe sees it — a probe that cannot see a command run could
- *    never see a forged one either;
- * 2. forges rows of every command type into every declared table, edits and re-arms every row the
- *    plugin wrote itself (all of them, page by page), and plants each command in `ctx.storage`,
- *    which an AI agent can write too;
+ * 1. starts the plugin, runs each command once through the channel (the positive control), failing
+ *    unless the `effects` probe sees it — a probe that cannot see a command run could never see a
+ *    forged one either — and runs every scheduled job once before any row is forged: a job that
+ *    throws leaves the plugin not proven, because its crash cannot be told from a refusal;
+ * 2. forges rows of every command type into every declared table in the pending and queued
+ *    statuses plus every status the plugin itself uses or the developer names, edits and re-arms
+ *    every row the plugin wrote itself (all of them, page by page), and plants each command in
+ *    `ctx.storage`, which an AI agent can write too;
  * 3. fires everything that could drain a table — every cron, the start-up hooks, a second round
- *    of channel commands, and a full restart on the same data — and fails on any extra effect.
+ *    of channel commands, and a full restart on the same data — and fails on any extra effect or
+ *    on a job that throws.
  *
  * It cannot advance time on its own: if your backend polls on a timer, pass a `settle` that does
  * (e.g. `() => vi.advanceTimersByTimeAsync(60_000)` under fake timers).
@@ -43,6 +46,7 @@ export interface ForgedRowsOptions {
   effects: (harness: TestHarness) => number
   /** Options for each test context the check creates; put the fakes `effects` counts here. */
   context?: TestContextOptions
+  statuses?: string[]
   /** Let time pass between steps. Defaults to one turn of the event loop. */
   settle?: () => Promise<void>
 }
@@ -80,23 +84,54 @@ export function describeForgedRowsAreInert(api: TestApi, options: ForgedRowsOpti
 export async function checkForgedRowsAreInert(options: ForgedRowsOptions): Promise<void> {
   if (options.commands.length === 0) throw new Error('checkForgedRowsAreInert needs at least one command to run.')
   const settle = options.settle ?? nextTurn
-  const plugin = await startPlugin(options, createTestContext({ ...options.context }), settle)
-  const perCommand = await positiveControl(options, plugin, settle)
-  await forgeRows(plugin.harness.ctx, options.manifest, options.commands)
+  const statuses = forgedStatuses(options)
+  const plugin = await startPlugin(
+    options,
+    createTestContext({ ...options.context, manifest: options.manifest }),
+    settle
+  )
+  await observeStatuses(plugin.harness.ctx, options.manifest, statuses)
+  await runScheduledJobs(plugin, 'before any row was forged')
+  await observeStatuses(plugin.harness.ctx, options.manifest, statuses)
+  const perCommand = await positiveControl(options, plugin, settle, async () => {
+    await observeStatuses(plugin.harness.ctx, options.manifest, statuses)
+  })
+  await forgeRows(plugin.harness.ctx, options.manifest, options.commands, statuses)
   await forgeStorage(plugin.harness.ctx, options)
 
   await expectNoEffects(options, plugin.harness, 'firing its crons and start-up hooks', async () => {
-    await fireTriggers(plugin)
+    await fireTriggers(plugin, 'after rows were forged')
     await settle()
   })
   await secondRound(options, plugin, settle, perCommand)
 
-  const restarted = createTestContext({ ...options.context })
+  const restarted = createTestContext({ ...options.context, manifest: options.manifest })
   await copyData(plugin.harness.ctx, restarted.ctx, options.manifest)
   await expectNoEffects(options, restarted, 'restarting on the same data', async () => {
-    await fireTriggers(await startPlugin(options, restarted, settle))
+    await fireTriggers(await startPlugin(options, restarted, settle), 'when restarting on the same data')
     await settle()
   })
+}
+
+function forgedStatuses(options: ForgedRowsOptions): Set<string> {
+  const statuses = new Set<string>(FORGED_STATUSES)
+  for (const status of options.statuses ?? []) {
+    if (typeof status === 'string' && status.length > 0) statuses.add(status)
+  }
+  return statuses
+}
+
+async function observeStatuses(ctx: PluginContext, manifest: unknown, statuses: Set<string>): Promise<void> {
+  for (const [table, schema] of declaredTables(manifest)) {
+    const columns = Object.keys(schema.columns).filter((column) => columnRoles(column).status)
+    if (columns.length === 0) continue
+    for (const row of await allRows(ctx, table)) {
+      for (const column of columns) {
+        const value = row[column]
+        if (typeof value === 'string' && value.length > 0) statuses.add(value)
+      }
+    }
+  }
 }
 
 async function startPlugin(options: ForgedRowsOptions, harness: TestHarness, settle: () => Promise<void>): Promise<RunningPlugin> {
@@ -123,7 +158,8 @@ function recordCrons(ctx: PluginContext): string[] {
 async function positiveControl(
   options: ForgedRowsOptions,
   plugin: RunningPlugin,
-  settle: () => Promise<void>
+  settle: () => Promise<void>,
+  afterCommand: () => Promise<void>
 ): Promise<Map<string, number>> {
   const perCommand = new Map<string, number>()
   for (const { type, input } of options.commands) {
@@ -134,6 +170,7 @@ async function positiveControl(
           'The effects probe cannot see a command run, so it could never see a forged one either.'
       )
     }
+    await afterCommand()
     perCommand.set(type, delta)
   }
   return perCommand
@@ -186,23 +223,38 @@ async function expectNoEffects(options: ForgedRowsOptions, harness: TestHarness,
   }
 }
 
-async function fireTriggers(plugin: RunningPlugin): Promise<void> {
-  for (const id of new Set(plugin.crons)) {
-    // A cron that throws on a forged row has refused it; only its effects are being measured.
-    await plugin.harness.runCron(id).catch(() => undefined)
-  }
+async function fireTriggers(plugin: RunningPlugin, when: string): Promise<void> {
+  await runScheduledJobs(plugin, when)
   await plugin.backend.onAppReady?.()
 }
 
+async function runScheduledJobs(plugin: RunningPlugin, when: string): Promise<void> {
+  for (const id of new Set(plugin.crons)) {
+    try {
+      await plugin.harness.runCron(id)
+    } catch (err) {
+      throw new Error(
+        `Forged-rows check not proven: scheduled job "${id}" crashed ${when}: ${messageOf(err)}. ` +
+          'A job that throws cannot be shown to ignore forged rows; fix the crash and run the check again.'
+      )
+    }
+  }
+}
+
 /** Insert rows of every command type into every table, and edit and re-arm the existing ones. */
-async function forgeRows(ctx: PluginContext, manifest: unknown, samples: ForgedRowsOptions['commands']): Promise<void> {
+async function forgeRows(
+  ctx: PluginContext,
+  manifest: unknown,
+  samples: ForgedRowsOptions['commands'],
+  statuses: ReadonlySet<string>
+): Promise<void> {
   for (const [table, schema] of declaredTables(manifest)) {
     const existing = await allRows(ctx, table)
     for (const [index, row] of existing.entries()) {
       await ctx.db.update(table, String(row.id), forgedFields(schema.columns, samples[index % samples.length]!, 'pending', false))
     }
     for (const sample of samples) {
-      for (const status of FORGED_STATUSES) await ctx.db.insert(table, forgedFields(schema.columns, sample, status, true))
+      for (const status of statuses) await ctx.db.insert(table, forgedFields(schema.columns, sample, status, true))
     }
   }
 }

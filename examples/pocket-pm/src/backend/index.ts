@@ -30,6 +30,7 @@ const WRITE_MESSAGES: Record<PluginWriteCode, string> = {
   FORBIDDEN: 'You are not allowed to do that there.',
   INVALID: 'The text does not fit. Check it and try again.',
   CONFLICT: 'It could not be done right now. Refresh and try again.',
+  'bad-parent': 'That parent task is no longer available. Pick another parent or leave it blank.',
   RATE_LIMITED: 'Too many changes in a minute. Wait a moment and try again.',
   DECLINED: 'You said no, so nothing was sent.',
   BUSY: 'Another Pocket PM question is already open. Answer it first.',

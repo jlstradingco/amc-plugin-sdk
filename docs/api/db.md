@@ -287,6 +287,41 @@ await ctx.db.upsert('daily_totals', ['projectId', 'day'], {
 
 The tuple must be declared first — see `uniqueIndexes` in [Manifest](../guide/manifest).
 
+### `writeBatch(steps: PluginDbWriteStep[]): Promise<number[]>`
+
+Apply 1 to 500 `insert`, `upsert` and `deleteWhere` steps across your declared collections in one transaction: every step commits together, or none does. Use it for a save that touches several rows, so a failure halfway through never leaves the collection half-written.
+
+**Step types:**
+
+| Step | Shape | Effect |
+|---|---|---|
+| insert | `{ op: 'insert', collection, data }` | Insert one row; counts 1 |
+| upsert | `{ op: 'upsert', collection, conflictColumns, data }` | Insert or update on a declared UNIQUE tuple; counts 1 |
+| deleteWhere | `{ op: 'deleteWhere', collection, where }` | Delete every row matching the equality filter; counts the rows removed |
+
+Every collection a step names must be declared in `manifest.json`. A step the host refuses (an undeclared collection, a UNIQUE collision, an upsert with no conflict columns or a conflict column missing from the data) rejects the whole call and leaves every collection untouched.
+
+**Returns:** `Promise<number[]>` — one affected-row count per step, in the same order as the steps.
+
+**Example:**
+
+```typescript
+const changes = await ctx.db.writeBatch([
+  { op: 'deleteWhere', collection: 'playlist_items', where: { playlist_id: 'pl-1' } },
+  {
+    op: 'insert',
+    collection: 'playlist_items',
+    data: { playlist_id: 'pl-1', external_id: 'a', position: 0 }
+  },
+  {
+    op: 'upsert',
+    collection: 'playlists',
+    conflictColumns: ['external_id'],
+    data: { external_id: 'pl-1', title: 'Road trip' }
+  }
+])
+```
+
 ### `count(collection: string): Promise<number>`
 
 The number of rows in one collection.

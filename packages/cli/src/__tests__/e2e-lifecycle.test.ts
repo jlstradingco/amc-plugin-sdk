@@ -151,12 +151,13 @@ describe('Plugin lifecycle E2E', () => {
     expect(fs.existsSync(path.join(pluginDir, 'dist', 'backend', 'index.js'))).toBe(true)
   }, SHELL_OUT_TIMEOUT_MS)
 
-  it('build bundles the panel script so the page can load it, and leaves the backend as tsc wrote it', () => {
+  it('build bundles the panel script and the backend so both load after install', () => {
     const panel = fs.readFileSync(path.join(pluginDir, 'dist', 'ui', 'plugin.js'), 'utf-8')
     expect(() => new vm.Script(panel)).not.toThrow()
     expect(panel).not.toMatch(/^export /m)
     const backend = fs.readFileSync(path.join(pluginDir, 'dist', 'backend', 'index.js'), 'utf-8')
-    expect(backend).toContain('export default activate')
+    expect(backend).toMatch(/as default/)
+    expect(backend).not.toMatch(/from ["']@omniscio\//)
   })
 
   it('validates successfully', () => {

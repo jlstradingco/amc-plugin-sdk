@@ -175,9 +175,13 @@ const SEVERITY_LABEL: Record<string, (s: string) => string> = {
   info: (s) => chalk.blue(s)
 }
 
-function displaySecurityFindings(result: UploadResult): void {
+export function displaySecurityFindings(result: UploadResult): void {
   const report = result.securityReport
-  if (!report || !report.findings || report.findings.length === 0) {
+  if (!report || !Array.isArray(report.findings)) {
+    warn('The security scan result was not returned, so the marketplace did not report whether any issues were found.')
+    return
+  }
+  if (report.findings.length === 0) {
     ok('No security issues found')
     return
   }

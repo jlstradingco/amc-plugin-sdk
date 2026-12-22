@@ -85,6 +85,8 @@ import type {
   PluginSessionLinkPullRequestInput,
   PluginSessionLinkPullRequestResult
 } from '../types/context.js'
+import { assertPluginCronRegistration } from '../validators/cron-schedule.js'
+import { validateSidebarItems } from '../validators/sidebar-items.js'
 
 export { createRpcDouble } from './rpc-double.js'
 export type { RpcDouble } from './rpc-double.js'
@@ -213,6 +215,7 @@ export interface TestContextOptions {
      */
     statsMethod?: 'dbstat' | 'payload-estimate'
   }
+  manifest?: unknown
 }
 
 export interface TestHarness {
@@ -637,6 +640,92 @@ function widgetMock(harness: TestHarness): PluginBackendWidget {
   }
 }
 
+const SQL_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
+const MAX_UPDATE_IF_COLUMNS = 16
+const MAX_UPDATE_IF_TEXT = 4096
+const MAX_RECORD_ENTRIES = 256
+const MAX_RECORD_KEY = 1024
+const MAX_RECORD_JSON = 1_048_576
+
+function updateIfArgError(path: string, message: string): Error {
+  return new Error(`db.updateIf: ${path} \u2014 ${message}`)
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function checkUpdateIfExpect(expect: unknown): Error | undefined {
+  if (!isPlainRecord(expect)) return updateIfArgError('args[2]', 'Invalid input')
+  const keys = Object.keys(expect)
+  if (keys.length < 1 || keys.length > MAX_UPDATE_IF_COLUMNS) {
+    return updateIfArgError('args[2]', `expect needs 1 to ${MAX_UPDATE_IF_COLUMNS} columns`)
+  }
+  for (const key of keys) {
+    if (!SQL_IDENTIFIER.test(key)) return updateIfArgError('args[2]', 'Invalid input')
+    const value = expect[key]
+    const ok =
+      value === null ||
+      (typeof value === 'string' && value.length <= MAX_UPDATE_IF_TEXT) ||
+      (typeof value === 'number' && Number.isFinite(value))
+    if (!ok) return updateIfArgError(`args[2].${key}`, 'Invalid input')
+  }
+  return undefined
+}
+
+function checkUpdateIfFields(fields: unknown): Error | undefined {
+  if (!isPlainRecord(fields)) return updateIfArgError('args[3]', 'Invalid input')
+  if (Object.keys(fields).length > MAX_RECORD_ENTRIES) {
+    return updateIfArgError('args[3]', `record exceeds ${MAX_RECORD_ENTRIES} entries`)
+  }
+  if (Object.keys(fields).some((key) => key.length > MAX_RECORD_KEY)) {
+    return updateIfArgError('args[3]', 'Invalid input')
+  }
+  let serialized: string
+  try {
+    serialized = JSON.stringify(fields)
+  } catch {
+    return updateIfArgError('args[3]', 'record JSON exceeds 1 MiB cap')
+  }
+  if (serialized.length > MAX_RECORD_JSON) return updateIfArgError('args[3]', 'record JSON exceeds 1 MiB cap')
+  return undefined
+}
+
+function assertSafeColumnNames(keys: string[], kind: 'update field' | 'condition column'): void {
+  for (const key of keys) {
+    if (SQL_IDENTIFIER.test(key)) continue
+    throw new Error(
+      `plugin-storage: invalid ${kind} identifier - names must start with a letter or underscore, ` +
+        'use only letters, digits, and underscores, and be at most 64 characters'
+    )
+  }
+}
+
+function declaredColumnsOf(manifest: unknown, collection: string): Set<string> | null {
+  if (!isPlainRecord(manifest)) return null
+  const storage = manifest.storage
+  if (!isPlainRecord(storage) || !isPlainRecord(storage.collections)) return null
+  const schema = storage.collections[collection]
+  if (!isPlainRecord(schema) || !isPlainRecord(schema.columns)) return null
+  return new Set(['id', 'created_at', 'updated_at', ...Object.keys(schema.columns)])
+}
+
+function assertWritableUpdateColumns(collection: string, known: Set<string>, keys: string[]): void {
+  const unknown = keys.filter((key) => !known.has(key))
+  if (unknown.length === 0) return
+  const named = unknown.map((column) => `"${column}"`).join(', ')
+  const writable = [...known].sort().join(', ')
+  throw new Error(
+    `plugin-storage: collection "${collection}" has no column ${named}. Writable columns: ${writable}. ` +
+      "Declare the column in the manifest's columns block, or remove it from the write."
+  )
+}
+
+function assertKnownConditionColumns(known: Set<string>, keys: string[]): void {
+  const unknown = keys.find((key) => !known.has(key))
+  if (unknown !== undefined) throw new Error(`no such column: ${unknown}`)
+}
+
 export function createTestContext(opts: TestContextOptions = {}): TestHarness {
   const pluginId = opts.pluginId ?? 'test-plugin'
   const pluginVersion = opts.pluginVersion ?? '1.0.0'
@@ -854,10 +943,21 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
         return Promise.resolve({ ...row })
       },
       updateIf: (collection, id, expect, fields) => {
-        if (Object.keys(expect).length === 0) {
-          return Promise.reject(new Error('updateIf requires at least one expected column'))
+        const expectProblem = checkUpdateIfExpect(expect)
+        if (expectProblem) return Promise.reject(expectProblem)
+        const fieldsProblem = checkUpdateIfFields(fields)
+        if (fieldsProblem) return Promise.reject(fieldsProblem)
+        const rows = collections.get(collection) ?? []
+        try {
+          const known = declaredColumnsOf(opts.manifest, collection)
+          assertSafeColumnNames(Object.keys(fields), 'update field')
+          if (known) assertWritableUpdateColumns(collection, known, Object.keys(fields))
+          assertSafeColumnNames(Object.keys(expect), 'condition column')
+          if (known) assertKnownConditionColumns(known, Object.keys(expect))
+        } catch (err) {
+          return Promise.reject(err)
         }
-        const row = (collections.get(collection) ?? []).find((r) => r.id === id)
+        const row = rows.find((r) => r.id === id)
         if (!row) return Promise.resolve({ updated: false, row: null })
         const holds = Object.entries(expect).every(([column, value]) => (row[column] ?? null) === value)
         if (!holds) return Promise.resolve({ updated: false, row: { ...row } })
@@ -1424,7 +1524,12 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
     // in particular was typed as a bare boolean while returning a Promise, which
     // made every `if (ctx.cron.isRegistered(id))` guard unconditionally true.
     cron: {
-      register: (id, _schedule, handler) => {
+      register: (id, schedule, handler) => {
+        try {
+          assertPluginCronRegistration(String(id), String(schedule))
+        } catch (err) {
+          return Promise.reject(err)
+        }
         cronHandlers.set(id, handler)
         return Promise.resolve()
       },
@@ -1442,7 +1547,10 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
 
     sidebar: {
       setBadge: (count) => { harness.sidebarBadge = count },
-      setItems: (items) => { harness.sidebarItems = items }
+      setItems: (items) => {
+        const check = validateSidebarItems(items)
+        if (!check.refused) harness.sidebarItems = check.kept
+      }
     },
 
     widget: widgetMock(harness),

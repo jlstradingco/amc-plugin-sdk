@@ -1,12 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { checkForgedRowsAreInert, describeForgedRowsAreInert, type ForgedRowsOptions, type TestApi } from '../testing/index.js'
 import {
+  crashingCronPlugin,
   HISTORY_MANIFEST,
   HISTORY_ROWS,
   historyPlugin,
   MAIL_COMMANDS,
   MAIL_MANIFEST,
   mailPlugin,
+  STATUS_MANIFEST,
+  statusDrainPlugin,
   type Drain,
   type HistorySightings,
 } from './fixtures/command-plugins.js'
@@ -17,6 +20,24 @@ function options(drain: Drain, overrides: Partial<ForgedRowsOptions> = {}): Forg
   return {
     manifest: MAIL_MANIFEST,
     activate: mailPlugin(drain),
+    channel: 'mail',
+    commands: MAIL_COMMANDS,
+    effects: () => sent.length,
+    context: {
+      fetch: async (url: string) => {
+        sent.push(url)
+        return new Response('{}')
+      },
+    },
+    ...overrides,
+  }
+}
+
+function statusOptions(activate: ReturnType<typeof statusDrainPlugin>, manifest: unknown, overrides: Partial<ForgedRowsOptions> = {}): ForgedRowsOptions {
+  const sent: string[] = []
+  return {
+    manifest,
+    activate,
     channel: 'mail',
     commands: MAIL_COMMANDS,
     effects: () => sent.length,
@@ -56,8 +77,9 @@ describe('checkForgedRowsAreInert', () => {
     await expect(check).resolves.toBeUndefined()
     // One start before the forging and one on the copied data: both must see every row.
     expect(seen.atStart).toEqual([HISTORY_ROWS, HISTORY_ROWS])
-    expect(seen.rearmed.length).toBeGreaterThan(0)
-    expect(seen.rearmed.every((count) => count === HISTORY_ROWS)).toBe(true)
+    expect(seen.rearmed.length).toBeGreaterThan(1)
+    expect(seen.rearmed[0]).toBe(0)
+    expect(seen.rearmed.slice(1).every((count) => count === HISTORY_ROWS)).toBe(true)
   })
 
   it('FAILS a plugin that drains on a timer, given a settle that lets the time pass', async () => {
@@ -87,6 +109,46 @@ describe('checkForgedRowsAreInert', () => {
   it('needs at least one command', async () => {
     await expect(checkForgedRowsAreInert(options('none', { commands: [] }))).rejects.toThrow(/at least one command/)
   })
+
+  it('fails as not proven when a scheduled job crashes before any row is forged', async () => {
+    const check = checkForgedRowsAreInert(
+      options('none', { activate: crashingCronPlugin('boom before', 'always') })
+    )
+    await expect(check).rejects.toThrow(
+      /not proven.*scheduled job "nightly".*before any row was forged.*boom before/
+    )
+  })
+
+  it('fails as not proven when a scheduled job crashes after rows are forged', async () => {
+    const check = checkForgedRowsAreInert(
+      options('none', { activate: crashingCronPlugin('boom after', 'onRows') })
+    )
+    await expect(check).rejects.toThrow(
+      /not proven.*scheduled job "nightly".*after rows were forged.*boom after/
+    )
+  })
+
+  it('forges every status the plugin uses in its own status columns at start', async () => {
+    const check = checkForgedRowsAreInert(
+      statusOptions(statusDrainPlugin('ready', 'start'), STATUS_MANIFEST)
+    )
+    await expect(check).rejects.toThrow(/Forged rows ran/)
+  })
+
+  it('forges every status the plugin uses in its own status columns after a command', async () => {
+    const check = checkForgedRowsAreInert(
+      statusOptions(statusDrainPlugin('ready', 'command'), STATUS_MANIFEST)
+    )
+    await expect(check).rejects.toThrow(/Forged rows ran/)
+  })
+
+  it('forges extra statuses the developer names in options.statuses', async () => {
+    const check = checkForgedRowsAreInert(
+      statusOptions(statusDrainPlugin('ready', 'none'), STATUS_MANIFEST, { statuses: ['ready'] })
+    )
+    await expect(check).rejects.toThrow(/Forged rows ran/)
+  })
+
 })
 
 describe('describeForgedRowsAreInert', () => {

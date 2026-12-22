@@ -66,7 +66,7 @@ omniscio-plugin create my-plugin \
 
 ### `build`
 
-Compile TypeScript, copy non-TS UI files to `dist/`, bundle each panel script, and scan for banned imports.
+Compile TypeScript, copy non-TS UI files to `dist/`, bundle each panel script and the backend, and scan for banned imports.
 
 **Usage:**
 
@@ -79,10 +79,12 @@ omniscio-plugin build
 **What it does:**
 
 1. Validates `manifest.json` against the SDK schema.
-2. Runs `tsc` to compile TypeScript to `dist/`.
-3. Copies non-TS files from `src/ui/` to `dist/ui/` (HTML, CSS, images).
-4. Bundles each panel script. For every `<script src="X.js">` in a page under `dist/ui/` (not `type="module"`, and loaded from the plugin itself), it takes the matching source in `src/ui/` (`X.ts`, `.tsx`, `.js`, `.jsx` or `.mjs`) and writes one self-contained script to `dist/ui/X.js`, with every import inlined. A script that already loads as a plain script (a vendored library, for example) ships exactly as it is. `tsc` alone leaves `export {};` at the end of the file, and a page that loads it as a plain script stops on its first line with a blank panel. Bundling also means you can split your UI across files and import npm packages. Type-only imports from `@omniscio/plugin-sdk` disappear in the bundle; the host provides `window.Omniscio` at runtime.
-5. Scans `dist/` for banned imports (`electron`, `better-sqlite3`, `worker_threads`, `child_process` — the last two in both their bare and `node:`-prefixed spellings) and **warns** on a hit. `validate` runs the same scan and fails instead.
+2. Builds into a temporary folder beside `dist/` and swaps it into `dist/` only after the whole build succeeds. Outputs from the previous build that are no longer produced are removed, while any `.amcplugin` file in `dist/` is kept. A failed build leaves the previous `dist/` intact. A `dist/` that is a symbolic link or resolves outside the plugin folder is never removed or replaced.
+3. Runs `tsc` to compile TypeScript into the build output.
+4. Copies non-TS files from `src/ui/` to `dist/ui/` (HTML, CSS, images).
+5. Bundles each panel script. For every `<script src="X.js">` in a page under `dist/ui/` (not `type="module"`, and loaded from the plugin itself), it takes the matching source in `src/ui/` (`X.ts`, `.tsx`, `.js`, `.jsx`, `.mjs` or `.cjs`) and writes one self-contained script to `dist/ui/X.js`, with every import inlined. A script that already loads as a plain script (a vendored library, for example) ships exactly as it is; a CommonJS script is bundled so its `require` and `module.exports` work in the page. When a panel script imports a stylesheet, the built CSS file is linked in every built page that loads that script. `tsc` alone leaves `export {};` at the end of the file, and a page that loads it as a plain script stops on its first line with a blank panel. Bundling also means you can split your UI across files and import npm packages. Type-only imports from `@omniscio/plugin-sdk` disappear in the bundle; the host provides `window.Omniscio` at runtime.
+6. Bundles the backend declared by `manifest.json` (`backend.entryPoint`) from its `src/` source into its built file, inlining every package it imports, including `@omniscio/plugin-sdk`. Node's own built-in modules stay external imports. After bundling, the built backend is checked: a remaining import that is not a Node built-in fails the build and is named.
+7. Scans `dist/` for banned imports (`electron`, `better-sqlite3`, `worker_threads`, `child_process` — the last two in both their bare and `node:`-prefixed spellings) and **warns** on a hit. `validate` runs the same scan and fails instead.
 
 **Example:**
 
@@ -91,9 +93,9 @@ cd my-plugin
 omniscio-plugin build
 ```
 
-**Exit codes:** `0` success, `1` manifest invalid, TypeScript compilation failed, or a panel script import could not be resolved.
+**Exit codes:** `0` success, `1` manifest invalid, TypeScript compilation failed, a panel or backend script import could not be resolved, or the built backend still imports a non-built-in module.
 
-A plugin with no `tsconfig.json` is flat: `build` validates the manifest and scans for banned imports, then says plainly that nothing was compiled or bundled. If `package.json` defines its own `build` script, `build` names it and says it did not run it.
+A plugin with no `tsconfig.json` is flat: `build` validates the manifest and scans for banned imports, then says plainly that nothing was compiled or bundled; its folder is left untouched. If `package.json` defines its own `build` script, `build` names it and says it did not run it.
 
 `dev`, `install`, `package` (when `dist/` is missing) and the dev shell's hot reload all build the same way.
 
@@ -212,7 +214,7 @@ omniscio-plugin package
 **What it does:**
 
 1. Validates `manifest.json`.
-2. Warns on a `package.json`/`manifest.json` version mismatch or a `dist/` older than `src/`, naming the file or folder and suggesting a fix; the archive is still written unless `--strict` is passed, which stops here with a non-zero exit.
+2. Warns on a `package.json`/`manifest.json` version mismatch or a stale build, naming the file or folder and suggesting a fix; the archive is still written unless `--strict` is passed, which stops here with a non-zero exit. A build is stale when `src/` or `tsconfig*.json`, a lockfile or an installed library changed after the newest output, or when `dist/` still holds output whose source file was deleted.
 3. Builds if `dist/` does not exist.
 4. Checks that every page script loads ([Panel scripts](#panel-scripts)) and stops before writing the archive if one would not.
 5. Creates `<plugin-id>-<version>.amcplugin` in the project root.

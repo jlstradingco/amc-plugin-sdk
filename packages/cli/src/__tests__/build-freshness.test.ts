@@ -85,6 +85,62 @@ describe('staleBuild', () => {
 
     expect(staleBuild(dir)).toBeNull()
   })
+
+  it('refuses when a source file was deleted and its output is still in dist/', () => {
+    write('src/backend/index.ts')
+    write('src/backend/removed.ts')
+    write('dist/backend/index.js')
+    write('dist/backend/removed.js')
+    setMtime('src/backend/index.ts', 10)
+    setMtime('src/backend/removed.ts', 10)
+    setMtime('dist/backend/index.js', 20)
+    setMtime('dist/backend/removed.js', 20)
+    fs.rmSync(path.join(dir, 'src', 'backend', 'removed.ts'))
+
+    const problem = staleBuild(dir)
+
+    expect(problem?.message).toContain('dist/backend/removed.js')
+    expect(problem?.message).toMatch(/deleted/i)
+  })
+
+  it('refuses when tsconfig.json changed after the build', () => {
+    write('src/backend/index.ts')
+    write('dist/backend/index.js')
+    write('tsconfig.json', '{}')
+    setMtime('src/backend/index.ts', 10)
+    setMtime('dist/backend/index.js', 20)
+    setMtime('tsconfig.json', 30)
+
+    const problem = staleBuild(dir)
+
+    expect(problem?.message).toContain('dist/ is older than tsconfig.json')
+  })
+
+  it('refuses when a lockfile changed after the build', () => {
+    write('src/backend/index.ts')
+    write('dist/backend/index.js')
+    write('package-lock.json', '{}')
+    setMtime('src/backend/index.ts', 10)
+    setMtime('dist/backend/index.js', 20)
+    setMtime('package-lock.json', 30)
+
+    const problem = staleBuild(dir)
+
+    expect(problem?.message).toContain('dist/ is older than package-lock.json')
+  })
+
+  it('refuses when an installed library changed after the build', () => {
+    write('src/backend/index.ts')
+    write('dist/backend/index.js')
+    write('node_modules/some-lib/index.js', 'module.exports = 2\n')
+    setMtime('src/backend/index.ts', 10)
+    setMtime('dist/backend/index.js', 20)
+    setMtime('node_modules/some-lib/index.js', 30)
+
+    const problem = staleBuild(dir)
+
+    expect(problem?.message).toContain('dist/ is older than node_modules/some-lib/index.js')
+  })
 })
 
 describe('versionMismatch', () => {

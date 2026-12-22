@@ -1769,7 +1769,7 @@
     },
     "documents": {
       "availability": "Both",
-      "availabilityDetail": "Both (backend `ctx.documents` / frontend `Omniscio.documents`) - backend only: `closeExtractionSource`, `extractBook`; webview only: `append`, `close`, `forget`, `grants`, `list`, `open`, `openExtractionSource`, `openOriginInChat`, `origin`, `reopen`, `saveCopies`, `saveCopy`, `sendToOrigin`, `stat`, `wordToPdf`",
+      "availabilityDetail": "Both (backend `ctx.documents` / frontend `Omniscio.documents`) - backend only: `closeExtractionSource`, `extractBook`; webview only: `append`, `close`, `forget`, `grants`, `list`, `open`, `openExtractionSource`, `openOriginInChat`, `origin`, `reopen`, `saveCopies`, `saveCopy`, `sendToOrigin`, `stat`",
       "permissionSummary": "`documents.uploads`, `documents.pages`, `documents.convert` (some methods need none)",
       "permissionDetail": "None for `append`, `close`, `closeExtractionSource`, `extractBook`, `forget`, `grants`, `list`, `open`, `openExtractionSource`, `reopen`, `saveCopies`, `saveCopy`, `stat`; `documents.uploads` for `uploadOpen`, `uploadRemove`, `uploadRemoveForDocument`, `uploadSave`; None (`pdf-viewer` plugin only) for `openOriginInChat`, `origin`, `sendToOrigin`; `documents.pages` for `pageCount`, `pageSize`, `renderPage`; `documents.convert` for `wordToPdf`",
       "methods": {
@@ -1915,9 +1915,9 @@
           "permissionDetail": "`documents.uploads`"
         },
         "wordToPdf": {
-          "surfaces": "webview",
+          "surfaces": "both",
           "permission": "documents.convert",
-          "availabilityDetail": "Webview only (`Omniscio.documents`)",
+          "availabilityDetail": "Both (backend `ctx.documents` / frontend `Omniscio.documents`)",
           "permissionDetail": "`documents.convert`"
         }
       }

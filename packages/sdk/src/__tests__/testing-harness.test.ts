@@ -2,6 +2,14 @@ import { describe, it, expect } from 'vitest'
 import { createTestContext, hostQueryPage } from '../testing/index.js'
 import { HOST_DB_QUERY_PAGE } from './fixtures/host-mirror.js'
 
+const RUNS_MANIFEST = {
+  storage: {
+    collections: {
+      runs: { columns: { status: 'text' } }
+    }
+  }
+}
+
 describe('createTestContext — identity + defaults', () => {
   it('exposes plugin identity and a dataDir', () => {
     const h = createTestContext({ pluginId: 'demo', pluginVersion: '2.1.0' })
@@ -243,7 +251,61 @@ describe('db.updateIf — conditional update with the host’s win and loss answ
   it('rejects an empty expect, as the host does', async () => {
     const { ctx } = createTestContext()
     const row = await ctx.db.insert('runs', { status: 'running' })
-    await expect(ctx.db.updateIf('runs', row.id, {}, { status: 'x' })).rejects.toThrow()
+    await expect(ctx.db.updateIf('runs', row.id, {}, { status: 'x' })).rejects.toThrow(
+      /expect needs 1 to 16 columns/
+    )
+    expect((await ctx.db.getById('runs', row.id))?.status).toBe('running')
+  })
+
+  it('rejects more than 16 expected columns, as the host does', async () => {
+    const { ctx } = createTestContext()
+    const row = await ctx.db.insert('runs', { status: 'running' })
+    const expectMany = Object.fromEntries(Array.from({ length: 17 }, (_, index) => [`c${index}`, 1]))
+    await expect(ctx.db.updateIf('runs', row.id, expectMany, { status: 'x' })).rejects.toThrow(
+      /expect needs 1 to 16 columns/
+    )
+  })
+
+  it('accepts a declared column that is absent from every row, as the host does', async () => {
+    const manifest = {
+      storage: { collections: { runs: { columns: { status: 'text', ended_at: 'text' } } } }
+    }
+    const { ctx } = createTestContext({ manifest })
+    const row = await ctx.db.insert('runs', { status: 'running' })
+    const result = await ctx.db.updateIf('runs', row.id, { ended_at: null }, { ended_at: 'now' })
+    expect(result.updated).toBe(true)
+    expect(result.row?.ended_at).toBe('now')
+  })
+
+  it('refuses a field column the collection does not have, and writes nothing', async () => {
+    const { ctx } = createTestContext({ manifest: RUNS_MANIFEST })
+    const row = await ctx.db.insert('runs', { status: 'running' })
+    await expect(
+      ctx.db.updateIf('runs', row.id, { status: 'running' }, { stauts: 'stopped' })
+    ).rejects.toThrow(
+      'plugin-storage: collection "runs" has no column "stauts". Writable columns: created_at, id, status, updated_at. Declare the column in the manifest\'s columns block, or remove it from the write.'
+    )
+    expect((await ctx.db.getById('runs', row.id))?.status).toBe('running')
+  })
+
+  it('refuses a misspelled expected column with the host SQLite error, and writes nothing', async () => {
+    const { ctx } = createTestContext({ manifest: RUNS_MANIFEST })
+    const row = await ctx.db.insert('runs', { status: 'running' })
+    await expect(
+      ctx.db.updateIf('runs', row.id, { stauts: 'running' }, { status: 'stopped' })
+    ).rejects.toThrow(/no such column: stauts/)
+    await expect(
+      ctx.db.updateIf('runs', row.id, { stauts: null }, { status: 'stopped' })
+    ).rejects.toThrow(/no such column: stauts/)
+    expect((await ctx.db.getById('runs', row.id))?.status).toBe('running')
+  })
+
+  it('refuses a boolean expectation, as the host schema does', async () => {
+    const { ctx } = createTestContext()
+    const row = await ctx.db.insert('runs', { status: 'running', active: 1 })
+    await expect(
+      ctx.db.updateIf('runs', row.id, { active: true } as never, { status: 'stopped' })
+    ).rejects.toThrow(/db\.updateIf: args\[2\]\.active .*Invalid input/)
     expect((await ctx.db.getById('runs', row.id))?.status).toBe('running')
   })
 })
@@ -511,6 +573,64 @@ describe('cron + cli triggers', () => {
     const h = createTestContext()
     const res = await h.callCli('nope', { method: 'GET', path: 'nope' })
     expect(res.status).toBe(404)
+  })
+
+  it('rejects an invalid cron expression, as the host does', async () => {
+    const h = createTestContext()
+    await expect(h.ctx.cron.register('job', 'not a cron', async () => {})).rejects.toThrow(
+      'cron.register received an invalid cron expression: not a cron'
+    )
+    expect(await h.ctx.cron.isRegistered('job')).toBe(false)
+  })
+
+  it('rejects an empty cron id, as the host does', async () => {
+    const h = createTestContext()
+    await expect(h.ctx.cron.register('', '* * * * *', async () => {})).rejects.toThrow(
+      'cron.register requires a non-empty id'
+    )
+  })
+
+  it('rejects a schedule that fires more than once a minute, as the host does', async () => {
+    const h = createTestContext()
+    await expect(h.ctx.cron.register('fast', '* * * * * *', async () => {})).rejects.toThrow(
+      'A plugin cron cannot fire more than once a minute: * * * * * *'
+    )
+    await expect(h.ctx.cron.register('fast', '*/30 * * * * *', async () => {})).rejects.toThrow(
+      'A plugin cron cannot fire more than once a minute: */30 * * * * *'
+    )
+    expect(await h.ctx.cron.isRegistered('fast')).toBe(false)
+  })
+
+  it('accepts a fixed-second schedule and a named alias', async () => {
+    const h = createTestContext()
+    await expect(h.ctx.cron.register('minute', '0 * * * * *', async () => {})).resolves.toBeUndefined()
+    await expect(h.ctx.cron.register('daily', '@daily', async () => {})).resolves.toBeUndefined()
+    expect(await h.ctx.cron.isRegistered('minute')).toBe(true)
+    expect(await h.ctx.cron.isRegistered('daily')).toBe(true)
+  })
+})
+
+describe('sidebar.setItems drops what the host drops', () => {
+  it('keeps only well-formed rows, as the host publishes only those', () => {
+    const h = createTestContext()
+    h.ctx.sidebar.setItems([
+      { id: 'ok', title: 'Good', status: 'idle' },
+      { id: 'missing-status', title: 'Bad' } as never,
+      { id: 'bad-color', title: 'Bad', status: 'idle', tagColor: 'neon' } as never
+    ])
+    expect(h.sidebarItems).toEqual([{ id: 'ok', title: 'Good', status: 'idle' }])
+  })
+
+  it('leaves the published rows alone when the host would refuse the whole batch', () => {
+    const h = createTestContext()
+    h.ctx.sidebar.setItems([{ id: 'ok', title: 'Good', status: 'idle' }])
+    const tooMany = Array.from({ length: 201 }, (_, index) => ({
+      id: `s${index}`,
+      title: 'T',
+      status: 'idle'
+    }))
+    h.ctx.sidebar.setItems(tooMany)
+    expect(h.sidebarItems).toEqual([{ id: 'ok', title: 'Good', status: 'idle' }])
   })
 })
 

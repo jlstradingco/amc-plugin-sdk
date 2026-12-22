@@ -95,10 +95,12 @@ entry recorded under them, and every change finished for this release, is first 
 
 ### Compatibility with 3.5.0
 
-3.8.0 was prepared as a minor release on top of the stamped 3.6.0 and 3.7.x line and was never
-published on npm; it is not compatible with npm 3.5.0 (the five breaking changes relative to 3.5.0
-are listed in the [4.0.0] section above). Relative to that line, 3.8.0 restores the 3.5.0 public
-surface wherever the newer behaviour can be supported without weakening security or permissions:
+3.8.0 was prepared on top of the stamped 3.6.0 and 3.7.x line and was never published on npm. It
+is not compatible with npm 3.5.0 (the breaking changes relative to 3.5.0 are listed in the
+[4.0.0] section above), and it was not a compatible minor over the stamped 3.6.0/3.7.x line either:
+relative to that line it restored parts of the 3.5.0 public surface (listed below), while moving the
+SDK's public zod range back from 4 to 3, restoring the 3.5.0 `postAlert` return shape for the 3.5.0
+option shape, and restoring command failure code `'failed'` with additive `causeCode`.
 
 - **`WidgetSpec` is an interface again.** The 3.5.0 compact `WidgetSpec` interface is back, and
   `BridgeWidget.set` has a matching overload for it. Rich specs and widget selectors stay available
@@ -124,7 +126,9 @@ surface wherever the newer behaviour can be supported without weakening security
   and it does not affect consent.
 - **Zod 3 public types.** The SDK depends on `zod` `^3.23.0` again, so a 3.5.0 consumer's Zod 3
   `z.infer` and `z.ZodEffects` use of `manifestSchema` compiles without upgrading Zod. The manifest
-  schema stays additive over 3.5.0: every 3.5.0-valid manifest still parses.
+  schema returned to Zod 3 types but is not fully additive over 3.5.0: `license.type` accepts only
+  `'free'` in 4.0.0, so a 3.5.0 manifest declaring `paid` or `trial` is rejected. A 3.5.0 manifest
+  with `license.type: 'free'` still parses.
 - **The test harness matches 3.5.0 defaults.** `ctx.inbox.postAlert` resolves `undefined` for the
   old option shape; the new options remain additive.
 
@@ -167,12 +171,15 @@ reinstated.
   complete empty run list (all pages read, no matching run). Candidate, decision, evidence, host
   and baseline are revalidated, the three-attempt cap and dedupe still apply, and everything else
   holds with a named reason.
-- **Compatible changes and 4.0.0.** Relative to the stamped 3.6.0/3.7.x line, 3.8.0 was a compatible
-  minor: additions, widened parameters, host-provided members, fixes and unenforced partner data
-  are compatible; incompatible additions and the deferred removals wait for 4.0.0. It was never
-  published on npm; against npm 3.5.0 the first published artifact is 4.0.0, a major release with
-  the breaking changes listed in the [4.0.0] section. A removed public export is always `major`
-  and is never lowerable by evidence.
+- **Compatible changes and 4.0.0.** 3.8.0 was not a compatible minor over the stamped 3.6.0/3.7.x
+  line: it moved the public zod range back to 3, restored the 3.5.0 `postAlert` return shape for
+  the 3.5.0 option shape, and restored command failure code `'failed'` with additive `causeCode`.
+  The narrowing of `license.type` to `'free'` came after the 3.8.0 stamp and is a breaking change
+  of 4.0.0. Additions, widened parameters, host-provided members,
+  fixes and unenforced partner data are compatible; incompatible additions and the deferred
+  removals wait for 4.0.0. It was never published on npm; against npm 3.5.0 the first artifact to publish
+  is 4.0.0, a major release with the breaking changes listed in the [4.0.0] section. A
+  removed public export is always `major` and is never lowerable by evidence.
 - **Consumer evidence has limits.** Executed rehearsal evidence binds candidate integrity, finding
   id and `evidenceDigest`; it proves only executed passing cases, lowers only a `major` behavioural
   finding that a passing case names, and never lowers a `hold` or a removed export. It cannot

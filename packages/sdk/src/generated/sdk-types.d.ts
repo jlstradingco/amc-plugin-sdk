@@ -1656,6 +1656,13 @@ export interface PluginContext {
   "documents": {
     "closeExtractionSource": (...args: unknown[]) => Promise<unknown>
     "extractBook": (...args: unknown[]) => Promise<unknown>
+    "pageCount": (...args: unknown[]) => Promise<unknown>
+    "pageSize": (...args: unknown[]) => Promise<unknown>
+    "renderPage": (...args: unknown[]) => Promise<unknown>
+    "uploadOpen": (...args: unknown[]) => Promise<unknown>
+    "uploadRemove": (...args: unknown[]) => Promise<unknown>
+    "uploadRemoveForDocument": (...args: unknown[]) => Promise<unknown>
+    "uploadSave": (...args: unknown[]) => Promise<unknown>
     "wordToPdf": (...args: unknown[]) => Promise<unknown>
   }
   "email": {

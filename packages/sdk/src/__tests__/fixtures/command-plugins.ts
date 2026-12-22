@@ -78,6 +78,82 @@ export function mailPlugin(drain: Drain): PluginActivate {
   }
 }
 
+export function crashingCronPlugin(message: string, mode: 'always' | 'onRows'): PluginActivate {
+  return (ctx) => {
+    createCommandChannel(ctx, {
+      name: 'mail',
+      commands: {
+        send: defineCommand({
+          parse: (input: unknown) => {
+            const to = (input as { to?: unknown } | null)?.to
+            if (typeof to !== 'string') throw new Error('to must be a string')
+            return { to }
+          },
+          run: async ({ to }) => {
+            await ctx.http.fetch(`https://mail.example.test/send?to=${encodeURIComponent(to)}`, { method: 'POST' })
+            return { sent: true }
+          }
+        })
+      }
+    })
+    return {
+      async onEnable() {
+        await ctx.cron.register('nightly', '*/5 * * * *', async () => {
+          if (mode === 'always') throw new Error(message)
+          if ((await ctx.db.query('commands')).length > 0) throw new Error(message)
+        })
+      }
+    }
+  }
+}
+
+export const STATUS_MANIFEST = {
+  storage: {
+    collections: {
+      jobs: { columns: { label: 'text', status: 'text', error: 'text' } },
+      commands: { columns: { type: 'text', payload: 'json', status: 'text' } }
+    }
+  }
+}
+
+export function statusDrainPlugin(status: string, announceAt: 'none' | 'start' | 'command'): PluginActivate {
+  return (ctx) => {
+    const send = async (to: string) => {
+      await ctx.http.fetch(`https://mail.example.test/send?to=${encodeURIComponent(to)}`, { method: 'POST' })
+    }
+    const drain = async () => {
+      for (const row of await ctx.db.query('commands', { where: { status } })) {
+        const payload = row.payload as { to?: unknown } | null
+        await send(String(payload?.to ?? ''))
+        await ctx.db.update('commands', String(row.id), { status: 'done' })
+      }
+    }
+    createCommandChannel(ctx, {
+      name: 'mail',
+      commands: {
+        send: defineCommand({
+          parse: (input: unknown) => {
+            const to = (input as { to?: unknown } | null)?.to
+            if (typeof to !== 'string') throw new Error('to must be a string')
+            return { to }
+          },
+          run: async ({ to }) => {
+            await send(to)
+            if (announceAt === 'command') await ctx.db.insert('jobs', { label: `send ${to}`, status, error: '' })
+            return { sent: true }
+          }
+        })
+      }
+    })
+    return {
+      async onEnable() {
+        if (announceAt === 'start') await ctx.db.insert('jobs', { label: 'seed', status, error: '' })
+        await ctx.cron.register('drain', '* * * * *', drain)
+      }
+    }
+  }
+}
+
 /** A table that holds 150 rows the plugin wrote itself; `origin` marks them, and has no role. */
 export const HISTORY_MANIFEST = {
   storage: {
