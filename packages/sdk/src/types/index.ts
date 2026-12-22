@@ -34,7 +34,9 @@ export type {
   FirebaseAccount, FirebaseProject, FirebaseSetupStatus, PluginFirebase,
   SpendWindow, SpendEngineLine, SpendFeatureLine, SpendCharge, SpendReportBreakdown, PluginSpend,
   PluginCreditBalance, PluginCredits,
-  MarketingReportPeriod, MarketingReportRequest, MarketingReportWindow, MarketingReport, PluginMarketing,
+  MarketingReportPeriod, MarketingReportRequest, MarketingReportWindow, MarketingReport,
+  MarketingDripRequest, MarketingDripToggleRequest, MarketingFlowSwitches, MarketingDripSettings,
+  MarketingDripStep, MarketingDripFlow, MarketingDripState, MarketingDripToggleState, PluginMarketing,
   // Workspace (`workspace.read` / `.write` / `.exec`)
   WorktreeRef, WorktreeStatus, WorktreeInfo,
   WorkspaceScope, WorkspaceHandle, WorkspaceEntry,

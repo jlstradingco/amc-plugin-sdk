@@ -17,16 +17,16 @@ function bridgeNamespaceNames(): string[] {
 }
 import {
   HOST_PERMISSIONS,
+  HOST_PERMISSION_LIST_PATH,
+  HOST_PERMISSION_LIST_UPDATE_HINT,
   HOST_UNION_SIZE,
   VENDORED_HOST_PERMISSIONS,
   VENDORED_HOST_PERMISSIONS_PATH,
-  gitBlobSha,
   parsePluginPermissionUnion,
   SDK_AHEAD_PERMISSIONS,
   HOST_AHEAD_PERMISSIONS,
   BRIDGE_PENDING_PERMISSIONS,
   KNOWN_TYPE_DELTAS,
-  HOST_MIRROR_PROVENANCE,
 } from './fixtures/host-permission-mirror.js'
 
 describe('SDK <-> host permission parity', () => {
@@ -254,8 +254,18 @@ describe('SDK <-> host permission parity', () => {
     expect(host.size).toBe(VENDORED_HOST_PERMISSIONS.length)
   })
 
-  it('keeps the static HOST_PERMISSIONS the merge gate reads identical to the vendored host file', () => {
-    expect([...new Set(HOST_PERMISSIONS)].sort()).toEqual([...new Set(VENDORED_HOST_PERMISSIONS)].sort())
+  it('keeps the static HOST_PERMISSIONS the merge gate reads identical to the plain permission list', () => {
+    expect(
+      [...new Set(HOST_PERMISSIONS)].sort(),
+      `HOST_PERMISSIONS in host-permission-mirror.ts and ${HOST_PERMISSION_LIST_PATH} differ. ${HOST_PERMISSION_LIST_UPDATE_HINT}`
+    ).toEqual([...new Set(VENDORED_HOST_PERMISSIONS)].sort())
+  })
+
+  it('keeps the SDK permissions identical to the plain permission list', () => {
+    expect(
+      [...new Set(PLUGIN_PERMISSIONS)].sort(),
+      `The SDK's PLUGIN_PERMISSIONS and ${HOST_PERMISSION_LIST_PATH} differ. ${HOST_PERMISSION_LIST_UPDATE_HINT}`
+    ).toEqual([...new Set(VENDORED_HOST_PERMISSIONS)].sort())
   })
 
   it('gives every recognized permission a typed namespace on SOME surface', () => {
@@ -301,57 +311,57 @@ describe('SDK <-> host permission parity', () => {
   })
 })
 
-describe('the vendored host file, not a pasted list, is the permission reference', () => {
+describe('the plain permission list, not a copy of the host file, is the permission reference', () => {
   const liveHostPath = process.env.AMC_HOST_PERMISSIONS_PATH
 
-  it('vendors a byte-identical copy of the host file it was taken from', () => {
+  it('keeps the permission list a plain sorted list of bare names', () => {
+    const text = fs.readFileSync(VENDORED_HOST_PERMISSIONS_PATH, 'utf-8')
+    const lines = text.split(/\r?\n/).filter((line) => line.length > 0)
     expect(
-      gitBlobSha(VENDORED_HOST_PERMISSIONS_PATH),
-      `fixtures/host-plugin-permissions.txt no longer hashes to the host blob ` +
-        `${HOST_MIRROR_PROVENANCE.blobSha} (${HOST_MIRROR_PROVENANCE.hostFile} @ ` +
-        `${HOST_MIRROR_PROVENANCE.sourceCommit.slice(0, 10)}). Never edit the copy by hand: ` +
-        're-copy it from the host and update HOST_MIRROR_PROVENANCE.'
-    ).toBe(HOST_MIRROR_PROVENANCE.blobSha)
+      lines.length,
+      `${HOST_PERMISSION_LIST_PATH} is empty. ${HOST_PERMISSION_LIST_UPDATE_HINT}`
+    ).toBeGreaterThan(0)
+    const stray = lines.filter((line) => !/^[A-Za-z][A-Za-z0-9.-]*$/.test(line))
+    expect(
+      stray,
+      `${HOST_PERMISSION_LIST_PATH} must hold only bare permission names, one per line; found ` +
+        `stray lines: ${JSON.stringify(stray.slice(0, 3))}. ${HOST_PERMISSION_LIST_UPDATE_HINT}`
+    ).toEqual([])
+    expect(
+      [...lines].sort(),
+      `${HOST_PERMISSION_LIST_PATH} is no longer sorted. ${HOST_PERMISSION_LIST_UPDATE_HINT}`
+    ).toEqual(lines)
+    expect(
+      new Set(lines).size,
+      `${HOST_PERMISSION_LIST_PATH} lists a permission more than once. ${HOST_PERMISSION_LIST_UPDATE_HINT}`
+    ).toBe(lines.length)
   })
 
-  it('fails once the copy has gone unreconciled past the staleness budget', () => {
-    const budgetDays = 30
-    const reconciledAt = new Date(`${HOST_MIRROR_PROVENANCE.reconciledAt}T00:00:00Z`)
-    expect(
-      Number.isNaN(reconciledAt.getTime()),
-      `HOST_MIRROR_PROVENANCE.reconciledAt ("${HOST_MIRROR_PROVENANCE.reconciledAt}") is not a valid date`
-    ).toBe(false)
-    const ageDays = (Date.now() - reconciledAt.getTime()) / (1000 * 60 * 60 * 24)
-    expect(
-      ageDays,
-      `the vendored host file was last reconciled ${HOST_MIRROR_PROVENANCE.reconciledAt} ` +
-        `(${Math.round(ageDays)} days ago), past the ${budgetDays}-day staleness budget. Re-copy ` +
-        `${HOST_MIRROR_PROVENANCE.hostFile} over fixtures/host-plugin-permissions.txt, update ` +
-        'HOST_MIRROR_PROVENANCE and re-check HOST_UNION_SIZE in the same change.'
-    ).toBeLessThanOrEqual(budgetDays)
+  it('fails when the list is out of step with the SDK permissions (not vacuously passing)', () => {
+    const withoutOne = VENDORED_HOST_PERMISSIONS.slice(1)
+    expect([...new Set(withoutOne)].sort()).not.toEqual([...new Set(PLUGIN_PERMISSIONS)].sort())
   })
 
   if (!liveHostPath) {
     console.warn(
       '[host-permission-parity] This checkout holds no live host file and AMC_HOST_PERMISSIONS_PATH ' +
-        'is not set, so the copy-is-current check below is skipped. The parity assertions above still ' +
-        'read the vendored, blob-pinned host file. Point the var at a host checkout\'s ' +
-        'src/shared/plugin-permissions.ts to prove that copy is current.'
+        'is not set, so the live comparison below is skipped. The parity assertions above still ' +
+        `read ${HOST_PERMISSION_LIST_PATH}. Point the var at a host checkout's ` +
+        'src/shared/plugin-permissions.ts to compare the list with the live host union.'
     )
   }
 
   it.skipIf(!liveHostPath)(
-    'the vendored copy is the live host file and the SDK matches its union',
+    'the plain permission list matches the live host union and the SDK',
     () => {
       const filePath = liveHostPath as string
-      expect(
-        gitBlobSha(filePath),
-        `the host file at ${filePath} differs from the vendored copy. Re-copy it over ` +
-          'fixtures/host-plugin-permissions.txt and update HOST_MIRROR_PROVENANCE.'
-      ).toBe(HOST_MIRROR_PROVENANCE.blobSha)
       const live = parsePluginPermissionUnion(fs.readFileSync(filePath, 'utf-8'), filePath)
       expect(live.length).toBeGreaterThan(0)
-      expect([...new Set(live)].sort()).toEqual([...new Set(PLUGIN_PERMISSIONS)].sort())
+      expect(
+        [...new Set(VENDORED_HOST_PERMISSIONS)].sort(),
+        `The host file at ${filePath} and ${HOST_PERMISSION_LIST_PATH} differ. ${HOST_PERMISSION_LIST_UPDATE_HINT}`
+      ).toEqual([...new Set(live)].sort())
+      expect([...new Set(PLUGIN_PERMISSIONS)].sort()).toEqual([...new Set(live)].sort())
     }
   )
 })

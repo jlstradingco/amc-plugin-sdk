@@ -3,7 +3,7 @@
  * command — rows an AI agent on the person's computer could write or re-arm to make the
  * plugin's backend act?
  *
- * Four of Edo's plugins shipped exactly that shape: a table with an instruction column
+ * Four plugins shipped exactly that shape: a table with an instruction column
  * (`type`), an argument column (`payload` / `payloadJson`) and a status column, drained by a
  * backend that ran every `pending` row. This rule blocks that shape and warns on fuzzier ones.
  *

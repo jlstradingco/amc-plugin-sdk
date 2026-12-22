@@ -3,7 +3,7 @@ import type { PluginActivate } from '../../types/backend.js'
 
 // Fixture plugins for the forged-rows self-test. Every one takes its "send" command through the
 // command channel. All but `none` ALSO keep one legacy way of running rows from the `commands`
-// table — the hole Edo's four plugins shipped — so the check must catch them, or it is a rubber
+// table — the hole four plugins shipped — so the check must catch them, or it is a rubber
 // stamp.
 
 export const MAIL_MANIFEST = {

@@ -577,7 +577,7 @@ missing `needsYouCount` as 0.
 ### Fixed — `whoami` and `publish` name your GitHub login, not a number
 
 A credential written by an older CLI stores the numeric GitHub account id instead of the login, so
-`omniscio-plugin whoami` printed `Signed in as: 62183258` and `publish --as <login>` aborted against
+`omniscio-plugin whoami` printed the numeric id and `publish --as <login>` aborted against
 it. Both commands — and `login`, `omniscio-automation publish` — now resolve that id to the account's
 login (GitHub's own id-to-login lookup, matched back against the same id so a wrong answer is never
 shown), write the login into `~/.amc/marketplace-token`, and print it from then on. A credential that

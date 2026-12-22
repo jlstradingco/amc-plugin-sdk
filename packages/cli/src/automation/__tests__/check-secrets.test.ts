@@ -22,9 +22,9 @@ describe('checkSecrets', () => {
     ['a bearer token', 'Bearer abcdefghij0123456789'],
     ['a key: value secret assignment', 'api_key = "abcdefghijkl1234"'],
     ['a password: value assignment', 'password: hunter2hunter2hunter2'],
-    ['an absolute Windows user path', 'read C:\\Users\\jeph\\notes.md'],
-    ['an absolute POSIX user path under /home', 'read /home/jeph/notes.md'],
-    ['an absolute POSIX user path under /Users', 'read /Users/jeph/notes.md']
+    ['an absolute Windows user path', 'read C:\\Users\\sampleuser\\notes.md'],
+    ['an absolute POSIX user path under /home', 'read /home/sampleuser/notes.md'],
+    ['an absolute POSIX user path under /Users', 'read /Users/sampleuser/notes.md']
   ]
 
   it.each(secretInputs)('flags %s', (_label, input) => {

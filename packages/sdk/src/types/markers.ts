@@ -29,10 +29,10 @@
  *   host commit: master@9c21044ee0
  *   verified:    2026-08-04
  *
- * To re-derive: check out the Agent-Orchestrator repo at that commit and
- * read those five lines directly. `TOOL_CALL_MARKER`, `TOOL_RESULT_MARKER`,
- * `TOOL_CALL_RE`, and `TOOL_RESULT_RE` are declared there, and the four
- * constants below are a byte-for-byte copy of their values.
+ * To re-derive: read those five lines in the host source file at that commit.
+ * `TOOL_CALL_MARKER`, `TOOL_RESULT_MARKER`, `TOOL_CALL_RE`, and `TOOL_RESULT_RE`
+ * are declared there, and the four constants below are a byte-for-byte copy of
+ * their values.
  *
  * ## Codepoints
  *

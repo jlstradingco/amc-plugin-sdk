@@ -20,7 +20,7 @@ function storedToken(overrides: Record<string, unknown> = {}): Record<string, un
     token: 'stored-id-token',
     refreshToken: 'stored-refresh-token',
     uid: 'firebase-uid-1',
-    github: '62183258',
+    github: '900000001',
     expiresAt: new Date(Date.now() + 3600_000).toISOString(),
     ...overrides
   }
@@ -55,40 +55,40 @@ describe('resolveGithubLogin', () => {
     vi.stubGlobal('fetch', fetchMock)
     const { resolveGithubLogin } = await import('../lib/auth.js')
 
-    const login = await resolveGithubLogin(storedToken({ github: 'wistfulvariable' }) as never)
+    const login = await resolveGithubLogin(storedToken({ github: 'sample-author' }) as never)
 
-    expect(login).toBe('wistfulvariable')
+    expect(login).toBe('sample-author')
     expect(fetchMock).not.toHaveBeenCalled()
     expect(fs.existsSync(TOKEN_PATH)).toBe(false)
   })
 
   it('turns a stored numeric GitHub id into the login and saves it', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(githubReply(62183258, 'wistfulvariable'))
+    const fetchMock = vi.fn().mockResolvedValue(githubReply(900000001, 'sample-author'))
     vi.stubGlobal('fetch', fetchMock)
     const { resolveGithubLogin } = await import('../lib/auth.js')
 
     const login = await resolveGithubLogin(storedToken() as never)
 
-    expect(login).toBe('wistfulvariable')
-    expect(String(fetchMock.mock.calls[0]![0])).toBe('https://api.github.com/user/62183258')
+    expect(login).toBe('sample-author')
+    expect(String(fetchMock.mock.calls[0]![0])).toBe('https://api.github.com/user/900000001')
     const persisted = readPersisted()
-    expect(persisted.github).toBe('wistfulvariable')
+    expect(persisted.github).toBe('sample-author')
     expect(persisted.token).toBe('stored-id-token')
     expect(persisted.refreshToken).toBe('stored-refresh-token')
     expect(persisted.uid).toBe('firebase-uid-1')
   })
 
   it('uses the ID token provider id when the file holds only a placeholder', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(githubReply(62183258, 'wistfulvariable'))
+    const fetchMock = vi.fn().mockResolvedValue(githubReply(900000001, 'sample-author'))
     vi.stubGlobal('fetch', fetchMock)
     const { resolveGithubLogin } = await import('../lib/auth.js')
 
     const login = await resolveGithubLogin(
-      storedToken({ github: 'unknown', token: idTokenWithGithubId('62183258') }) as never
+      storedToken({ github: 'unknown', token: idTokenWithGithubId('900000001') }) as never
     )
 
-    expect(login).toBe('wistfulvariable')
-    expect(String(fetchMock.mock.calls[0]![0])).toBe('https://api.github.com/user/62183258')
+    expect(login).toBe('sample-author')
+    expect(String(fetchMock.mock.calls[0]![0])).toBe('https://api.github.com/user/900000001')
   })
 
   it('refuses a reply that names a different account', async () => {
@@ -100,7 +100,7 @@ describe('resolveGithubLogin', () => {
   })
 
   it('refuses a numeric login from the reply', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(githubReply(62183258, '62183258')))
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(githubReply(900000001, '900000001')))
     const { resolveGithubLogin } = await import('../lib/auth.js')
 
     expect(await resolveGithubLogin(storedToken() as never)).toBeNull()
@@ -135,7 +135,7 @@ describe('resolveGithubLogin', () => {
 describe('githubIdFromIdToken', () => {
   it('reads the GitHub account id from the provider identities', async () => {
     const { githubIdFromIdToken } = await import('../lib/auth.js')
-    expect(githubIdFromIdToken(idTokenWithGithubId('62183258'))).toBe('62183258')
+    expect(githubIdFromIdToken(idTokenWithGithubId('900000001'))).toBe('900000001')
   })
 
   it('returns null for a token with no GitHub identity', async () => {
@@ -154,17 +154,17 @@ describe('githubIdFromIdToken', () => {
 })
 
 describe('isGithubHandle', () => {
-  it('accepts a real login', async () => {
+  it('accepts a login handle', async () => {
     const { isGithubHandle } = await import('../lib/auth.js')
-    expect(isGithubHandle('wistfulvariable')).toBe(true)
+    expect(isGithubHandle('sample-author')).toBe(true)
     expect(isGithubHandle('octo-cat')).toBe(true)
   })
 
   it('rejects the numeric id, the placeholder and non-handles', async () => {
     const { isGithubHandle } = await import('../lib/auth.js')
-    expect(isGithubHandle('62183258')).toBe(false)
+    expect(isGithubHandle('900000001')).toBe(false)
     expect(isGithubHandle('unknown')).toBe(false)
-    expect(isGithubHandle('John Lasater')).toBe(false)
+    expect(isGithubHandle('Sample Person')).toBe(false)
     expect(isGithubHandle('-leading')).toBe(false)
     expect(isGithubHandle(null)).toBe(false)
   })

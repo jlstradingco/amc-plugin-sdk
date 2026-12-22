@@ -4,7 +4,7 @@ import * as path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkCommandTables, columnRoles } from '../validators/command-tables.js'
 import { validateManifest } from '../validators/manifest.js'
-import { PRE_FIX_MANIFESTS, PRDSTACK_BUILD_TASKS } from './fixtures/command-table-manifests.js'
+import { INVENTED_PLANNER_STEPS, PRE_FIX_MANIFESTS } from './fixtures/command-table-manifests.js'
 
 type Collections = Record<string, Record<string, unknown>>
 type StorageManifest = { storage: { collections: Collections } }
@@ -88,11 +88,11 @@ describe('ordinary tables pass', () => {
 })
 
 describe('fuzzy shapes warn and never block', () => {
-  it("PRDStack's build_tasks (a prompt with a status) warns, as the plan says it must", () => {
-    const report = checkCommandTables(PRDSTACK_BUILD_TASKS)
+  it('an invented planner table (a prompt with a status) warns and never blocks', () => {
+    const report = checkCommandTables(INVENTED_PLANNER_STEPS)
     expect(report.blocking).toEqual([])
     expect(report.warnings).toHaveLength(1)
-    expect(report.warnings[0]).toMatchObject({ table: 'build_tasks', kind: 'prompt-with-status', columns: ['prompt', 'status'] })
+    expect(report.warnings[0]).toMatchObject({ table: 'steps', kind: 'prompt-with-status', columns: ['prompt', 'status'] })
   })
 
   it('a queue-like table that picks an action warns', () => {
@@ -112,7 +112,7 @@ describe('fuzzy shapes warn and never block', () => {
 })
 
 describe('the written waiver', () => {
-  const commandsTable = collectionsOf(PRE_FIX_MANIFESTS.forms).commands!
+  const commandsTable = collectionsOf(PRE_FIX_MANIFESTS.mailOutbox).commands!
 
   it('lets a command-shaped table through, and lists it with its reason for reviewers', () => {
     const report = checkCommandTables(withCollections({ commands: { ...commandsTable, commandTableWaiver: WAIVER } }))

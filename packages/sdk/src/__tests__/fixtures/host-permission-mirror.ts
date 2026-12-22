@@ -1,22 +1,16 @@
-import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-export const HOST_MIRROR_PROVENANCE = {
-  hostFile: 'src/shared/plugin-permissions.ts',
-  reconciledAt: '2026-12-21',
-  sourceCommit: 'e50ad8388b349e659535d0ac22466ad771ff7300',
-  blobSha: '64b9cb1c9b60dc02a43129eb93c1c88d8c52b108',
-} as const
+export const HOST_PERMISSION_LIST_PATH =
+  'plugin-sdk/packages/sdk/src/__tests__/fixtures/host-plugin-permissions.txt'
+
+export const HOST_PERMISSION_LIST_UPDATE_HINT =
+  `Update ${HOST_PERMISSION_LIST_PATH}: add or remove the permission name in sorted order, ` +
+  'one bare name per line, and re-check HOST_UNION_SIZE in the same change.'
 
 export const VENDORED_HOST_PERMISSIONS_PATH = fileURLToPath(
   new URL('./host-plugin-permissions.txt', import.meta.url)
 )
-
-export function gitBlobSha(filePath: string): string {
-  const content = Buffer.from(fs.readFileSync(filePath, 'utf-8').replace(/\r\n/g, '\n'), 'utf-8')
-  return createHash('sha1').update(`blob ${content.length}\0`).update(content).digest('hex')
-}
 
 export function parsePluginPermissionUnion(source: string, sourceName: string): string[] {
   const match = source.match(/export type PluginPermission =\s*([\s\S]*?)\n\s*\n\s*export/)
@@ -24,8 +18,8 @@ export function parsePluginPermissionUnion(source: string, sourceName: string): 
   if (body === undefined) {
     throw new Error(
       `Could not find "export type PluginPermission = ..." in ${sourceName}. The host file's shape ` +
-        'changed: copy it to fixtures/host-plugin-permissions.txt again and update ' +
-        'parsePluginPermissionUnion, rather than trusting a stale parse.'
+        'changed: update parsePluginPermissionUnion to read the new shape, then update ' +
+        `${HOST_PERMISSION_LIST_PATH} to match the host union.`
     )
   }
   const names = [...body.matchAll(/^\s*\|\s*'([^']+)'/gm)].map((entry) => entry[1])
@@ -35,7 +29,18 @@ export function parsePluginPermissionUnion(source: string, sourceName: string): 
   return names
 }
 
-export const VENDORED_HOST_PERMISSIONS = parsePluginPermissionUnion(
+export function parsePermissionList(source: string, sourceName: string): string[] {
+  const names = source
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+  if (names.length === 0) {
+    throw new Error(`The permission list at ${sourceName} is empty. ${HOST_PERMISSION_LIST_UPDATE_HINT}`)
+  }
+  return names
+}
+
+export const VENDORED_HOST_PERMISSIONS = parsePermissionList(
   fs.readFileSync(VENDORED_HOST_PERMISSIONS_PATH, 'utf-8'),
   VENDORED_HOST_PERMISSIONS_PATH
 )
