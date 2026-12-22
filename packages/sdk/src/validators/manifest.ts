@@ -666,10 +666,61 @@ const uiSchema = z.object({
       noContextText: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.noContextTextMax).optional(),
       suggestedPrompts: z
         .array(
-          z.object({
-            label: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.suggestedPromptLabelMax),
-            prompt: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.suggestedPromptTextMax),
-          })
+          z
+            .object({
+              label: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.suggestedPromptLabelMax),
+              prompt: z.string().min(1).max(MANIFEST_VALUE_BOUNDS.suggestedPromptTextMax),
+              message: z.string().min(1).max(200).optional(),
+              startLabel: z.string().min(1).max(24).optional(),
+              ask: z
+                .array(
+                  z.object({
+                    id: z.string().regex(/^[a-z][a-zA-Z0-9]{0,23}$/),
+                    question: z.string().min(1).max(80),
+                    default: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+                  })
+                )
+                .min(1)
+                .max(2)
+                .optional(),
+            })
+            .superRefine((tile, ctx) => {
+              const placeholders = (text: string): string[] => {
+                const names: string[] = []
+                for (const match of text.matchAll(/(?<!\{)\{([a-z][a-zA-Z0-9]{0,23})\}(?!\})/g)) {
+                  const name = match[1]
+                  if (name !== undefined) names.push(name)
+                }
+                return names
+              }
+              if (tile.message === undefined) {
+                if (tile.ask !== undefined) {
+                  ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['ask'], message: 'ask requires message' })
+                }
+                if (tile.startLabel !== undefined) {
+                  ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['startLabel'], message: 'startLabel requires message' })
+                }
+                return
+              }
+              const askIds = new Set<string>()
+              tile.ask?.forEach((ask, index) => {
+                if (askIds.has(ask.id)) {
+                  ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['ask', index, 'id'], message: 'duplicate ask id' })
+                }
+                askIds.add(ask.id)
+              })
+              for (const name of [...placeholders(tile.prompt), ...placeholders(tile.message)]) {
+                if (!askIds.has(name)) {
+                  ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['prompt'], message: `placeholder "${name}" has no ask id` })
+                }
+              }
+              const promptIds = new Set(placeholders(tile.prompt))
+              tile.ask?.forEach((ask, index) => {
+                if (!promptIds.has(ask.id)) {
+                  ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['ask', index, 'id'], message: 'ask id never appears in prompt' })
+                }
+              })
+            })
         )
         .max(MANIFEST_VALUE_BOUNDS.suggestedPromptsMax)
         .optional(),

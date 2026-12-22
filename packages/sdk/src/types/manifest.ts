@@ -132,10 +132,19 @@ export interface PluginMigration {
   operations: PluginMigrationOperation[]
 }
 
+export interface PluginSuggestedPromptQuestion {
+  id: string
+  question: string
+  default?: string
+}
+
 /** One tappable prompt under a plugin's session list. The host renders at most four. */
 export interface PluginSuggestedPrompt {
   label: string
   prompt: string
+  message?: string
+  startLabel?: string
+  ask?: PluginSuggestedPromptQuestion[]
 }
 
 /**

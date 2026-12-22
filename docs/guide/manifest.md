@@ -554,7 +554,16 @@ Declares the frontend entry point, sidebar appearance, and how Omniscio frames y
       "contextTemplate": "You are working inside {{projectName}} on {{date}}.",
       "showDivider": true,
       "suggestedPrompts": [
-        { "label": "Audit", "prompt": "Audit this project for security issues" }
+        { "label": "Audit", "prompt": "Audit this project for security issues" },
+        {
+          "label": "Ideas from one color",
+          "message": "Give me palette ideas from {base}.",
+          "startLabel": "Get ideas",
+          "ask": [
+            { "id": "base", "question": "Which color do you want ideas from?", "default": "#2E86AB" }
+          ],
+          "prompt": "Call GET suggest with color={base} and tell me the palettes and contrast ratio."
+        }
       ]
     }
   }
@@ -588,7 +597,7 @@ Declares the frontend entry point, sidebar appearance, and how Omniscio frames y
 | `sessions.label` | string | No | 100 | Heading above your plugin's session list. Defaults to the plugin name |
 | `sessions.contextTemplate` | string | No | 5000 | Extra context appended to Omniscio's built-in primer for every session on your plugin's project |
 | `sessions.showDivider` | boolean | No | — | Defaults to `true` |
-| `sessions.suggestedPrompts` | array | No | 4 items | Tappable prompts under the session list (`label` ≤ 60, `prompt` ≤ 2000) |
+| `sessions.suggestedPrompts` | array | No | 4 items | Tappable prompts under the session list (`label` ≤ 60, `prompt` ≤ 2000). Optional starter fields: `message` (≤ 200, the plain sentence seeded in the Message box and shown in the chat, while `prompt` is sent to the AI without being shown), `startLabel` (≤ 24, the Start button text), and `ask` (1–2 `{ id, question, default? }` color questions whose answers fill `{id}` in `message` as `#RRGGBB` and in `prompt` as six hex digits without `#`; each ask id must appear as `{id}` in `prompt`) |
 | `sessions.placement` | `"plugin-rail"` | No | - | Your own left rail carries the `[plugin \| Sessions]` switch; Omniscio draws its session list inside that rail and the chat to its right. See [Sessions](../api/sessions#the-session-list-inside-your-own-rail-ui-sessions-placement-plugin-rail) |
 | `sessions.realProjectContext` | boolean | No | — | Add your plugin's standing context to sessions in the user's REAL projects that your plugin holds a workspace grant for. See below |
 

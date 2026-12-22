@@ -267,6 +267,13 @@ export interface PluginManifest {
       "suggestedPrompts"?: Array<{
         "label": string
         "prompt": string
+        "message"?: string
+        "startLabel"?: string
+        "ask"?: Array<{
+          "id": string
+          "question": string
+          "default"?: string
+        }>
       }>
     }
   }
