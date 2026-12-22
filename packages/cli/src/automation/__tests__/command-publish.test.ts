@@ -222,6 +222,85 @@ describe('runPublish', () => {
     expect((await runPublish({ cwd: dir, token, yes: true })).exitCode).toBe(1)
   })
 
+  describe('lost upload reply', () => {
+    const callsText = (...spies: Array<{ mock: { calls: unknown[][] } }>): string =>
+      spies.flatMap((spy) => spy.mock.calls.map((c) => String(c[0]))).join('\n')
+
+    it('names the pending submission instead of asking the author to try again', async () => {
+      write({ ...good, name: 'My Thing' })
+      const info = vi.spyOn(console, 'log').mockImplementation(() => {})
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+      let lookups = 0
+      const fetchMock = vi.fn().mockImplementation((url: string) => {
+        if (String(url).includes('/getMyAutomations')) {
+          lookups += 1
+          const submissions =
+            lookups === 1
+              ? []
+              : [{ id: 's9', automationId: 'my-thing', version: '1.0.0', status: 'pending' }]
+          return Promise.resolve({ ok: true, json: async () => ({ submissions }) })
+        }
+        return Promise.reject(new Error('ECONNRESET'))
+      })
+      vi.stubGlobal('fetch', fetchMock)
+
+      const res = await runPublish({ cwd: dir, token, yes: true })
+
+      expect(res.exitCode).toBe(0)
+      expect(res.submissionId).toBe('s9')
+      const printed = callsText(info, error)
+      expect(printed).toContain('s9')
+      expect(printed).not.toContain('try again')
+    })
+
+    it('keeps the try-again message when no pending submission exists', async () => {
+      write({ ...good, name: 'My Thing' })
+      const info = vi.spyOn(console, 'log').mockImplementation(() => {})
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+      const fetchMock = vi.fn().mockImplementation((url: string) => {
+        if (String(url).includes('/getMyAutomations')) {
+          return Promise.resolve({ ok: true, json: async () => ({ submissions: [] }) })
+        }
+        return Promise.reject(new Error('ECONNRESET'))
+      })
+      vi.stubGlobal('fetch', fetchMock)
+
+      const res = await runPublish({ cwd: dir, token, yes: true })
+
+      expect(res.exitCode).toBe(1)
+      expect(callsText(info, error)).toContain('try again')
+    })
+
+    it('names a pending submission when rerunning with its --version', async () => {
+      write({ ...good, name: 'My Thing' })
+      const info = vi.spyOn(console, 'log').mockImplementation(() => {})
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+      const upload = vi.fn()
+      const fetchMock = vi.fn().mockImplementation((url: string) => {
+        if (String(url).includes('/getMyAutomations')) {
+          return Promise.resolve({
+            ok: true,
+            json: async () => ({
+              submissions: [
+                { id: 's7', automationId: 'my-thing', version: '1.0.0', status: 'pending' }
+              ]
+            })
+          })
+        }
+        return upload(url)
+      })
+      vi.stubGlobal('fetch', fetchMock)
+
+      const res = await runPublish({ cwd: dir, token, yes: true, version: '1.0.0' })
+
+      expect(res.exitCode).toBe(1)
+      expect(upload).not.toHaveBeenCalled()
+      const printed = callsText(info, error)
+      expect(printed).toContain('s7')
+      expect(printed).not.toContain('--version 1.0.1')
+    })
+  })
+
   it('exits 1 when there is no recipe to publish', async () => {
     expect((await runPublish({ cwd: dir, token, yes: true })).exitCode).toBe(1)
   })

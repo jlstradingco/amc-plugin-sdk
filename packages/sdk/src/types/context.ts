@@ -1455,6 +1455,65 @@ export interface PluginEmail {
   sender(): Promise<PluginEmailSender>
 }
 
+/** Autonomy for a connected channel: draft only, ask every time, or post inside the written policy. */
+export type PluginChannelAutonomy = 'draft-only' | 'approve-each' | 'auto-within-policy'
+
+export interface PluginChannelPolicy {
+  autonomy: PluginChannelAutonomy
+  dailyCap: number
+  minIntervalMinutes: number
+  brandVoice: string
+  blockedTerms: string[]
+  linkAllowed: boolean
+}
+
+export interface PluginChannelView {
+  id: string
+  network: 'x'
+  handle: string
+  displayName: string | null
+  connectedAt: string
+  policy: PluginChannelPolicy
+}
+
+export interface PluginChannelSegment {
+  text: string
+  images?: string[]
+}
+
+export interface PluginChannelPublishArgs {
+  channelId: string
+  segments: PluginChannelSegment[]
+  link?: string
+  replyToId?: string
+  idempotencyKey?: string
+}
+
+export interface PluginChannelDoorResult {
+  ok: boolean
+  state?: string
+  itemId?: string
+  postId?: string | null
+  permalink?: string | null
+  approvalId?: string | null
+  reason?: string
+  message?: string
+}
+
+export interface PluginChannels {
+  list(): Promise<{ channels: PluginChannelView[] }>
+  connectBegin(args: { network: 'x'; label?: string }): Promise<Record<string, unknown>>
+  connectStatus(args: { flowId: string }): Promise<Record<string, unknown>>
+  connectCancel(args: { flowId: string }): Promise<{ ok: boolean }>
+  disconnect(args: { channelId: string }): Promise<{ ok: boolean; message?: string }>
+  publish(args: PluginChannelPublishArgs): Promise<PluginChannelDoorResult>
+  schedule(args: PluginChannelPublishArgs & { scheduledFor: string }): Promise<PluginChannelDoorResult>
+  delete(args: { channelId: string; postId: string }): Promise<{ ok: boolean; removed?: boolean; message?: string }>
+  metrics(args: { channelId: string; postIds: string[] }): Promise<Record<string, unknown>>
+  getPolicy(args: { channelId: string }): Promise<Record<string, unknown>>
+  setPolicy(args: { channelId: string; policy: Partial<PluginChannelPolicy> }): Promise<Record<string, unknown>>
+}
+
 /**
  * One text message `ctx.sms.send()` sends from the user's paired phone.
  *
@@ -4847,6 +4906,8 @@ export interface PluginContext {
   email?: PluginEmail
   /** Requires `sms.send`. See {@link PluginSms}. Optional so an older host still compiles. */
   sms?: PluginSms
+  /** Connect social accounts and publish, schedule, delete or read metrics through the host door. Requires `channels.publish`. */
+  channels?: PluginChannels
   /** Requires `encryption.read`. See {@link PluginEncryption}. Optional so an older host still compiles. */
   encryption?: PluginEncryption
   pickedItem?: PluginPickedItemNamespace

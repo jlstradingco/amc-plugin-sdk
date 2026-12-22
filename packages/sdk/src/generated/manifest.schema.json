@@ -1718,6 +1718,7 @@
           "reports",
           "feedback",
           "email.send",
+          "channels.publish",
           "sms.send",
           "encryption.read",
           "pickedItem.read",
@@ -1747,7 +1748,7 @@
           "auth.accountAddon"
         ]
       },
-      "maxItems": 114
+      "maxItems": 115
     },
     "mobile": {
       "type": "boolean"

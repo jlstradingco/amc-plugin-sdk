@@ -64,6 +64,15 @@ describe('buildEnvelope', () => {
     expect(env.definition.steps).toHaveLength(1)
   })
 
+  it('carries the storefront summary and the required apps', () => {
+    const env = buildEnvelope(
+      { ...recipe, summary: 'one line for the storefront', requiresApps: ['jira', 'supermail'] },
+      opts
+    )
+    expect(env.definition.summary).toBe('one line for the storefront')
+    expect(env.definition.requiresApps).toEqual(['jira', 'supermail'])
+  })
+
   it('drops local-only fields the importer must not receive', () => {
     const env = buildEnvelope(recipe, opts)
     // The allow-list means these can never travel, whatever the local file holds.

@@ -921,6 +921,91 @@
         }
       }
     },
+    "channels": {
+      "availability": "Backend only",
+      "availabilityDetail": "Backend only (`ctx.channels`)",
+      "permissionSummary": "`channels.publish` (elevated)",
+      "permissionDetail": "`channels.publish` (elevated) (first-party only)",
+      "methods": {
+        "connectBegin": {
+          "surfaces": "backend",
+          "permission": "channels.publish",
+          "firstParty": true,
+          "availabilityDetail": "Backend only (`ctx.channels`)",
+          "permissionDetail": "`channels.publish` (elevated) (first-party only)"
+        },
+        "connectCancel": {
+          "surfaces": "backend",
+          "permission": "channels.publish",
+          "firstParty": true,
+          "availabilityDetail": "Backend only (`ctx.channels`)",
+          "permissionDetail": "`channels.publish` (elevated) (first-party only)"
+        },
+        "connectStatus": {
+          "surfaces": "backend",
+          "permission": "channels.publish",
+          "firstParty": true,
+          "availabilityDetail": "Backend only (`ctx.channels`)",
+          "permissionDetail": "`channels.publish` (elevated) (first-party only)"
+        },
+        "delete": {
+          "surfaces": "backend",
+          "permission": "channels.publish",
+          "firstParty": true,
+          "availabilityDetail": "Backend only (`ctx.channels`)",
+          "permissionDetail": "`channels.publish` (elevated) (first-party only)"
+        },
+        "disconnect": {
+          "surfaces": "backend",
+          "permission": "channels.publish",
+          "firstParty": true,
+          "availabilityDetail": "Backend only (`ctx.channels`)",
+          "permissionDetail": "`channels.publish` (elevated) (first-party only)"
+        },
+        "getPolicy": {
+          "surfaces": "backend",
+          "permission": "channels.publish",
+          "firstParty": true,
+          "availabilityDetail": "Backend only (`ctx.channels`)",
+          "permissionDetail": "`channels.publish` (elevated) (first-party only)"
+        },
+        "list": {
+          "surfaces": "backend",
+          "permission": "channels.publish",
+          "firstParty": true,
+          "availabilityDetail": "Backend only (`ctx.channels`)",
+          "permissionDetail": "`channels.publish` (elevated) (first-party only)"
+        },
+        "metrics": {
+          "surfaces": "backend",
+          "permission": "channels.publish",
+          "firstParty": true,
+          "availabilityDetail": "Backend only (`ctx.channels`)",
+          "permissionDetail": "`channels.publish` (elevated) (first-party only)"
+        },
+        "publish": {
+          "surfaces": "backend",
+          "permission": "channels.publish",
+          "firstParty": true,
+          "availabilityDetail": "Backend only (`ctx.channels`)",
+          "permissionDetail": "`channels.publish` (elevated) (first-party only)"
+        },
+        "schedule": {
+          "surfaces": "backend",
+          "permission": "channels.publish",
+          "firstParty": true,
+          "availabilityDetail": "Backend only (`ctx.channels`)",
+          "permissionDetail": "`channels.publish` (elevated) (first-party only)"
+        },
+        "setPolicy": {
+          "surfaces": "backend",
+          "permission": "channels.publish",
+          "firstParty": true,
+          "availabilityDetail": "Backend only (`ctx.channels`)",
+          "permissionDetail": "`channels.publish` (elevated) (first-party only)"
+        }
+      }
+    },
     "cli": {
       "availability": "Backend only",
       "availabilityDetail": "Backend only (`ctx.cli`)",

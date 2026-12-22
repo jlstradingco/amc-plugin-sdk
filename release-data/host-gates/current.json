@@ -4757,6 +4757,83 @@
       "gate": "permission"
     },
     {
+      "method": "ctx.channels.connectBegin",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.connectCancel",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.connectStatus",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.delete",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.disconnect",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.getPolicy",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.list",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.metrics",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.publish",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.schedule",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.setPolicy",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
       "method": "ctx.cli.handle",
       "permissions": [
         "cli"

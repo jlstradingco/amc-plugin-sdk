@@ -50,6 +50,12 @@ describe('checkStrippedFields', () => {
       expect(checkStrippedFields({ a: 1, b: 2 })[0]?.message).toContain('carry them')
     })
 
+    it('stays silent about summary and requiresApps, which travel to the store', () => {
+      expect(
+        checkStrippedFields({ name: 'D', summary: 'one line', requiresApps: ['jira'] })
+      ).toEqual([])
+    })
+
     it('stays silent about the local fields Omniscio itself drops on purpose', () => {
       // Every one of these is present on a recipe exported from Omniscio. Naming them would
       // put advisory lines in front of an author who did nothing wrong.

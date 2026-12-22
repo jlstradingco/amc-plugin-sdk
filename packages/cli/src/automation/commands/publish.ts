@@ -228,6 +228,14 @@ export async function runPublish(
   if (opts.version) {
     version = opts.version
     if (submissions && versionAlreadyUsed(submissions, automationId, version)) {
+      const pending = findPendingSubmission(submissions, automationId, version)
+      if (pending) {
+        actionableError(
+          `Version ${version} of "${automationId}" is already pending review (submission ${pending.id}).`,
+          'Run `omniscio-automation status` to follow it — no need to publish again.'
+        )
+        return { exitCode: 1 }
+      }
       const next = bumpPatch(latestSubmittedVersion(submissions, automationId) ?? version)
       actionableError(
         `Version ${version} of "${automationId}" is already on the marketplace — published versions are immutable.`,
@@ -279,8 +287,38 @@ export async function runPublish(
       }
       return { exitCode: 1 }
     }
+    const pending = await lookupPendingSubmission(token, automationId, version)
+    if (pending) {
+      ok(`Submitted for review (submission ${pending.id})`)
+      info('The marketplace reply was lost, but your submission is already there.')
+      info('Run `omniscio-automation status` to follow the review — no need to publish again.')
+      return { exitCode: 0, submissionId: pending.id }
+    }
     fail('Could not reach the marketplace. Check your connection and try again.')
     return { exitCode: 1 }
+  }
+}
+
+function findPendingSubmission(
+  submissions: AutomationSubmission[],
+  automationId: string,
+  version: string
+): AutomationSubmission | undefined {
+  return submissions.find(
+    (s) =>
+      s.automationId === automationId && s.version === version && s.status === 'pending'
+  )
+}
+
+async function lookupPendingSubmission(
+  token: StoredToken,
+  automationId: string,
+  version: string
+): Promise<AutomationSubmission | undefined> {
+  try {
+    return findPendingSubmission(await getMyAutomations(token), automationId, version)
+  } catch {
+    return undefined
   }
 }
 

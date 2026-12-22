@@ -59,6 +59,8 @@ export interface AutomationPublishRequest {
 export const SHAREABLE_FIELDS = [
   'name',
   'description',
+  'requiresApps',
+  'summary',
   'silent',
   'runLabel',
   'steps',
