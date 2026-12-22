@@ -2,7 +2,7 @@
 
 A small project manager. It reads a board and a task list you pick, checks who is away this week
 and what is on your calendar today, lets you nudge a stuck session, and drafts a Team Chat update
-that waits for your approval before it is posted.
+that you post to the channel you pick.
 
 ## Requirements
 
@@ -48,11 +48,17 @@ and the rest) into a plain sentence for the panel.
 A session counts as waiting on you when its status is `needs_you`, and as stuck when it is
 `stalled` or `error`. Only stuck sessions get a Nudge button.
 
-## Every Post and Nudge Asks First
+## What Happens When Pocket PM Writes
 
-Pocket PM never sends anything by itself. Before a Team Chat post or a session nudge goes out,
-Omniscio shows its own question with the whole text, and only your "yes" lets it through. Saying no
-answers `DECLINED`, and the panel tells you nothing was sent.
+Pocket PM never sends anything by itself. It has two writes:
+
+- **Post to Team Chat** sends the update to the channel you picked as soon as you click **Post to
+  Team Chat**. Omniscio does not show another question for it; the channel pick, how your posts
+  appear, the change log and the rate limit still apply.
+- **Nudge** sends a short check-in to a stuck session. By default Omniscio shows a question with
+  the whole message and waits for your **OK**. You can turn that question off with **Ask before a
+  plugin messages a session** in Settings → Plugins; then the nudge goes without it. Saying no
+  answers `DECLINED`, and the panel tells you nothing was sent.
 
 ## Works on Older Omniscio Versions
 
@@ -72,9 +78,9 @@ to update Omniscio and sends nothing.
 | `members.read` | Required by `people.read` |
 | `people.read` | See who is away this week |
 | `calendar.read` | Pick calendars and read today's events |
-| `sessions.control` | Pick sessions, see which are stuck, and nudge one (asks first) |
+| `sessions.control` | Pick sessions, see which are stuck, and nudge one (shows the message for your OK unless you turned that question off) |
 | `teamChat.read` | Pick Team Chat channels and list them |
-| `teamChat.write` | Post the update (asks first) |
+| `teamChat.write` | Post the update to the channel you pick |
 
 `sessions.control` needs no other permission, so the manifest does not declare
 `sessions.observeStatus`: the session status comes from `ctx.sessionControl.list()`.

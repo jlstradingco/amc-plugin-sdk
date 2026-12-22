@@ -519,3 +519,22 @@ describe('host-parity rules', () => {
     })
   })
 })
+
+describe('validateManifest backup storage key diagnostics', () => {
+  it('rejects a near-miss backup storage key at author validation time', () => {
+    const result = validateManifest({
+      ...validManifest,
+      storage: { collections: {}, backupOptInSetting: 'backupCopy' },
+    })
+    expect(result.valid).toBe(false)
+    expect(result.errors.join('\n')).toMatch(/storage\.backupOptInSetting/)
+  })
+
+  it('accepts storage.offComputerCopySetting', () => {
+    const result = validateManifest({
+      ...validManifest,
+      storage: { collections: {}, offComputerCopySetting: 'backupCopy' },
+    })
+    expect(result.valid).toBe(true)
+  })
+})

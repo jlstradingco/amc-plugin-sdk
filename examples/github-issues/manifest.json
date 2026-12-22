@@ -16,7 +16,7 @@
     {
       "key": "repo",
       "label": "GitHub Repository",
-      "description": "Format: owner/repo",
+      "description": "owner/name or a GitHub link",
       "type": "text",
       "default": ""
     },
@@ -40,6 +40,7 @@
     "collections": {
       "issues": {
         "columns": {
+          "repo": "text",
           "number": "integer",
           "title": "text",
           "state": "text",
@@ -48,7 +49,7 @@
           "body": "text",
           "github_updated_at": "text"
         },
-        "indexes": ["state", "number"]
+        "indexes": ["repo", "state", "number"]
       }
     }
   },

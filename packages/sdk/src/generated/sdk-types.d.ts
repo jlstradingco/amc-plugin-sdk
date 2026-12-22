@@ -181,6 +181,7 @@ export interface PluginManifest {
       "agentHidden"?: Array<string>
     }
     "files"?: boolean
+    "offComputerCopySetting"?: string
   }
   "ui": {
     "entryPoint"?: string

@@ -132,6 +132,7 @@ describe('SDK <-> host permission parity', () => {
     oauth: null,
     'oauth.assistedSignIn': { surface: CTX, key: 'oauth' },
     channel: null,
+    'channels.publish': null,
     'boards.link': null,
     'boards.write': null,
     'tasks.read': null,

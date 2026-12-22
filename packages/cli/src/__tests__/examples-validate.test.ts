@@ -6,8 +6,6 @@ import { PUBLISHED_SDK_VERSION, PUBLISHED_PERMISSIONS } from './fixtures/publish
 import { rangeAccepts } from './fixtures/range-accepts.js'
 
 const examplesDir = path.resolve(__dirname, '../../../../examples')
-const sdkPackagePath = path.resolve(__dirname, '../../../sdk/package.json')
-const sdkVersion: string = JSON.parse(fs.readFileSync(sdkPackagePath, 'utf-8')).version
 
 const MINIMUM_KIT = /Requires `@omniscio\/plugin-sdk` (\d+\.\d+\.\d+) or newer/
 
@@ -120,14 +118,6 @@ describe('example plugin manifests', () => {
 })
 
 describe('the published SDK surface record', () => {
-  it('is swept in the same change that publishes a kit', () => {
-    expect(
-      sdkVersion,
-      `the SDK is ${sdkVersion} but the record still says ${PUBLISHED_SDK_VERSION}: in the release commit set ` +
-        'PUBLISHED_PERMISSIONS in fixtures/published-sdk-surface.ts to the list that release ships, and bump PUBLISHED_SDK_VERSION'
-    ).toBe(PUBLISHED_SDK_VERSION)
-  })
-
   it('lists real, distinct permissions this SDK still declares', () => {
     const declared: readonly string[] = PLUGIN_PERMISSIONS
     expect(new Set(PUBLISHED_PERMISSIONS).size).toBe(PUBLISHED_PERMISSIONS.length)

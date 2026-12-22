@@ -497,7 +497,9 @@ If your plugin keeps files with `ctx.fs` (its own files folder, not the database
 
 - **A backup carries the folder.** Omniscio's backups (the backup mirror, the portable backup and
   the cloud backup) include the files folder of every plugin that declares it, including one that was
-  uninstalled with its files kept.
+  uninstalled with its files kept. A plugin whose manifest names `storage.offComputerCopySetting` is
+  carried off this computer only while that switch is on: a missing or unreadable setting counts as
+  off. A plugin that names no such setting is carried as before.
 - **A restore puts the files back** into the plugin's own folder at once, whether or not the plugin is installed yet. A file already there is kept when the restore merges and overwritten (after a snapshot) when it replaces. If the plugin is not installed on that computer, its files wait in its folder: later backups keep carrying them, Omniscio's Backups screen names them with their size, and they are there as soon as the person installs the plugin. An installed plugin that does not declare `storage.files` is left alone and the restore says so. Files the person erased after a backup was made are not brought back from that backup.
 - Absent or `false`, the folder is not carried. The Books plugin has its own backup entry and
   does not use this field.

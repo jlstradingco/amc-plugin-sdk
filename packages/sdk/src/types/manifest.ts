@@ -646,6 +646,7 @@ export interface PluginManifest {
      * back in a restore. Absent or `false`, the folder is not carried.
      */
     files?: boolean
+    offComputerCopySetting?: string
   }
   /**
    * Kept optional here even though the host requires the block, so this SDK

@@ -127,6 +127,7 @@ export const HOST_PERMISSIONS = [
   'reports',
   'feedback',
   'email.send',
+  'channels.publish',
   'sms.send',
   'pickedItem.read',
   'plugins.read',
@@ -162,7 +163,7 @@ export const HOST_PERMISSIONS = [
   'approvals',
 ] as const
 
-export const HOST_UNION_SIZE = 114
+export const HOST_UNION_SIZE = 115
 
 export const SDK_AHEAD_PERMISSIONS = [] as const
 

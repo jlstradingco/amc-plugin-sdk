@@ -29,20 +29,11 @@ function escapeHtml(str: string): string {
 
 const MAX_TAGS = 10
 const MAX_TAG_LEN = 30
-const SDK_RANGE_PART = '(?:0|[1-9]\\d*)(?:\\.(?:0|[1-9]\\d*|[xX*])){0,2}(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?|[xX*](?:\\.(?:0|[1-9]\\d*|[xX*])){0,2}'
-const SDK_COMPARATOR_RE = new RegExp(`^(?:\\^|~|>=|<=|>|<|=)?\\s*(?:${SDK_RANGE_PART})$`)
-const SDK_HYPHEN_RE = new RegExp(`^(?:${SDK_RANGE_PART})\\s+-\\s+(?:${SDK_RANGE_PART})$`)
+const SCAFFOLD_SDK_RANGE_RE = /^(?:\^|~|>=|<=|>|<|=)?\s*(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
 
 export function isValidScaffoldSdkRange(range: string): boolean {
   const trimmed = range.trim()
-  if (trimmed.length === 0 || trimmed.length > 50) return false
-  const normalized = trimmed.replace(/(\^|~|>=|<=|>|<|=)\s+/g, '$1')
-  return normalized.split(/\s*\|\|\s*/).every((clause) => {
-    const parts = clause.trim().split(/\s+/)
-    if (parts[0] === '') return false
-    if (parts.length === 3 && parts[1] === '-') return SDK_HYPHEN_RE.test(clause.trim())
-    return parts.every((part) => SDK_COMPARATOR_RE.test(part))
-  })
+  return trimmed.length <= 50 && SCAFFOLD_SDK_RANGE_RE.test(trimmed)
 }
 
 export function resolveScaffoldSdkVersion(requested?: string): string {
@@ -51,7 +42,7 @@ export function resolveScaffoldSdkVersion(requested?: string): string {
   if (!isValidScaffoldSdkRange(candidate)) {
     actionableError(
       `Invalid scaffold SDK range: ${candidate}`,
-      'Use a valid semver range such as ^4.0.0 or >=4.0.0 <5.0.0.',
+      'Use one full version with at most one operator, such as 4.0.0, ^4.0.0 or >=4.0.0.',
     )
     process.exit(1)
   }
@@ -555,7 +546,7 @@ export const createCommand = new Command('create')
     'Path to your logo inside the package (e.g. assets/icon.svg), or a Lucide icon name for a generic glyph',
     'assets/icon.svg'
   )
-  .option('--sdk-version <range>', 'Semver range for the scaffold sdkVersion and SDK dependency (opt in to targeting an older host)')
+  .option('--sdk-version <range>', 'One SDK version, optionally with one operator such as ^ or >=, for the scaffold (opt in to targeting an older host)')
   .option('--skip-install', 'Skip npm install')
   .option('--skip-git', 'Skip git init and initial commit')
   .description('Scaffold a new Omniscio plugin project')
@@ -620,12 +611,18 @@ export const createCommand = new Command('create')
           initial: opts.icon ?? 'assets/icon.svg'
         }
       )
-      const response = await prompts(asked)
+      let cancelled = false
+      const response = await prompts(asked, {
+        onCancel: () => {
+          cancelled = true
+          return false
+        },
+      })
       displayName = opts.displayName ?? response.displayName
       description = opts.description ?? response.description
       author = opts.author ?? response.author
 
-      if (!displayName || !description || !author) {
+      if (cancelled || !displayName || !description || !author) {
         fail('Cancelled')
         process.exit(1)
       }

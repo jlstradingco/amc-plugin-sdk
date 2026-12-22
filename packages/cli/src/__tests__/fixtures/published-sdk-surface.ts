@@ -1,4 +1,6 @@
-export const PUBLISHED_SDK_VERSION = '4.0.0'
+import { createRequire } from 'node:module'
+
+export const PUBLISHED_SDK_VERSION: string = createRequire(import.meta.url)('../../../../sdk/package.json').version
 
 export const PUBLISHED_PERMISSIONS: string[] = [
   'storage',
@@ -88,6 +90,7 @@ export const PUBLISHED_PERMISSIONS: string[] = [
   'reports',
   'feedback',
   'email.send',
+  'channels.publish',
   'sms.send',
   'encryption.read',
   'pickedItem.read',

@@ -60,6 +60,14 @@ remain deferred and are not removed in this release.
     helper. For the X.Y.Z versions the marketplace accepts, the planned version is unchanged.
     Evidence: `version-planning.test.ts`.
 
+### Fixed
+
+- `omniscio-plugin create --sdk-version` now accepts only one full version with at most one operator
+  (`4.0.0`, `^4.0.0`, `>=4.0.0`), the forms Omniscio reads. Ranges such as `>=4.0.0 <5.0.0` were
+  accepted and then only partly honoured.
+- `omniscio-plugin create` now stops when Ctrl+C is pressed at the category, tags or icon question,
+  instead of building the project anyway.
+
 ## [3.8.1] - 2026-12-21
 
 This is the next release after 3.5.0 on npm. Version 3.8.0 was prepared on 2026-12-17 but never

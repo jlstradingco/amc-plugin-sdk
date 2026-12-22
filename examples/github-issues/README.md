@@ -22,7 +22,7 @@ Full-stack Omniscio plugin that syncs and displays GitHub issues. Demonstrates b
 ## Setup
 
 1. Go to Omniscio → Settings → Plugins → GitHub Issues
-2. Set **GitHub Repository** to `owner/repo`
+2. Set **GitHub Repository** to `owner/name` or paste a GitHub link (like `https://github.com/owner/name`)
 3. Create a [Personal Access Token](https://github.com/settings/tokens) with `repo` scope
 4. Paste the token into **Personal Access Token**
 5. Issues sync automatically every 15 minutes

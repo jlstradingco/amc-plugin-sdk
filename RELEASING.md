@@ -768,26 +768,24 @@ Each of the three packages names one trusted publisher: GitHub Actions, `jlstrad
    (`examples-validate`, `examples-install-the-cli`, run in the publish workflow's verify job)
    fail until they move.
    **Never sweep a manifest `sdkVersion`** — not in `examples/*/manifest.json`, not in the docs,
-   not in `packages/cli/src/commands/create.ts`. It is the Omniscio host's plugin-SDK contract
-   (`AMC_PLUGIN_SDK_VERSION` in the Omniscio repository's `src/shared/plugin-sdk-version.ts`), not
-   this package's version, and the host reads a bare version as a minimum. Moving it to `^3.0.0`
-   with the 3.0.0 release made Omniscio (contract `2.0.0`) hide every plugin that CLI scaffolded.
-   Raise it only when the host constant moves, and update the host copy in
-   `packages/cli/src/__tests__/host-sdk-contract.test.ts` in the same change. The scaffold's npm
-   range (`buildPackageJson` in the same file) follows this package: raise it in the release
+   not in `packages/cli/src/commands/create.ts`. It names the Omniscio host's plugin-SDK contract
+   (`AMC_PLUGIN_SDK_VERSION` in the Omniscio repository's `src/shared/plugin-sdk-version.ts`, which
+   is generated from `packages/sdk/package.json`), and the host reads a bare version as a minimum.
+   A plugin moved past the contract of the app its author runs is hidden by that app. The scaffold's
+   npm range (`buildPackageJson` in the same file) follows this package: raise it in the release
    commit of a new major.
 3. **Reconcile the published surface the examples are checked against.** The SDK's permission list
    is generated from the host's `src/shared/plugin-permissions.ts`, so the workspace builds with a
    permission the moment the host gains one — while every example pins a PUBLISHED range and a
    copier's `npm install` brings the published kit. The record
    `packages/cli/src/__tests__/fixtures/published-sdk-surface.ts` bridges the two: it carries the
-   last published kit version and **that release's** permission list. Every permission the
+   kit version and **the last published release's** permission list. Every permission the
    workspace has and that list does not is treated as unpublished, so a permission the host gains
    is covered the day it lands rather than when someone remembers to record it. **In the release
    commit itself** (the version bump the mirror publishes afterwards), set `PUBLISHED_PERMISSIONS`
-   to the workspace SDK's `PLUGIN_PERMISSIONS` — the list that release ships — and bump
-   `PUBLISHED_SDK_VERSION`. Do not wait for the published tarball: the examples spec holds the
-   record to the SDK's own `package.json` version and fails the release commit until both move.
+   to the workspace SDK's `PLUGIN_PERMISSIONS` — the list that release ships. The record's version
+   is read from the SDK's own `package.json`, so there is no number to bump, and
+   `host-sdk-contract.test.ts` fails while the two permission lists differ.
    **The record follows the published ARTIFACT, never the changelog.** Measured 2026-11-13: the
    `3.5.0` section above lists `boards.write`, `tasks.read` and `tasks.write` as added, while the
    published `@omniscio/plugin-sdk@3.5.0` tarball's `dist/generated/sdk-facts.js` carries 43

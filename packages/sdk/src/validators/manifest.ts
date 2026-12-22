@@ -1655,6 +1655,7 @@ export const manifestSchema = z.object({
         .optional(),
       // Host `z.boolean().optional()` (plugin-manifest-schema.ts, storage.files).
       files: z.boolean().optional(),
+      offComputerCopySetting: z.string().min(1).max(100).optional(),
     })
     .default({ collections: {} }),
   migrations: z.unknown().optional(),
@@ -1927,10 +1928,32 @@ export interface ManifestValidationResult {
 const SDK_VERSION_REQUIRED_PROBLEM =
   'sdkVersion: Required - it selects the host worker loader, the only backend there is, so a manifest without it declares a backend that can never start'
 
+function isNearMissBackupStorageKey(key: string): boolean {
+  const lower = key.toLowerCase()
+  return (
+    lower.includes('backup') ||
+    lower.includes('offcomputercopy') ||
+    lower.includes('off_computer_copy')
+  )
+}
+
+function nearMissBackupStorageKeyProblems(input: unknown): string[] {
+  if (typeof input !== 'object' || input === null || !('storage' in input)) return []
+  const storage = input.storage
+  if (typeof storage !== 'object' || storage === null || Array.isArray(storage)) return []
+  return Object.keys(storage)
+    .filter((key) => key !== 'offComputerCopySetting' && isNearMissBackupStorageKey(key))
+    .map(
+      (key) => `storage.${key}: unknown storage key - use storage.offComputerCopySetting`
+    )
+}
+
 function authorManifestProblems(input: unknown): string[] {
   if (typeof input !== 'object' || input === null) return []
   const manifest = input as Record<string, unknown>
-  return manifest.backend && !manifest.sdkVersion ? [SDK_VERSION_REQUIRED_PROBLEM] : []
+  const sdkProblem =
+    manifest.backend && !manifest.sdkVersion ? [SDK_VERSION_REQUIRED_PROBLEM] : []
+  return [...sdkProblem, ...nearMissBackupStorageKeyProblems(input)]
 }
 
 export function validateManifest(input: unknown): ManifestValidationResult {

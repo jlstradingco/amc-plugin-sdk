@@ -1,6 +1,7 @@
 import type { Omniscio } from '@omniscio/plugin-sdk/browser'
 import { createCommandClient, type CommandMapOf } from '@omniscio/plugin-sdk/commands'
 import type { PocketPmCommands, StuckSession } from '../backend/index'
+import { fillChannelMenu } from './channel-menu'
 
 type PocketPmCommandMap = CommandMapOf<PocketPmCommands>
 
@@ -66,17 +67,10 @@ function updatePostButton(): void {
   postBtn.disabled = draftEl.value.trim() === '' || channelSelect.value === ''
 }
 
-function toOption(channel: { id: string; name: string }): HTMLOptionElement {
-  const option = document.createElement('option')
-  option.value = channel.id
-  option.textContent = channel.name
-  return option
-}
-
 async function refreshChannels(): Promise<void> {
   const list = await runCommand('listChannels', null)
   if (!list) return
-  channelSelect.replaceChildren(...list.channels.map(toOption))
+  fillChannelMenu(channelSelect, list.channels)
   channelNote.textContent = list.message
   updatePostButton()
 }
@@ -142,7 +136,7 @@ async function runPicker(open: () => Promise<string>): Promise<void> {
 
 async function nudge(session: StuckSession, button: HTMLButtonElement): Promise<void> {
   button.disabled = true
-  setStatus(`Omniscio will ask you before Pocket PM nudges ${session.name}.`)
+  setStatus(`Sending a nudge to ${session.name}...`)
   const result = await runCommand('nudge', { sessionId: session.id })
   button.disabled = false
   if (result) setStatus(result.message)
@@ -190,7 +184,7 @@ async function buildUpdate(): Promise<void> {
 
 async function postUpdate(): Promise<void> {
   postBtn.disabled = true
-  setStatus('Omniscio will ask you before anything is posted.')
+  setStatus('Posting your update to Team Chat...')
   const result = await runCommand('postUpdate', {
     channelId: channelSelect.value,
     text: draftEl.value

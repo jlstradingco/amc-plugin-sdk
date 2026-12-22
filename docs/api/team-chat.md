@@ -1,6 +1,6 @@
 # Team Chat
 
-Read the Team Chat channels and direct messages the user picks for your plugin, search inside them, and post, reply, react and send direct messages there after the user approves each one.
+Read the Team Chat channels and direct messages the user picks for your plugin, search inside them, and post, reply, react and send direct messages there in the conversations the user picks.
 
 <ApiGate namespace="teamChat" />
 

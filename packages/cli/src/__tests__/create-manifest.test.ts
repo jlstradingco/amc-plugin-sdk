@@ -145,9 +145,11 @@ describe('buildManifest', () => {
     expect(resolveScaffoldSdkVersion('^3.7.1')).toBe('^3.7.1')
     expect(resolveScaffoldSdkVersion(undefined)).toBe(cliVersion)
     expect(isValidScaffoldSdkRange('^3.7.1')).toBe(true)
-    expect(isValidScaffoldSdkRange('>=3.6.0 <3.8.0')).toBe(true)
-    expect(isValidScaffoldSdkRange('3.7.x')).toBe(true)
+    expect(isValidScaffoldSdkRange('>= 3.6.0')).toBe(true)
     expect(isValidScaffoldSdkRange('3.7.1')).toBe(true)
+    for (const unreadableByApp of ['>=3.6.0 <3.8.0', '^3.0.0 || ^4.0.0', '3.0.0 - 4.0.0', '3.7.x', '*', '^4']) {
+      expect(isValidScaffoldSdkRange(unreadableByApp), unreadableByApp).toBe(false)
+    }
     expect(isValidScaffoldSdkRange('not-a-range')).toBe(false)
     expect(isValidScaffoldSdkRange('')).toBe(false)
   })
@@ -190,6 +192,7 @@ describe('buildManifest', () => {
       fs.rmSync(dir, { recursive: true, force: true })
     }
   })
+
 })
 
 describe('widget template page files', () => {

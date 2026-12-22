@@ -20,6 +20,7 @@ calendar.read
 calendar.write
 cardService
 channel
+channels.publish
 chrome
 chrome.widget
 cli

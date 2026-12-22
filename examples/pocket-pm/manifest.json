@@ -4,7 +4,7 @@
     "name": "Pocket PM",
     "version": "1.0.0",
     "author": "Omniscio Team",
-    "description": "A small project manager: builds a short update from a picked board, task list and calendar, checks who is away, nudges stuck sessions, and posts to Team Chat after you approve",
+    "description": "A small project manager: builds a short update from a picked board, task list and calendar, checks who is away, nudges stuck sessions, and posts to a Team Chat channel you pick",
     "icon": "clipboard-list",
     "category": "planning",
     "license": {

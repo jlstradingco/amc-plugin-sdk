@@ -1008,10 +1008,10 @@ to Team Chat in Labs, Team Chat is on and they are signed in. See [Team Chat](..
 
 **Grants access to:** `ctx.teamChat` posting (**backend** - `messages.post`, `messages.react`, `messages.unreact`, `dm.send`), in the conversations the person picked
 
-Post, reply, react and send direct messages in the conversations the person picked, after they approve
-each one. A post always says which plugin made it, either "sent by" your plugin under the person's
-name or as your plugin's own card, whichever the person chose in the picker. A card cannot reply in a thread. Each method answers a
-typed result, and shares the 10 changes a minute limit with the other work-data changes.
+Post, reply, react and send direct messages in the conversations the person picked. A post always
+says which plugin made it, either "sent by" your plugin under the person's name or as your plugin's
+own card, whichever the person chose in the picker. A card cannot reply in a thread. Each method
+answers a typed result, and shares the 10 changes a minute limit with the other work-data changes.
 
 **Elevated**: it speaks for the person. Declare [`teamChat.read`](#teamchatread) alongside it when the plugin also reads Team Chat; each permission is accepted on its own. See [Team Chat](../api/team-chat).
 
