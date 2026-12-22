@@ -2,8 +2,7 @@
 
 Read your plugin's settings, save one, and react when one changes.
 
-**Availability:** Both (backend `ctx.settings` / frontend `Omniscio.settings`) — `onChange` is panel-only
-**Required Permission:** None
+<ApiGate namespace="settings" />
 
 ## Methods
 
@@ -64,7 +63,7 @@ ctx.log.info(`Sync interval: ${interval} minutes`)
 Save one setting. The value is merged into your plugin's stored settings — every other key keeps its
 current value — so a settings screen can save a single field without writing back a whole object.
 
-**Availability:** Both (backend `ctx.settings.set` / frontend `Omniscio.settings.set`)
+<ApiGate namespace="settings" method="set" />
 
 **Parameters:**
 
@@ -96,8 +95,9 @@ await ctx.settings.set('syncInterval', 60)
 Run a callback every time your settings are saved from Omniscio's Settings > Plugins panel, whichever
 surface saved them.
 
-**Availability:** Frontend only (panel `Omniscio.settings.onChange`). A backend reacts through its
-`onSettingsChanged` lifecycle hook instead.
+<ApiGate namespace="settings" method="onChange" />
+
+A backend reacts through its `onSettingsChanged` lifecycle hook instead.
 
 **Parameters:**
 

@@ -2,8 +2,7 @@
 
 Read-only access to the user's sessions, projects and the text of their messages.
 
-**Availability:** Backend only (`ctx.core`)
-**Required Permission:** `coreRead` (elevated)
+<ApiGate namespace="core" />
 
 `ctx.core` is typed as optional (`core?: PluginCore`), like `ctx.rpc` and `ctx.host`. Check for it and fail with a clear message rather than assuming it, as the example below does.
 

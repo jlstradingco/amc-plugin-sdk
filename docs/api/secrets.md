@@ -4,8 +4,7 @@ Store and read your plugin's own credentials, encrypted by the operating system'
 (macOS Keychain, Windows DPAPI, libsecret) instead of the plaintext rows [Storage](./storage)
 and [Database](./db) use.
 
-**Availability:** Both (backend `ctx.secrets` / frontend `Omniscio.secrets`)
-**Required Permission:** `secrets`
+<ApiGate namespace="secrets" />
 
 Use this for anything that would be damaging to leak -- an API key, a database password, an
 access token. Use [Storage](./storage) for everything else; secrets are deliberately more

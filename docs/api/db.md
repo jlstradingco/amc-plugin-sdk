@@ -2,8 +2,7 @@
 
 Collection-based CRUD storage backed by SQLite. Supports filtering, ordering, and pagination.
 
-**Availability:** Both (backend `ctx.db` / frontend `Omniscio.db`)
-**Required Permission:** `storage`
+<ApiGate namespace="db" />
 
 ## QueryOptions
 

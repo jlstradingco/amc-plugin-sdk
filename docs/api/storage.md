@@ -2,8 +2,7 @@
 
 Simple key-value storage for persisting plugin data across sessions and restarts.
 
-**Availability:** Both (backend `ctx.storage` / frontend `Omniscio.storage`)
-**Required Permission:** `storage`
+<ApiGate namespace="storage" />
 
 ::: warning AI agents can read and write this storage
 An AI agent session on the person's computer can list, read, change and delete your plugin's storage

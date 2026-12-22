@@ -2,8 +2,9 @@
 
 Read ONE meeting transcript or ONE email thread that the person chooses in an Omniscio picker.
 
-**Availability:** Backend only (`ctx.pickedItem`), on hosts that ship it — read it as `ctx.pickedItem?.pick(...)`
-**Required Permission:** `pickedItem.read` (Tier-1 **elevated**)
+<ApiGate namespace="pickedItem" />
+
+On hosts that ship it, read it as `ctx.pickedItem?.pick(...)`.
 
 This is deliberately narrow. A plugin cannot list, search, or fetch a transcript or thread by id: the
 only way to receive content is for the person to choose it. There is no method that takes an id, so a

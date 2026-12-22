@@ -2,28 +2,28 @@
 
 Read the identity of the signed-in Omniscio user, and request scoped access tokens for Google and GitHub on their behalf.
 
-**Availability:** Backend only (`ctx.auth`)
+<ApiGate namespace="auth" />
 
-::: danger The webview's `Omniscio.auth` is a DIFFERENT, one-method namespace
-This page previously said "Both". None of the six methods below exists on the webview
-bridge -- calling `Omniscio.auth.getUser()` is a `TypeError`, not a permission error.
+::: danger The webview's `Omniscio.auth` is a DIFFERENT, smaller surface
+None of the backend methods on this page exists on the webview bridge -- calling
+`Omniscio.auth.getUser()` is a `TypeError`, not a permission error.
 
-`Omniscio.auth` has exactly one method, `getWebAuth()`, which returns Omniscio's Firebase config
-plus a custom token so your webview can sign into the same identity via the Firebase Web
-SDK. It requires the elevated `auth.actAsUser` permission, which is NOT implied by `auth`:
-the token carries the person's own identity and can read and write anything their account can.
-Each token also names your plugin in its `amcPluginId` claim, so a cloud service built for your
-plugin can refuse tokens minted for any other plugin.
-Everything on this page is the **backend** surface. If your UI needs any of it, call it
-from your backend and forward the result over `ctx.events` -> `Omniscio.events`.
+The webview surface has only `getServiceToken()` and `getWebAuth()`, and both require the elevated
+`auth.actAsUser` permission, which is NOT implied by `auth`. `getWebAuth()` returns Omniscio's
+Firebase config plus a custom token so your webview can sign into the same identity via the
+Firebase Web SDK: the token carries the person's own identity and can read and write anything
+their account can. `getServiceToken()` mints a credential scoped to one shared service, accepted
+only by that service's backend and only for a first-party plugin. Each token also names your plugin
+in its `amcPluginId` claim, so a cloud service built for your plugin can refuse tokens minted for
+any other plugin. Everything else on this page is the **backend** surface. If your UI needs any of
+it, call it from your backend and forward the result over `ctx.events` -> `Omniscio.events`.
 :::
-**Required Permission:** `auth` (identity) -- plus `auth.session` for `getSession()`, and the elevated `auth.actAsUser` for the webview's `getWebAuth()`
 
 There are two levels here:
 
 - **Identity** (`auth` permission) -- see who is signed in and react to sign-in state.
 - **Account access** (`auth.session` permission) -- obtain a scoped OAuth access token to call Google or GitHub APIs as the user.
-- **Act as the user** (`auth.actAsUser` permission, elevated, webview only) -- sign in to the shared account with `getWebAuth()`; the token carries the user's identity and names your plugin (`amcPluginId`).
+- **Act as the user** (`auth.actAsUser` permission, elevated, webview only) -- sign in to the shared account with `getWebAuth()`, or mint a service token with `getServiceToken()`; the token carries the user's identity and names your plugin (`amcPluginId`).
 
 ## Identity methods
 

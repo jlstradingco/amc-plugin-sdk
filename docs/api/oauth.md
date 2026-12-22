@@ -2,8 +2,7 @@
 
 Sign the user in to a third-party service with your own OAuth client, and receive the tokens in your backend.
 
-**Availability:** Backend only (`ctx.oauth`). There is no webview counterpart.
-**Required Permission:** `oauth`
+<ApiGate namespace="oauth" />
 
 ::: warning Elevated permission
 `oauth` is an elevated permission. Omniscio shows it to the user as "Third-Party Sign-in: Sign you in to third-party services you choose to connect" and marks it as elevated on the install card. Neither `network` nor `auth.session` grants it.

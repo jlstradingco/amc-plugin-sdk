@@ -2,8 +2,7 @@
 
 Ask the user which Google and Outlook calendars your plugin may use, then read their events and free or busy time, and add, edit and delete events from your plugin's backend.
 
-**Availability:** The webview (`Omniscio.calendar`) opens the picker: `requestAccess()`. The backend (`ctx.calendar`) reads (`calendars.list`, `events.list`, `freeBusy`) and changes events (`events.create`, `events.update`, `events.delete`). `requestAccess()` is on the webview only.
-**Required Permission:** `calendar.read` for the picker and the three reads. `calendar.write` for the three changes, and it **requires** `calendar.read` in the same manifest.
+<ApiGate namespace="calendar" />
 
 ::: tip Default-deny
 Declaring `calendar.read` grants nothing by itself. Your plugin sees no calendar until the user picks one, or picks "All your calendars", in the picker that `requestAccess()` opens. A calendar that was not picked and a calendar that does not exist answer the same way, so a plugin cannot probe for calendars it was not given.

@@ -2,8 +2,7 @@
 
 Surface items in Omniscio's inbox -- the unified list where the user reviews things that need their attention.
 
-**Availability:** Both (backend `ctx.inbox` / frontend `Omniscio.inbox`)
-**Required Permission:** `inbox` (`inbox.read` for `listMine`)
+<ApiGate namespace="inbox" />
 
 Use the inbox to raise plugin-owned items the user should look at: a finished report, a review request, a detected problem. Items you set replace the plugin's previous set, so you always publish the current list rather than appending one at a time.
 
@@ -63,7 +62,7 @@ await ctx.inbox.postAlert({
 
 ### `resolveAlert(opts: { dedupKey: string; openPlugin?: boolean }): Promise<PluginAlertResolveAck>`
 
-**Availability:** backend only (`ctx.inbox`); a panel call is refused.
+<ApiGate namespace="inbox" method="resolveAlert" />
 
 Withdraw the card you posted. Pass the same `dedupKey` and `openPlugin` you posted with; it withdraws only your own card, and nothing to withdraw is not an error. It resolves `{ resolved: true }`, or `{ resolved: false, reason: 'failed' }` when the host could not withdraw it; it never rejects for that.
 
@@ -73,11 +72,9 @@ await ctx.inbox.resolveAlert({ dedupKey: 'queue', openPlugin: true })
 
 ### `onDismiss(handler: (dismissal: InboxDismissal) => void): () => void`
 
-**Availability:** backend only (`ctx.inbox`); the webview `Omniscio.inbox` has no `onDismiss`.
+<ApiGate namespace="inbox" method="onDismiss" />
 
 Find out when the user dismisses one of your inbox rows, or undoes that dismissal. Without a handler your plugin is never told, so its own screen can keep showing a row the user already cleared.
-
-**Requires the `inbox` permission.**
 
 | Name | Type | Description |
 |---|---|---|
@@ -102,7 +99,7 @@ A handler only hears about your own rows, never another plugin's. A timed "remin
 
 ### `listMine(query?: PluginMyInboxQuery): Promise<PluginMyInboxPage>`
 
-**Availability:** backend only (`ctx.inbox`); a panel call is refused.
+<ApiGate namespace="inbox" method="listMine" />
 
 See the titles of what is waiting for the user: their open inbox items and the sessions waiting on them, newest first. Each item carries its title, its kind, when it arrived and whether it is asking the user something, and never its contents.
 

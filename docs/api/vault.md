@@ -2,8 +2,7 @@
 
 Ask the user which Vault folders your plugin may use, then search, read, add, edit, rename, move and delete the notes in those folders from your plugin's backend.
 
-**Availability:** The webview (`Omniscio.vault`) opens the picker: `requestAccess()`. The backend (`ctx.vault`) searches and reads (`search`, `notes.list`, `notes.get`) and changes notes (`notes.create`, `notes.update`, `notes.rename`, `notes.move`, `notes.delete`). `requestAccess()` is on the webview only.
-**Required Permission:** `vault.read` for the picker, `search`, `notes.list` and `notes.get`. `vault.write` for the five changes, and it **requires** `vault.read` in the same manifest.
+<ApiGate namespace="vault" />
 
 ::: tip Default-deny
 Declaring `vault.read` grants nothing by itself. Your plugin sees no note until the user picks a folder, or picks "All your notes, including new ones", in the picker that `requestAccess()` opens. A note outside the picked folders, a note the user hid, and a note that does not exist all answer the same way, so a plugin cannot probe for notes it was not given.

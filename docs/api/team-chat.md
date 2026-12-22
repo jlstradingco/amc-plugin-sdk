@@ -2,8 +2,7 @@
 
 Read the Team Chat channels and direct messages the user picks for your plugin, search inside them, and post, reply, react and send direct messages there after the user approves each one.
 
-**Availability:** The picker is in the panel (`Omniscio.teamChat.requestAccess()`); every read is backend only (`ctx.teamChat`). A panel read is refused; reach it from your UI through `backend.invoke`.
-**Required Permission:** `teamChat.read` for reads; `teamChat.write` for posting, which **requires** `teamChat.read` in the same manifest; `teamChat.emoji` for the [custom emoji methods](#custom-emoji-panel), which need neither of the others.
+<ApiGate namespace="teamChat" />
 
 ::: tip Your plugin reads as the user
 Every read runs with the user's own sign-in, so your plugin never sees a conversation the user is not in. It sees only the conversations the user picked, or every conversation they are in when they chose "All, including new ones".

@@ -2,8 +2,7 @@
 
 Read-only AI cost and usage totals, for building spend reports.
 
-**Availability:** Backend only (`ctx.spend`)
-**Required Permission:** `spend`
+<ApiGate namespace="spend" />
 
 ::: warning This is the user's GLOBAL spend
 `getBreakdown()` returns totals across **all** of the user's AI activity, not a slice scoped to your plugin. A plugin with the `spend` permission can see what every other plugin, and the user's own coding work, cost. Ask for it only if you are genuinely building a reporting surface, and say so in your plugin description.

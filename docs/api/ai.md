@@ -2,8 +2,7 @@
 
 Generate text using AI models directly, without creating a full Claude Code session. Useful for lightweight tasks like summarization, classification, or title generation.
 
-**Availability:** Both (backend `ctx.ai` / frontend `Omniscio.ai`)
-**Required Permission:** `ai`
+<ApiGate namespace="ai" />
 
 ## Methods
 

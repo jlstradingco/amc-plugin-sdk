@@ -1,61 +1,10 @@
 # API Reference
 
-The Omniscio Plugin SDK exposes 42 APIs to plugins. Some are available on both the frontend (via the `Omniscio` bridge) and the backend (via the `PluginContext`); others are backend-only or frontend-only.
+The Omniscio Plugin SDK exposes 48 APIs to plugins. Some are available on both the frontend (via the `Omniscio` bridge) and the backend (via the `PluginContext`); others are backend-only or frontend-only.
 
 ## API Summary
 
-| API | Description | Availability | Permission |
-|---|---|---|---|
-| [Storage](./storage) | Key-value storage | Both | `storage` |
-| [Secrets](./secrets) | Keychain-encrypted credentials | Both | `secrets` |
-| [Database](./db) | Collection-based CRUD | Both | `storage` |
-| [Sessions](./sessions) | Spawn and manage Claude sessions | Both | `sessions` |
-| [AI](./ai) | Generate text with AI models | Both | `ai` |
-| [Filesystem](./fs) | Read and write files | Backend only | `storage` |
-| [HTTP](./http) | Fetch external URLs | Backend only | `network` |
-| [Cron](./cron) | Schedule recurring tasks | Backend only | `cron` |
-| [CLI Endpoints](./cli) | Register REST endpoints | Backend only | `cli` |
-| [Sidebar](./sidebar) | Badge count and item list | Both | None |
-| [Tray](./tray) | Rows in the system tray menu, and their clicks | Both | None |
-| [Toast](./toast) | In-app and OS notifications | Both | `notifications` (for `notify`) |
-| [Settings](./settings) | Read plugin settings | Both | None |
-| [Events](./events) | Messaging between your UI and backend | Both | None |
-| [Logging](./logging) | Structured log output | Backend only | None |
-| [Inbox](./inbox) | Surface items in Omniscio's inbox, and see the titles of what is waiting for the user | Both | `inbox` / `inbox.read` |
-| [Auth](./auth) | Signed-in identity and scoped account tokens | Both | `auth` (`auth.session` for tokens) |
-| [Recording](./recording) | Screen recording, host-mediated | Backend only | `recording` |
-| [Email](./email) | Send one email from the user's agent address | Backend only | `email.send` |
-| [Picked Item](./pickedItem) | Read one meeting transcript or email thread the person picks | Backend only | `pickedItem.read` |
-| [Text to Speech](./tts) | Speak text with the user's configured voice | Webview only | `tts` |
-| [Session History](./session-history) | Read past sessions the user has granted | Webview only | `sessions.readHistory` |
-| [Firebase](./firebase) | The user's Firebase accounts and projects | Webview only | `firebase` |
-| [Tasks](./tasks) | Choose the task lists the user shares with the plugin, then read and change their tasks | Both | `tasks.read` / `tasks.write` |
-| [Session Control](./session-control) | Choose the sessions and projects the user lets the plugin manage, then message, pause, snooze and archive them | Both | `sessions.control` |
-| [Vault](./vault) | Choose the Vault folders the user shares with the plugin, then search, read and change their notes | Both | `vault.read` / `vault.write` |
-| [Calendar](./calendar) | Choose the Google and Outlook calendars the user shares with the plugin, then read their events and free time and change events | Both | `calendar.read` / `calendar.write` |
-| [Team Chat](./team-chat) | Choose the Team Chat channels and direct messages the user shares with the plugin, then read, search and post in them; offer custom emoji and read the workspace's custom emoji | Both | `teamChat.read`, `teamChat.write`, `teamChat.emoji` |
-| [Spend](./spend) | Read-only AI cost and usage totals | Backend only | `spend` |
-| [Workspace](./workspace) | The user's real project checkouts and worktrees | Backend only | `workspace.read` / `.write` / `.exec` |
-| [Backend Calls](#backend-calls) | Call your backend's handlers from your panel | Both | None |
-| [Host Capabilities](#host-capabilities) | Feature-detect what this Omniscio supports | Both | None |
-| [Core](./core) | Read-only view of the user's sessions, projects and message text | Backend only | `coreRead` |
-| [Widget](./widget) | A live status widget in the Omniscio titlebar | Webview only | `chrome` + `chrome.widget` |
-| [Boards](./boards) | Choose the boards the user shares with the plugin, then read and change them | Both | `boards.read` / `boards.write` |
-| [Board Links](./board-links) | Link board items to things your plugin owns | Webview only | `boards.link` |
-| [Channel](./channel) | Long-lived outbound WebSocket | Backend only | `channel` |
-| [Clipboard](./clipboard) | Read and write the system clipboard | Webview only | `system` (`has` needs none) |
-| [Launch](./launch) | Open links and documents, run programs the user confirms | Backend only | `launch` |
-| [Members](./members) | People in the active workspace | Both | `members.read` |
-| [People](./people) | When the people in the workspace work and when they are away | Backend only | `people.read` (with `members.read`) |
-| [Navigation](./navigation) | Move the user to a session or a teammate chat | Webview only | `navigation` |
-| [Notifications](./notifications) | System notifications with tags and Focus Mode | Webview only | None |
-| [OAuth](./oauth) | Third-party sign-in with your own client | Backend only | `oauth` |
-| [Process](./process) | Run programs listed in the manifest | Both | `system` |
-| [RSS](./rss) | Fetch feeds and read the user's collected articles | Backend only | `rss` |
-| [Share](./share) | Publish an HTML page as a public link | Webview only | `firebase` |
-| [Shell](./shell) | Open links and files, system dialogs | Webview only | None for links and dialogs; `system` for `openPath` and `showItemInFolder` |
-| [Speech to Text](./stt) | Transcribe a recording | Webview only | `stt` |
-| [Film](./film) | Make MP4 videos from a film page, in the plugin's own folder | Webview only | `film` |
+<ApiSummary />
 
 ## Access Patterns
 

@@ -2,8 +2,7 @@
 
 Control your plugin's sidebar appearance -- update the badge count and manage the list of items shown beneath your plugin in Omniscio's sidebar.
 
-**Availability:** Both (backend `ctx.sidebar` / frontend `Omniscio.sidebar`)
-**Required Permission:** None
+<ApiGate namespace="sidebar" />
 
 ::: danger `status` is REQUIRED, and a row without it never appears
 The host checks every row you send. A row that fails a check is **dropped**, and the rows around it are kept. A row without `status` fails, so `setItems()` resolves successfully and *that row* does not appear. The host writes **one warning to its log per call** naming the first dropped row.
@@ -112,7 +111,7 @@ Omniscio.sidebar.setItems([])
 - `pinned` keeps that row at the top of the list and shows **your plugin's own icon** in place of the row's status dot — the mark used at the top of the column. Omniscio does not reorder your rows, so send a pinned row first to keep it there; a [reorderable list](#reordering-the-list) draws pinned rows above every other row anyway and never lets one be moved. A pinned row's accessible name reads `<title>, pinned`.
 - `views` lists the view ids (from `ui.sidebar.views`) this row belongs to. An id no declared view matches is ignored, and a row in no view shows only under **All**.
 - `tag` draws a short chip beside the row's subtitle, and `tagColor` picks its colour from the fixed token palette: `neutral` (the default when absent or unknown), `sky`, `emerald`, `amber`, `rose`, `violet`, `teal`, `orange` or `pink`. An off-palette token (including a raw colour or class string) fails the row check, so the host drops that row with the usual one-warning-per-call. The tag also joins the row's accessible name.
-- No permission is required. Every plugin can update its sidebar appearance.
+- `setItems` needs no permission; `setBadge` needs the `notifications` permission. Every plugin can update its sidebar appearance once it holds the permission its call needs.
 
 ## Views, tags, filtering and sorting
 
@@ -233,6 +232,6 @@ Omniscio has two sidebar surfaces, and a plugin can use either or both.
 | What it is | A tile you declare in `ui.widgets` and fill with `widget.set` | A list of rows from `sidebar.setItems`, plus a badge from `setBadge` |
 | Where it shows | In the person's Widget Sidebar, where they add it from the **Add** picker | Under your plugin in Omniscio's sidebar |
 | What you send | A [widget spec](./widget): a number, a list, a chart, a note, or progress, with optional buttons | Rows with a title, a required `status`, and optional progress, steps or an attention flag |
-| Permission | `chrome` and `chrome.widget` | None |
+| Permission | `chrome` and `chrome.widget` | None for `setItems`; `notifications` for `setBadge` |
 
 Use a **widget tile** for a glanceable reading the person chooses to keep in view. Use **sidebar rows** for the plugin's own list of things, such as scans or tasks, with the badge beside it. See [Widget](./widget).

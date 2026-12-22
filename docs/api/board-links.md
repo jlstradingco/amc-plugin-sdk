@@ -2,8 +2,7 @@
 
 Link a board item to something your plugin owns, and find those links again later.
 
-**Availability:** Webview only (`Omniscio.boardLinks`). There is no `ctx.boardLinks`.
-**Required Permission:** `boards.link`
+<ApiGate namespace="boardLinks" />
 
 ::: tip Links only, never edits
 `boards.link` lets a plugin attach and detach its own content on tasks the user has granted it, without changing the tasks themselves. Omniscio shows it to the user as "Attach to your tasks" and marks it as an elevated permission on the install card.

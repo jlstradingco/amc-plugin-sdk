@@ -2,8 +2,7 @@
 
 See when the people in the user's workspace work and when they are away, from your plugin's backend.
 
-**Availability:** Backend only (`ctx.people`). A panel call is refused; reach it from your UI through `backend.invoke`.
-**Required Permission:** `people.read`, and it **requires** `members.read` in the same manifest.
+<ApiGate namespace="people" />
 
 ::: tip Never more than the user can see
 Your plugin sees exactly what the user would see in Mission Control, and nothing more. The answers come from Mission Control 2 and follow its own rule: the user sees the working hours of everyone whose hours they can set, plus their own hours always; someone who owns no board sees only their own. Why someone is away is shown only on the user's own entries, never on a teammate's, and never on a day off read from a calendar. Email addresses and roles are never returned.

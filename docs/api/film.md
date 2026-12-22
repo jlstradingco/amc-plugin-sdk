@@ -2,8 +2,7 @@
 
 Make MP4 videos from a film page your plugin builds, saved into the plugin's own data folder.
 
-**Availability:** Webview only (`Omniscio.film`). There is no `ctx.film`.
-**Required Permission:** `film`.
+<ApiGate namespace="film" />
 
 ## Permissions
 

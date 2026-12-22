@@ -2,8 +2,9 @@
 
 Send one email at a time from the user's agent address, sent by the host with no AI session on the path.
 
-**Availability:** Backend only (`ctx.email`), on hosts that ship it — read it as `ctx.email?.send(...)`
-**Required Permission:** `email.send` (Tier-1 **elevated**)
+<ApiGate namespace="email" />
+
+On hosts that ship it, read it as `ctx.email?.send(...)`.
 
 ## What the plugin does not control
 

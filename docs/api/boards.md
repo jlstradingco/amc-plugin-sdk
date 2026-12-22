@@ -2,8 +2,7 @@
 
 Ask the user which of their boards your plugin may use, then read those boards and change them from your plugin's backend.
 
-**Availability:** The webview (`Omniscio.boards`) lists the boards the user shared and opens the picker: `list()` and `requestAccess()`. The backend (`ctx.boards`) lists them too, reads a board and its items (`getBoard`, `listItems`), and changes boards (`createItem`, `updateItem`, `setValue`, `comment`).
-**Required Permission:** `boards.read` for everything on this page. The four changes on the backend also need `boards.write`.
+<ApiGate namespace="boards" />
 
 ::: tip Default-deny
 Declaring `boards.read` grants nothing by itself. Your plugin sees no boards until the user picks specific ones in the picker that `requestAccess()` opens. A board that is not shared, and a board that does not exist, answer the same way, so a plugin cannot probe for boards it was not given. Once a board is shared, the backend can read its items and the values in its columns, except for columns the user cannot see.

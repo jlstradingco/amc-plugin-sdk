@@ -2,8 +2,7 @@
 
 Ask the user which of their sessions and projects your plugin may manage, then message, pause, unpause, snooze, archive and unarchive those sessions from your plugin's backend.
 
-**Availability:** The webview (`Omniscio.sessionControl`) opens the picker: `requestAccess()`. The backend (`ctx.sessionControl`) lists the sessions your plugin may manage (`list`) and changes them (`message`, `pause`, `unpause`, `snooze`, `archive`, `unarchive`).
-**Required Permission:** `sessions.control` for everything on this page.
+<ApiGate namespace="sessionControl" />
 
 ::: tip Default-deny
 Declaring `sessions.control` grants nothing by itself. Your plugin manages no session until the user picks it, or picks its project, in the picker that `requestAccess()` opens. A session that is not picked, and a session that does not exist, answer the same way, so a plugin cannot probe for sessions it was not given.

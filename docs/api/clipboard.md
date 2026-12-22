@@ -2,8 +2,7 @@
 
 Read and write the system clipboard from your plugin's panel.
 
-**Availability:** Webview only (`Omniscio.clipboard`). There is no `ctx.clipboard`.
-**Required Permission:** `system` for `readText`, `writeText`, `readImage` and `writeImage`. `has` needs no permission.
+<ApiGate namespace="clipboard" />
 
 ::: tip Why `has` is free
 `has` answers only whether a format is present. It returns a boolean and never any clipboard content, so a plugin can decide whether to offer a "Paste" button without holding `system`.

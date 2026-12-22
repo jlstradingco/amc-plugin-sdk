@@ -2042,6 +2042,19 @@
             "pattern": "^[1-9][0-9]*$"
           }
         },
+        "optionalRequires": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 12,
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
         "provides": {
           "type": "object",
           "propertyNames": {

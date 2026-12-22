@@ -2,8 +2,7 @@
 
 Run a program that your manifest lists, either to completion or in the background, and read what it prints.
 
-**Availability:** Both (backend `ctx.process` / webview `Omniscio.process`)
-**Required Permission:** `system`, plus a `process` block in `manifest.json` that lists the programs
+<ApiGate namespace="process" />
 
 ::: warning Elevated permission, and a closed list
 `system` is an elevated permission. Omniscio shows it to the user as "System: Run approved programs through this app's own launcher, read the clipboard, and open files" and marks it as elevated on the install card. On top of that, any command that is not named in your manifest is refused.

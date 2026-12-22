@@ -2,8 +2,7 @@
 
 Display in-app toast messages and OS-level desktop notifications.
 
-**Availability:** Both (backend `ctx.toast` / frontend `Omniscio.toast`)
-**Required Permission:** `notifications` (for `notify()` only)
+<ApiGate namespace="toast" />
 
 ## Methods
 
@@ -11,7 +10,7 @@ Display in-app toast messages and OS-level desktop notifications.
 
 Display an in-app toast message. These appear briefly in Omniscio's toast area and dismiss automatically.
 
-**No permission required.**
+**Requires the `notifications` permission.**
 
 **Parameters:**
 
@@ -71,7 +70,6 @@ ctx.toast.notify({
 
 ## Notes
 
-- `show()` does not require any permission and is available to all plugins. Use it for routine feedback (success confirmations, transient errors, progress updates).
-- `notify()` requires the `notifications` permission declared in `manifest.json`. Use it sparingly for important events the user needs to see even when Omniscio is not focused.
+- Both `show()` and `notify()` require the `notifications` permission declared in `manifest.json`. Use `show()` for routine feedback (success confirmations, transient errors, progress updates) and `notify()` sparingly for important events the user needs to see even when Omniscio is not focused.
 - Toast messages from `show()` auto-dismiss after a few seconds. The user does not need to interact with them.
 - OS notifications from `notify()` follow the operating system's notification behavior (sound, banner, action center, etc.).

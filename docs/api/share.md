@@ -2,8 +2,7 @@
 
 Publish an HTML page or one picture to Omniscio Shares as a public or workspace-only link, read how often a link this plugin published was opened, and take the link down again.
 
-**Availability:** Webview only (`Omniscio.share`). There is no `ctx.share`.
-**Required Permission:** `firebase` (`publishArtifact`, `revokeArtifact`, `getArtifactViews`); `share.images` (`publishImage`)
+<ApiGate namespace="share" />
 
 ::: warning Anyone with the link can read the page by default
 A link opens for anyone who has it unless you ask for workspace-only. Publish only what the user has asked you to publish, and tell them that a link was created.

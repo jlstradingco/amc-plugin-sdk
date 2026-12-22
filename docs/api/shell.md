@@ -2,8 +2,7 @@
 
 Open web links and files, and show the system's own file pickers and message box.
 
-**Availability:** Webview only (`Omniscio.shell`). There is no `ctx.shell`.
-**Required Permission:** None for `openExternal` (web links), `openOwnFile`, `showOpenDialog`, `showSaveDialog` and `showMessageBox`. `system` for `openPath`, for `showItemInFolder`, and for `openExternal` with a scheme other than `http` or `https`.
+<ApiGate namespace="shell" />
 
 ::: tip The dialog is the consent
 The open and save dialogs are the system's own. The user sees them and chooses the path themselves, so they need no permission. The path the user picks becomes usable by your plugin, and nothing else does.
@@ -23,7 +22,7 @@ The open and save dialogs are the system's own. The user sees them and chooses t
 
 ### `openExternal(url: string): Promise<{ opened: true }>`
 
-Open a link in the default browser. **No permission required** for `http` and `https` links. Other schemes need `system`, and `file:` links are always refused.
+Open a link in the default browser. **No permission required.** Only `http` and `https` links are allowed; other schemes and `file:` links are always refused.
 
 ---
 

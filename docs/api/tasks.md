@@ -2,8 +2,7 @@
 
 Ask the user which of their task lists your plugin may use, then read those lists and change their tasks from your plugin's backend.
 
-**Availability:** The webview (`Omniscio.tasks`) lists the task lists the user shared and opens the picker: `listLists()` and `requestAccess()`. The backend (`ctx.tasks`) lists them too, reads tasks (`list`, `get`), and changes them (`create`, `update`, `complete`, `reorder`, `archive`, `restore`, `delete`).
-**Required Permission:** `tasks.read` for everything on this page. The seven changes on the backend also need `tasks.write`.
+<ApiGate namespace="tasks" />
 
 ::: tip Default-deny
 Declaring `tasks.read` grants nothing by itself. Your plugin sees no task list until the user picks it in the picker that `requestAccess()` opens. A list that is not shared, and a list that does not exist, answer the same way, so a plugin cannot probe for lists it was not given.

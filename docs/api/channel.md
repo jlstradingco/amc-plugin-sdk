@@ -2,8 +2,7 @@
 
 Keep a long-lived outbound WebSocket open to a service you choose, without handling the socket yourself.
 
-**Availability:** Backend only (`ctx.channel`). There is no webview counterpart.
-**Required Permission:** `channel`
+<ApiGate namespace="channel" />
 
 ::: warning Elevated permission
 `channel` is an elevated permission. Omniscio shows it to the user on the install card as "Live Connection: Maintain a live connection to an external service you choose" and marks it as elevated. Neither `network` nor `oauth` grants it.

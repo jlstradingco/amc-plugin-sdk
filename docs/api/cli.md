@@ -2,8 +2,7 @@
 
 Register HTTP endpoint handlers on Omniscio's CLI control server. This lets external tools, scripts, and automations interact with your plugin over HTTP.
 
-**Availability:** Backend only (`ctx.cli`)
-**Required Permission:** `cli`
+<ApiGate namespace="cli" />
 
 ## Types
 

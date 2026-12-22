@@ -2,8 +2,7 @@
 
 Structured logging that writes to Omniscio's log system. Log messages appear in Omniscio's developer tools and log files, tagged with your plugin's ID.
 
-**Availability:** Backend only (`ctx.log`)
-**Required Permission:** None
+<ApiGate namespace="log" />
 
 ## Methods
 

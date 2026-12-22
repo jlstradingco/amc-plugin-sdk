@@ -467,6 +467,7 @@ export interface PluginManifest {
     "schema": 1
     "namespace": string
     "requires"?: Record<string, string>
+    "optionalRequires"?: Record<string, string>
     "provides"?: Record<string, string>
     "requests"?: Record<string, Array<string>>
     "types"?: Record<string, {

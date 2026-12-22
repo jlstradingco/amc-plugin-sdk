@@ -2,12 +2,11 @@
 
 Show system notifications that respect Focus Mode and that your plugin can close again.
 
-**Availability:** Webview (`Omniscio.notifications`) and backend (`ctx.notifications`), with the same two methods and the same options.
-**Required Permission:** None from your panel; `notifications` from a backend
+<ApiGate namespace="notifications" />
 
 ## Permissions
 
-A panel needs no permission to show and clear its own notifications: every notification it fires belongs to your plugin and can only be cleared by your plugin. The `notifications` permission ("Notifications: Show toasts and system notifications") is what a backend declares for `ctx.notifications` and `ctx.toast.notify`.
+Both the panel (`Omniscio.notifications`) and the backend (`ctx.notifications`) require the `notifications` permission ("Notifications: Show toasts and system notifications"), the same permission that `ctx.toast.notify` and `ctx.toast.show` declare. Every notification your plugin fires belongs to it and can only be cleared by it.
 
 ## Methods
 

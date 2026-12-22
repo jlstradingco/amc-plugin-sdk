@@ -1001,6 +1001,7 @@ export interface PluginBusinessManifest {
   schema: 1
   namespace: string
   requires?: Record<string, string>
+  optionalRequires?: Record<string, string>
   provides?: Record<string, string>
   requests?: Record<string, string[]>
   types?: Record<string, PluginBusinessType>

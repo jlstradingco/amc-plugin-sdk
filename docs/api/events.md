@@ -2,8 +2,7 @@
 
 Pub/sub messaging across your whole plugin. Emit on a channel and every subscriber of your plugin hears it -- in your backend, in your UI, or both.
 
-**Availability:** Both (backend `ctx.events` / frontend `Omniscio.events`)
-**Required Permission:** None
+<ApiGate namespace="events" />
 
 ::: tip One bus, two surfaces
 An `emit` fans out to **both** halves of your plugin: your backend worker's `ctx.events.on` handlers and your webview's `Omniscio.events.on` subscribers. Delivery is self-inclusive, like any pub/sub -- the surface that emitted also receives, if it subscribed to that channel.

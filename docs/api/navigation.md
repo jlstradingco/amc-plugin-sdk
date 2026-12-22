@@ -2,8 +2,7 @@
 
 Move the user to another part of Omniscio: one of their sessions, a conversation with a teammate, a built-in guided tour, a setting, or another plugin's panel.
 
-**Availability:** Webview only (`Omniscio.navigation`). There is no `ctx.navigation`.
-**Required Permission:** `navigation`
+<ApiGate namespace="navigation" />
 
 ## Permissions
 

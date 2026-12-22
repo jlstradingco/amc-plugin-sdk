@@ -2,8 +2,7 @@
 
 Read the user's **past** Omniscio sessions and projects.
 
-**Availability:** Webview only (`Omniscio.sessionHistory`)
-**Required Permission:** `sessions.readHistory`
+<ApiGate namespace="sessionHistory" />
 
 ::: danger This is a WEBVIEW capability, not a backend one
 An earlier version of this page said "Backend only (`ctx.sessionHistory`)". That was backwards: the host

@@ -2,8 +2,7 @@
 
 Read and write files within the plugin's sandboxed data directory. All paths are relative to this directory -- plugins cannot access files outside their sandbox. Text is UTF-8 by default; pass `{ encoding: 'base64' }` to read or write raw bytes, so binary files (images, PDFs, zips) survive intact.
 
-**Availability:** Backend only (`ctx.fs`)
-**Required Permission:** `storage`
+<ApiGate namespace="fs" />
 
 ## Methods
 

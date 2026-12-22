@@ -2,8 +2,7 @@
 
 Fetch any RSS or Atom feed, list the feeds the user follows in Omniscio, and read the articles Omniscio has already collected.
 
-**Availability:** Backend (`ctx.rss`). The SDK does not type an `Omniscio.rss` for the webview.
-**Required Permission:** `rss`
+<ApiGate namespace="rss" />
 
 ::: tip Read-only
 `ctx.rss` has three methods and all of them only read. A plugin cannot add, change or remove the user's feeds.

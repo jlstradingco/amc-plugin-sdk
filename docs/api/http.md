@@ -2,8 +2,7 @@
 
 Make outbound HTTP requests from your plugin's backend. Follows the standard [Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API) interface.
 
-**Availability:** Backend only (`ctx.http`)
-**Required Permission:** `network`
+<ApiGate namespace="http" />
 
 ## Methods
 
@@ -62,8 +61,7 @@ await ctx.fs.writeFile('imports/data.csv', csv)
 
 ## Uploading a file the person shared — `Omniscio.http.uploadFile`
 
-**Availability:** Plugin panel only (`window.Omniscio.http.uploadFile`)
-**Required Permission:** `network.upload`
+<ApiGate namespace="http" method="uploadFile" />
 
 Send one file from a folder the person picked for your plugin (with `Omniscio.export.pickFolder`) to any public `https` website. Omniscio reads the file and streams it to the site itself, so the bytes never pass through your plugin's code.
 

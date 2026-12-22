@@ -2,8 +2,7 @@
 
 Add rows to the system tray menu. Your rows appear in a submenu titled with your plugin's name, between Omniscio's own top rows and its recovery rows.
 
-**Availability:** Both (backend `ctx.tray` / frontend `Omniscio.tray`)
-**Required Permission:** None
+<ApiGate namespace="tray" />
 
 A click on one of your rows reaches your backend and your open pages **without opening Omniscio's main window**, so a row works while Omniscio sits in the tray.
 

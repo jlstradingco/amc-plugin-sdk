@@ -2,8 +2,7 @@
 
 Turn a recording into text with the speech service the user has set up in Omniscio.
 
-**Availability:** Webview only (`Omniscio.stt`). There is no `ctx.stt`.
-**Required Permission:** `stt`
+<ApiGate namespace="stt" />
 
 ::: tip Microphone access is separate
 `stt` only sends a recording you already have to the user's speech service. Recording from the microphone is a different permission, `microphone`, which is elevated.

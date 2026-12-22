@@ -3,9 +3,7 @@
 List the people in the workspace the user is working in right now, and, with a second
 permission, invite someone or remove a member there.
 
-**Availability:** Both for `list` (backend `ctx.members` / webview `Omniscio.members`); webview only
-for `invite` and `remove`
-**Required Permission:** `members.read`; `invite` and `remove` also need `members.manage`
+<ApiGate namespace="members" />
 
 ::: tip The minimum, on purpose
 Each person comes back with four fields: an id, a display name, an avatar address and a role. Email addresses, invite state and anything else about a person are never included. Omniscio describes the permission to the user as "See your workspace's people: Read the names, pictures and roles of the people in the workspace you are using. Never their email addresses."

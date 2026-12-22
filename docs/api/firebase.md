@@ -2,8 +2,7 @@
 
 Enumerate the user's Firebase accounts and projects, and start an interactive login.
 
-**Availability:** Webview only (`Omniscio.firebase`)
-**Required Permission:** `firebase`
+<ApiGate namespace="firebase" />
 
 ::: danger This is a WEBVIEW capability, not a backend one
 An earlier version of this page said "Backend only (`ctx.firebase`)". That was backwards: the host

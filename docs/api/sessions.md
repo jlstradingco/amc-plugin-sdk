@@ -9,8 +9,7 @@ message bodies are named `text` on the backend and `content` on the frontend. Ch
 you are on before reading a result — this page states the shape for each.
 :::
 
-**Availability:** Both (backend `ctx.sessions` / frontend `Omniscio.session`)
-**Required Permission:** `sessions`
+<ApiGate namespace="session" />
 
 ## Backend Methods
 
@@ -274,8 +273,9 @@ ctx.sessions.onStatusChange(sessionId, (_status, info) => {
 Start several sessions in one call — one per project — from a shared prompt. This is the batch road;
 `create` makes one session.
 
-**Required Permission:** `sessions.launchAny` — and **not** `sessions`, which this call does not
-need. Built-in and first-party only: a third-party plugin is refused even when it declares the
+<ApiGate namespace="session" method="fanout" />
+
+Built-in and first-party only: a third-party plugin is refused even when it declares the
 permission. Every session it starts is paid, so call it only when the person has asked for the batch.
 
 **Parameters:**

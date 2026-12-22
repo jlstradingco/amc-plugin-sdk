@@ -3,8 +3,7 @@
 Read, write, and run commands against the user's **real project checkouts and worktrees** --
 not your plugin's sandboxed data directory.
 
-**Availability:** Backend only (`ctx.workspace`)
-**Required Permission:** `workspace.read`, `workspace.write`, `workspace.exec`
+<ApiGate namespace="workspace" />
 
 ::: warning The mocks deliberately refuse this namespace
 `ctx.workspace` **is implemented by the host** and these 18 methods are real. (An earlier

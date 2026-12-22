@@ -2,8 +2,7 @@
 
 Open a link or a document, or run a program that the user confirms.
 
-**Availability:** Backend only (`ctx.launch`). There is no webview counterpart.
-**Required Permission:** `launch`
+<ApiGate namespace="launch" />
 
 ::: warning Elevated permission
 `launch` is an elevated permission. Omniscio shows it to the user as "Launch: Open links and files, and run programs you confirm" and marks it as elevated on the install card. Holding another permission, such as `system`, does not grant it.

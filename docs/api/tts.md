@@ -2,8 +2,7 @@
 
 Turn text into spoken audio using whichever voice the user has configured in Omniscio.
 
-**Availability:** Webview only (`Omniscio.tts`)
-**Required Permission:** `tts`
+<ApiGate namespace="tts" />
 
 ::: danger This is a WEBVIEW capability, not a backend one
 An earlier version of this page said "Backend only (`ctx.tts`)". That was backwards: the host

@@ -2,8 +2,7 @@
 
 Register and manage scheduled background tasks. Cron jobs run on a recurring schedule defined by a cron expression.
 
-**Availability:** Backend only (`ctx.cron`)
-**Required Permission:** `cron`
+<ApiGate namespace="cron" />
 
 ## Methods
 

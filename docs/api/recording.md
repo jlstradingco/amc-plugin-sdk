@@ -2,8 +2,7 @@
 
 Start and stop screen recordings, mediated entirely by the host.
 
-**Availability:** Backend only (`ctx.recording`)
-**Required Permission:** `recording` (Tier-1 **elevated**)
+<ApiGate namespace="recording" />
 
 ::: danger `getShareUrl()` and `delete()` do not exist
 Earlier versions of this SDK documented both. Neither has ever existed host-side, and their

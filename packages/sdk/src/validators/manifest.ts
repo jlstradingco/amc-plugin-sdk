@@ -511,6 +511,7 @@ const businessSchema = z
       .max(MANIFEST_VALUE_BOUNDS.businessIdentifierMax)
       .regex(BUSINESS_CONTRACT_ID, 'must be lowercase letters, digits or hyphens, starting with a letter'),
     requires: z.record(businessContract, businessVersion).optional(),
+    optionalRequires: z.record(businessContract, businessVersion).optional(),
     provides: z.record(businessContract, businessVersion).optional(),
     requests: z
       .record(
@@ -1739,6 +1740,7 @@ function businessBlockProblems(manifest: {
   business?: {
     namespace: string
     requires?: Record<string, string>
+    optionalRequires?: Record<string, string>
     provides?: Record<string, string>
     types?: Record<string, { id?: string; commitment?: readonly string[] }>
     commands?: Record<string, { from?: string; to?: string }>
@@ -1786,6 +1788,18 @@ function businessBlockProblems(manifest: {
     if (provided.includes(contract)) {
       problems.push(
         `the business block both needs and provides the contract "${contract}": a module provides the contracts it owns and needs the ones it does not`
+      )
+    }
+  }
+  for (const contract of Object.keys(business.optionalRequires ?? {})) {
+    if (Object.hasOwn(business.requires ?? {}, contract)) {
+      problems.push(
+        `the business block both needs and optionally needs the contract "${contract}": a contract is either required or optionally required, never both`
+      )
+    }
+    if (provided.includes(contract)) {
+      problems.push(
+        `the business block both optionally needs and provides the contract "${contract}": a module provides the contracts it owns and needs the ones it does not`
       )
     }
   }
