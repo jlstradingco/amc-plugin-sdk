@@ -8,7 +8,7 @@ of truth; `github.com/jlstradingco/amc-plugin-sdk` is a read-only mirror the app
 and nothing is ever committed there by hand.
 
 **A compatible release is a version bump whose comparator report against npm has zero `major` and
-zero `hold` findings; a breaking release also needs a verified release decision.** The mirror
+zero `hold` findings; a breaking release also needs a verified release decision and a public migration record.** The mirror
 sync is the existing, live mechanism that picks the committed folder up and carries it, with the
 generated kit reference and verified host evidence, to the public read-only repository. The
 automatic compatible release preparation (`releasePrep`) ships OFF, so nothing auto-releases
@@ -128,6 +128,9 @@ GitHub reads workflows only at a repository's root, so the three files in `.gith
     dist-tag` rights, so the job never runs a dist-tag command; `latest` moves with each package's
     direct publish (non-atomic across the three packages, and a fresh push converges). Two runs
     never publish at once.
+  - A `major` release also carries its public migration record at
+    `release-migrations/<version>.json`; the publish gate checks the decision and the record
+    together and refuses a same-major `major` or an uncovered finding.
   - A **manual start is rehearsal only**: the rehearse job runs after verify with read-only
     permissions, no `id-token`, no `registry-url` and no secrets. It downloads the verified packed
     artifacts, re-checks their digests, runs the host-first check and runs
@@ -152,8 +155,9 @@ GitHub reads workflows only at a repository's root, so the three files in `.gith
   produce no evidence, so 3.8.0 is refused until a verified published STABLE Omniscio host release
   carrying the packaged SDK facts asset with `AMC_PLUGIN_SDK_VERSION >= 3.8.0` ships and the
   mirror delivers its evidence automatically. Eligibility is stable-only: a stable SDK needs a
-  verified published STABLE host carrying SDK >= the target on the same major; experimental hosts
-  never qualify. The newest qualifying stable host is picked by app semantic version, every
+  verified published STABLE host carrying SDK >= the target, whatever its SDK major; experimental
+  hosts never qualify and a host below the target (including every 3.x host for a 4.0.0 target)
+  does not. The newest qualifying stable host is picked by app semantic version, every
   evidence file is validated independently with unrelated invalid files isolated and reported, and
   conflicting duplicate provenance, a rollback (a newer stable app carrying a lower SDK than an
   older stable app) or no valid qualifying host fails closed with a named reason. The
@@ -268,7 +272,12 @@ number it carries. Both are plain Node (18 or newer), fetch nothing, and add no 
     a confirmed break: it is held for planner investigation (`held-for-investigation`) and raises
     no notice.
   - The CLI is `node scripts/compare-release-surface.mjs --baseline <dir> --candidate <dir>
-    [--evidence <file>] [--json]`. It exits 0 for `none`/`patch`/`minor`, 3 for `major`, 4 for `hold`, and 1 on error.
+    [--evidence <file>] [--decision <file>] [--migration <file>] [--json]`. It exits 0 for
+    `none`/`patch`/`minor`, 3 for `major`, 4 for `hold`, and 1 on error. With `--decision`, a
+    `major` report is accepted (exit 0, report unchanged) only for an intended major whose verified
+    decision and covering migration record pass the gate below; `--migration` defaults to
+    `release-migrations/<version>.json`. An invalid or unreadable decision file exits 1 before any
+    report is printed; a valid decision that does not qualify keeps exit 3 or 4 and prints the report.
   - `nextVersion(baselineVersion, report)` turns the baseline version and the report into the next
     semver version, or `null` for `hold`.
 - **Consumer evidence can lower a `major` finding only by executed tests.** The harness in
@@ -319,9 +328,32 @@ number it carries. Both are plain Node (18 or newer), fetch nothing, and add no 
 
   **A decision file is public-safe by construction.** It contains only digests, version numbers,
   finding ids, a migration id and an approving role string. It holds no private rationale and no
-  person's name, so it can travel to the public mirror and still be re-checked there. Anything
-  that should stay private belongs in the migration's own private notes, represented here only by
-  its digest.
+  person's name, so it can travel to the public mirror and still be re-checked there. The public
+  per-finding reasons and the consumer migration notes live in the migration record below.
+
+- **The major-release migration record** lives at **`plugin-sdk/release-migrations/<version>.json`**
+  (`omniscio.sdk-release-migration/1`). It is tracked beside `release-decisions/`, travels with
+  the folder to the public mirror, and carries:
+  - `schema`, `targetVersion`, `migrationId` and `notes` (public upgrade notes for plugin authors);
+  - `findings`, one entry `{ findingId, reason, migration }` per report finding of severity
+    `major` (non-empty public strings: why it breaks and what a plugin author does about it).
+
+  Its digest is `sha256Hex(canonicalJson(record))`; the decision's `migrationDigest` must equal that
+  digest and `decision.migrationId` must equal `record.migrationId`. `parseMigrationRecord` reads
+  and validates the record. The record's sorted finding ids must equal the report's `major`
+  finding ids exactly: a missing finding, an extra or unknown id, or a duplicate is refused.
+
+- **The intended-major publish gate** is one owner (`verifyMajorAcceptance` in
+  `release-decision.mjs`) shared by the comparator and both publish paths. A refused report is
+  publishable only when all hold: the required bump and report severity are `major` (any `hold`,
+  unknown or evidence-invalid finding stays refused); the candidate target version's major is
+  strictly above every baseline package version's major (a major inside the baseline major line
+  stays refused even with a decision and migration record); the decision verifies against the
+  exact report, target version and tool digest; and the migration record matches the decision and
+  covers exactly the report's `major` finding ids. A compatible report keeps its existing path.
+  `publishUnreleased` and `publishVerified` both read the migration record from
+  `release-migrations/<version>.json` by default or an explicit `migrationPath`. Nothing creates a
+  migration record or decision automatically: the planner writes and approves both.
 
   **No worker or automation creates a decision file.** It is written only after the planner
   approves the migration for that release, and only for the exact inputs (tool bytes, baseline
@@ -389,17 +421,18 @@ compatible 3.8.0. The release runs in three ordered stages:
 1. **Host-first.** The SDK package version is the host's plugin-SDK contract
    (`AMC_PLUGIN_SDK_VERSION`, generated into `packages/sdk/src/generated/sdk-facts.ts` from
    `packages/sdk/package.json`). The host refuses a plugin whose manifest `sdkVersion` exceeds that
-   contract (`satisfiesRange` treats a bare version as a minimum, and the relabel rule only covers
-   majors 1 and 2), and the 3.8.0 CLI scaffolds `sdkVersion: "3.8.0"`. Host releases carrying
-   contract 3.6.0 (`v0.1.139`) and 3.7.1 (`v0.1.140-exp.6`) refuse a 3.8.0-scaffolded plugin
-   (`plugins.incompatible.sdkVersion`); the optional author-set `plugin.minAppVersion` is a
-   separate app-version floor and does not change this. A stable SDK needs a verified published
-   STABLE Omniscio host carrying SDK contract >= the target on the same major; experimental hosts
-   never qualify. The newest qualifying stable host is picked by semver, each evidence file is
-   validated with invalid files isolated and reported, and the check fails closed on conflicting
-   provenance, rollback or no valid qualifying host. Ship such a host release first, on host
-   major 3; a 3.8.0 host accepts old ranges (`^3.5.0`, `^3.6.0`, bare floors and relabeled
-   majors). The host release's packaging
+   contract (`satisfiesRange` treats a bare version as a minimum, and the relabel rule covers
+   majors 1 and 2 on a 3.x host and majors 1, 2 and 3 on a 4.x host), and the 3.8.0 CLI scaffolds
+   `sdkVersion: "3.8.0"`. Host releases carrying contract 3.6.0 (`v0.1.139`) and 3.7.1
+   (`v0.1.140-exp.6`) refuse a 3.8.0-scaffolded plugin (`plugins.incompatible.sdkVersion`); the
+   optional author-set `plugin.minAppVersion` is a separate app-version floor and does not change
+   this. A stable SDK needs a verified published STABLE Omniscio host carrying SDK contract >= the
+   target, whatever its SDK major; experimental hosts never qualify. The newest qualifying stable
+   host is picked by semver, each evidence file is validated with invalid files isolated and
+   reported, and the check fails closed on conflicting provenance, rollback or no valid qualifying
+   host. Ship such a host release first; a 3.8.0 host accepts old ranges (`^3.5.0`, `^3.6.0`, bare
+   floors and relabeled majors), and a 4.x host accepts majors 1, 2 and 3 as well as `^4`. The host
+   release's packaging
    emits `host-sdk-facts.json` from the packaged app facts; the mirror ops job automatically
    derives `plugin-sdk/host-release-evidence/<hostVersion>.json` (pinned release feed, artifact,
    sha512, release metadata, asset digests, source commit and packaged SDK facts) from the
@@ -485,9 +518,11 @@ compatible 3.8.0. The release runs in three ordered stages:
    planner's decision and a migration record before release. Never force a lower bump.
 5. **Only a `major` or `hold` release writes a decision file**
    `plugin-sdk/release-decisions/<version>.json` from the comparator report and the approved
-   migration, only after the planner approves it. Run `verifyDecision` against the exact candidate
-   tarballs and tool bytes before landing. A compatible release lands its evidence file and no
-   decision file.
+   migration, only after the planner approves it. An intended major also writes its migration
+   record at `plugin-sdk/release-migrations/<version>.json` as described under *Cutting a major
+   release* below and passes the comparator with `--decision` and the migration record before
+   landing. Run `verifyDecision` against the exact candidate tarballs and tool bytes before
+   landing. A compatible release lands its evidence file and no decision file.
 6. **Land it on `master`** through the app's normal landing flow, as one commit touching only
    `plugin-sdk/` (plus the regenerated facts). The mirror sync carries the folder, any evidence
    file and any decision file to the public repository.
@@ -747,14 +782,45 @@ Each of the three packages names one trusted publisher: GitHub Actions, `jlstrad
    a fresh copy honest about the version it needs instead of dying at
    `Manifest validation failed`.
 
+## Cutting a major release
+
+An intended major release is `major` only when the new package version's major is strictly above
+every published baseline major (for example 4.0.0 over npm 3.5.0). A `major` finding against a
+version inside the same major line stays refused; never force a lower bump, and a `hold` is never
+accepted by this road.
+
+1. **Bump all three `package.json` versions** to the new major in one commit, and update
+   `CHANGELOG.md` with a migration note for every breaking finding that tells plugin authors what
+   changed and what to do.
+2. **Write the migration record** `plugin-sdk/release-migrations/<version>.json` with `schema`
+   `omniscio.sdk-release-migration/1`, `targetVersion`, `migrationId`, public `notes`, and one
+   `{ findingId, reason, migration }` entry for every comparator finding whose severity is
+   `major`. Its digest is `sha256Hex(canonicalJson(record))`.
+3. **Run the comparator** against the npm baseline, the packed candidate and both host gates files,
+   passing `--decision` and the migration record (the CLI can also consume the report first to
+   learn the exact `reportDigest` and finding ids).
+4. **Build and verify the decision** with `buildDecision` using `migrationId` and
+   `migrationDigest` from the record, then write it to `plugin-sdk/release-decisions/<version>.json`.
+   `verifyDecision` and `verifyMajorAcceptance` must both pass against the exact candidate tarballs
+   and tool bytes; no worker or automation writes these files.
+5. **Run the comparator again with the decision** and require exit 0: every `major` finding is
+   covered by the migration record and the target major is above the baseline major.
+6. **Host compatibility first:** a host on SDK major 4 serves the older declared ranges (majors 1,
+   2 and 3) as well as `^4`, while a `^5` range stays refused. A stable host carrying SDK >= the
+   target (whatever its SDK major) must ship before the SDK packages; a 3.x host never qualifies a
+   4.0.0 release.
+7. **Land and publish** through the normal road. The mirror carries the migration record and the
+   decision to the public repository; the publish job runs the same comparator and publish gate.
+
 ## Never bump the SDK to a new major without the host
 
 The host's plugin-SDK contract (`AMC_PLUGIN_SDK_VERSION`, generated into
-`packages/sdk/src/generated/sdk-facts.ts`) is read from `packages/sdk/package.json`. A plugin
-declaring `sdkVersion: "^3.0.0"` loads only while that constant is on major 3, so moving the
-package to `4.0.0` hides every caret-pinned plugin until the host's relabel rule covers it. Ship a
-rename or an additive change as a minor; raise the major only together with the host's
-compatibility rule, and run the plugin-compatibility tests with `^1`, `^2`, `^3` and bare pins.
+`packages/sdk/src/generated/sdk-facts.ts`) is read from `packages/sdk/package.json`. Moving the
+package to `4.0.0` changes that constant to major 4, so the host's compatibility rule must cover
+older declared ranges first: a 4x host still serves plugins asking for majors 1, 2 and 3 (a 5x
+range stays refused). Ship a rename or an additive change as a minor; raise the major only together
+with the host's compatibility rule, and run the plugin-compatibility tests with `^1`, `^2`, `^3`,
+`^4` and bare pins.
 
 ## The old `@agent-mc/*` names
 

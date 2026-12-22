@@ -89,7 +89,7 @@ Unpause a paused session. A session that is not paused resolves `CONFLICT`.
 
 ### `snooze(sessionId: string, untilIso: string): Promise<PluginWriteResult<{ id: string }>>`
 
-Snooze a session until `untilIso`, an ISO 8601 date-time in the future and no more than 30 days away. A time outside that range resolves `INVALID`. A paused session, or one already snoozed to the same or a later time, resolves `CONFLICT`.
+Snooze a session until `untilIso`, an ISO 8601 date-time **with an explicit UTC offset** (`Z` or `+HH:MM` / `-HH:MM`, for example from `new Date(...).toISOString()`), in the future and no more than 30 days away. A zone-less date-time is refused. A time outside that range resolves `INVALID`. A paused session, or one already snoozed to the same or a later time, resolves `CONFLICT`.
 
 **Never asks.**
 

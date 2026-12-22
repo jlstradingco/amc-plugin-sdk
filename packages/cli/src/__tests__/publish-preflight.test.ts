@@ -43,6 +43,24 @@ describe('checkVersionAgainstRegistry', () => {
     expect(r.status).toBe('fail')
     expect(r.message).toMatch(/older/i)
   })
+
+  it('passes a stable release over the published prerelease of the same version', () => {
+    const r = checkVersionAgainstRegistry('1.2.3', '1.2.3-beta.1')
+    expect(r.status).toBe('pass')
+    expect(r.message).toMatch(/newer than the published 1\.2\.3-beta\.1/)
+  })
+
+  it('passes a newer prerelease of the same version', () => {
+    const r = checkVersionAgainstRegistry('1.2.3-beta.2', '1.2.3-beta.1')
+    expect(r.status).toBe('pass')
+    expect(r.message).toMatch(/newer than the published 1\.2\.3-beta\.1/)
+  })
+
+  it('fails a prerelease as older than the published stable release', () => {
+    const r = checkVersionAgainstRegistry('1.2.3-beta.1', '1.2.3')
+    expect(r.status).toBe('fail')
+    expect(r.message).toMatch(/older than the published 1\.2\.3/)
+  })
 })
 
 describe('checkChangelog', () => {

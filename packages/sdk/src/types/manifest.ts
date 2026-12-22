@@ -1,9 +1,9 @@
-import type { PluginCategory, PluginPermission, SidebarWidgetKind, WidgetFaceName } from '../generated/sdk-facts.js'
+import type { PluginCategory, PluginPermission, RequirableCapability, SidebarGroupId, SidebarWidgetKind, WidgetFaceName } from '../generated/sdk-facts.js'
 import type { BridgeAppReadName } from './bridge.js'
 
 export type { PluginCategory, PluginPermission }
 
-export type PluginLicenseType = 'free' | 'paid' | 'trial'
+export type PluginLicenseType = 'free'
 
 /** `'dev'` is a Developer-Mode load-unpacked folder — a real host source the SDK
  *  omitted, so a consumer switching on this union hit an unhandled variant. */
@@ -495,6 +495,7 @@ export interface PluginBusinessCommandTarget {
 /** One event the module publishes, and the version of its payload. */
 export interface PluginBusinessEvent {
   version: string
+  detail?: string[]
 }
 
 /** One reaction the module declares: who handles a topic, and the effect it runs. */
@@ -562,16 +563,7 @@ export interface PluginManifest {
     description: string
     icon: string
     category: PluginCategory
-    sidebarGroup?:
-      | 'creative'
-      | 'developer-tools-group'
-      | 'ai-tools'
-      | 'automation-group'
-      | 'agent-tools'
-      | 'productivity'
-      | 'communication'
-      | 'prompt-tools'
-      | 'insights-group'
+    sidebarGroup?: SidebarGroupId
     license: { type: PluginLicenseType }
     minAppVersion?: string
     // Free-form discoverability keywords. Folded into the marketplace's text
@@ -598,7 +590,7 @@ export interface PluginManifest {
      * plugin reads on your own server.
      */
     requiresOrganization?: string
-    requiresCapability?: string
+    requiresCapability?: RequirableCapability
     /**
      * Operating systems this plugin runs on. Absent means every platform; an
      * empty list fails validation. Mirrors the host validator's enum in

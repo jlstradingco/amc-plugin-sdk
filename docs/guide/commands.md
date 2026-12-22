@@ -108,6 +108,11 @@ Every failure is a `CommandError` whose `code` says what is known about whether 
 | `failed` | It ran and threw (the error's message is passed through), or ran but its result could not be sent back | Yes |
 | `outcome-unknown` | Contact was lost after the backend may have accepted it and did not come back within a minute, or the plugin restarted before handing over the result | Maybe — never retry it blindly |
 
+A newer host attaches a structured `reason` to a start failure (`worker-not-ready` when the call
+never reached a handler, `host-busy` when its in-flight limit turned it away); the client reads
+that first and falls back to the message texts above on older hosts. Validation errors resolve
+`invalid-input` or `refused` (message passed through).
+
 ## How commands run
 
 - **Writes run one at a time, in arrival order.** `mode` defaults to `'write'`.

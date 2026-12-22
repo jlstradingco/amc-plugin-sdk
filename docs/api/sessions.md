@@ -137,17 +137,25 @@ ctx.log.info(`Session status: ${status}`)
 
 ---
 
-### `getMessages(sessionId: string): Promise<SessionMessage[]>`
+### `getMessages(sessionId: string, opts?: { after?: string; limit?: number }): Promise<SessionMessage[]>`
 
-Retrieve the conversation history for a session.
+Retrieve a page of the conversation history for a session.
 
 **Parameters:**
 
 | Name | Type | Description |
 |---|---|---|
 | `sessionId` | `string` | The session ID |
+| `opts.after` | `string` | Opaque cursor: return only rows after the row that carried this cursor (at most 256 characters) |
+| `opts.limit` | `number` | Page size, 1 to 10,000. Defaults to 500 |
 
-**Returns:** `Promise<SessionMessage[]>` -- rows of `{ id, role, text, timestamp, fetchedPages? }`.
+**Returns:** `Promise<SessionMessage[]>` -- rows of `{ id, role, text, answer?, partial?, timestamp, cursor?, fetchedPages? }`.
+
+The host pages the transcript (500 rows by default; at most 10,000), so a long transcript arrives
+in several calls: read the next page by passing the last row's `cursor` as `after`, and stop when a
+page comes back shorter than `limit`. Each row also carries `answer` (the agent's own words without
+activity or tool lines) and `partial` (true while a turn is still streaming). Older hosts ignore
+`opts` and return the whole transcript without `cursor`.
 
 Note the body field is **`text`** here. Of the three message reads this is the only genuinely
 unfiltered one: still-streaming (partial) rows are **not** removed and `system` rows are included,

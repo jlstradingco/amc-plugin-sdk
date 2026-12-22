@@ -32,7 +32,7 @@ Projects the user has granted. Empty until a grant exists.
 
 Sessions the user has granted, directly or via a granted project. Empty until a grant exists.
 
-### `getMessages(options: { sessionId: string }): Promise<HistoryMessage[]>`
+### `getMessages(sessionId: string): Promise<HistoryMessage[]>`
 
 The text-only turns of one granted session.
 
@@ -105,7 +105,7 @@ export function activate(ctx: PluginContext) {
     const first = sessions[0]
     if (!first) return { status: 200, body: { summary: null, reason: 'Nothing granted' } }
 
-    const messages = await Omniscio.sessionHistory.getMessages({ sessionId: first.id })
+    const messages = await Omniscio.sessionHistory.getMessages(first.id)
     const transcript = messages.map((m) => `${m.role}: ${m.content}`).join('\n')
 
     return { status: 200, body: { summary: await ctx.ai.generateTitle(transcript) } }
@@ -136,8 +136,8 @@ const h = createTestContext({
   }
 })
 
-await h.Omniscio.sessionHistory.getMessages({ sessionId: 's1' }) // resolves
-await h.Omniscio.sessionHistory.getMessages({ sessionId: 's2' }) // rejects -- never granted
+await h.Omniscio.sessionHistory.getMessages('s1') // resolves
+await h.Omniscio.sessionHistory.getMessages('s2') // rejects -- never granted
 ```
 
 Only ids present in `messages` are readable, so the harness reproduces the default-deny behaviour rather than merely returning empty arrays.

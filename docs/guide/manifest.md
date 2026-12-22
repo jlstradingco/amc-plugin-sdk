@@ -122,7 +122,7 @@ keep them stable once shipped.
 | `icon` | string | Yes | **Path to an image in your package** (e.g. `"assets/icon.svg"`) — your real logo — **or** a [Lucide](https://lucide.dev/icons) icon name for a generic stock glyph. See [Plugin Icon](#plugin-icon). |
 | `category` | string | Yes | One of: `planning`, `development`, `testing`, `devops`, `productivity`, `writing`, `education`, `design-media`, `finance`, `security`, `fun`, `wellbeing`, `business`, `other`. It also decides your icon's color family, so a plugin always wears the color of the category it is filed under |
 | `sidebarGroup` | string | No | Legacy, and no longer read. Your icon's color family comes from `category`; setting this changes nothing |
-| `license` | object | Yes | `{ "type": "free" }`, `{ "type": "paid" }`, or `{ "type": "trial" }` |
+| `license` | object | Yes | `{ "type": "free" }` — the only license type Omniscio can honour; `paid` and `trial` are refused at validation |
 | `minAppVersion` | string | No | Minimum Omniscio version required to run this plugin |
 | `tags` | string[] | No | Discoverability keywords surfaced in marketplace search and shown as chips on the plugin card (up to 10 tags, 30 characters each) |
 | `agentLabel` | string | No | Short plain-language label an AI agent sees for this plugin in its session's installed-plugin list. 2-4 lowercase words, up to 40 characters using only letters, numbers, spaces, `,`, `.` and `-`. Absent or invalid labels fall back to the plugin `name`, then the `id` |

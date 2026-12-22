@@ -1,16 +1,27 @@
 // @script what="Compares two packed SDK release sets by canonical package digest and classifies public declaration, permission, manifest, dependency, CLI and runtime changes into compatibility findings with a stable report digest." kind="entrypoint" owner="plugin-sdk"
 import { createHash } from 'node:crypto'
-import { readFileSync, readdirSync, realpathSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
 import { tarballFiles } from './check-release-readiness.mjs'
-import { canonicalJson, compareSemver, sha256Hex } from './release-decision.mjs'
+import {
+  canonicalJson,
+  compareSemver,
+  decisionToolDigests,
+  parseMigrationRecord,
+  sha256Hex,
+  verifyDecision,
+  verifyMajorAcceptance
+} from './release-decision.mjs'
 import { parseConsumerEvidenceDocument } from './release-evidence-schema.mjs'
 import { parseHostGatesInput } from './host-gates.mjs'
 export { canonicalJson }
 
 const THIS_FILE = fileURLToPath(import.meta.url)
+const DECISION_MODULE = path.join(path.dirname(THIS_FILE), 'release-decision.mjs')
+const SDK_ROOT = path.resolve(path.dirname(THIS_FILE), '..')
+const MIGRATIONS_DIR = 'release-migrations'
 export const CLASSIFIER_VERSION = 'sdk-compat/1'
 export const SEVERITIES = ['none', 'patch', 'minor', 'major', 'hold']
 const REPORT_SCHEMA = 'omniscio.sdk-release-report/1'
@@ -2275,11 +2286,14 @@ const CLI_VALUE_FLAGS = Object.freeze({
   '--candidate': 'candidate',
   '--baseline-gates': 'baselineGates',
   '--candidate-gates': 'candidateGates',
-  '--evidence': 'evidence'
+  '--evidence': 'evidence',
+  '--decision': 'decision',
+  '--migration': 'migration'
 })
+const CLI_USAGE = 'usage: compare-release-surface.mjs --baseline <dir> --candidate <dir> [--baseline-gates <file>] [--candidate-gates <file>] [--evidence <file>] [--decision <file>] [--migration <file>] [--json]'
 
 function parseCliArgs(argv) {
-  const options = { baseline: '', candidate: '', baselineGates: '', candidateGates: '', evidence: '', json: false }
+  const options = { baseline: '', candidate: '', baselineGates: '', candidateGates: '', evidence: '', decision: '', migration: '', json: false }
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]
     if (arg === '--json') {
@@ -2290,10 +2304,13 @@ function parseCliArgs(argv) {
     const optionKey = CLI_VALUE_FLAGS[arg]
     if (!optionKey) throw new Error(`unknown argument ${arg}`)
     options[optionKey] = argv[index + 1] ?? ''
+    if ((arg === '--decision' || arg === '--migration') && options[optionKey].trim() === '') {
+      throw new Error(`${arg} needs a file path`)
+    }
     index += 1
   }
   if (!options.baseline || !options.candidate) {
-    throw new Error('usage: compare-release-surface.mjs --baseline <dir> --candidate <dir> [--baseline-gates <file>] [--candidate-gates <file>] [--evidence <file>] [--json]')
+    throw new Error(CLI_USAGE)
   }
   return { help: false, ...options }
 }
@@ -2302,6 +2319,64 @@ function exitCodeForSeverity(severity) {
   if (severity === 'major') return 3
   if (severity === 'hold') return 4
   return 0
+}
+
+function reportTargetVersion(report) {
+  const versions = [...new Set((Array.isArray(report.candidate) ? report.candidate : [])
+    .map((entry) => entry?.version)
+    .filter((version) => typeof version === 'string'))]
+  return versions.length === 1 ? versions[0] : null
+}
+
+function loadDecisionFile(decisionPath, report, targetVersion) {
+  let decision
+  try {
+    decision = JSON.parse(readFileSync(path.resolve(decisionPath), 'utf8'))
+  } catch (error) {
+    throw new Error(`release decision is unreadable: ${error.message}`)
+  }
+  const knownDigests = decisionToolDigests({ compareModule: THIS_FILE, decisionModule: DECISION_MODULE })
+  if (!decision || typeof decision !== 'object' || Array.isArray(decision) || !knownDigests.includes(decision.toolDigest)) {
+    throw new Error('release decision is invalid: toolDigest does not match the current release tooling')
+  }
+  const checked = verifyDecision(decision, { report, targetVersion, toolDigest: decision.toolDigest })
+  if (!checked.ok) throw new Error(`release decision is invalid: ${checked.reasons.join('; ')}`)
+  return decision
+}
+
+function loadMigrationFile(migrationPath, targetVersion) {
+  if (!migrationPath || typeof targetVersion !== 'string') return { migration: null, reasons: [] }
+  const file = path.resolve(migrationPath)
+  if (!existsSync(file)) return { migration: null, reasons: [`migration record is missing for ${targetVersion}: missing ${file}`] }
+  let text
+  try {
+    text = readFileSync(file, 'utf8')
+  } catch (error) {
+    return { migration: null, reasons: [`migration record is unreadable for ${targetVersion}: ${error.message}`] }
+  }
+  const parsed = parseMigrationRecord(text, { targetVersion })
+  if (parsed.ok) return { migration: parsed.record, reasons: [] }
+  return { migration: null, reasons: parsed.reasons }
+}
+
+function evaluateMajorDecision({ report, options }) {
+  const targetVersion = reportTargetVersion(report)
+  const decision = loadDecisionFile(options.decision, report, targetVersion ?? undefined)
+  const migrationPath = options.migration || (targetVersion ? path.join(SDK_ROOT, MIGRATIONS_DIR, `${targetVersion}.json`) : '')
+  const migrationRead = loadMigrationFile(migrationPath, targetVersion)
+  const acceptance = verifyMajorAcceptance({
+    report,
+    targetVersion: targetVersion ?? '',
+    decision,
+    migration: migrationRead.migration,
+    bump: requiredBump(report)
+  })
+  if (acceptance.ok) return 0
+  if (exitCodeForSeverity(report.severity) !== 0) {
+    const reasons = [...new Set([...migrationRead.reasons, ...acceptance.reasons])]
+    console.error(`[compare-release-surface] intended major not accepted: ${reasons.join('; ')}`)
+  }
+  return exitCodeForSeverity(report.severity)
 }
 
 function renderTextReport(report) {
@@ -2316,7 +2391,7 @@ async function runCli() {
   try {
     const options = parseCliArgs(process.argv.slice(2))
     if (options.help) {
-      console.log('usage: compare-release-surface.mjs --baseline <dir> --candidate <dir> [--baseline-gates <file>] [--candidate-gates <file>] [--evidence <file>] [--json]')
+      console.log(CLI_USAGE)
       return
     }
     const baseline = await loadPackedSet(options.baseline)
@@ -2328,8 +2403,9 @@ async function runCli() {
       candidateGates: options.candidateGates || undefined,
       evidence: options.evidence ? options.evidence : undefined
     })
+    const exitCode = options.decision ? evaluateMajorDecision({ report, options }) : exitCodeForSeverity(report.severity)
     console.log(options.json ? JSON.stringify(report, null, 2) : renderTextReport(report))
-    process.exitCode = exitCodeForSeverity(report.severity)
+    process.exitCode = exitCode
   } catch (error) {
     console.error(`[compare-release-surface] ${error.message}`)
     process.exitCode = 1

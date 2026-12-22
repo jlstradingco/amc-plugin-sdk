@@ -329,10 +329,6 @@ async function evaluateHostEvidence(entry, fetchImpl) {
   }
 }
 
-function majorOf(version) {
-  return parseVersion(version).major
-}
-
 function stableHostProblems(stable) {
   const reasons = []
   const seen = new Map()
@@ -360,10 +356,8 @@ function stableHostProblems(stable) {
 }
 
 function eligibleStableHosts(hosts, target) {
-  const major = majorOf(target)
   return hosts
     .filter((host) => host.channel === 'stable')
-    .filter((host) => majorOf(host.sdkVersion) === major)
     .filter((host) => compareVersions(host.sdkVersion, target) >= 0)
     .sort((left, right) => compareVersions(right.hostVersion, left.hostVersion))
 }

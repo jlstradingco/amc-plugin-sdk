@@ -79,9 +79,7 @@
             "type": {
               "type": "string",
               "enum": [
-                "free",
-                "paid",
-                "trial"
+                "free"
               ]
             }
           },
@@ -2310,6 +2308,15 @@
                 "type": "string",
                 "maxLength": 12,
                 "pattern": "^[1-9][0-9]*$"
+              },
+              "detail": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "maxItems": 32
               }
             },
             "required": [

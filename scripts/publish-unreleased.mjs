@@ -9,7 +9,15 @@ import { gunzipSync } from 'node:zlib'
 import { canonicalPackageDigest, compareReleaseSurface, requiredBump } from './compare-release-surface.mjs'
 import { HOST_GATES_CURRENT_PATH, HOST_GATES_DATA_DIR } from './host-gates.mjs'
 import { toolLaunchPlan } from './node-tool-entry.mjs'
-import { canonicalJson, sha256Hex, toolDigest, verifyDecision } from './release-decision.mjs'
+import {
+  canonicalJson,
+  decisionToolDigests,
+  parseMigrationRecord,
+  sha256Hex,
+  toolDigest,
+  verifyDecision,
+  verifyMajorAcceptance
+} from './release-decision.mjs'
 import { PACKAGE_DIRS, SDK_PACKAGE_NAMES, VERSION_PACKAGE_FILES } from './release-packages.mjs'
 export { PACKAGE_DIRS, SDK_PACKAGE_NAMES, VERSION_PACKAGE_FILES }
 import {
@@ -53,6 +61,7 @@ const PACKED_MANIFEST = 'package/package.json'
 const NPM_NOT_FOUND = 'E404'
 const DEFAULT_DIST_TAG = 'latest'
 const DEFAULT_DECISIONS_DIR = 'release-decisions'
+export const DEFAULT_MIGRATIONS_DIR = 'release-migrations'
 export const CONSUMER_EVIDENCE_DIR = 'release-data/consumer-evidence'
 const AMBIGUOUS_PUBLISH = /E409|EPUBLISHCONFLICT|ETIMEDOUT|ESOCKETTIMEDOUT|ECONNRESET|EAI_AGAIN|timeout/i
 const TRANSIENT_LOOKUP = /ETIMEDOUT|ESOCKETTIMEDOUT|ECONNRESET|EAI_AGAIN/
@@ -395,9 +404,27 @@ export function compatibilityProblems(report) {
   return [...new Set(reasons)]
 }
 
-function assertCompatibleReport(report) {
-  const reasons = compatibilityProblems(report)
-  if (reasons.length > 0) throw new PublishRefusedError(`compatible publish refused: ${reasons.join('; ')}`, reasons)
+function migrationFileFor(root, targetVersion, migrationPath) {
+  return migrationPath ? path.resolve(root, migrationPath) : path.join(root, DEFAULT_MIGRATIONS_DIR, `${targetVersion}.json`)
+}
+
+function assertPublishAccepted({ report, targetVersion, decision, root, migrationPath }) {
+  const problems = compatibilityProblems(report)
+  if (problems.length === 0) return
+  const file = migrationFileFor(root, targetVersion, migrationPath)
+  const parseReasons = []
+  let migration = null
+  if (!existsSync(file)) {
+    parseReasons.push(`migration record is missing for ${targetVersion}: missing ${file}`)
+  } else {
+    const parsed = parseMigrationRecord(readFileSync(file, 'utf8'), { targetVersion })
+    if (parsed.ok) migration = parsed.record
+    else parseReasons.push(...parsed.reasons)
+  }
+  const acceptance = verifyMajorAcceptance({ report, targetVersion, decision, migration, bump: requiredBump(report) })
+  if (acceptance.ok) return
+  const reasons = [...new Set([...problems, ...parseReasons, ...acceptance.reasons])]
+  throw new PublishRefusedError(`publish refused: ${reasons.join('; ')}`, reasons)
 }
 
 function baselineGateVersion(baseline) {
@@ -425,20 +452,12 @@ function assertHostGateEvidence(report) {
   if (reasons.length > 0) throw new PublishRefusedError(`host gate evidence refused: ${reasons.join('; ')}`, reasons)
 }
 
-function decisionToolDigests() {
-  const compareBytes = readFileSync(COMPARE_MODULE)
-  const decisionBytes = readFileSync(DECISION_MODULE)
-  const digests = [
-    toolDigest([COMPARE_MODULE, DECISION_MODULE]),
-    toolDigest([compareBytes, decisionBytes]),
-    toolDigest(new Map([[COMPARE_MODULE, compareBytes], [DECISION_MODULE, decisionBytes]])),
-    toolDigest({ 'compare-release-surface.mjs': compareBytes, 'release-decision.mjs': decisionBytes })
-  ]
-  return [...new Set(digests)]
+function defaultDecisionToolDigests() {
+  return decisionToolDigests({ compareModule: COMPARE_MODULE, decisionModule: DECISION_MODULE })
 }
 
 function decisionDigestOptions(override) {
-  if (override === undefined || override === null) return decisionToolDigests()
+  if (override === undefined || override === null) return defaultDecisionToolDigests()
   if (typeof override === 'string') return [override]
   return [String(override())]
 }
@@ -520,7 +539,7 @@ function publishOne(entry, deps) {
 }
 
 export function publishUnreleased({
-  root = SDK_ROOT, dryRun = false, fromArtifacts = null, decisionPath = null,
+  root = SDK_ROOT, dryRun = false, fromArtifacts = null, decisionPath = null, migrationPath = null,
   run = runTool, read = readFileSync, log = console.log,
   outDir = mkdtempSync(path.join(os.tmpdir(), 'omniscio-sdk-publish-')),
   registryTarball = null, sleep = defaultSleep,
@@ -546,8 +565,8 @@ export function publishUnreleased({
   })
   assertHostGateEvidence(report)
   const decisionFile = decisionPath ? path.resolve(root, decisionPath) : path.join(root, DEFAULT_DECISIONS_DIR, `${targetVersion}.json`)
-  verifyReleaseDecision({ report, targetVersion, decisionFile })
-  assertCompatibleReport(report)
+  const decision = verifyReleaseDecision({ report, targetVersion, decisionFile })
+  assertPublishAccepted({ report, targetVersion, decision, root, migrationPath })
   const pending = entries.filter((entry, index) => !preflight[index].alreadyAtTarget)
   log(`npm lacks: ${pending.map((entry) => `${entry.pkg.name}@${entry.pkg.version}`).join(', ') || 'nothing'}`)
   const handled = pending.map((entry) => {
@@ -673,7 +692,7 @@ async function verifiedPreflightAll(entries, targetVersion, readRegistry) {
 }
 
 async function prepareVerifiedPublish({
-  root, fromArtifacts, decisionPath, read, readRegistry, toolDigestOverride,
+  root, fromArtifacts, decisionPath, migrationPath, read, readRegistry, toolDigestOverride,
   requireHostFirst, hostEvidenceDir, fetchImpl
 }) {
   if (!fromArtifacts) refuse('publishVerified needs fromArtifacts')
@@ -695,8 +714,8 @@ async function prepareVerifiedPublish({
   })
   assertHostGateEvidence(report)
   const decisionFile = decisionPath ? path.resolve(root, decisionPath) : path.join(root, DEFAULT_DECISIONS_DIR, `${targetVersion}.json`)
-  verifyReleaseDecision({ report, targetVersion, decisionFile, toolDigestOverride })
-  assertCompatibleReport(report)
+  const decision = verifyReleaseDecision({ report, targetVersion, decisionFile, toolDigestOverride })
+  assertPublishAccepted({ report, targetVersion, decision, root, migrationPath })
   if (requireHostFirst) {
     await assertHostFirst({ root, sdkVersion: targetVersion, evidenceDir: hostEvidenceDir, fetchImpl })
   }
@@ -705,7 +724,7 @@ async function prepareVerifiedPublish({
 }
 
 export async function publishVerified({
-  root = SDK_ROOT, fromArtifacts = null, decisionPath = null, dryRun = false,
+  root = SDK_ROOT, fromArtifacts = null, decisionPath = null, migrationPath = null, dryRun = false,
   run = runTool, read = readFileSync, log = console.log, readRegistry = null,
   sleep = async (ms) => defaultSleep(ms), toolDigest: toolDigestOverride,
   stagingTag = () => DEFAULT_DIST_TAG, requireHostFirst = false,
@@ -714,7 +733,7 @@ export async function publishVerified({
   try {
     const registry = readRegistry ?? defaultReadRegistry({ root, run, read })
     const prepared = await prepareVerifiedPublish({
-      root, fromArtifacts, decisionPath, read, readRegistry: registry, toolDigestOverride,
+      root, fromArtifacts, decisionPath, migrationPath, read, readRegistry: registry, toolDigestOverride,
       requireHostFirst, hostEvidenceDir, fetchImpl
     })
     const { entries, preflight, targetVersion, baseline, decisionDigest } = prepared
@@ -743,6 +762,7 @@ async function runCli() {
   const args = process.argv.slice(2)
   const dryRun = args.includes('--dry-run')
   const decisionPath = cliOption(args, '--decision')
+  const migrationPath = cliOption(args, '--migration')
   const fromArtifacts = cliOption(args, '--from-artifacts')
   const sdkVersion = cliOption(args, '--sdk-version')
   const hostEvidenceDir = cliOption(args, '--host-evidence')
@@ -754,13 +774,13 @@ async function runCli() {
   }
   if (fromArtifacts) {
     const outcome = await publishVerified({
-      root: SDK_ROOT, fromArtifacts, decisionPath, dryRun, hostEvidenceDir, requireHostFirst: !dryRun
+      root: SDK_ROOT, fromArtifacts, decisionPath, migrationPath, dryRun, hostEvidenceDir, requireHostFirst: !dryRun
     })
     console.log(JSON.stringify(outcome))
     return
   }
   if (!dryRun) await assertHostFirst({ root: SDK_ROOT, evidenceDir: hostEvidenceDir })
-  publishUnreleased({ dryRun, decisionPath })
+  publishUnreleased({ dryRun, decisionPath, migrationPath })
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(THIS_FILE)) {

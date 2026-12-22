@@ -76,9 +76,8 @@ export function settledResult(reply: Exclude<StatusReply, { state: 'pending' }>)
 /**
  * What Omniscio's host rejects a `backend.invoke` with when the call never reached a handler,
  * read from host master 8d41f0cdf6 (plugin-worker-host.ts dispatchInvoke, the `backend` case of
- * plugin-bridge-handler.ts, plugin-worker-entry-helpers.ts createRpcBridge). The host sends no
- * error codes, so these texts are the only signal; `__tests__/fixtures/host-mirror.ts` pins the
- * full strings with their source lines.
+ * plugin-bridge-handler.ts, plugin-worker-entry-helpers.ts createRpcBridge). Newer hosts also set
+ * the structured `reason` below; these texts remain the fallback for older hosts.
  */
 export const HOST_NOT_DELIVERED_TEXTS = [
   'Plugin backend is not running',
@@ -89,6 +88,12 @@ export const HOST_NOT_DELIVERED_TEXTS = [
 
 /** The host's per-plugin in-flight cap refused the call before forwarding it. */
 export const HOST_BUSY_TEXT = 'Too many in-flight backend calls'
+
+/** Structured `reason` a newer host attaches when the call never reached a handler. */
+export const HOST_WORKER_NOT_READY_REASON = 'worker-not-ready'
+
+/** Structured `reason` a newer host attaches when its in-flight cap turned the call away. */
+export const HOST_BUSY_REASON = 'host-busy'
 
 /** What the host answers when a handler's return value cannot be serialized. */
 export const HOST_NON_SERIALIZABLE_TEXT = 'Plugin backend returned a non-serializable value'

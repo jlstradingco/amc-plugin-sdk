@@ -45,7 +45,7 @@ The returned function is safe to call twice, so a component that cleans up on un
 teardown needs no guard of its own. Calling `onKey` with no target outside a browser throws a plain
 error naming the missing target, rather than silently listening nowhere.
 
-## `isEditableTarget(target)`
+## `isEditableTarget(target, options?)`
 
 Answers whether the keystroke belongs to a text control, so your shortcut can stand down and let the
 typing through. Pass it the event's own target.
@@ -60,6 +60,12 @@ onKey((event) => {
 It answers true for a text input, a textarea, anything inside a `contenteditable` region, and
 anything inside a Monaco-style editor host. It answers false for a select, a button, the page body,
 and anything it cannot recognize as an element.
+
+| Option | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `includeSelect` | boolean | `false` | Treat a select as an editable control |
+| `ariaEditableSelectors` | boolean | `false` | Also match widgets that own their keys: `[contenteditable=""]`, `[contenteditable="true"]`, `[role="textbox"]`, `[role="combobox"]`, `[role="listbox"]`, `[role="option"]` and `.amc-select` |
+| `editorHost` | boolean | `true` | Check for a Monaco-style editor host; `false` skips that check |
 
 This is the same rule Omniscio's own interface uses, held to it by a test, so a key behaves the same
 way in your panel as in the app around it. Like that rule, it does not look inside a shadow root, so

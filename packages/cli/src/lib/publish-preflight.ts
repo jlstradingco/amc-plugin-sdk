@@ -1,6 +1,7 @@
 import { MARKETPLACE_LIMITS, PLUGIN_PERMISSIONS } from '@omniscio/plugin-sdk'
 import type { ArchiveEntry } from './archive.js'
 import { DEVELOPMENT_DOC, MAX_README_CHARS, describeReadmeProblems, findReadmeProblems } from './readme-guard.js'
+import { compareVersions } from './semver.js'
 
 export type PreflightStatus = 'pass' | 'warn' | 'fail'
 
@@ -24,19 +25,6 @@ const MAX_NAMED_FILES = 3
 
 export const PACKAGE_SIZE_CHECK_NAME = 'Package size'
 
-export function compareSemver(a: string, b: string): number {
-  const parse = (v: string) => v.split('-')[0].split('.').map(n => Number.parseInt(n, 10) || 0)
-  const pa = parse(a)
-  const pb = parse(b)
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const da = pa[i] ?? 0
-    const db = pb[i] ?? 0
-    if (da > db) return 1
-    if (da < db) return -1
-  }
-  return 0
-}
-
 export function checkVersionAgainstRegistry(
   manifestVersion: string,
   publishedVersion: string | null
@@ -45,7 +33,7 @@ export function checkVersionAgainstRegistry(
   if (!publishedVersion) {
     return { name, status: 'pass', message: `First release — ${manifestVersion} is not yet on the marketplace` }
   }
-  const cmp = compareSemver(manifestVersion, publishedVersion)
+  const cmp = compareVersions(manifestVersion, publishedVersion)
   if (cmp > 0) {
     return { name, status: 'pass', message: `${manifestVersion} is newer than the published ${publishedVersion}` }
   }

@@ -1,9 +1,12 @@
 import { z } from 'zod'
 import {
+  APP_READ_NAMES,
   MANIFEST_VALUE_BOUNDS,
   PLUGIN_CATEGORIES,
   PLUGIN_PERMISSIONS,
   PROCESS_INTERPRETER_DENYLIST,
+  REQUIRABLE_CAPABILITIES,
+  RESERVED_BUSINESS_TYPE_ID_PREFIXES,
   SHARE_HOSTING_ORIGINS,
   SIDEBAR_GROUP_IDS,
   SIDEBAR_GRID_COLUMNS,
@@ -17,6 +20,7 @@ import {
   WIDGET_FACE_NAMES,
 } from '../generated/sdk-facts.js'
 import { buildFloorSchema, floorBlockProblems } from './manifest-floor.js'
+import { isReservedEmailTag } from './reserved-email-tags.js'
 import { COMMAND_TABLE_WAIVER_MAX_CHARS, COMMAND_TABLE_WAIVER_MIN_CHARS } from './command-tables.js'
 import { classifyPluginIcon } from './plugin-icon-kind.js'
 import {
@@ -54,6 +58,17 @@ const sqlIdentMessage =
   'must be a SQL identifier: a letter or underscore followed by letters, digits or underscores'
 const sqlIdent = (): z.ZodString =>
   z.string().min(1).regex(sqlIdentRegex, sqlIdentMessage)
+
+const HOST_C0_MAX = 0x1f
+const HOST_DEL = 0x7f
+
+function hasHostControlChar(value: string): boolean {
+  for (const ch of value) {
+    const code = ch.codePointAt(0) ?? 0
+    if (code <= HOST_C0_MAX || code === HOST_DEL) return true
+  }
+  return false
+}
 
 const isHttpUrl = (value: string): boolean => {
   try {
@@ -105,7 +120,7 @@ const pluginInfoSchema = z.object({
   icon: pluginIcon,
   category: z.enum(PLUGIN_CATEGORIES),
   sidebarGroup: z.enum(SIDEBAR_GROUP_IDS).optional(),
-  license: z.object({ type: z.enum(['free', 'paid', 'trial']) }),
+  license: z.object({ type: z.enum(['free']) }),
   minAppVersion: z.string().max(MANIFEST_VALUE_BOUNDS.pluginMinAppVersionMax).optional(),
   // Discoverability keywords surfaced in marketplace search + card chips.
   // Bounded so a manifest cannot flood search/UI; the caps are the host's, generated
@@ -138,12 +153,7 @@ const pluginInfoSchema = z.object({
     .max(MANIFEST_VALUE_BOUNDS.requiresOrganizationMax)
     .regex(/^[A-Za-z0-9_-]+$/)
     .optional(),
-  requiresCapability: z
-    .string()
-    .min(1)
-    .max(64)
-    .regex(/^[a-z][a-z_]*$/)
-    .optional(),
+  requiresCapability: z.enum(REQUIRABLE_CAPABILITIES).optional(),
   platforms: z.array(z.enum(['win32', 'darwin', 'linux'])).min(1).optional(),
 })
 
@@ -305,6 +315,7 @@ const BUSINESS_COMMITMENT_STATES = ['draft', 'issued', 'posted', 'reversed', 'vo
 const BUSINESS_RULE_FACT_NAME = /^[a-z][a-z0-9_]{0,62}$/
 const BUSINESS_RULE_FACT_READ = /^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)+$/
 const BUSINESS_RULE_FACTS_MAX = 32
+const BUSINESS_EVENT_DETAIL_MAX = 32
 const BUSINESS_FIELD_VISIBILITIES = ['public', 'masked'] as const
 const BUSINESS_DISCLOSURE_CLASSES = ['none', 'summary', 'full'] as const
 const BUSINESS_PLUGIN_PREFIX = 'biz-'
@@ -366,7 +377,7 @@ const businessFieldRulesSchema = z
     max: z.unknown().optional(),
     max_length: z.number().int().nonnegative().optional(),
     max_items: z.number().int().nonnegative().optional(),
-    pattern: z.string().optional(),
+    pattern: z.string().max(MANIFEST_VALUE_BOUNDS.businessFieldPatternMax).optional(),
     unique: z.boolean().optional(),
     indexed: z.literal(true).optional(),
     scan_code: z.boolean().optional(),
@@ -377,8 +388,11 @@ const businessFieldSchema = z
   .object({
     visibility: z.enum(BUSINESS_FIELD_VISIBILITIES),
     disclosure: z.enum(BUSINESS_DISCLOSURE_CLASSES),
-    kind: z.string().optional(),
-    values: z.array(z.string()).optional(),
+    kind: z.string().max(MANIFEST_VALUE_BOUNDS.businessFieldKindMax).optional(),
+    values: z
+      .array(z.string().max(MANIFEST_VALUE_BOUNDS.businessFieldValueMax))
+      .max(MANIFEST_VALUE_BOUNDS.businessFieldValuesMax)
+      .optional(),
     rules: businessFieldRulesSchema.optional(),
     target: z.string().optional(),
   })
@@ -440,7 +454,17 @@ const businessCommandSchema = z
     }
   })
 
-const businessEventSchema = z.object({ version: businessVersion }).strict()
+const businessEventDetailKeySchema = z
+  .string()
+  .max(MANIFEST_VALUE_BOUNDS.businessIdentifierMax)
+  .regex(BUSINESS_DEFINITION_ID, 'an event detail key is lower case letters, digits and underscores')
+
+const businessEventSchema = z
+  .object({
+    version: businessVersion,
+    detail: z.array(businessEventDetailKeySchema).max(BUSINESS_EVENT_DETAIL_MAX).optional(),
+  })
+  .strict()
 
 const businessReactionSchema = z
   .object({
@@ -571,7 +595,7 @@ const uiSchema = z.object({
           .string()
           .min(1)
           .max(MANIFEST_VALUE_BOUNDS.settingsSearchRouteMax)
-          .refine((value) => !/\p{Cc}/u.test(value), {
+          .refine((value) => !hasHostControlChar(value), {
             message: 'route must not contain control characters',
           })
       })
@@ -700,6 +724,9 @@ const cliEndpointSchema = z.object({
       emailTag: z
         .string()
         .regex(/^[a-z0-9-]{2,24}$/)
+        .refine((value) => !isReservedEmailTag(value), {
+          message: 'emailTag must not be a reserved or lookalike name',
+        })
         .optional(),
     })
     .strict()
@@ -1099,16 +1126,6 @@ const UPLOAD_HOST_MESSAGE =
 const uploadHostSchema = z.string().max(253).refine(isExactHostName, { message: UPLOAD_HOST_MESSAGE })
 
 const APP_READ_NAME_MESSAGE = 'appReads entries must be names from the app read catalog'
-const APP_READ_NAMES: readonly string[] = [
-  'hub.roster',
-  'hub.access',
-  'hub.receipt',
-  'hub.health',
-  'hub.activity',
-  'hub.verifyActivity',
-  'erp.employees',
-  'docsSops.acks',
-]
 const APP_READ_NAME_SET: ReadonlySet<string> = new Set(APP_READ_NAMES)
 const appReadsSchema = z
   .array(
@@ -1683,6 +1700,27 @@ export const manifestSchema = z.object({
         message: 'assistedSignIn.verificationMail.linkOrigin must be one of assistedSignIn.allowedOrigins',
       })
     }
+    if (manifest.ui?.search !== undefined) {
+      const search = manifest.ui.search
+      const collection = manifest.storage.collections[search.collection]
+      if (collection === undefined) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['ui', 'search', 'collection'],
+          message: `ui.search.collection names "${search.collection}", which is not a declared collection of this plugin`,
+        })
+      } else {
+        for (const field of ['titleField', 'snippetField', 'dateField', 'sourceField'] as const) {
+          if (!Object.prototype.hasOwnProperty.call(collection.columns, search[field])) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              path: ['ui', 'search', field],
+              message: `ui.search.${field} names "${search[field]}", which is not a declared column of collection "${search.collection}"`,
+            })
+          }
+        }
+      }
+    }
     if (manifest.business !== undefined) {
       for (const message of businessBlockProblems(manifest)) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['business'], message })
@@ -1702,7 +1740,7 @@ function businessBlockProblems(manifest: {
     namespace: string
     requires?: Record<string, string>
     provides?: Record<string, string>
-    types?: Record<string, { commitment?: readonly string[] }>
+    types?: Record<string, { id?: string; commitment?: readonly string[] }>
     commands?: Record<string, { from?: string; to?: string }>
   }
 }): string[] {
@@ -1723,6 +1761,25 @@ function businessBlockProblems(manifest: {
     problems.push(
       'a business module keeps no storage of its own, so it declares no storage.kv — records live in the company database and change only through core commands'
     )
+  }
+  const seenTypeIds = new Map<string, string>()
+  for (const [key, type] of Object.entries(business.types ?? {})) {
+    const stated = type.id
+    if (stated !== undefined) {
+      const reserved = RESERVED_BUSINESS_TYPE_ID_PREFIXES.find((prefix) => stated.startsWith(prefix))
+      if (reserved !== undefined) {
+        problems.push(
+          `type "${key}" states the id "${stated}", which is reserved: a manifest type may not name an id under "${reserved}"`
+        )
+      }
+    }
+    const typeId = stated ?? `${business.namespace}.${key}`
+    const twin = seenTypeIds.get(typeId)
+    if (twin === undefined) {
+      seenTypeIds.set(typeId, key)
+    } else {
+      problems.push(`types "${twin}" and "${key}" both name the id "${typeId}"`)
+    }
   }
   const provided = Object.keys(business.provides ?? {})
   for (const contract of Object.keys(business.requires ?? {})) {

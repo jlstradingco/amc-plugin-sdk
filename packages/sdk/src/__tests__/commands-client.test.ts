@@ -10,13 +10,17 @@ import {
 } from '../commands/index.js'
 import type { BridgeBackend } from '../types/bridge.js'
 import { createRpcDouble, createTestContext } from '../testing/index.js'
-import { HOST_INVOKE_FAILURES } from './fixtures/host-mirror.js'
+import { HOST_INVOKE_FAILURES, HOST_INVOKE_REASONS } from './fixtures/host-mirror.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const globals = globalThis as { Omniscio?: unknown; AgentMC?: unknown }
 
 const rejectingBackend = (message: string): BridgeBackend => ({
   invoke: () => Promise.reject(new Error(message)),
+})
+
+const rejectingWithReason = (message: string, reason: string): BridgeBackend => ({
+  invoke: () => Promise.reject(Object.assign(new Error(message), { reason })),
 })
 
 /** A backend that accepts the start and then answers status with `reply`. */
@@ -112,6 +116,20 @@ describe('a failed start is classified by what the host actually said', () => {
   it('a start answer it cannot read is outcome-unknown', async () => {
     const client = createCommandClient('demo', { backend: { invoke: () => Promise.resolve('garbage') } })
     await expect(client.run('send', {})).rejects.toMatchObject({ code: 'outcome-unknown' })
+  })
+
+  it('a structured busy reason is refused even when the message is unfamiliar', async () => {
+    const client = createCommandClient('demo', {
+      backend: rejectingWithReason('host turned it away', HOST_INVOKE_REASONS.busy),
+    })
+    await expect(client.run('send', {})).rejects.toMatchObject({ code: 'refused' })
+  })
+
+  it('a structured not-delivered reason is worker-not-ready even when the message is unfamiliar', async () => {
+    const client = createCommandClient('demo', {
+      backend: rejectingWithReason('host could not deliver', HOST_INVOKE_REASONS.notDelivered),
+    })
+    await expect(client.run('send', {})).rejects.toMatchObject({ code: 'worker-not-ready' })
   })
 })
 

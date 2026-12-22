@@ -463,18 +463,24 @@ function applyQuery<T extends Record<string, unknown>>(
 ): T[] {
   let out = rows.filter((r) => matchesWhere(r, options?.where))
   if (options?.orderBy) {
-    const entry = Object.entries(options.orderBy)[0]
-    if (entry) {
-      const [key, direction] = entry
-      const dir = direction === 'desc' ? -1 : 1
-      out = [...out].sort((a, b) => {
-        const av = a[key]
-        const bv = b[key]
-        if (av === bv) return 0
-        if (av === undefined || av === null) return -1 * dir
-        if (bv === undefined || bv === null) return 1 * dir
-        return (av < bv ? -1 : 1) * dir
-      })
+    const entries = Object.entries(options.orderBy)
+    if (entries.length > 0) {
+      const lastDir = entries[entries.length - 1][1] === 'desc' ? -1 : 1
+      out = out
+        .map((row, index) => ({ row, index }))
+        .sort((a, b) => {
+          for (const [key, direction] of entries) {
+            const dir = direction === 'desc' ? -1 : 1
+            const av = a.row[key]
+            const bv = b.row[key]
+            if (av === bv) continue
+            if (av === undefined || av === null) return -1 * dir
+            if (bv === undefined || bv === null) return 1 * dir
+            return (av < bv ? -1 : 1) * dir
+          }
+          return (a.index - b.index) * lastDir
+        })
+        .map((entry) => entry.row)
     }
   }
   const { offset, limit } = hostQueryPage(options)
@@ -506,7 +512,10 @@ export function createMockSessionMessage(
     id: `${idPrefix}-${index}`,
     role,
     text,
-    timestamp: new Date().toISOString()
+    answer: text,
+    partial: false,
+    timestamp: new Date().toISOString(),
+    cursor: `${idPrefix}:${index}`
   }
 }
 
@@ -1130,7 +1139,21 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
           nextFreeAt: null,
           nextFreeReason: null
         }),
-      getMessages: (sessionId) => Promise.resolve([...(sessionMessages.get(sessionId) ?? [])]),
+      getMessages: (sessionId, opts) => {
+        const all = sessionMessages.get(sessionId) ?? []
+        let start = 0
+        if (opts?.after) {
+          const at = all.findIndex((row) => row.cursor === opts.after)
+          if (at < 0) {
+            return Promise.reject(
+              new Error('That message cursor is not valid. Omit it to read from the start.')
+            )
+          }
+          start = at + 1
+        }
+        const limit = opts?.limit ?? 500
+        return Promise.resolve(all.slice(start, start + limit))
+      },
       // 'ended' is a real AMC status; 'stopped' — which this mock used to
       // invent — is not one of the eleven the host can report.
       stop: (sessionId) => { sessionStatus.set(sessionId, 'ended'); return Promise.resolve() },

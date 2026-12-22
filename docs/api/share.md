@@ -50,7 +50,7 @@ Publish a page and resolve its link.
 | `SHARE_TOO_LARGE` | The page is over the size limit |
 | `SHARE_NO_WORKSPACE` | You asked for a workspace-only link and the person is not in a workspace (or is signed out); nothing was published |
 
-Treat any other code as a generic failure.
+`err.code` is always a `BridgeHostFailureCode` (the app's error vocabulary plus `firebase-quota`), so other refusals such as `FORBIDDEN`, `NO_PERMISSION`, `DISK_FULL` or `READ_ONLY` may arrive too. Treat an unfamiliar code as a generic failure.
 
 ---
 

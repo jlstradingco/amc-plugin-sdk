@@ -6,6 +6,7 @@
  */
 
 import { SDK_PACKAGE_NAMES } from './package-names.js'
+import { compareVersions } from './semver.js'
 
 const [CURRENT_SDK_PACKAGE] = SDK_PACKAGE_NAMES
 
@@ -20,18 +21,6 @@ export interface DoctorResult {
 
 const MIN_NODE_MAJOR = 18
 const RECOMMENDED_NODE_MAJOR = 20
-
-/** Compare two dotted numeric versions. Returns -1, 0, or 1. */
-export function compareSemver(a: string, b: string): number {
-  const pa = a.replace(/^v/, '').split('.').map((n) => parseInt(n, 10) || 0)
-  const pb = b.replace(/^v/, '').split('.').map((n) => parseInt(n, 10) || 0)
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const na = pa[i] ?? 0
-    const nb = pb[i] ?? 0
-    if (na !== nb) return na > nb ? 1 : -1
-  }
-  return 0
-}
 
 export function checkNodeVersion(version: string): DoctorResult {
   const major = parseInt(version.replace(/^v/, '').split('.')[0], 10)
@@ -82,7 +71,7 @@ export function checkSdkVersion(installed: InstalledSdk | null, latest: string |
       suggestion: `Run 'pnpm remove ${installed.name}' and 'pnpm add ${CURRENT_SDK_PACKAGE}', then change your imports to the new name. Your plugin keeps working until you do.`
     }
   }
-  if (latest && compareSemver(installed.version, latest) < 0) {
+  if (latest && compareVersions(installed.version, latest) < 0) {
     return {
       name: 'Plugin SDK',
       status: 'warn',

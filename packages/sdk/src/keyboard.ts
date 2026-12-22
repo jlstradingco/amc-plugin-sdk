@@ -12,8 +12,17 @@ export interface KeyListenerOptions {
   enabled?: boolean
 }
 
+export interface IsEditableTargetOptions {
+  includeSelect?: boolean
+  ariaEditableSelectors?: boolean
+  editorHost?: boolean
+}
+
 const EDITABLE_TAGS: ReadonlySet<string> = new Set(['INPUT', 'TEXTAREA'])
+const SELECT_TAG = 'SELECT'
 const EDITOR_HOST_SELECTOR = '.monaco-editor'
+const ARIA_EDITABLE_SELECTOR =
+  '[contenteditable=""], [contenteditable="true"], [role="textbox"], [role="combobox"], [role="listbox"], [role="option"], .amc-select'
 const IME_PROCESS_KEY_CODE = 229
 
 function defaultTarget(): KeyListenerTarget {
@@ -38,11 +47,14 @@ export function onKey(handler: (event: KeyboardEvent) => void, options: KeyListe
   return () => target.removeEventListener(eventType, listener, listenerOptions)
 }
 
-export function isEditableTarget(target: EventTarget | null): boolean {
+export function isEditableTarget(target: EventTarget | null, options: IsEditableTargetOptions = {}): boolean {
   const element = target as (Element & { isContentEditable?: boolean }) | null
   if (!element || typeof element.tagName !== 'string') return false
   if (EDITABLE_TAGS.has(element.tagName)) return true
+  if (options.includeSelect === true && element.tagName === SELECT_TAG) return true
   if (element.isContentEditable === true) return true
+  if (options.ariaEditableSelectors === true && element.closest?.(ARIA_EDITABLE_SELECTOR) != null) return true
+  if (options.editorHost === false) return false
   return element.closest?.(EDITOR_HOST_SELECTOR) != null
 }
 

@@ -131,7 +131,7 @@ export interface PluginManifest {
     "category": "planning" | "development" | "testing" | "devops" | "productivity" | "writing" | "education" | "design-media" | "finance" | "security" | "fun" | "wellbeing" | "business" | "other"
     "sidebarGroup"?: "creative" | "developer-tools-group" | "ai-tools" | "automation-group" | "agent-tools" | "productivity" | "communication" | "prompt-tools" | "insights-group" | "fun" | "wellbeing"
     "license": {
-      "type": "free" | "paid" | "trial"
+      "type": "free"
     }
     "minAppVersion"?: string
     "screenshots"?: Array<string>
@@ -507,6 +507,7 @@ export interface PluginManifest {
     }>
     "events"?: Record<string, {
       "version": string
+      "detail"?: Array<string>
     }>
     "reactions"?: Array<{
       "subscriber": string
@@ -947,22 +948,33 @@ export interface AgentMC {
   }
   "inboxOverseers": {
     "addRule": (...args: unknown[]) => Promise<unknown>
+    "bringBackItem": (...args: unknown[]) => Promise<unknown>
     "editRule": (...args: unknown[]) => Promise<unknown>
+    "getAlwaysThrough": (...args: unknown[]) => Promise<unknown>
     "getOverseer": (...args: unknown[]) => Promise<unknown>
     "getQuietHours": (...args: unknown[]) => Promise<unknown>
+    "getScreenedProjects": (...args: unknown[]) => Promise<unknown>
     "grade": (...args: unknown[]) => Promise<unknown>
+    "listAlertRouting": (...args: unknown[]) => Promise<unknown>
+    "listHeldItems": (...args: unknown[]) => Promise<unknown>
     "listHubs": (...args: unknown[]) => Promise<unknown>
     "listJudgments": (...args: unknown[]) => Promise<unknown>
+    "listMutedFires": (...args: unknown[]) => Promise<unknown>
     "listRules": (...args: unknown[]) => Promise<unknown>
     "openJudgedChat": (...args: unknown[]) => Promise<unknown>
     "patchOverseer": (...args: unknown[]) => Promise<unknown>
+    "releaseHeldItem": (...args: unknown[]) => Promise<unknown>
     "removeRule": (...args: unknown[]) => Promise<unknown>
+    "ruleCandidates": (...args: unknown[]) => Promise<unknown>
     "scoreboard": (...args: unknown[]) => Promise<unknown>
+    "setAlwaysThrough": (...args: unknown[]) => Promise<unknown>
     "setHubMode": (...args: unknown[]) => Promise<unknown>
     "setQuietHours": (...args: unknown[]) => Promise<unknown>
+    "setScreenedProjects": (...args: unknown[]) => Promise<unknown>
     "spend": (...args: unknown[]) => Promise<unknown>
     "start": (...args: unknown[]) => Promise<unknown>
     "stop": (...args: unknown[]) => Promise<unknown>
+    "unmute": (...args: unknown[]) => Promise<unknown>
   }
   "keybindings": {
     "onCommand": (handler: (...args: unknown[]) => void) => () => void
@@ -1138,6 +1150,7 @@ export interface AgentMC {
   }
   "nightytidy2": {
     "actOnLinkedRun": (...args: unknown[]) => Promise<unknown>
+    "addSubsystem": (...args: unknown[]) => Promise<unknown>
     "approveFixPlan": (...args: unknown[]) => Promise<unknown>
     "archiveOldRuns": (...args: unknown[]) => Promise<unknown>
     "archiveRun": (...args: unknown[]) => Promise<unknown>
@@ -1148,6 +1161,7 @@ export interface AgentMC {
     "deleteCustomAudit": (...args: unknown[]) => Promise<unknown>
     "deleteRun": (...args: unknown[]) => Promise<unknown>
     "deleteSubscription": (...args: unknown[]) => Promise<unknown>
+    "deleteSubsystem": (...args: unknown[]) => Promise<unknown>
     "getApplyInfo": (...args: unknown[]) => Promise<unknown>
     "getCampaignProgress": (...args: unknown[]) => Promise<unknown>
     "getCompanyLaneModels": (...args: unknown[]) => Promise<unknown>
@@ -1176,6 +1190,8 @@ export interface AgentMC {
     "listRunsForAudit": (...args: unknown[]) => Promise<unknown>
     "listRunsForProject": (...args: unknown[]) => Promise<unknown>
     "listSubscriptions": (...args: unknown[]) => Promise<unknown>
+    "listSubsystems": (...args: unknown[]) => Promise<unknown>
+    "mergeSubsystems": (...args: unknown[]) => Promise<unknown>
     "onCustomAuditsUpdated": (handler: (...args: unknown[]) => void) => () => void
     "onRunUpdated": (handler: (...args: unknown[]) => void) => () => void
     "onSubscriptionsUpdated": (handler: (...args: unknown[]) => void) => () => void
@@ -1185,8 +1201,10 @@ export interface AgentMC {
     "setNightyTidyLimits": (...args: unknown[]) => Promise<unknown>
     "startFixing": (...args: unknown[]) => Promise<unknown>
     "stopRuns": (...args: unknown[]) => Promise<unknown>
+    "subsystemScope": (...args: unknown[]) => Promise<unknown>
     "unarchiveRun": (...args: unknown[]) => Promise<unknown>
     "updateCustomAudit": (...args: unknown[]) => Promise<unknown>
+    "updateSubsystem": (...args: unknown[]) => Promise<unknown>
     "upsertSubscription": (...args: unknown[]) => Promise<unknown>
   }
   "notifications": {

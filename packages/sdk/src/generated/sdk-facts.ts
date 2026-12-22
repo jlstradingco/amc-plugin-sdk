@@ -2,7 +2,10 @@
 //
 // PLUGIN_PERMISSIONS           ← src/shared/plugin-permissions.ts
 // PLUGIN_CATEGORIES            ← src/shared/types/plugins.ts
+// APP_READ_NAMES                ← src/shared/plugin-capabilities/app-reads-args.ts
 // PROCESS_INTERPRETER_DENYLIST ← src/shared/plugin-manifest-schema.ts
+// REQUIRABLE_CAPABILITIES / RESERVED_BUSINESS_TYPE_ID_PREFIXES ← src/shared/plugin-manifest-schema.ts
+// RESERVED_EMAIL_TAG_HANDLES / RESERVED_EMAIL_TAG_BRAND_WORDS / RESERVED_EMAIL_TAG_OWN_BRAND_WORDS / RESERVED_EMAIL_TAG_HIGH_RISK_ROLE_WORDS / EMAIL_TAG_CONFUSABLES ← src/shared/agent-email-address.ts
 // AMC_PLUGIN_SDK_VERSION       ← plugin-sdk/packages/sdk/package.json
 // PLUGIN_EMAIL_UNSUBSCRIBE_PLACEHOLDER ← src/shared/plugin-permissions.ts
 // SHARE_HOSTING_ORIGINS        ← src/shared/share-hosting-domains.ts
@@ -217,6 +220,172 @@ export const PLUGIN_CATEGORIES = [
 
 export type PluginCategory = (typeof PLUGIN_CATEGORIES)[number]
 
+export const APP_READ_NAMES = [
+  "hub.roster",
+  "hub.access",
+  "hub.receipt",
+  "hub.health",
+  "hub.activity",
+  "hub.verifyActivity",
+  "erp.employees",
+  "docsSops.acks",
+  "docsSops.spaces"
+] as const
+
+export type AppReadName = (typeof APP_READ_NAMES)[number]
+
+export const REQUIRABLE_CAPABILITIES = [
+  "manage_users",
+  "manage_org_members",
+  "view_helpdesk_console",
+  "view_own_desk_console",
+  "run_helpdesk_desk_services",
+  "run_recipes",
+  "share_session_live",
+  "cloud_backup",
+  "custom_share_url",
+  "cloud_transcription",
+  "use_company_tts",
+  "use_company_jev_decisions",
+  "use_bundled_api_keys",
+  "use_company_glm_credits",
+  "use_company_email_prescreen",
+  "use_hosted_dictation",
+  "view_marketing_dashboard"
+] as const
+
+export type RequirableCapability = (typeof REQUIRABLE_CAPABILITIES)[number]
+
+export const RESERVED_BUSINESS_TYPE_ID_PREFIXES = [
+  "custom.",
+  "biz.",
+  "fin."
+] as const
+
+export const RESERVED_EMAIL_TAG_HANDLES = [
+  "admin",
+  "administrator",
+  "abuse",
+  "postmaster",
+  "hostmaster",
+  "webmaster",
+  "support",
+  "help",
+  "info",
+  "noreply",
+  "no-reply",
+  "bounce",
+  "bounces",
+  "mailer-daemon",
+  "mailerdaemon",
+  "security",
+  "root",
+  "billing",
+  "payments",
+  "account",
+  "accounts",
+  "sales",
+  "legal",
+  "privacy",
+  "compliance",
+  "team",
+  "staff",
+  "official",
+  "verify",
+  "verification",
+  "notifications",
+  "alerts",
+  "system",
+  "service",
+  "contact",
+  "hello",
+  "mail",
+  "email",
+  "helpdesk",
+  "trust",
+  "safety",
+  "status",
+  "moderator",
+  "owner",
+  "press",
+  "claude",
+  "meta",
+  "visa",
+  "ups",
+  "citi"
+] as const
+
+export const RESERVED_EMAIL_TAG_BRAND_WORDS = [
+  "google",
+  "gmail",
+  "apple",
+  "icloud",
+  "microsoft",
+  "outlook",
+  "amazon",
+  "aws",
+  "paypal",
+  "venmo",
+  "cashapp",
+  "zelle",
+  "stripe",
+  "coinbase",
+  "binance",
+  "facebook",
+  "instagram",
+  "whatsapp",
+  "netflix",
+  "github",
+  "slack",
+  "dropbox",
+  "docusign",
+  "anthropic",
+  "openai",
+  "chatgpt",
+  "irs",
+  "fedex",
+  "usps",
+  "dhl",
+  "wellsfargo",
+  "bankofamerica",
+  "amex",
+  "mastercard"
+] as const
+
+export const RESERVED_EMAIL_TAG_OWN_BRAND_WORDS = [
+  "omniscio"
+] as const
+
+export const RESERVED_EMAIL_TAG_HIGH_RISK_ROLE_WORDS = [
+  "support",
+  "helpdesk",
+  "security",
+  "postmaster",
+  "abuse",
+  "billing",
+  "payments",
+  "administrator",
+  "admin",
+  "verify",
+  "verification",
+  "account",
+  "accounts",
+  "noreply",
+  "no-reply"
+] as const
+
+export const EMAIL_TAG_CONFUSABLES: Readonly<Record<string, string>> = {
+  "0": "o",
+  "1": "l",
+  "3": "e",
+  "4": "a",
+  "5": "s",
+  "7": "t",
+  "8": "b",
+  "9": "g",
+  "i": "l"
+} as const
+
 export const SIDEBAR_GROUP_IDS = [
   "creative",
   "developer-tools-group",
@@ -231,7 +400,9 @@ export const SIDEBAR_GROUP_IDS = [
   "wellbeing"
 ] as const
 
-export const AMC_PLUGIN_SDK_VERSION = "3.8.0"
+export type SidebarGroupId = (typeof SIDEBAR_GROUP_IDS)[number]
+
+export const AMC_PLUGIN_SDK_VERSION = "3.8.1"
 
 export const MARKETPLACE_LIMITS = {
   maxPackageBytes: 20971520,
@@ -459,6 +630,10 @@ export const MANIFEST_VALUE_BOUNDS = {
   businessRequestsPerKindMax: 200,
   businessRequestReferenceMax: 200,
   businessCommandMax: 120,
+  businessFieldKindMax: 20,
+  businessFieldValuesMax: 200,
+  businessFieldValueMax: 200,
+  businessFieldPatternMax: 200,
   windowsMax: 4
 } as const
 

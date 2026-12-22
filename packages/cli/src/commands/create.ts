@@ -122,6 +122,33 @@ if (amc && amc.widget && amc.widget.set) {
 }
 `
 
+const PANEL_THEME_TOKENS_CSS = `:root {
+      color-scheme: light dark;
+      --panel-fg: var(--surface-900, #1f2328);
+      --panel-muted: var(--surface-600, #6b7280);
+      --panel-line: var(--panel-border-color, #d8dee4);
+      --panel-accent-rgb: var(--btn-accent-fill, var(--accent-rgb, 37 99 235));
+      --panel-accent: rgb(var(--panel-accent-rgb));
+      --panel-accent-hover: color-mix(in srgb, var(--panel-accent) 88%, black);
+      --panel-accent-active: color-mix(in srgb, var(--panel-accent) 78%, black);
+      --panel-on-accent: var(--on-accent-color, #ffffff);
+      --panel-surface: var(--panel-bg, var(--surface-50, #ffffff));
+      --panel-surface-hover: var(--panel-bg-hover, #f4f4f5);
+      --panel-font: var(--font-family-body, system-ui, -apple-system, "Segoe UI", sans-serif);
+      --panel-blur-radius: var(--panel-blur, 0px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --panel-fg: var(--surface-900, #e6edf3);
+        --panel-muted: var(--surface-600, #9aa4b2);
+        --panel-line: var(--panel-border-color, #30363d);
+        --panel-accent-rgb: var(--btn-accent-fill, var(--accent-rgb, 88 166 255));
+        --panel-on-accent: var(--on-accent-color, #0d1117);
+        --panel-surface: var(--panel-bg, var(--surface-50, #0d1117));
+        --panel-surface-hover: var(--panel-bg-hover, #1f2328);
+      }
+    }`
+
 export function buildWidgetPageHtml(displayName: string): string {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -130,22 +157,29 @@ export function buildWidgetPageHtml(displayName: string): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${escapeHtml(displayName)}</title>
   <style>
+    ${PANEL_THEME_TOKENS_CSS}
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding: 16px; background: var(--surface-50, #fafafa); color: var(--surface-900, #111); }
-    h1 { font-size: 1rem; margin-bottom: 8px; }
-    p { color: var(--surface-500, #666); font-size: 0.875rem; margin-bottom: 12px; }
-    .panel__button { padding: 6px 12px; font: inherit; font-size: 0.875rem; margin-bottom: 12px; border: 1px solid var(--surface-300, #d4d4d4); border-radius: 6px; background: var(--surface-100, #f5f5f5); color: var(--surface-900, #111); cursor: pointer; }
-    .panel__button:hover { background: var(--surface-200, #e5e5e5); }
-    .panel__button:active { background: var(--surface-300, #d4d4d4); }
-    .panel__button:focus-visible { outline: 2px solid var(--surface-900, #111); outline-offset: 2px; }
-    .panel__button:disabled { opacity: 0.6; cursor: not-allowed; }
+    body { font: 14px/1.5 var(--panel-font); padding: 16px 20px; background: var(--panel-surface); color: var(--panel-fg); }
+    .panel { display: flex; flex-direction: column; gap: 8px; max-width: 640px; -webkit-backdrop-filter: blur(var(--panel-blur-radius)); backdrop-filter: blur(var(--panel-blur-radius)); }
+    .panel__header { display: flex; align-items: center; gap: 8px; }
+    h1 { margin: 0; font-size: 1rem; font-weight: 600; }
+    p { margin: 0; color: var(--panel-muted); font-size: 0.875rem; }
+    .panel__button { padding: 8px 14px; font: inherit; font-size: 0.875rem; border: 1px solid transparent; border-radius: 8px; background: var(--panel-accent); color: var(--panel-on-accent); cursor: pointer; }
+    .panel__button:hover { background: var(--panel-accent-hover); }
+    .panel__button:active { background: var(--panel-accent-active); }
+    .panel__button:focus-visible { outline: 2px solid var(--panel-accent); outline-offset: 2px; }
+    .panel__button:disabled { background: var(--panel-line); color: var(--panel-fg); cursor: not-allowed; }
   </style>
 </head>
 <body>
-  <h1>${escapeHtml(displayName)}</h1>
-  <p>This page is the panel widget. The Status tile in the sidebar shows what plugin.js sends it.</p>
-  <button class="panel__button" id="toggle">Switch the tile between a list and a number</button>
-  <p id="status"></p>
+  <main class="panel">
+    <header class="panel__header">
+      <h1>${escapeHtml(displayName)}</h1>
+    </header>
+    <p>This page is the panel widget. The Status tile in the sidebar shows what plugin.js sends it.</p>
+    <button class="panel__button" id="toggle">Switch the tile between a list and a number</button>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
   <script src="plugin.js"></script>
 </body>
 </html>
@@ -182,24 +216,36 @@ export function buildBasicPageHtml(displayName: string, description: string): st
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${escapeHtml(displayName)}</title>
   <style>
+    ${PANEL_THEME_TOKENS_CSS}
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding: 24px; background: var(--surface-50, #fafafa); color: var(--surface-900, #111); }
-    h1 { font-size: 1.5rem; margin-bottom: 8px; }
-    p { color: var(--surface-500, #666); }
+    body { font: 14px/1.5 var(--panel-font); padding: 20px 24px; background: var(--panel-surface); color: var(--panel-fg); }
+    .panel { display: flex; flex-direction: column; gap: 8px; max-width: 640px; -webkit-backdrop-filter: blur(var(--panel-blur-radius)); backdrop-filter: blur(var(--panel-blur-radius)); }
+    .panel__header { display: flex; align-items: center; gap: 8px; }
+    h1 { margin: 0; font-size: 1.125rem; font-weight: 600; }
+    p { margin: 0; color: var(--panel-muted); }
+    .panel__button { padding: 8px 16px; font: inherit; font-weight: 500; border: 1px solid transparent; border-radius: 8px; background: var(--panel-accent); color: var(--panel-on-accent); cursor: pointer; }
+    .panel__button:hover { background: var(--panel-accent-hover); }
+    .panel__button:active { background: var(--panel-accent-active); }
+    .panel__button:focus-visible { outline: 2px solid var(--panel-accent); outline-offset: 2px; }
+    .panel__button:disabled { background: var(--panel-line); color: var(--panel-fg); cursor: not-allowed; }
   </style>
 </head>
 <body>
-  <h1>${escapeHtml(displayName)}</h1>
-  <p>${escapeHtml(description)}</p>
+  <main class="panel">
+    <header class="panel__header">
+      <h1>${escapeHtml(displayName)}</h1>
+    </header>
+    <p>${escapeHtml(description)}</p>
+  </main>
   <script src="plugin.js"></script>
 </body>
 </html>`
 }
 
-export const DEV_SHELL_SECRET_FILES = [
+export const DEV_SHELL_SECRET_FILES: readonly string[] = [
   'amc-dev-settings.json',
   '.amc-dev/',
-] as const
+]
 
 export const SCAFFOLD_GITIGNORE = [
   '# Dependencies',

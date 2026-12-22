@@ -9,6 +9,24 @@ Versions listed here cover the published packages `@omniscio/plugin-sdk`,
 `@omniscio/plugin-cli`, and `@omniscio/plugin-dev-shell` (named `@agent-mc/*` before 3.4.0),
 which are released together.
 
+## [3.8.1] - 2026-12-21
+
+This is the next release after 3.5.0 on npm. Version 3.8.0 was prepared on 2026-12-17 but never
+published to npm, so 3.8.1 is the first published artifact carrying every change recorded under
+3.8.0 below as well as the fixes listed here.
+
+### Fixed
+
+- **The root package entry re-exports the Netlify types.** `PluginNetlify`, `PluginNetlifyStatus`
+  and `PluginNetlifyHandoverResult` are now exported from `@omniscio/plugin-sdk` alongside the other
+  context types.
+- **The published SDK surface includes the `netlify` permission.** The CLI contract fixture now
+  matches the full permission set and stamps version 3.8.1.
+- **The CLI secret-file list accepts any filename.** `DEV_SHELL_SECRET_FILES` is typed as
+  `readonly string[]`, fixing the CLI typecheck failure in the sign-out test.
+- **Business event declarations accept an optional `detail` key list.** The SDK types and manifest
+  validator now mirror the host's event detail field.
+
 ## [3.8.0] - 2026-12-17
 
 This is the next release after 3.5.0 on npm; 3.8.0 is prepared and not yet published to npm.
@@ -389,8 +407,12 @@ wanted a shortcut had to hand-roll a listener. The SDK now publishes the primiti
 - `onKey(handler, options?)` installs one `keydown` (or `keyup`) listener on a window, document or
   element and returns the function that removes it. Options: `target`, `eventType`, `capture`,
   `enabled`. The entry has no dependencies, so a panel that imports it pulls nothing else.
-- `isEditableTarget(target)` answers whether the keystroke belongs to a text control, using the same
-  rule Omniscio's own interface uses.
+- `isEditableTarget(target, options?)` answers whether the keystroke belongs to a text control, using
+  the same rule Omniscio's own interface uses. Options: `includeSelect` (treat a select as editable),
+  `ariaEditableSelectors` (also match widgets that own their keys: `[contenteditable=""]`,
+  `[contenteditable="true"]`, `[role="textbox"]`, `[role="combobox"]`, `[role="listbox"]`,
+  `[role="option"]` and `.amc-select`), and `editorHost` (default `true`; `false` skips the Monaco
+  editor-host check).
 - `isComposingKey(event)` answers whether an input method owns the keystroke, so a chord shared with
   a CJK input never fires your action.
 

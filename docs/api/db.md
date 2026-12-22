@@ -21,6 +21,8 @@ interface QueryOptions {
 
 **A `where` filter compares each column by equality.** A single column may also take `{ gte, lte }` (either side optional) to read a window of that column as one read - `where: { date: { gte: from, lte: to } }` - so a date range is one query instead of one per day. Any other operator key is refused.
 
+**`orderBy` applies every column you list, in order.** Ties fall back to the row id in the direction of the last listed column (unless `rowid` itself is listed). An empty `orderBy` uses the default insertion order (row id ascending).
+
 **A query returns one page.** Without a `limit` you get at most the first **100** rows — in insertion
 order unless you pass `orderBy` — and a `limit` above 10,000 is capped at 10,000. To read every row,
 page with `offset` until a page comes back short. If your code changes rows so they stop matching

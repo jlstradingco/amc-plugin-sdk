@@ -131,6 +131,12 @@ export const HOST_INVOKE_FAILURES = {
   ],
 } as const
 
+/** Structured `err.reason` a newer host attaches to the same two pre-delivery refusals. */
+export const HOST_INVOKE_REASONS = {
+  notDelivered: 'worker-not-ready',
+  busy: 'host-busy',
+} as const
+
 /** `ALL_SESSION_STATUSES` — `session-status.ts:22-40`. */
 export const HOST_SESSION_STATUSES = [
   'running',

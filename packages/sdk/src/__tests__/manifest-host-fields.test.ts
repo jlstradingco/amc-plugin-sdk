@@ -42,7 +42,7 @@ describe('plugin.requiresOrganization (host: min 1, max 128, /^[A-Za-z0-9_-]+$/)
   })
 })
 
-describe('plugin.sidebarGroup (host: one of the nine sidebar group ids, optional)', () => {
+describe('plugin.sidebarGroup (host: one of the eleven sidebar group ids, optional)', () => {
   const GROUP_IDS = [
     'creative',
     'developer-tools-group',
@@ -53,6 +53,8 @@ describe('plugin.sidebarGroup (host: one of the nine sidebar group ids, optional
     'communication',
     'prompt-tools',
     'insights-group',
+    'fun',
+    'wellbeing',
   ] as const
 
   it.each(GROUP_IDS)('accepts and keeps %s', (group) => {

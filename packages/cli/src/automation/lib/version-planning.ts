@@ -10,7 +10,7 @@
 // Everything here is pure and unit-testable: the command fetches the author's own
 // submissions and passes their versions in.
 
-import { compareSemver } from '../../lib/publish-preflight.js'
+import { compareVersions } from '../../lib/semver.js'
 import type { AutomationSubmission } from '../api/automation-api.js'
 
 /** A parsed dotted-numeric version, pre-release tag discarded. */
@@ -40,7 +40,7 @@ export function latestSubmittedVersion(
     .filter((s) => s.automationId === automationId && typeof s.version === 'string')
     .map((s) => s.version)
   if (versions.length === 0) return null
-  return versions.reduce((max, v) => (compareSemver(v, max) > 0 ? v : max))
+  return versions.reduce((max, v) => (compareVersions(v, max) > 0 ? v : max))
 }
 
 /** Return `version` with its patch component incremented (major/minor preserved). */

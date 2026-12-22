@@ -415,13 +415,16 @@ export type {
   BridgeApprovalStatusResult,
   BridgeApprovalCancelResult,
   BridgeApprovals,
+  PluginNetlify,
+  PluginNetlifyStatus,
+  PluginNetlifyHandoverResult,
   // Backend types
   PluginBackend,
   PluginActivate,
 } from './types/index.js'
 
 export { onKey, isEditableTarget, isComposingKey } from './keyboard.js'
-export type { KeyEventType, KeyListenerOptions, KeyListenerTarget } from './keyboard.js'
+export type { KeyEventType, KeyListenerOptions, KeyListenerTarget, IsEditableTargetOptions } from './keyboard.js'
 
 // Validators (runtime value exports)
 export { manifestSchema, validateManifest, PLUGIN_PERMISSIONS } from './validators/manifest.js'

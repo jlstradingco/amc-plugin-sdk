@@ -1,4 +1,4 @@
-export const PUBLISHED_SDK_VERSION = '3.8.0'
+export const PUBLISHED_SDK_VERSION = '3.8.1'
 
 export const PUBLISHED_PERMISSIONS: string[] = [
   'storage',
@@ -81,6 +81,7 @@ export const PUBLISHED_PERMISSIONS: string[] = [
   'people.read',
   'coaching-profile',
   'brands',
+  'netlify',
   'teamCloud',
   'teamChat.emoji',
   'handoff',

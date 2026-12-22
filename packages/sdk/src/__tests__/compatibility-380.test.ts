@@ -181,11 +181,11 @@ describe('3.5.0 manifest and Zod 3 compatibility (62098d2f53349c4d, 7f943d162bc1
     backend: { entryPoint: 'backend/index.js' },
   }
 
-  it('declares the 3.8.0 version and Zod 3 dependency range', () => {
+  it('declares the 3.8.1 version and Zod 3 dependency range', () => {
     const pkg: { version: string; dependencies: { zod: string } } = JSON.parse(
       fs.readFileSync(path.join(here, '../../package.json'), 'utf-8')
     )
-    expect(pkg.version).toBe('3.8.0')
+    expect(pkg.version).toBe('3.8.1')
     expect(pkg.dependencies.zod).toBe('^3.23.0')
   })
 

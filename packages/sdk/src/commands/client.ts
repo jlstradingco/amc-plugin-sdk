@@ -11,8 +11,10 @@
 import type { BridgeBackend } from '../types/bridge.js'
 import { CommandError } from './errors.js'
 import {
+  HOST_BUSY_REASON,
   HOST_BUSY_TEXT,
   HOST_NOT_DELIVERED_TEXTS,
+  HOST_WORKER_NOT_READY_REASON,
   PROTOCOL_VERSION,
   messageOf,
   settledResult,
@@ -96,7 +98,7 @@ async function start(backend: BridgeBackend, name: string, type: string, input: 
   try {
     reply = await backend.invoke(startMethod(name), { v: PROTOCOL_VERSION, type, input })
   } catch (err) {
-    throw startFailure(messageOf(err))
+    throw startFailure(err)
   }
   if (isRecord(reply) && reply.ok === true && typeof reply.id === 'string') return reply.id
   if (isRecord(reply) && reply.ok === false && (reply.code === 'invalid-input' || reply.code === 'refused')) {
@@ -106,7 +108,16 @@ async function start(backend: BridgeBackend, name: string, type: string, input: 
 }
 
 /** Only a failure the host raises BEFORE delivering may say "nothing ran". */
-function startFailure(message: string): CommandError {
+function startFailure(err: unknown): CommandError {
+  const reason =
+    typeof err === 'object' && err !== null && typeof (err as { reason?: unknown }).reason === 'string'
+      ? (err as { reason: string }).reason
+      : undefined
+  if (reason === HOST_BUSY_REASON) return new CommandError('refused', HOST_BUSY)
+  if (reason === HOST_WORKER_NOT_READY_REASON) {
+    return new CommandError('worker-not-ready', WORKER_NOT_READY)
+  }
+  const message = messageOf(err)
   if (message.includes(HOST_BUSY_TEXT)) return new CommandError('refused', HOST_BUSY)
   if (HOST_NOT_DELIVERED_TEXTS.some((text) => message.includes(text))) {
     return new CommandError('worker-not-ready', WORKER_NOT_READY)

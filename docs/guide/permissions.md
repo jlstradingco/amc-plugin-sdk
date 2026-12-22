@@ -1482,10 +1482,11 @@ Hear when this computer locks, unlocks, sleeps, wakes or sits idle for a time yo
 
 Pin one card over the screen and offer short-lived cards the person can close. The person can move or close them at any time, and an offered card never shows as a toast or a notification.
 
-- `pin({ cardId })` pins one card for your plugin; pinning again replaces it and keeps its spot. Call it again with the same card to refresh what it shows, for example after a lock or unlock.
+- `pin({ cardId })` pins one card for your plugin; pinning again replaces it and keeps its spot.
 - `unpin()` removes your pin. The person can also close it, which unpins it.
 - `offer({ cardId })` returns `{ offerId }`. Your plugin keeps one live offer; a new one replaces it, and it goes away after ten minutes or when the person picks Not now.
 - `dismissOffer({ offerId })` takes your own offer back.
+- Emit `ctx.events.emit('overlayCards.changed', { masked })` when the card's words or lock state change: `masked: true` hides the card's words at once while your plugin is locked, `masked: false` shows them again, and an omitted `masked` asks for a fresh face without changing the mask. No other event your plugin emits refreshes a card.
 - **Omniscio never stores the card's words.** Each time a card shows, it asks your background worker, so register a handler:
 
 ```js

@@ -58,6 +58,16 @@ describe('checkSdkVersion', () => {
     expect(checkSdkVersion(current('1.1.0'), '1.0.7').status).toBe('pass')
   })
 
+  it('warns when the installed SDK is a prerelease older than the latest stable release', () => {
+    const r = checkSdkVersion(current('1.0.7-beta.1'), '1.0.7')
+    expect(r.status).toBe('warn')
+    expect(r.message).toContain('1.0.7 is available')
+  })
+
+  it('passes when the installed stable release is newer than the latest prerelease', () => {
+    expect(checkSdkVersion(current('1.0.7'), '1.0.7-beta.1').status).toBe('pass')
+  })
+
   it('names the new package when a plugin is still on the old @agent-mc name', () => {
     const r = checkSdkVersion({ name: '@agent-mc/plugin-sdk', version: '3.3.0' }, '3.4.0')
     expect(r.status).toBe('warn')

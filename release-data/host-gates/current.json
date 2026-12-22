@@ -1,6 +1,6 @@
 {
   "schema": "omniscio.plugin-host-gates/1",
-  "sdkVersion": "3.8.0",
+  "sdkVersion": "3.8.1",
   "methods": [
     {
       "method": "bridge.ai.askOpenAiWebSearch",
@@ -2010,7 +2010,17 @@
       "gate": "none"
     },
     {
+      "method": "bridge.inboxOverseers.bringBackItem",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
       "method": "bridge.inboxOverseers.editRule",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.getAlwaysThrough",
       "permissions": [],
       "gate": "none"
     },
@@ -2025,7 +2035,22 @@
       "gate": "none"
     },
     {
+      "method": "bridge.inboxOverseers.getScreenedProjects",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
       "method": "bridge.inboxOverseers.grade",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.listAlertRouting",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.listHeldItems",
       "permissions": [],
       "gate": "none"
     },
@@ -2036,6 +2061,11 @@
     },
     {
       "method": "bridge.inboxOverseers.listJudgments",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.listMutedFires",
       "permissions": [],
       "gate": "none"
     },
@@ -2055,12 +2085,27 @@
       "gate": "none"
     },
     {
+      "method": "bridge.inboxOverseers.releaseHeldItem",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
       "method": "bridge.inboxOverseers.removeRule",
       "permissions": [],
       "gate": "none"
     },
     {
+      "method": "bridge.inboxOverseers.ruleCandidates",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
       "method": "bridge.inboxOverseers.scoreboard",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.setAlwaysThrough",
       "permissions": [],
       "gate": "none"
     },
@@ -2071,6 +2116,11 @@
     },
     {
       "method": "bridge.inboxOverseers.setQuietHours",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.setScreenedProjects",
       "permissions": [],
       "gate": "none"
     },
@@ -2086,6 +2136,11 @@
     },
     {
       "method": "bridge.inboxOverseers.stop",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.inboxOverseers.unmute",
       "permissions": [],
       "gate": "none"
     },
@@ -2895,6 +2950,11 @@
       "gate": "none"
     },
     {
+      "method": "bridge.nightytidy2.addSubsystem",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
       "method": "bridge.nightytidy2.approveFixPlan",
       "permissions": [],
       "gate": "none"
@@ -2941,6 +3001,11 @@
     },
     {
       "method": "bridge.nightytidy2.deleteSubscription",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.deleteSubsystem",
       "permissions": [],
       "gate": "none"
     },
@@ -3085,6 +3150,16 @@
       "gate": "none"
     },
     {
+      "method": "bridge.nightytidy2.listSubsystems",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.mergeSubsystems",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
       "method": "bridge.nightytidy2.onCustomAuditsUpdated",
       "permissions": [],
       "gate": "none"
@@ -3130,12 +3205,22 @@
       "gate": "none"
     },
     {
+      "method": "bridge.nightytidy2.subsystemScope",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
       "method": "bridge.nightytidy2.unarchiveRun",
       "permissions": [],
       "gate": "none"
     },
     {
       "method": "bridge.nightytidy2.updateCustomAudit",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.nightytidy2.updateSubsystem",
       "permissions": [],
       "gate": "none"
     },

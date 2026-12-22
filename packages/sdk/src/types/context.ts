@@ -31,6 +31,10 @@ export type { SidebarTagColor }
  * `limit` becomes the SQL `LIMIT` (how many rows come back); pair it with
  * `offset` to page through a collection.
  *
+ * `orderBy` applies every column you list, in the order listed. Ties fall back
+ * to the row id in the direction of the last listed column (unless `rowid`
+ * itself is listed). An empty `orderBy` uses the default insertion order.
+ *
  * `where` compares each column by strict equality. A column value may also be
  * `{ gte, lte }` (either side optional) to read a window of one column as a
  * single read, such as a date range: `where: { date: { gte: from, lte: to } }`.
@@ -425,6 +429,15 @@ export interface SessionMessage {
   role: 'user' | 'assistant' | 'system' | (string & {})
   /** The message body. Raw: tool calls and tool output are NOT stripped here. */
   text: string
+  /** The agent's own words with activity and tool lines removed; for a non-assistant row, the same as `text`. */
+  answer?: string
+  /** True while an assistant turn is still streaming. */
+  partial?: boolean
+  /**
+   * Opaque position of this row in the transcript. Pass the last row's cursor as
+   * `after` to read the next page; absent on hosts older than paging.
+   */
+  cursor?: string
   timestamp: string
   /**
    * Pages the assistant turn actually fetched through WebFetch, in fetch order.
@@ -594,14 +607,21 @@ export interface PluginSessions {
    */
   getDailyBudget(): Promise<PluginSessionDailyBudget | PluginSessionDailyBudgetUnavailable>
   /**
-   * The full transcript, unfiltered.
+   * A page of the raw transcript, unfiltered.
    *
    * Of the three message-read surfaces this is the only genuinely raw one:
    * partial (still-streaming) rows are NOT filtered out and `system` rows are
    * included, so a poll can observe a half-written assistant turn. The two
    * webview surfaces both drop partial rows.
+   *
+   * Without `opts` the host returns up to 500 rows from the start. Pass `after`
+   * (the `cursor` of the last row you saw) to continue, and `limit` (1-10000)
+   * to size the page. Each row carries a `cursor`; older hosts ignore options.
    */
-  getMessages(sessionId: string): Promise<SessionMessage[]>
+  getMessages(
+    sessionId: string,
+    opts?: { after?: string; limit?: number }
+  ): Promise<SessionMessage[]>
   stop(sessionId: string): Promise<void>
   archive(sessionId: string): Promise<void>
   reveal(sessionId: string): Promise<void>
@@ -1616,7 +1636,7 @@ export interface HistoryGrantResult {
 export interface PluginSessionHistory {
   listProjects(): Promise<HistoryProject[]>
   listSessions(): Promise<HistorySession[]>
-  getMessages(options: { sessionId: string }): Promise<HistoryMessage[]>
+  getMessages(sessionId: string): Promise<HistoryMessage[]>
   /** Opens the user's grant picker. Resolves once they choose or cancel. */
   requestAccess(options?: { kinds?: ('session' | 'project')[] }): Promise<HistoryGrantResult>
 }

@@ -10,7 +10,7 @@ import {
   PUBLISHED_SDK_VERSION
 } from './fixtures/published-sdk-surface.js'
 
-const HOST_PLUGIN_SDK_VERSION = '3.8.0'
+const HOST_PLUGIN_SDK_VERSION = '3.8.1'
 const BARE_VERSION = /^\d+\.\d+\.\d+$/
 
 function hostAcceptsBare(declared: string, hostVersion: string = HOST_PLUGIN_SDK_VERSION): boolean {
@@ -62,7 +62,7 @@ describe('target host SDK contract', () => {
     expect(hostAcceptsBare(HOST_PLUGIN_SDK_VERSION, PUBLISHED_BASELINE_SDK_VERSION)).toBe(false)
   })
 
-  it('keeps every 3.5.0 permission and matches the published 3.8.0 surface', () => {
+  it('keeps every 3.5.0 permission and matches the published 3.8.1 surface', () => {
     expect(PUBLISHED_PERMISSIONS).toEqual([...PLUGIN_PERMISSIONS])
     for (const permission of PUBLISHED_BASELINE_PERMISSIONS) {
       expect(PLUGIN_PERMISSIONS).toContain(permission)

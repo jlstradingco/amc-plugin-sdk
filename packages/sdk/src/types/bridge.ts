@@ -21,21 +21,58 @@ export type { PluginCalendarAccessOutcome } from './context.js'
 export type { PluginTeamChatAccessOutcome } from './context.js'
 
 /**
- * The `err.code` a bridge call rejects with when the computer or the share service refuses it.
+ * The `err.code` a bridge call rejects with when the computer, the host or the share service
+ * refuses it. It is the app's own machine-readable error vocabulary plus `firebase-quota`.
  * Branch on it instead of matching the message, which never carries a path or an OS error name.
  * `NO_PERMISSION` is the operating system saying no (on Windows also a file another program has
  * locked); a host-policy refusal is `FORBIDDEN`. A publish past the person's hosted-video allowance
  * is `firebase-quota`. A workspace-only publish without a workspace (or signed out) is
- * `SHARE_NO_WORKSPACE`. Any other failure keeps its existing code, so a plugin must treat an
- * unfamiliar code as a generic failure.
+ * `SHARE_NO_WORKSPACE`. A plugin must still treat an unfamiliar code as a generic failure, since
+ * newer hosts may add one.
  */
 export type BridgeHostFailureCode =
+  | 'AUTH_REQUIRED'
+  | 'FORBIDDEN'
+  | 'VALIDATION_FAILED'
+  | 'RATE_LIMITED'
+  | 'NOT_FOUND'
+  | 'CONFLICT'
+  | 'PAYMENT_REQUIRED'
+  | 'INTERNAL'
+  | 'SERVICE_UNAVAILABLE'
+  | 'METHOD_NOT_ALLOWED'
+  | 'UNPROCESSABLE'
+  | 'REQUEST_TIMEOUT'
+  | 'PM_BACKEND_ERROR'
+  | 'PM_GROUP_REQUIRED'
+  | 'OVERRIDE_REQUIRED'
+  | 'APPROVAL_REQUIRED'
+  | 'SPAWN_QUEUE_FULL'
+  | 'TOO_MANY_CONFIRMATIONS'
+  | 'RECORDING_CONSENT_REQUIRED'
+  | 'GONE'
+  | 'MAIN_BUSY'
+  | 'AI_REVIEW_SWITCHED_OFF'
+  | 'MODEL_RETIRED'
+  | 'VIEWER_MODE'
+  | 'FEATURE_OFF'
+  | 'SHEET_NOT_TRUSTED'
+  | 'SHEET_FOLDER_UNCHECKED'
+  | 'SHEET_COLUMN_NOT_ALLOWED'
+  | 'DOC_NOT_TRUSTED'
+  | 'NO_CONNECTED_COMPUTER'
+  | 'BAD_GATEWAY'
+  | 'UPSTREAM_TIMEOUT'
   | 'DISK_FULL'
   | 'NO_PERMISSION'
   | 'READ_ONLY'
   | 'SHARE_SIGN_IN_REQUIRED'
   | 'SHARE_TOO_LARGE'
   | 'SHARE_NO_WORKSPACE'
+  | 'PAYLOAD_TOO_LARGE'
+  | 'NOT_IMPLEMENTED'
+  | 'REVIEW_ROAD_SUGGESTED'
+  | 'OUTCOME_UNKNOWN'
   | 'firebase-quota'
 
 /**
@@ -959,8 +996,11 @@ export interface BridgeSession {
   }): Promise<{ sessionId: string }>
   /** Re-attach a session your plugin launched but lost track of across a reload. */
   reregisterLaunched(sessionId: string): Promise<void>
-  /** Accrued cost of one session, in USD. */
-  getCost(sessionId: string): Promise<{ costUsd: number }>
+  /**
+   * Accrued cost of one session, in USD. `costUsd` is `null` when the engine reports no dollar
+   * figure (a subscription-billed engine) - never a made-up zero. Matches `sessions.getUsage`.
+   */
+  getCost(sessionId: string): Promise<{ costUsd: number | null }>
   /**
    * Ask the host to place `draftText` (at most 32,768 characters) in a session, letting the person
    * pick which one. Nothing is sent: the text is put in the chosen composer, above whatever they had
@@ -1884,10 +1924,16 @@ export interface BridgeWidget {
  * `ctx.rpc.handle(method, …)` and resolves its return value.
  *
  * Arguments and the result cross a JSON boundary, and a failure rejects with an `Error` whose
- * MESSAGE is all the host sends — your handler's own message, or one of the host's when the call
- * never arrived ("Plugin backend is not running", "No backend handler registered for …"). For
- * commands, prefer `createCommandClient` from `@omniscio/plugin-sdk/commands`, which turns those
- * into typed errors that say whether the command ran.
+ * message is your handler's own message, or one of the host's when the call never arrived
+ * ("Plugin backend is not running", "No backend handler registered for …"). The host appends
+ * " (Reference: <requestId>)" when it has a request id. The thrown Error also carries `code`
+ * (a {@link BridgeHostFailureCode} when the host classified the failure), `reason` (a finer
+ * refusal label for a call that never reached a handler), `requestId`, and, for bulk outcomes,
+ * `refusedIds`, `erasedIds` and `notErasedIds`.
+ *
+ * For commands, prefer `createCommandClient` from `@omniscio/plugin-sdk/commands`, which turns
+ * these fields (and, on older hosts, the message text) into typed errors that say whether the
+ * command ran.
  *
  * Present from Omniscio v0.1.92; `undefined` on older hosts.
  */
@@ -2729,8 +2775,8 @@ export interface BridgeShareViews {
  * or workspace-only link, and read how often a link this plugin published was opened. Requires the
  * `firebase` permission, or `share.images` for `publishImage`, or `share.video` for `publishVideo`;
  * `getArtifactViews` needs `firebase`. Webview only. A refusal arrives with an `err.code`; see
- * {@link BridgeHostFailureCode} for `SHARE_SIGN_IN_REQUIRED`, `SHARE_TOO_LARGE` and
- * `SHARE_NO_WORKSPACE`.
+ * {@link BridgeHostFailureCode} for the share-specific codes such as `SHARE_SIGN_IN_REQUIRED`,
+ * `SHARE_TOO_LARGE` and `SHARE_NO_WORKSPACE`.
  */
 export interface BridgeSharedReviewThread {
   id: string
