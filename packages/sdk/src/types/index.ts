@@ -53,7 +53,7 @@ export type {
   PluginMember, PluginMembers,
   PluginLimits, PluginLimitAnswer, PluginLimitCount, PluginLimitFields, PluginLimitPolicyIdentity, PluginLimitRefusal, PluginLimitUnit, PluginLimitCountedAt,
   PluginWriteCode, PluginWriteResult,
-  PluginGrantedBoard, PluginBoardGroup, PluginBoardColumn, PluginBoardView, PluginBoardItem,
+  PluginGrantedBoard, PluginBoardGroup, PluginBoardColumn, PluginBoardDoneRule, PluginBoardView, PluginBoardItem,
   PluginBoardItemsPage, PluginBoardItemsQuery, PluginBoardItemInput, PluginBoardItemPatch,
   PluginBoardCreatedItem, PluginBoards,
   PluginTaskListView, PluginTaskView, PluginTasksQuery, PluginTasksPage, PluginTaskInput,

@@ -885,8 +885,16 @@ export interface PluginAi {
    * `route-changed` instead of running.
    *
    * A model-side failure is RETURNED as `{ ok: false, kind }`, not thrown.
+   *
+   * Backend only: abort `options.signal` to stop the call. It then rejects with an `AbortError`. A
+   * cancelled call on the person's Claude plan does not count toward the day's call ceiling. A
+   * cancelled call that had already reached a paid API key can still be billed, so it stays in the
+   * spend figures. An older Omniscio refuses the second argument.
    */
-  completeText(request: BridgeTextCompletionRequest): Promise<BridgeTextCompletionResult>
+  completeText(
+    request: BridgeTextCompletionRequest,
+    options?: { signal?: AbortSignal }
+  ): Promise<BridgeTextCompletionResult>
 }
 
 /**
@@ -2926,11 +2934,18 @@ export interface PluginBoardColumn {
   type: string
 }
 
+export interface PluginBoardDoneRule {
+  columnId: string | null
+  labels: string[]
+  groupId: string | null
+}
+
 export interface PluginBoardView {
   id: string
   name: string
   groups: PluginBoardGroup[]
   columns: PluginBoardColumn[]
+  done: PluginBoardDoneRule | null
 }
 
 export interface PluginBoardItem {
@@ -2991,6 +3006,8 @@ export interface PluginTaskView {
   dueIsDateOnly: boolean
   archived: boolean
   parentId: string | null
+  /** How many times the person has snoozed this task, counted up to 25. Absent on an older Omniscio. */
+  snoozeCount?: number
   createdAt: string
   updatedAt: string
 }

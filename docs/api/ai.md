@@ -207,6 +207,14 @@ async function checkAiRoute() {
 }
 ```
 
+### Quick answers: `completeText({ thinking: 'off' })`
+
+Pass `thinking: 'off'` when someone is waiting on a short reply. The model answers without its reasoning step where it can be switched off, and at its lowest effort where it cannot. Some other AI engines have no such switch and answer as usual. Leave the field out for work where a better answer is worth the wait. A host older than this release refuses the unknown field, so require a host that has it or retry without it.
+
+```typescript
+const line = await Omniscio.ai.completeText({ prompt: 'One kind line to get started.', thinking: 'off' })
+```
+
 ### `availability({ model }): Promise<BridgeAiStrictAvailability>`
 
 The seat a `completeText` pinned to `model` would use right now. A pinned request runs only on the
@@ -240,6 +248,24 @@ async function checkPinnedSeat() {
 A pinned `completeText` adds three refusal kinds: `model-unavailable` (this seat cannot run that
 model), `seat-changed` (the seat differs from `expectSeat`) and `label-not-allowed` (`costLabel` is
 not in your manifest's `aiCostLabels`). `expectSeat` and `costLabel` are accepted only with `model`.
+
+---
+
+### Cancelling a `completeText` (backend only)
+
+A backend that has stopped waiting, such as one that shows its own line after 3 seconds, passes an
+`AbortSignal` so the call stops instead of running on.
+
+```typescript
+const reply = await ctx.ai.completeText(
+  { prompt: 'One short line of encouragement.' },
+  { signal: AbortSignal.timeout(3000) }
+)
+```
+
+The call rejects with an `AbortError`. On the person's Claude plan a cancelled call does not count
+toward the day's call ceiling. A call that had already reached a paid API key can still be billed, so
+it stays in the spend figures. Panels cannot pass a signal.
 
 ---
 

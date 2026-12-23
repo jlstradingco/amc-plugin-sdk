@@ -9,6 +9,16 @@ Versions listed here cover the published packages `@omniscio/plugin-sdk`,
 `@omniscio/plugin-cli`, and `@omniscio/plugin-dev-shell` (named `@agent-mc/*` before 3.4.0),
 which are released together.
 
+## [Unreleased]
+
+### Added
+
+- **A board's Done rule.** `boards.getBoard` now returns `done` (`{ columnId, labels, groupId }` or
+  `null`), so a plugin can mark an item done with the board's own status value or Done group instead
+  of guessing one. A status column the user cannot see is never named.
+- **Quick answers from `ai.completeText`.** A new optional `thinking: 'off'` asks for an answer
+  without the model's reasoning step, or at its lowest effort where it cannot be switched off.
+
 ## [4.0.0] - 2026-12-22
 
 This is the next release after 3.5.0 on npm. Versions 3.6.0, 3.7.0, 3.7.1, 3.8.0 (prepared

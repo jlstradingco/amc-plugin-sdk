@@ -60,7 +60,17 @@ The boards this plugin may currently use. The same list the webview sees.
 
 ### `getBoard(boardId: string): Promise<PluginBoardView>`
 
-One shared board: its name, its groups and its columns. Columns the user cannot see are left out. Each column's `type` is the Mission Control kind, for example `connect-boards` or `long-text`.
+One shared board: its name, its groups, its columns and what "done" means on it. Columns the user cannot see are left out. Each column's `type` is the Mission Control kind, for example `connect-boards` or `long-text`.
+
+`done` is the board's Done rule, or `null` when the board has none you can see. An item is done when its `done.columnId` value is one of `done.labels`, or it sits in the group `done.groupId`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `done.columnId` | `string \| null` | The status column that marks an item done. `null` when only a group does, or the user cannot see the column. |
+| `done.labels` | `string[]` | The status values that count as done. Empty when `columnId` is `null`. |
+| `done.groupId` | `string \| null` | The group whose items count as done. |
+
+To mark an item done, write `done.labels[0]` with `setValue`, or move it to `done.groupId` with `updateItem`. Never guess a status value such as `'Done'`: the board stores whatever you send. To offer undo, keep the item's earlier value and group from `listItems` before you write. A host older than this release sends no `done` field, so treat a missing one like `null`.
 
 **Rejects** with "Board not found" when the board is not shared with your plugin, does not exist, or is not visible to the user.
 
@@ -159,6 +169,7 @@ interface PluginBoardView {
   name: string
   groups: { id: string; name: string }[]
   columns: { id: string; title: string; type: string }[]
+  done: { columnId: string | null; labels: string[]; groupId: string | null } | null
 }
 
 interface PluginBoardItem {

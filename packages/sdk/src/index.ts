@@ -225,6 +225,7 @@ export type {
   PluginGrantedBoard,
   PluginBoardGroup,
   PluginBoardColumn,
+  PluginBoardDoneRule,
   PluginBoardView,
   PluginBoardItem,
   PluginBoardItemsPage,

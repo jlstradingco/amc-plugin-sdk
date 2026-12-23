@@ -179,6 +179,8 @@ interface PluginTaskView {
   archived: boolean
   /** The task this one is a subtask of, or `null` for a top-level task. */
   parentId: string | null
+  /** How many times the person has snoozed this task, counted up to 25. Absent on an older Omniscio. */
+  snoozeCount?: number
   createdAt: string
   updatedAt: string
 }

@@ -149,7 +149,9 @@ export interface BridgeTheme {
  * The backend path returns a plain string, which is why this is narrowed here
  * rather than widened for everyone.
  */
-export interface BridgeAi extends Omit<PluginAi, 'generateMessage' | 'generateTextViaSubscription'> {
+export interface BridgeAi
+  extends Omit<PluginAi, 'generateMessage' | 'generateTextViaSubscription' | 'completeText'> {
+  completeText(request: BridgeTextCompletionRequest): Promise<BridgeTextCompletionResult>
   hasOpenAiKey(): Promise<boolean>
   askOpenAiWebSearch(input: { question: string; model?: string }): Promise<{
     provider: 'openai'
@@ -379,6 +381,7 @@ export interface BridgeTextCompletionRequest {
   prompt: string
   /** 1 to 8192. */
   maxOutputTokens?: number
+  thinking?: 'off'
   /** The route you showed the person; a different resolved route is refused `route-changed`. */
   expectRoute?: BridgeAiRoute
   /**
