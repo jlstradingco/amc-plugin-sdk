@@ -242,7 +242,7 @@ const collectionSchema = z
       }
     }
     for (const name of collection.cliReadOnlyColumns ?? []) {
-      if (!(name in collection.columns)) {
+      if (!Object.hasOwn(collection.columns, name)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['cliReadOnlyColumns'],
@@ -959,6 +959,20 @@ const cliEndpointsSchema = z
             code: z.ZodIssueCode.custom,
             path: [index, 'intake'],
             message: 'a manifest may declare at most one intake endpoint',
+          })
+        }
+        const conflicting = endpoints.some(
+          (other, otherIndex) =>
+            otherIndex !== index &&
+            other.path === endpoint.path &&
+            (other.requiresConfirmation === true || other.askFirst !== undefined),
+        )
+        if (conflicting) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [index, 'intake'],
+            message:
+              'an intake endpoint cannot share its path with an endpoint that declares "requiresConfirmation" or "askFirst"',
           })
         }
         intakeSeen = true
