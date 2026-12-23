@@ -9,7 +9,11 @@ import { pickPortableStep } from '../lib/portable-step.js'
  * flagging is worth a little noise, but a false positive must never block a
  * publish. The author is the only one who can tell.
  */
-const SECRET_PATTERNS: ReadonlyArray<{ re: RegExp; hint: string }> = [
+const SECRET_PATTERNS: ReadonlyArray<{
+  re: RegExp
+  hint: string
+  skip?: (match: RegExpExecArray) => boolean
+}> = [
   { re: /sk-ant-[A-Za-z0-9-]{8,}/, hint: 'looks like an Anthropic API key' },
   { re: /\bsk-proj-[A-Za-z0-9_-]{20,}/, hint: 'looks like an OpenAI project key' },
   { re: /sk-[A-Za-z0-9]{20,}/, hint: 'looks like an API key' },
@@ -18,9 +22,13 @@ const SECRET_PATTERNS: ReadonlyArray<{ re: RegExp; hint: string }> = [
   { re: /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/, hint: 'looks like a JSON Web Token' },
   { re: /\bAIza[A-Za-z0-9_-]{20,}\b/, hint: 'looks like a Google API key' },
   { re: /(?<![A-Za-z0-9_-])1\/\/[A-Za-z0-9_-]{20,}/, hint: 'looks like a Google refresh token' },
-  { re: /\b\d{6,12}:[A-Za-z0-9_-]{30,}\b/, hint: 'looks like a Telegram bot token' },
+  { re: /\b\d{6,12}:[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])/, hint: 'looks like a Telegram bot token' },
   { re: /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----/, hint: 'contains a private key' },
-  { re: /\b[a-z][a-z0-9+.-]*:\/\/[^\s/:@]+:[^\s/@]+@[^\s/]+/i, hint: 'contains a password in a connection string' },
+  {
+    re: /\b[a-z][a-z0-9+.-]*:\/\/[^\s/:@]+:([^\s/@]+)@[^\s/]+/gi,
+    hint: 'contains a password in a connection string',
+    skip: (match) => isPlaceholder(match[1] ?? '')
+  },
   { re: /\bxox[baprs]-[A-Za-z0-9-]{10,}/, hint: 'looks like a Slack token' },
   { re: /\bAKIA[A-Z0-9]{16}\b/, hint: 'looks like an AWS access key' },
   { re: /Bearer\s+[A-Za-z0-9._-]{16,}/, hint: 'looks like a bearer token' },
@@ -123,8 +131,16 @@ const STEP_BEARING_FIELDS = new Set<string>(['steps', 'pipelines'])
 const MAX_SCAN_DEPTH = 64
 
 function scan(text: string): string | null {
-  for (const { re, hint } of SECRET_PATTERNS) {
-    if (re.test(text)) return hint
+  for (const { re, hint, skip } of SECRET_PATTERNS) {
+    if (!skip) {
+      if (re.test(text)) return hint
+      continue
+    }
+    re.lastIndex = 0
+    let match: RegExpExecArray | null
+    while ((match = re.exec(text)) !== null) {
+      if (!skip(match)) return hint
+    }
   }
   return scanAssignment(text)
 }

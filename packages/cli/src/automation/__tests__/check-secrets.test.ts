@@ -21,7 +21,7 @@ describe('checkSecrets', () => {
     ['a JSON Web Token', fakeJwt],
     ['a Google API key', 'key AIzaSyAAAAAAAAAAAAAAAAAAAAAAAA'],
     ['a Google refresh token', ['refresh 1/', '/', '0gFakeFakeFakeFakeFakeFakeFakeFakeFakeFake'].join('')],
-    ['a Telegram bot token', ['bot 123456789:AA', 'FakeFakeFakeFakeFakeFakeFakeFakeFake'].join('')],
+    ['a Telegram bot token', ['bot 123456789:AA', 'Fake'.repeat(8), 'X'].join('')],
     ['a private key header', ['-----BEGIN ', 'RSA PRIVATE KEY-----'].join('')],
     ['a password in a connection string', ['postgres://app:FakePassw0rd', '@db.example.com/app'].join('')],
     ['a Slack token', 'xoxb-AAAAAAAAAAAA-BBBB'],
@@ -36,6 +36,26 @@ describe('checkSecrets', () => {
 
   it.each(secretInputs)('flags %s', (_label, input) => {
     expect(codes(withPrompt(input))).toContain('possible-secret')
+  })
+
+  it('does not flag a placeholder in a connection string', () => {
+    for (const password of ['{{DB_PASSWORD}}', '${DB_PASSWORD}', '<password>']) {
+      const url = ['postgres://app:', password, '@db.example.com/x'].join('')
+      expect(codes(withPrompt(url))).toEqual([])
+    }
+  })
+
+  it('does not flag a timestamp followed by a UUID', () => {
+    const text = 'event 1700000000:3f2b8c1e-9d4a-4f6b-8e21-0a1b2c3d4e5f logged'
+    expect(codes(withPrompt(text))).toEqual([])
+  })
+
+  it('still flags a real connection string after a placeholder one', () => {
+    const text = [
+      ['postgres://app:', '{{DB_PASSWORD}}', '@db.example.com/x '].join(''),
+      ['postgres://app:', 'FakePassw0rd', '@db.example.com/x'].join('')
+    ].join('')
+    expect(codes(withPrompt(text))).toContain('possible-secret')
   })
 
   it('does not flag ordinary words such as task-responsibilities', () => {

@@ -1483,6 +1483,9 @@
               "safe": {
                 "type": "boolean"
               },
+              "dryRunPreview": {
+                "type": "boolean"
+              },
               "preview": {
                 "type": "string",
                 "enum": [
