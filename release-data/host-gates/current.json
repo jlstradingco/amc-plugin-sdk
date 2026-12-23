@@ -3071,6 +3071,11 @@
       "gate": "none"
     },
     {
+      "method": "bridge.nightytidy2.getHomeOverview",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
       "method": "bridge.nightytidy2.getLaunchRisk",
       "permissions": [],
       "gate": "none"

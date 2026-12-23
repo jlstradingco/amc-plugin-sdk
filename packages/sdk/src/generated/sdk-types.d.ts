@@ -1194,6 +1194,7 @@ export interface AgentMC {
     "getDeck": (...args: unknown[]) => Promise<unknown>
     "getEngineCatalog": (...args: unknown[]) => Promise<unknown>
     "getFixPreview": (...args: unknown[]) => Promise<unknown>
+    "getHomeOverview": (...args: unknown[]) => Promise<unknown>
     "getLaunchRisk": (...args: unknown[]) => Promise<unknown>
     "getLinkedRunFindings": (...args: unknown[]) => Promise<unknown>
     "getNextRun": (...args: unknown[]) => Promise<unknown>

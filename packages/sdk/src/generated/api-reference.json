@@ -4817,6 +4817,13 @@
           "availabilityDetail": "Webview only (`Omniscio.nightytidy2`)",
           "permissionDetail": "None (`nightytidy2` plugin only)"
         },
+        "getHomeOverview": {
+          "surfaces": "webview",
+          "permission": "none",
+          "ownerPlugin": "nightytidy2",
+          "availabilityDetail": "Webview only (`Omniscio.nightytidy2`)",
+          "permissionDetail": "None (`nightytidy2` plugin only)"
+        },
         "getLaunchRisk": {
           "surfaces": "webview",
           "permission": "none",
