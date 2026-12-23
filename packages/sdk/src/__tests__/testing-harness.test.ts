@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { createTestContext, hostQueryPage } from '../testing/index.js'
 import { HOST_DB_QUERY_PAGE } from './fixtures/host-mirror.js'
+import { describeFakeDbContract } from './db-fake-contract.js'
 
 const RUNS_MANIFEST = {
   storage: {
@@ -40,33 +41,6 @@ describe('storage', () => {
 })
 
 describe('db — real in-memory collection', () => {
-  it('insert assigns id + timestamps and query returns rows', async () => {
-    const { ctx } = createTestContext()
-    const row = await ctx.db.insert('notes', { title: 'first', done: false })
-    expect(row.id).toBeTruthy()
-    expect(row.created_at).toBeTruthy()
-    const all = await ctx.db.query('notes')
-    expect(all).toHaveLength(1)
-    expect(all[0].title).toBe('first')
-  })
-
-  it('query filters by where, sorts by orderBy, and limits', async () => {
-    const { ctx } = createTestContext()
-    await ctx.db.insert('t', { name: 'c', pri: 3 })
-    await ctx.db.insert('t', { name: 'a', pri: 1 })
-    await ctx.db.insert('t', { name: 'b', pri: 2 })
-    await ctx.db.insert('t', { name: 'a', pri: 9 })
-
-    const onlyA = await ctx.db.query('t', { where: { name: 'a' } })
-    expect(onlyA).toHaveLength(2)
-
-    const sorted = await ctx.db.query('t', { orderBy: { pri: 'asc' } })
-    expect(sorted.map((r) => r.pri)).toEqual([1, 2, 3, 9])
-
-    const desc = await ctx.db.query('t', { orderBy: { pri: 'desc' }, limit: 2 })
-    expect(desc.map((r) => r.pri)).toEqual([9, 3])
-  })
-
   it('rejects a sort direction other than asc or desc, as the host does', async () => {
     const { ctx } = createTestContext()
     await ctx.db.insert('t', { pri: 1 })
@@ -76,46 +50,13 @@ describe('db — real in-memory collection', () => {
     )
   })
 
-  it('getById, update, delete, deleteWhere work', async () => {
-    const { ctx } = createTestContext()
-    const a = await ctx.db.insert('c', { v: 1 })
-    const b = await ctx.db.insert('c', { v: 2 })
-    expect((await ctx.db.getById('c', String(a.id)))?.v).toBe(1)
-
-    await ctx.db.update('c', String(a.id), { v: 42 })
-    expect((await ctx.db.getById('c', String(a.id)))?.v).toBe(42)
-
-    await ctx.db.delete('c', String(b.id))
-    expect(await ctx.db.getById('c', String(b.id))).toBeNull()
-
-    await ctx.db.deleteWhere('c', { v: 42 })
-    expect(await ctx.db.query('c')).toHaveLength(0)
-  })
 })
+
+describeFakeDbContract('createTestContext db fake', () => createTestContext().ctx)
 
 // Omniscio returns one page of 100 rows when a query gives no limit. A double that returned every
 // row let code that reads only the first page pass its tests (retireRows did, on PR #83).
 describe('db.query pages exactly like Omniscio', () => {
-  async function table(size: number) {
-    const harness = createTestContext()
-    const ids: string[] = []
-    for (let n = 0; n < size; n++) ids.push(String((await harness.ctx.db.insert('t', { n })).id))
-    return { db: harness.ctx.db, ids }
-  }
-
-  it('returns the first 100 rows, in insertion order, when no limit is given', async () => {
-    const { db, ids } = await table(250)
-    const rows = await db.query('t')
-    expect(rows.map((row) => row.id)).toEqual(ids.slice(0, HOST_DB_QUERY_PAGE.defaultLimit))
-  })
-
-  it('reaches every row with limit and offset', async () => {
-    const { db, ids } = await table(250)
-    const pages = [0, 100, 200].map((offset) => db.query('t', { limit: 100, offset }))
-    const seen = (await Promise.all(pages)).flat().map((row) => row.id)
-    expect(seen).toEqual(ids)
-  })
-
   it.each([
     [{}, { offset: 0, limit: 100 }],
     [{ limit: 0 }, { offset: 0, limit: 1 }],
@@ -132,55 +73,7 @@ describe('db.query pages exactly like Omniscio', () => {
   })
 })
 
-// The harness has to honour `upsert`/`count`/`stats` or `PluginDb` is a lie to the
-// author: the types promise the methods, and a plugin that calls one in its own test
-// suite would hit `undefined is not a function` on a surface the host implements.
-describe('db.upsert — atomic insert-or-update on a key tuple', () => {
-  it('inserts when the key tuple is absent', async () => {
-    const { ctx } = createTestContext()
-    const row = await ctx.db.upsert('results', ['worktree', 'file'], {
-      worktree: 'w1',
-      file: 'a.ts',
-      status: 'pass'
-    })
-    expect(row.id).toBeTruthy()
-    expect(row.created_at).toBeTruthy()
-    expect(row.status).toBe('pass')
-    expect(await ctx.db.query('results')).toHaveLength(1)
-  })
-
-  it('updates in place on a colliding tuple — one row, id + created_at preserved', async () => {
-    const { ctx } = createTestContext()
-    const first = await ctx.db.upsert('results', ['worktree', 'file'], {
-      worktree: 'w1',
-      file: 'a.ts',
-      status: 'pass'
-    })
-    const second = await ctx.db.upsert('results', ['worktree', 'file'], {
-      worktree: 'w1',
-      file: 'a.ts',
-      status: 'fail'
-    })
-
-    const rows = await ctx.db.query('results')
-    expect(rows).toHaveLength(1)
-    expect(rows[0].status).toBe('fail')
-    expect(second.id).toBe(first.id)
-    expect(second.created_at).toBe(first.created_at)
-  })
-
-  it('treats the tuple as composite — a partial match is a different row', async () => {
-    const { ctx } = createTestContext()
-    await ctx.db.upsert('results', ['worktree', 'file'], { worktree: 'w1', file: 'a.ts' })
-    await ctx.db.upsert('results', ['worktree', 'file'], { worktree: 'w1', file: 'b.ts' })
-    expect(await ctx.db.query('results')).toHaveLength(2)
-  })
-
-  it('rejects an empty key tuple — that would silently overwrite an arbitrary row', async () => {
-    const { ctx } = createTestContext()
-    await expect(ctx.db.upsert('results', [], { worktree: 'w1' })).rejects.toThrow()
-  })
-
+describe('db.upsert — NULL values in a conflict tuple', () => {
   it('treats a NULL in the conflict tuple as distinct, inserting a new row as SQLite does', async () => {
     const { ctx } = createTestContext()
     const first = await ctx.db.upsert('links', ['project_id', 'slug'], {
@@ -289,59 +182,7 @@ describe('widget set and clear require a complete selector', () => {
   })
 })
 
-describe('db.updateIf — conditional update with the host’s win and loss answers', () => {
-  it('writes and reports updated:true when every expectation holds', async () => {
-    const { ctx } = createTestContext()
-    const row = await ctx.db.insert('runs', { status: 'running' })
-
-    const result = await ctx.db.updateIf('runs', row.id, { status: 'running' }, { status: 'stopped' })
-
-    expect(result.updated).toBe(true)
-    expect(result.row?.status).toBe('stopped')
-    expect((await ctx.db.getById('runs', row.id))?.status).toBe('stopped')
-  })
-
-  it('reports updated:false with the current row and writes nothing when one no longer holds', async () => {
-    const { ctx } = createTestContext()
-    const row = await ctx.db.insert('runs', { status: 'running' })
-    await ctx.db.update('runs', row.id, { status: 'done' })
-
-    const result = await ctx.db.updateIf('runs', row.id, { status: 'running' }, { status: 'stopped' })
-
-    expect(result.updated).toBe(false)
-    expect(result.row?.status).toBe('done')
-    expect((await ctx.db.getById('runs', row.id))?.status).toBe('done')
-  })
-
-  it('treats an absent column as null, like the host’s empty column', async () => {
-    const { ctx } = createTestContext()
-    const row = await ctx.db.insert('runs', { status: 'running' })
-
-    const wins = await ctx.db.updateIf('runs', row.id, { ended_at: null }, { ended_at: 'now' })
-    const loses = await ctx.db.updateIf('runs', row.id, { ended_at: null }, { ended_at: 'later' })
-
-    expect(wins.updated).toBe(true)
-    expect(loses.updated).toBe(false)
-    expect(loses.row?.ended_at).toBe('now')
-  })
-
-  it('reports a missing row as updated:false with a null row, not as an error', async () => {
-    const { ctx } = createTestContext()
-    expect(await ctx.db.updateIf('runs', 'nope', { status: 'running' }, { status: 'x' })).toEqual({
-      updated: false,
-      row: null
-    })
-  })
-
-  it('rejects an empty expect, as the host does', async () => {
-    const { ctx } = createTestContext()
-    const row = await ctx.db.insert('runs', { status: 'running' })
-    await expect(ctx.db.updateIf('runs', row.id, {}, { status: 'x' })).rejects.toThrow(
-      /expect needs 1 to 16 columns/
-    )
-    expect((await ctx.db.getById('runs', row.id))?.status).toBe('running')
-  })
-
+describe('db.updateIf — input validation on the createTestContext fake', () => {
   it('rejects more than 16 expected columns, as the host does', async () => {
     const { ctx } = createTestContext()
     const row = await ctx.db.insert('runs', { status: 'running' })
@@ -395,38 +236,7 @@ describe('db.updateIf — conditional update with the host’s win and loss answ
   })
 })
 
-describe('db.count + db.stats', () => {
-  it('count returns the row total for one collection only', async () => {
-    const { ctx } = createTestContext()
-    await ctx.db.insert('a', { v: 1 })
-    await ctx.db.insert('a', { v: 2 })
-    await ctx.db.insert('b', { v: 3 })
-    expect(await ctx.db.count('a')).toBe(2)
-    expect(await ctx.db.count('b')).toBe(1)
-    // Deliberately NOT asserting count() on a never-written collection: the host throws
-    // there ("no such table") and this store returns 0, so pinning either number would
-    // lock a contract one of the two does not honour.
-  })
-
-  it('stats defaults to the payload-estimate method and reports per-collection rows', async () => {
-    const { ctx } = createTestContext()
-    await ctx.db.insert('a', { v: 1 })
-    await ctx.db.insert('b', { v: 2 })
-    await ctx.storage.set('k', 'v')
-    await ctx.secrets.set('s', 'token')
-
-    const stats = await ctx.db.stats()
-    // In memory there are no SQLite pages to measure, so the honest default is the
-    // degraded method the host also reports when `dbstat` is unavailable.
-    expect(stats.method).toBe('payload-estimate')
-    expect(stats.totalRows).toBe(2)
-    expect(stats.collections.map((c) => c.name).sort()).toEqual(['a', 'b'])
-    expect(stats.collections.every((c) => c.rows === 1)).toBe(true)
-    expect(stats.totalBytes).toBeGreaterThan(0)
-    expect(stats.kvBytes).toBeGreaterThan(0)
-    expect(stats.secretsBytes).toBeGreaterThan(0)
-  })
-
+describe('db.stats', () => {
   // The host reports 'dbstat' on a healthy install and its docs tell authors to branch
   // on `method`. Without a seed that branch could never be reached from a test.
   it('stats method is seedable so the dbstat branch is reachable', async () => {

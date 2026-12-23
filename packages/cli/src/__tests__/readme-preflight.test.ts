@@ -1,9 +1,9 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import * as os from 'node:os'
 import { checkReadmeIsStoreText, summarizePreflight } from '../lib/publish-preflight.js'
-import { readmeStoreTextResult } from '../commands/preflight.js'
+import { runPreflight } from '../commands/preflight.js'
 
 const DEVELOPER_README = [
   '<p align="center">',
@@ -12,6 +12,24 @@ const DEVELOPER_README = [
   '',
   '![Version](https://img.shields.io/badge/version-1.14.1-blue)'
 ].join('\n')
+
+const MANIFEST = {
+  plugin: {
+    id: 'readme-preflight-fixture',
+    name: 'Readme Preflight Fixture',
+    version: '1.0.0',
+    author: 'Fixture Author',
+    description: 'A plugin whose README is checked by publish preflight',
+    icon: 'puzzle',
+    category: 'other',
+    license: { type: 'free' }
+  },
+  sdkVersion: '4.0.0',
+  permissions: ['storage'],
+  settings: [],
+  storage: { collections: {} },
+  migrations: []
+}
 
 describe('checkReadmeIsStoreText', () => {
   it('passes a plain customer README', () => {
@@ -47,41 +65,62 @@ describe('checkReadmeIsStoreText', () => {
   })
 })
 
-describe('readmeStoreTextResult (the shipped preflight wiring)', () => {
+describe('runPreflight (the shipped README wiring)', () => {
   let tmp: string
 
   beforeEach(() => {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'amc-readme-preflight-'))
+    fs.writeFileSync(path.join(tmp, 'manifest.json'), JSON.stringify(MANIFEST))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ plugins: [] }), {
+            status: 200,
+            headers: { 'content-type': 'application/json' }
+          })
+      )
+    )
   })
 
   afterEach(() => {
+    vi.unstubAllGlobals()
     fs.rmSync(tmp, { recursive: true, force: true })
   })
 
-  it('blocks publish when the root README.md is a developer README', () => {
+  async function readmeResult() {
+    const run = await runPreflight(tmp)
+    const results = run.results.filter((r) => r.name === 'README')
+    expect(results, 'preflight reports one README result').toHaveLength(1)
+    return { result: results[0], hasFailure: run.hasFailure }
+  }
+
+  it('blocks publish when the root README.md is a developer README', async () => {
     fs.writeFileSync(path.join(tmp, 'README.md'), DEVELOPER_README)
-    const result = readmeStoreTextResult(tmp)
+    const { result, hasFailure } = await readmeResult()
     expect(result.status).toBe('fail')
-    expect(summarizePreflight([result]).hasFailure).toBe(true)
+    expect(hasFailure).toBe(true)
   })
 
-  it('finds the README under a different casing, as the packager does', () => {
+  it('finds the README under a different casing, as the packager does', async () => {
     fs.writeFileSync(path.join(tmp, 'Readme.MD'), DEVELOPER_README)
-    expect(readmeStoreTextResult(tmp).status).toBe('fail')
+    expect((await readmeResult()).result.status).toBe('fail')
   })
 
-  it('lets a clean root README through', () => {
+  it('lets a clean root README through', async () => {
     fs.writeFileSync(path.join(tmp, 'README.md'), '# Plugin\n\nDoes one useful thing.')
-    expect(readmeStoreTextResult(tmp).status).toBe('pass')
+    const { result, hasFailure } = await readmeResult()
+    expect(result.status).toBe('pass')
+    expect(hasFailure).toBe(false)
   })
 
-  it('does not read a README that is not at the root', () => {
+  it('does not read a README that is not at the root', async () => {
     fs.mkdirSync(path.join(tmp, 'docs'))
     fs.writeFileSync(path.join(tmp, 'docs', 'README.md'), DEVELOPER_README)
-    expect(readmeStoreTextResult(tmp).status).toBe('pass')
+    expect((await readmeResult()).result.status).toBe('pass')
   })
 
-  it('passes a plugin with no README at all', () => {
-    expect(readmeStoreTextResult(tmp).status).toBe('pass')
+  it('passes a plugin with no README at all', async () => {
+    expect((await readmeResult()).result.status).toBe('pass')
   })
 })

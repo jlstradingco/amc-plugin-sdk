@@ -1,14 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import {
-  checkHostCapabilities,
-  extractRoutePaths,
-  surfacesReferencedBy
-} from '../checks/host-capabilities.js'
+import { checkHostCapabilities, extractRoutePaths } from '../checks/host-capabilities.js'
 import type { SdkCrossAppSurface } from '../data/cross-app-matrix.js'
 
-// A tiny stand-in matrix. Using a fixture rather than the shipped snapshot keeps these
-// assertions stable when the real matrix gains surfaces, while still exercising the
-// exact code path the shipped one drives.
+// A stand-in matrix, so these assertions stay stable as the shipped snapshot gains surfaces.
 const MATRIX: SdkCrossAppSurface[] = [
   { surface: 'jira', pathPrefixes: ['/jira'], status: 'GET /jira/status', identity: 'issue.key' },
   {
@@ -53,48 +47,12 @@ describe('extractRoutePaths', () => {
   })
 })
 
-describe('surfacesReferencedBy', () => {
-  it('maps a route to its owning surface', () => {
-    expect(surfacesReferencedBy('GET /jira/issues', MATRIX)).toEqual(['jira'])
-  })
-
-  it('finds every distinct surface in one text', () => {
-    expect(
-      surfacesReferencedBy('GET /jira/issues then POST /supermail/threads/x/archive', MATRIX)
-    ).toEqual(['jira', 'supermail'])
-  })
-
-  it('does not report a surface for unrelated prose', () => {
-    expect(surfacesReferencedBy('Summarise the week and/or the month.', MATRIX)).toEqual([])
-  })
-
-  it('does not mistake a filesystem path for a route', () => {
-    expect(surfacesReferencedBy('Read /etc/hosts and report.', MATRIX)).toEqual([])
-  })
-})
-
-// The shipped matrix shares 23 prefixes between apps (/agent, /sessions, /kms, /google,
-// /project …). Reporting only the first of them made the other apps unreachable and blocked
-// a correctly declared listing, so a tie is reported as a tie.
+// A tie at the longest shared prefix is reported as a tie, not collapsed to the first listed.
 const SHARED = [
   { surface: 'agent-email', pathPrefixes: ['/agent'], status: null, identity: null },
   { surface: 'agent-sessions', pathPrefixes: ['/agent'], status: null, identity: null },
   { surface: 'jira', pathPrefixes: ['/jira'], status: 'GET /jira/status', identity: null }
 ]
-
-describe('surfacesReferencedBy — shared route prefixes', () => {
-  it('reports EVERY app that ties at the longest matching prefix', () => {
-    expect(surfacesReferencedBy('GET /agent/status', SHARED)).toEqual([
-      'agent-email',
-      'agent-sessions'
-    ])
-  })
-
-  it('still lets the longer prefix beat both halves of a shorter tie', () => {
-    const matrix = [...SHARED, { surface: 'agent-inbox', pathPrefixes: ['/agent/inbox'], status: null, identity: null }]
-    expect(surfacesReferencedBy('GET /agent/inbox/threads', matrix)).toEqual(['agent-inbox'])
-  })
-})
 
 describe('checkHostCapabilities — shared route prefixes', () => {
   it('passes when the listing declares ONE of the apps sharing the prefix', () => {
@@ -120,6 +78,32 @@ describe('checkHostCapabilities — shared route prefixes', () => {
     expect(undeclared[0].message).toContain('agent-sessions')
     expect(undeclared[0].fix).toContain('agent-sessions')
   })
+
+  it('lets a longer prefix beat both halves of a shorter tie in either list order', () => {
+    const longer = {
+      surface: 'agent-inbox',
+      pathPrefixes: ['/agent/inbox'],
+      status: null,
+      identity: null
+    }
+    for (const matrix of [[...SHARED, longer], [longer, ...SHARED]]) {
+      const declared = checkHostCapabilities(
+        recipe({
+          requiresApps: ['agent-inbox'],
+          steps: [{ name: 'S', prompt: 'GET /agent/inbox/threads.' }]
+        }),
+        matrix
+      )
+      expect(declared).toEqual([])
+      const undeclared = checkHostCapabilities(
+        recipe({ steps: [{ name: 'S', prompt: 'GET /agent/inbox/threads.' }] }),
+        matrix
+      )
+      expect(undeclared).toHaveLength(1)
+      expect(undeclared[0].message).toContain('agent-inbox')
+      expect(undeclared[0].message).not.toContain('agent-email')
+    }
+  })
 })
 
 describe('checkHostCapabilities', () => {
@@ -135,13 +119,42 @@ describe('checkHostCapabilities', () => {
   })
 
   it('errors when a step calls an app the listing never declared', () => {
-    // The headline case: invisible at publish, invisible at install, fatal mid-run.
     const findings = checkHostCapabilities(
       recipe({ steps: [{ name: 'Read', prompt: 'Call GET /jira/issues.' }] }),
       MATRIX
     )
     expect(codes(findings)).toContain('undeclared-required-app')
     expect(findings.find((f) => f.code === 'undeclared-required-app')?.severity).toBe('error')
+  })
+
+  it('reports each distinct app referenced by two routes in one prompt', () => {
+    const findings = checkHostCapabilities(
+      recipe({
+        steps: [
+          { name: 'S', prompt: 'GET /jira/issues then POST /supermail/threads/x/archive' }
+        ]
+      }),
+      MATRIX
+    )
+    expect(codes(findings)).toEqual(['undeclared-required-app', 'undeclared-required-app'])
+    expect(findings[0].message).toContain('jira')
+    expect(findings[1].message).toContain('supermail')
+  })
+
+  it('reports nothing for prose that mentions no route', () => {
+    const findings = checkHostCapabilities(
+      recipe({ steps: [{ name: 'S', prompt: 'Summarize the week and/or the month.' }] }),
+      MATRIX
+    )
+    expect(findings).toEqual([])
+  })
+
+  it('does not mistake a filesystem path for a route', () => {
+    const findings = checkHostCapabilities(
+      recipe({ steps: [{ name: 'S', prompt: 'Read /etc/hosts and report.' }] }),
+      MATRIX
+    )
+    expect(findings).toEqual([])
   })
 
   it('names the offending app in the message so the fix is obvious', () => {
@@ -159,14 +172,13 @@ describe('checkHostCapabilities', () => {
     expect(unused?.severity).toBe('warning')
   })
 
-  it('errors on an app name that is not a real surface', () => {
+  it('warns on an app name this tool does not know, so a newer app still publishes', () => {
     const findings = checkHostCapabilities(recipe({ requiresApps: ['jjira'] }), MATRIX)
     expect(codes(findings)).toContain('unknown-required-app')
-    expect(findings.find((f) => f.code === 'unknown-required-app')?.severity).toBe('error')
+    expect(findings.find((f) => f.code === 'unknown-required-app')?.severity).toBe('warning')
   })
 
   it('does not also report an unknown app as unused', () => {
-    // One problem, one finding — reporting the same typo twice buries the real fix.
     const findings = checkHostCapabilities(recipe({ requiresApps: ['jjira'] }), MATRIX)
     expect(codes(findings)).not.toContain('unused-required-app')
   })

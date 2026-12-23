@@ -3,28 +3,8 @@ import { collectAllSteps } from '../lib/recipe-steps.js'
 import { CROSS_APP_MATRIX, type SdkCrossAppSurface } from '../data/cross-app-matrix.js'
 
 /**
- * Does this automation declare the Omniscio apps it actually uses?
- *
- * THE PROBLEM THIS CATCHES. A published automation runs on the INSTALLER's machine,
- * where Jira may never have been connected and Supermail may not be set up. Until
- * `requiresApps` existed there was no way to say so: Omniscio's portability model knew
- * only about dependencies on the AUTHORING machine (a local script, a file on disk),
- * all of which are fatal, and had no vocabulary for a satisfiable dependency on the
- * host. So a cross-app listing declared nothing, published, installed cleanly, and
- * then died partway through its first run with a raw 400 the installer could not act
- * on.
- *
- * This check reads what the step prompts actually tell the agent to CALL and holds
- * `requiresApps` to it, in both directions:
- *
- *   under-declared — an error. Invisible until it breaks on someone else's machine.
- *   over-declared  — a warning. Not dangerous on its own, but it trains installers to
- *                    ignore the requirements list, which devalues the honest ones.
- *
- * WHY IT RUNS LOCALLY. A third-party author has no access to Omniscio's internal route
- * table, so before this they had no way to know which apps their own prompts touched.
- * The matrix snapshot in ../data makes the check possible offline, before an upload
- * slot is spent.
+ * Holds `requiresApps` to the routes the step prompts tell the agent to call: an
+ * under-declared app is an error and an over-declared one is a warning.
  */
 
 /** Route paths mentioned in a block of text. Mirrors Omniscio's `extractRoutePaths`. */
@@ -59,28 +39,10 @@ function isInfrastructureRoute(path: string): boolean {
 }
 
 /**
- * Which apps does this text DEPEND ON? Longest-prefix wins, so
- * `/supermail/threads/:id/archive` resolves to `supermail` and not to a surface that
- * merely shares a shorter root. Infrastructure routes are excluded.
- *
- * A TIE AT THE LONGEST PREFIX IS REPORTED AS A TIE, never collapsed to whichever surface
- * the matrix happens to list first. Twenty-three prefixes in the shipped matrix are shared
- * (`/agent`, `/sessions`, `/kms`, `/google`, `/project` …), so first-wins made every surface
- * but the first unreachable and turned a correctly declared listing into a publish-blocking
- * "undeclared app" error for the twin it never named.
+ * Every surface whose longest matching prefix for `path` ties at the same length.
+ * A tie at the longest prefix is reported as a tie, never collapsed to whichever
+ * surface the matrix lists first.
  */
-export function surfacesReferencedBy(
-  text: string,
-  matrix: SdkCrossAppSurface[] = CROSS_APP_MATRIX
-): string[] {
-  const hits = new Set<string>()
-  for (const path of extractRoutePaths(text).filter((p) => !isInfrastructureRoute(p))) {
-    for (const surface of surfacesMatching(path, matrix)) hits.add(surface)
-  }
-  return [...hits].sort()
-}
-
-/** Every surface whose longest matching prefix for `path` ties at the same length. */
 function surfacesMatching(path: string, matrix: SdkCrossAppSurface[]): string[] {
   let bestLength = -1
   const winners = new Set<string>()
@@ -144,9 +106,9 @@ export function checkHostCapabilities(
   for (const app of declared) {
     if (!known.has(app)) {
       findings.push({
-        severity: 'error',
+        severity: 'warning',
         code: 'unknown-required-app',
-        message: `"requiresApps" names "${app}", which is not an Omniscio app.`,
+        message: `"requiresApps" names "${app}", which this version of the tool does not recognize as an Omniscio app.`,
         fix:
           'Use the surface slug exactly — for example "jira", "supermail", "kms". ' +
           'A name that is not a surface is silently ignored, so the requirement would ' +

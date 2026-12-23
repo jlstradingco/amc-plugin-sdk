@@ -34,8 +34,9 @@ describe('imageFingerprintDistance', () => {
   })
 
   it('answers null when either value came from another algorithm', () => {
-    expect(imageFingerprintDistance(ZERO_PROOF, 'sha256:abc')).toBeNull()
-    expect(imageFingerprintDistance('p16:abc', ZERO_PROOF)).toBeNull()
+    const foreign = `p17:${'0'.repeat(HEX_LENGTH)}`
+    expect(imageFingerprintDistance(ZERO_PROOF, foreign)).toBeNull()
+    expect(imageFingerprintDistance(foreign, ZERO_PROOF)).toBeNull()
   })
 
   it('answers null when the two values are not the same length', () => {

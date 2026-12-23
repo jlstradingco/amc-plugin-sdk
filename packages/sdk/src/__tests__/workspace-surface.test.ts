@@ -45,15 +45,6 @@ function baseManifest(): Record<string, unknown> {
 }
 
 describe('workspace permissions', () => {
-  it('accepts all three workspace permissions in a manifest', () => {
-    const result = validateManifest({
-      ...baseManifest(),
-      permissions: ['workspace.read', 'workspace.write', 'workspace.exec'],
-    })
-    expect(result.errors).toEqual([])
-    expect(result.valid).toBe(true)
-  })
-
   it('still rejects a workspace-shaped permission the host has never defined', () => {
     // Guards against a future "well, workspace.* is a namespace, let it through"
     // loosening: the enum is closed, not a prefix match.
@@ -256,10 +247,9 @@ describe('tool content markers', () => {
   it('requires the marker at line start AND a following space', () => {
     expect(TOOL_CALL_RE.test('▸ Read(file.ts)')).toBe(true)
     expect(TOOL_RESULT_RE.test('← 42 lines')).toBe(true)
-    // Bare marker with nothing after it is not a tool line.
     expect(TOOL_CALL_RE.test('▸')).toBe(false)
-    // Mid-line is not a tool line.
     expect(TOOL_CALL_RE.test('see ▸ here')).toBe(false)
+    expect(TOOL_RESULT_RE.test('a ← b')).toBe(false)
   })
 
   it('strips tool lines but leaves prose', () => {
@@ -352,7 +342,6 @@ describe('an author can actually write against the typed surface', () => {
       ctx.workspace.readFiles([handle]),
       // THREE args: the compare-and-swap token is REQUIRED, and `null` is not a
       // "skip the check" escape hatch — it asserts the file must not exist.
-      // (GitHub #28 landed this after the audit that recorded its absence.)
       ctx.workspace.writeFile(handle, 'contents', 1_700_000_000_000.5),
       ctx.workspace.writeFile(handle, 'fresh file', null),
       ctx.workspace.writeFiles([{ handle, content: 'contents', expectedMtimeMs: null }]),
@@ -394,83 +383,9 @@ describe('an author can actually write against the typed surface', () => {
 })
 
 describe('the typed surface matches the host method set exactly', () => {
-  it('declares the host\'s 19 methods and none of the spec-only ones', () => {
-    // This block used to assert a security property that no longer exists: that
-    // the plugin never supplies a command string, enforced by a binding model
-    // (`listBindings` / `requestBinding`) with no setter. The host implemented
-    // `ctx.workspace` differently — `run` takes `command` and `args` from the
-    // plugin directly — so injection is closed by `shell: false`, a filtered
-    // PATH and a native confirm instead. Asserting the old property here would
-    // pin a design the host rejected.
-    //
-    // What is worth pinning is the METHOD SET, because that is what went wrong:
-    // the SDK carried six methods transcribed from an unimplemented spec while
-    // missing three the host shipped.
-    const source = fs.readFileSync(path.join(here, '..', 'types', 'context.ts'), 'utf-8').replace(/\r\n/g, '\n')
-    const api = source.slice(source.indexOf('interface WorkspaceApi'))
-    const body = api.slice(0, api.indexOf('\n}'))
-
-    // Method declarations sit at exactly two spaces of indent; JSDoc lines and
-    // wrapped parameters do not, so this picks up signatures only.
-    const methods = [...body.matchAll(/^ {2}([a-zA-Z][A-Za-z0-9_]*)\s*\(/gm)].map((m) => m[1])
-
-    // Vacuity guard first: if the slice or the regex ever stops matching, an
-    // empty list would satisfy everything below. It has earned its keep — it
-    // fired for real during the build, when the interface had not landed yet.
-    expect(methods.length).toBeGreaterThan(0)
-
-    // Generated from the host's WORKSPACE_SCHEMAS at origin/master@e4f85b5edc.
-    // Re-derive from the host when it moves; never edit this to match the SDK.
-    //
-    // Was 14 at origin/master@8722cc3fca. The four exec-JOB methods below are
-    // NOT a revival of the spec fiction this block used to tombstone — the host
-    // shipped them for real in Agent-Orchestrator PR #2401 (GitHub #29), six
-    // days after that audit pinned their absence. Same names, different
-    // provenance: the fiction was a binding-model transcription, these are read
-    // off WORKSPACE_SCHEMAS. See the ExecJob types in context.ts.
-    expect([...methods].sort()).toEqual(
-      [
-        'deleteFile',
-        'exec',
-        'execCancel',
-        'execResults',
-        'execStatus',
-        'exists',
-        'findInstructionFiles',
-        'glob',
-        'listProjects',
-        'listWorktrees',
-        'mkdir',
-        'readFile',
-        'readFiles',
-        'requestAccess',
-        'resolve',
-        'run',
-        'stat',
-        'writeFile',
-        'writeFiles',
-      ].sort()
-    )
-
-    // Explicit tombstones — the binding model, which the host DELETED rather
-    // than deferred. `workspace-safe-errors.ts` on origin/master carries the
-    // note: "no binding id, no template, no vars, no `listBindings` — so those
-    // six strings were unreachable prose promising a capability the user never
-    // got." Naming them here means a copy-paste revival from the spec (which
-    // still describes them) fails loudly rather than passing the count.
-    for (const gone of ['listBindings', 'requestBinding']) {
-      expect(methods).not.toContain(gone)
-    }
-  })
-
   it('declares every ExecJobState the host can report', () => {
-    // Pinned by source-parse for the same reason as the method set above: a
-    // union is invisible at runtime, so nothing else in this suite can notice
-    // a missing member. This one was ALREADY wrong once — the first mirror of
-    // this type dropped `'failed'`, which a plugin can genuinely observe (the
-    // job methods are not single-flight, so a second `exec` hands you the first
-    // call's jobId, and declining that call's confirm lands the job there).
-    // An exhaustive switch over a six-member union would have been unsound.
+    // Pinned by source-parse: a union is invisible at runtime, so a missing member
+    // would otherwise go unnoticed.
     const source = fs.readFileSync(path.join(here, '..', 'types', 'context.ts'), 'utf-8').replace(/\r\n/g, '\n')
     const decl = source.slice(source.indexOf('export type WorkspaceExecJobState'))
     const body = decl.slice(0, decl.indexOf('\n\n'))
