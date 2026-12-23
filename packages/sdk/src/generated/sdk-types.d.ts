@@ -1733,6 +1733,12 @@ export interface PluginContext {
     "readFile": (...args: unknown[]) => Promise<unknown>
     "receipt": (...args: unknown[]) => Promise<unknown>
   }
+  "homeServers": {
+    "approve": (...args: unknown[]) => Promise<unknown>
+    "list": (...args: unknown[]) => Promise<unknown>
+    "remove": (...args: unknown[]) => Promise<unknown>
+    "request": (...args: unknown[]) => Promise<unknown>
+  }
   "host": {
     "accountNamespace": (...args: unknown[]) => Promise<unknown>
     "canMergeOnGitHub": (...args: unknown[]) => Promise<unknown>

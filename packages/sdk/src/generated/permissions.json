@@ -114,6 +114,7 @@
     "description": "Make HTTP requests to external services",
     "tier": "elevated",
     "namespaces": [
+      "homeServers",
       "http"
     ]
   },

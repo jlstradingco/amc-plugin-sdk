@@ -2883,6 +2883,42 @@
         }
       }
     },
+    "homeServers": {
+      "availability": "Backend only",
+      "availabilityDetail": "Backend only (`ctx.homeServers`)",
+      "permissionSummary": "`network` (elevated)",
+      "permissionDetail": "`network` (elevated) (`media` plugin only)",
+      "methods": {
+        "approve": {
+          "surfaces": "backend",
+          "permission": "network",
+          "ownerPlugin": "media",
+          "availabilityDetail": "Backend only (`ctx.homeServers`)",
+          "permissionDetail": "`network` (elevated) (`media` plugin only)"
+        },
+        "list": {
+          "surfaces": "backend",
+          "permission": "network",
+          "ownerPlugin": "media",
+          "availabilityDetail": "Backend only (`ctx.homeServers`)",
+          "permissionDetail": "`network` (elevated) (`media` plugin only)"
+        },
+        "remove": {
+          "surfaces": "backend",
+          "permission": "network",
+          "ownerPlugin": "media",
+          "availabilityDetail": "Backend only (`ctx.homeServers`)",
+          "permissionDetail": "`network` (elevated) (`media` plugin only)"
+        },
+        "request": {
+          "surfaces": "backend",
+          "permission": "network",
+          "ownerPlugin": "media",
+          "availabilityDetail": "Backend only (`ctx.homeServers`)",
+          "permissionDetail": "`network` (elevated) (`media` plugin only)"
+        }
+      }
+    },
     "host": {
       "availability": "Both",
       "availabilityDetail": "Both (backend `ctx.host` / frontend `Omniscio.host`) - backend only: `canMergeOnGitHub`; webview only: `allowSession`, `intakeLink`, `openSettings`, `openTraining`, `popOut`, `setSurfaceTab`",

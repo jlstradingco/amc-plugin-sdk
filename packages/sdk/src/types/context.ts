@@ -3632,6 +3632,78 @@ export interface PluginMedia {
   removeAlwaysAdd?(service: PluginCopiedLinkService): Promise<PluginCopiedLinkService[]>
 }
 
+export type PluginHomeServerKind = 'plex' | 'jellyfin' | 'emby' | 'navidrome'
+
+export interface PluginHomeServer {
+  id: string
+  kind: PluginHomeServerKind
+  label: string
+  address: string
+  host: string
+  port: number
+  pinnedIp: string
+  onThisComputer: boolean
+  approvedAt: string
+  hasCredential: boolean
+}
+
+export type PluginHomeServerError =
+  | 'not-found'
+  | 'denied'
+  | 'busy'
+  | 'limit'
+  | 'not-a-url'
+  | 'not-http'
+  | 'refused-address'
+  | 'unresolved'
+  | 'unavailable'
+  | 'bad-request'
+  | 'refused-redirect'
+  | 'too-many-redirects'
+  | 'too-large'
+  | 'timeout'
+
+export type PluginHomeServerApproveResult =
+  | { ok: true; server: PluginHomeServer }
+  | { ok: false; error: PluginHomeServerError; message?: string }
+
+export type PluginHomeServerRemoveResult =
+  | { ok: true }
+  | { ok: false; error: PluginHomeServerError; message?: string }
+
+export type PluginHomeServerRequestResult =
+  | { ok: true; status: number; contentType: string | null; body: string }
+  | { ok: false; error: PluginHomeServerError; message?: string }
+
+export interface PluginHomeServerApproveInput {
+  kind: PluginHomeServerKind
+  label: string
+  address: string
+  username?: string
+  credential?: string
+}
+
+export interface PluginHomeServerRequestInput {
+  id: string
+  path: string
+  query?: Record<string, string>
+  accept?: string
+}
+
+/**
+ * `ctx.homeServers` - the home servers a person approved for the Media plugin (Plex, Jellyfin,
+ * Emby or Navidrome). Approval asks the person once and pins the exact host:port and the address
+ * it resolved to; only that server is reachable, every redirect hop is checked, and the stored
+ * credential is attached by the host and never returned. Requires the `network` permission.
+ * Backend only; Media plugin only. `request` makes one bounded GET request.
+ */
+export interface PluginHomeServers {
+  approve(input: PluginHomeServerApproveInput): Promise<PluginHomeServerApproveResult>
+  list(): Promise<{ servers: PluginHomeServer[] }>
+  remove(id: string): Promise<PluginHomeServerRemoveResult>
+  request(input: PluginHomeServerRequestInput): Promise<PluginHomeServerRequestResult>
+}
+
 /** Where a YouTube key setup run is. `done` carries the key once; `failed` carries a reason. */
 export type PluginYouTubeKeySetupPhase =
   | 'idle'
@@ -5227,6 +5299,8 @@ export interface PluginContext {
   media?: PluginMedia
   /** Backend only. Requires `youtubeKeySetup`. See {@link PluginYouTube}. Optional for the same reason as `members`. */
   youtube?: PluginYouTube
+  /** Backend only. Requires `network`. See {@link PluginHomeServers}. Optional for the same reason as `members`. */
+  homeServers?: PluginHomeServers
   /** Requires `cardService`. See {@link PluginCardService}. Optional for the same reason as `members`. */
   cardService?: PluginCardService
   agentTools?: PluginAgentTools

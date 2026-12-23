@@ -5398,6 +5398,34 @@
       "gate": "permission"
     },
     {
+      "method": "ctx.homeServers.approve",
+      "permissions": [
+        "network"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "ctx.homeServers.list",
+      "permissions": [
+        "network"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "ctx.homeServers.remove",
+      "permissions": [
+        "network"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "ctx.homeServers.request",
+      "permissions": [
+        "network"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
       "method": "ctx.host.accountNamespace",
       "permissions": [],
       "gate": "none"
