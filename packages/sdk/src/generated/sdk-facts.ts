@@ -131,6 +131,7 @@ export const PLUGIN_PERMISSIONS = [
   "sprintSignals",
   "film",
   "publicPage",
+  "listingFill",
   "sharedReview",
   "localSigning",
   "friction",

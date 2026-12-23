@@ -977,6 +977,15 @@
     ]
   },
   {
+    "name": "listingFill",
+    "label": "Fill reviewed directory fields",
+    "description": "Open a directory page in a visible window and fill the fields you reviewed, after you confirm in a host dialog. It never submits the form, signs in or pays. Granted only to built-in plugins.",
+    "tier": "elevated",
+    "namespaces": [
+      "listingFill"
+    ]
+  },
+  {
     "name": "sharedReview",
     "label": "Shared PDF Reviews",
     "description": "Invite people you choose to review comments on one version of a PDF you have open, as a viewer or a commenter. Only the review comments and authors are shared, never the PDF file itself.",

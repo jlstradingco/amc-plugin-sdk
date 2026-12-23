@@ -335,6 +335,7 @@ export interface PluginCliEndpoint {
    */
   requiresConfirmation?: boolean
   safe?: boolean
+  dryRunPreview?: boolean
   preview?: 'two-step' | 'card'
   previewPath?: string
   callerMayRunPath?: string

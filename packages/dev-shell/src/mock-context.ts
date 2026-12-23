@@ -17,6 +17,7 @@ import type {
 import {
   applyPluginFileWrite,
   coreMessagesPage,
+  createMockChannels,
   createMockPullRequestLink,
   createMockSessionMessage,
   decodePluginFileWrite,
@@ -1048,6 +1049,12 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
       },
     },
 
+    channels: createMockChannels({
+      onCall: (method, args) => {
+        if (shouldLog) console.log(`${prefix} [channels] ${method}`, ...args)
+      },
+    }),
+
     toast: {
       show: (toastOpts) => {
         if (shouldLog) console.log(`${prefix} [toast] ${toastOpts.type}: ${toastOpts.message}`)
@@ -1191,6 +1198,34 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
       read: (request) => {
         if (shouldLog) console.log(`${prefix} [publicPage] read`, { site: request.site, url: request.url })
         return Promise.resolve({ finalUrl: request.url, status: 200, html: '<html></html>' })
+      },
+    },
+
+    listingFill: {
+      preview: (request) => {
+        if (shouldLog) console.log(`${prefix} [listingFill] preview`, { url: request.url })
+        const target = new URL(request.url)
+        return Promise.resolve({
+          ok: true as const,
+          previewId: 'mock-preview',
+          finalUrl: request.url,
+          origin: target.origin,
+          path: `${target.pathname}${target.search}`,
+          fields: [],
+          risks: []
+        })
+      },
+      requestConsent: (request) => {
+        if (shouldLog) console.log(`${prefix} [listingFill] requestConsent`, { previewId: request.previewId })
+        return Promise.resolve({
+          ok: true as const,
+          consent: `mock-consent:${request.previewId}`,
+          expiresAt: new Date(Date.now() + 120000).toISOString()
+        })
+      },
+      fill: (request) => {
+        if (shouldLog) console.log(`${prefix} [listingFill] fill`, { previewId: request.previewId })
+        return Promise.resolve({ ok: true as const, filled: request.fields.length })
       },
     },
 

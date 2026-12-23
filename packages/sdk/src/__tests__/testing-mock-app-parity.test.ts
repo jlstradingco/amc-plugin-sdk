@@ -270,3 +270,128 @@ describe('createRpcDouble reports call origin', () => {
     expect(await double.backend.invoke('where')).toEqual({ where: 'desktop' })
   })
 })
+
+function channelsOf() {
+  const channels = createTestContext({ pluginId: 'demo' }).ctx.channels
+  if (channels === undefined) throw new Error('channels missing in test context')
+  return channels
+}
+
+describe('ctx.channels answers and refuses like the app', () => {
+  const BAD_ARGS = 'The publishing door could not read that request.'
+  const UNKNOWN_CHANNEL = 'That channel is not connected on this account.'
+
+  it('lists nothing and answers connectBegin with the app refusal and validation', async () => {
+    const channels = channelsOf()
+    expect(await channels.list()).toEqual({ channels: [] })
+    expect(await channels.connectBegin({ network: 'x' })).toEqual({
+      ok: false,
+      reason: 'x-app-missing',
+      message:
+        'Add your X developer app client id to channels/x-app.json in the app data folder before connecting X.'
+    })
+    expect(await channels.connectBegin({ network: 'linkedin' } as never)).toEqual({
+      ok: false,
+      reason: 'linkedin-app-missing',
+      message:
+        'Add your LinkedIn developer app client id and client secret to channels/linkedin-app.json in the app data folder before connecting LinkedIn.'
+    })
+    expect(await channels.connectBegin({ network: 'myspace' } as never)).toEqual({
+      ok: false,
+      reason: 'bad-args',
+      message: BAD_ARGS
+    })
+    expect(
+      await channels.connectBegin({ network: 'x', label: 'a'.repeat(81) } as never)
+    ).toEqual({ ok: false, reason: 'bad-args', message: BAD_ARGS })
+  })
+
+  it('answers connectStatus and connectCancel like the app', async () => {
+    const channels = channelsOf()
+    expect(await channels.connectStatus({ flowId: 'flow-1' })).toEqual({
+      ok: true,
+      status: 'unknown'
+    })
+    expect(await channels.connectStatus({ flowId: '' })).toEqual({
+      ok: false,
+      status: 'unknown',
+      message: BAD_ARGS
+    })
+    expect(await channels.connectCancel({ flowId: 'flow-1' })).toEqual({ ok: true })
+    expect(await channels.connectCancel({ flowId: '' })).toEqual({ ok: false })
+  })
+
+  it('refuses channel operations on unknown channels and malformed requests', async () => {
+    const channels = channelsOf()
+
+    expect(await channels.disconnect({ channelId: 'chan-1' })).toEqual({
+      ok: false,
+      message: UNKNOWN_CHANNEL
+    })
+    expect(await channels.disconnect({ channelId: '' })).toEqual({
+      ok: false,
+      message: BAD_ARGS
+    })
+
+    expect(await channels.publish({ channelId: 'chan-1', segments: [{ text: 'hello' }] })).toEqual({
+      ok: false,
+      message: UNKNOWN_CHANNEL
+    })
+    expect(await channels.publish({ channelId: 'chan-1', segments: [] })).toEqual({
+      ok: false,
+      message: BAD_ARGS
+    })
+    expect(
+      await channels.publish({ channelId: 'chan-1', segments: [{ text: 'hi' }], extra: true } as never)
+    ).toEqual({ ok: false, message: BAD_ARGS })
+
+    const future = new Date(Date.now() + 3_600_000).toISOString()
+    expect(
+      await channels.schedule({ channelId: 'chan-1', segments: [{ text: 'hello' }], scheduledFor: future })
+    ).toEqual({ ok: false, message: UNKNOWN_CHANNEL })
+    expect(
+      await channels.schedule({
+        channelId: 'chan-1',
+        segments: [{ text: 'hello' }],
+        scheduledFor: new Date(Date.now() - 60_000).toISOString()
+      })
+    ).toEqual({ ok: false, message: 'A scheduled post needs a time in the future.' })
+    expect(
+      await channels.schedule({ channelId: 'chan-1', segments: [{ text: 'hello' }], scheduledFor: 'tomorrow' })
+    ).toEqual({ ok: false, message: BAD_ARGS })
+
+    expect(await channels.delete({ channelId: 'chan-1', postId: '123' })).toEqual({
+      ok: false,
+      message: UNKNOWN_CHANNEL
+    })
+    expect(await channels.delete({ channelId: 'chan-1', postId: 'not a post' })).toEqual({
+      ok: false,
+      message: BAD_ARGS
+    })
+
+    expect(await channels.metrics({ channelId: 'chan-1', postIds: ['123'] })).toEqual({
+      ok: false,
+      message: UNKNOWN_CHANNEL
+    })
+    expect(await channels.metrics({ channelId: 'chan-1', postIds: [] })).toEqual({
+      ok: false,
+      message: BAD_ARGS
+    })
+
+    expect(await channels.getPolicy({ channelId: 'chan-1' })).toEqual({
+      ok: false,
+      message: UNKNOWN_CHANNEL
+    })
+    expect(await channels.getPolicy({ channelId: '' })).toEqual({
+      ok: false,
+      message: BAD_ARGS
+    })
+
+    expect(
+      await channels.setPolicy({ channelId: 'chan-1', policy: { autonomy: 'draft-only' } })
+    ).toEqual({ ok: false, message: UNKNOWN_CHANNEL })
+    expect(
+      await channels.setPolicy({ channelId: 'chan-1', policy: { autonomy: 'auto' } } as never)
+    ).toEqual({ ok: false, message: BAD_ARGS })
+  })
+})

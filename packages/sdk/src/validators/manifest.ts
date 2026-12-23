@@ -831,6 +831,7 @@ const cliEndpointSchema = z.object({
    */
   requiresConfirmation: z.boolean().optional(),
   safe: z.boolean().optional(),
+  dryRunPreview: z.boolean().optional(),
   preview: z.enum(['two-step', 'card']).optional(),
   previewPath: z.string().min(1).max(200).optional(),
   callerMayRunPath: z.string().min(1).max(200).optional(),

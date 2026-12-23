@@ -3481,6 +3481,35 @@
         }
       }
     },
+    "listingFill": {
+      "availability": "Backend only",
+      "availabilityDetail": "Backend only (`ctx.listingFill`)",
+      "permissionSummary": "`listingFill` (elevated)",
+      "permissionDetail": "`listingFill` (elevated) (first-party only)",
+      "methods": {
+        "fill": {
+          "surfaces": "backend",
+          "permission": "listingFill",
+          "firstParty": true,
+          "availabilityDetail": "Backend only (`ctx.listingFill`)",
+          "permissionDetail": "`listingFill` (elevated) (first-party only)"
+        },
+        "preview": {
+          "surfaces": "backend",
+          "permission": "listingFill",
+          "firstParty": true,
+          "availabilityDetail": "Backend only (`ctx.listingFill`)",
+          "permissionDetail": "`listingFill` (elevated) (first-party only)"
+        },
+        "requestConsent": {
+          "surfaces": "backend",
+          "permission": "listingFill",
+          "firstParty": true,
+          "availabilityDetail": "Backend only (`ctx.listingFill`)",
+          "permissionDetail": "`listingFill` (elevated) (first-party only)"
+        }
+      }
+    },
     "live": {
       "availability": "Both",
       "availabilityDetail": "Both (backend `ctx.live` / frontend `Omniscio.live`)",

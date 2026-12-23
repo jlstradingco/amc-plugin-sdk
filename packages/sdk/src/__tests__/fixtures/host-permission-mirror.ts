@@ -156,6 +156,7 @@ export const HOST_PERMISSIONS = [
   'sprintSignals',
   'film',
   'publicPage',
+  'listingFill',
   'sharedReview',
   'localSigning',
   'friction',
@@ -163,7 +164,7 @@ export const HOST_PERMISSIONS = [
   'approvals',
 ] as const
 
-export const HOST_UNION_SIZE = 115
+export const HOST_UNION_SIZE = 116
 
 export const SDK_AHEAD_PERMISSIONS = [] as const
 

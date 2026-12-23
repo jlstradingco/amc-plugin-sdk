@@ -2091,6 +2091,115 @@ export interface PluginPublicPage {
   read(request: PublicPageReadRequest): Promise<PublicPageReadResult>
 }
 
+export type ListingFillFieldType = 'text' | 'email' | 'url' | 'tel' | 'textarea' | 'select'
+
+export type ListingFillRisk = 'single-field-form' | 'auto-submit'
+
+export interface ListingFillSelectOption {
+  value: string
+  label: string
+}
+
+export interface ListingFillField {
+  fingerprint: string
+  label: string
+  name: string
+  id: string
+  type: ListingFillFieldType
+  maxLength: number | null
+  required: boolean
+  options: ListingFillSelectOption[]
+  formKey: string
+}
+
+export interface ListingFillFieldValue {
+  fingerprint: string
+  value: string
+}
+
+export type ListingFillRefusalCode =
+  | 'not-available'
+  | 'builtin-only'
+  | 'malformed-url'
+  | 'not-https'
+  | 'credentials-in-url'
+  | 'private-host'
+  | 'redirected'
+  | 'load-failed'
+  | 'timeout'
+  | 'busy'
+  | 'rate-limited'
+  | 'unknown-preview'
+  | 'preview-closed'
+  | 'page-changed'
+  | 'sign-in-page'
+  | 'challenge-page'
+  | 'payment-fields'
+  | 'too-many-fields'
+  | 'duplicate-field'
+  | 'unsupported-field'
+  | 'value-too-long'
+  | 'value-not-allowed'
+  | 'missing-field'
+  | 'auto-submit-risk'
+  | 'consent-required'
+  | 'consent-expired'
+  | 'consent-used'
+  | 'consent-mismatch'
+  | 'cancelled'
+  | 'plugin-turned-off'
+
+export interface ListingFillRefusal {
+  ok: false
+  code: ListingFillRefusalCode
+  message: string
+}
+
+export interface ListingFillPreviewRequest {
+  url: string
+}
+
+export interface ListingFillPreviewResult {
+  ok: true
+  previewId: string
+  finalUrl: string
+  origin: string
+  path: string
+  fields: ListingFillField[]
+  risks: ListingFillRisk[]
+}
+
+export interface ListingFillConsentRequest {
+  previewId: string
+  fields: ListingFillFieldValue[]
+  draftVersion: string
+}
+
+export interface ListingFillConsentResult {
+  ok: true
+  consent: string
+  expiresAt: string
+}
+
+export interface ListingFillFillRequest {
+  previewId: string
+  consent: string
+  fields: ListingFillFieldValue[]
+}
+
+export interface ListingFillFillResult {
+  ok: true
+  filled: number
+}
+
+export interface PluginListingFill {
+  preview(request: ListingFillPreviewRequest): Promise<ListingFillPreviewResult | ListingFillRefusal>
+  requestConsent(
+    request: ListingFillConsentRequest
+  ): Promise<ListingFillConsentResult | ListingFillRefusal>
+  fill(request: ListingFillFillRequest): Promise<ListingFillFillResult | ListingFillRefusal>
+}
+
 /** Absolute worktree ROOT path. `null` means the main checkout. */
 export type WorktreeRef = string | null
 
@@ -5023,6 +5132,8 @@ export interface PluginContext {
   marketing?: PluginMarketing
   /** Requires `publicPage`. Optional because an older Omniscio has none. See {@link PluginPublicPage}. */
   publicPage?: PluginPublicPage
+  /** Requires `listingFill`. Optional because an older Omniscio has none. See {@link PluginListingFill}. */
+  listingFill?: PluginListingFill
   email?: PluginEmail
   /** Requires `sms.send`. See {@link PluginSms}. Optional so an older host still compiles. */
   sms?: PluginSms

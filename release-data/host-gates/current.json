@@ -5507,6 +5507,27 @@
       "gate": "permission"
     },
     {
+      "method": "ctx.listingFill.fill",
+      "permissions": [
+        "listingFill"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.listingFill.preview",
+      "permissions": [
+        "listingFill"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.listingFill.requestConsent",
+      "permissions": [
+        "listingFill"
+      ],
+      "gate": "firstParty"
+    },
+    {
       "method": "ctx.live.append",
       "permissions": [
         "live"

@@ -83,7 +83,8 @@ import type {
   PluginPullRequestState,
   PluginRawJob,
   PluginSessionLinkPullRequestInput,
-  PluginSessionLinkPullRequestResult
+  PluginSessionLinkPullRequestResult,
+  PluginChannels
 } from '../types/context.js'
 import { assertPluginCronRegistration } from '../validators/cron-schedule.js'
 import { validateSidebarItems } from '../validators/sidebar-items.js'
@@ -976,6 +977,327 @@ function assertKnownConditionColumns(known: Set<string>, keys: string[]): void {
   if (unknown !== undefined) throw new Error(`no such column: ${unknown}`)
 }
 
+
+const MOCK_CHANNEL_NETWORKS = [
+  'x',
+  'linkedin',
+  'facebook-pages',
+  'instagram',
+  'threads',
+  'pinterest',
+  'tiktok'
+] as const
+
+type MockChannelNetwork = (typeof MOCK_CHANNEL_NETWORKS)[number]
+
+const MOCK_CHANNEL_NETWORK_MISSING: Readonly<Record<MockChannelNetwork, { reason: string; message: string }>> = {
+  x: {
+    reason: 'x-app-missing',
+    message:
+      'Add your X developer app client id to channels/x-app.json in the app data folder before connecting X.'
+  },
+  linkedin: {
+    reason: 'linkedin-app-missing',
+    message:
+      'Add your LinkedIn developer app client id and client secret to channels/linkedin-app.json in the app data folder before connecting LinkedIn.'
+  },
+  'facebook-pages': {
+    reason: 'facebook-pages-app-missing',
+    message:
+      'Add your Facebook developer app client id and client secret to channels/facebook-pages-app.json in the app data folder before connecting a Facebook Page.'
+  },
+  instagram: {
+    reason: 'instagram-app-missing',
+    message:
+      'Add your Meta developer app client id and client secret to channels/instagram-app.json in the app data folder before connecting Instagram.'
+  },
+  threads: {
+    reason: 'threads-app-missing',
+    message:
+      'Add your Threads developer app client id and client secret to channels/threads-app.json in the app data folder before connecting Threads.'
+  },
+  pinterest: {
+    reason: 'pinterest-app-missing',
+    message:
+      'Add your Pinterest developer app client id and client secret to channels/pinterest-app.json in the app data folder before connecting Pinterest.'
+  },
+  tiktok: {
+    reason: 'tiktok-app-missing',
+    message:
+      'Add your TikTok developer app client key and client secret to channels/tiktok-app.json in the app data folder before connecting TikTok.'
+  }
+}
+
+const MOCK_CHANNEL_BAD_ARGS_MESSAGE = 'The publishing door could not read that request.'
+const MOCK_CHANNEL_UNKNOWN_MESSAGE = 'That channel is not connected on this account.'
+const MOCK_CHANNEL_AUTONOMY = ['draft-only', 'approve-each', 'auto-within-policy'] as const
+const MOCK_CHANNEL_POLICY_KEYS = [
+  'autonomy',
+  'dailyCap',
+  'minIntervalMinutes',
+  'brandVoice',
+  'blockedTerms',
+  'linkAllowed'
+] as const
+const MOCK_CHANNEL_PUBLISH_KEYS = [
+  'channelId',
+  'segments',
+  'link',
+  'replyToId',
+  'idempotencyKey'
+] as const
+const MOCK_CHANNEL_DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/
+
+function isMockChannelRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function hasOnlyMockChannelKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
+  return Object.keys(value).every((key) => keys.includes(key))
+}
+
+function isMockChannelTrimmedString(value: unknown, min: number, max: number): boolean {
+  if (typeof value !== 'string') return false
+  const length = value.trim().length
+  return length >= min && length <= max
+}
+
+function isMockChannelPatternString(value: unknown, pattern: RegExp, max: number): boolean {
+  if (typeof value !== 'string') return false
+  const trimmed = value.trim()
+  return trimmed.length >= 1 && trimmed.length <= max && pattern.test(trimmed)
+}
+
+function isMockChannelPostId(value: unknown): boolean {
+  return isMockChannelPatternString(value, /^[A-Za-z0-9:_.-]+$/, 200)
+}
+
+function isMockChannelHttpsUrl(value: unknown): boolean {
+  if (typeof value !== 'string' || value.length > 1000 || !value.startsWith('https://')) return false
+  if (/\s/.test(value)) return false
+  try {
+    return new URL(value).protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+function isMockChannelDateTime(value: unknown): boolean {
+  return typeof value === 'string' && MOCK_CHANNEL_DATETIME.test(value) && !Number.isNaN(Date.parse(value))
+}
+
+function optionalMockChannel(value: unknown, check: (candidate: unknown) => boolean): boolean {
+  return value === undefined || check(value)
+}
+
+function isMockChannelBlockedTerms(value: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.length <= 100 &&
+    value.every((term) => isMockChannelTrimmedString(term, 1, 80))
+  )
+}
+
+function isMockChannelPolicyField(key: (typeof MOCK_CHANNEL_POLICY_KEYS)[number], value: unknown): boolean {
+  if (key === 'autonomy') return typeof value === 'string' && (MOCK_CHANNEL_AUTONOMY as readonly string[]).includes(value)
+  if (key === 'dailyCap') return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 100
+  if (key === 'minIntervalMinutes') {
+    return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 1440
+  }
+  if (key === 'brandVoice') return typeof value === 'string' && value.length <= 4000
+  if (key === 'blockedTerms') return isMockChannelBlockedTerms(value)
+  return typeof value === 'boolean'
+}
+
+function isMockChannelPolicyPatch(value: unknown): boolean {
+  if (!isMockChannelRecord(value) || !hasOnlyMockChannelKeys(value, MOCK_CHANNEL_POLICY_KEYS)) return false
+  return MOCK_CHANNEL_POLICY_KEYS.every((key) =>
+    optionalMockChannel(value[key], (field) => isMockChannelPolicyField(key, field))
+  )
+}
+
+function isMockChannelSegment(value: unknown): boolean {
+  if (!isMockChannelRecord(value) || !hasOnlyMockChannelKeys(value, ['text', 'images'])) return false
+  if (!isMockChannelTrimmedString(value.text, 1, 25000)) return false
+  return optionalMockChannel(
+    value.images,
+    (images) => Array.isArray(images) && images.length <= 4 && images.every(isMockChannelHttpsUrl)
+  )
+}
+
+function isMockChannelPublishFields(record: Record<string, unknown>): boolean {
+  if (!isMockChannelTrimmedString(record.channelId, 1, 120)) return false
+  const segments = record.segments
+  if (!Array.isArray(segments) || segments.length < 1 || segments.length > 25) return false
+  if (!segments.every(isMockChannelSegment)) return false
+  if (!optionalMockChannel(record.link, isMockChannelHttpsUrl)) return false
+  if (!optionalMockChannel(record.replyToId, isMockChannelPostId)) return false
+  return optionalMockChannel(record.idempotencyKey, (key) => isMockChannelTrimmedString(key, 1, 120))
+}
+
+function isMockChannelPublishArgs(value: unknown): boolean {
+  return (
+    isMockChannelRecord(value) &&
+    hasOnlyMockChannelKeys(value, MOCK_CHANNEL_PUBLISH_KEYS) &&
+    isMockChannelPublishFields(value)
+  )
+}
+
+function isMockChannelScheduleArgs(value: unknown): boolean {
+  return (
+    isMockChannelRecord(value) &&
+    hasOnlyMockChannelKeys(value, [...MOCK_CHANNEL_PUBLISH_KEYS, 'scheduledFor']) &&
+    isMockChannelPublishFields(value) &&
+    isMockChannelDateTime(value.scheduledFor)
+  )
+}
+
+function isMockChannelConnectArgs(value: unknown): boolean {
+  if (!isMockChannelRecord(value)) return false
+  if (!hasOnlyMockChannelKeys(value, ['network', 'label', 'organizationId', 'pageId'])) return false
+  if (typeof value.network !== 'string' || !(MOCK_CHANNEL_NETWORKS as readonly string[]).includes(value.network)) {
+    return false
+  }
+  if (!optionalMockChannel(value.label, (label) => isMockChannelTrimmedString(label, 0, 80))) return false
+  if (
+    !optionalMockChannel(value.organizationId, (id) =>
+      isMockChannelPatternString(id, /^[A-Za-z0-9_-]{1,100}$/, 100)
+    )
+  ) {
+    return false
+  }
+  return optionalMockChannel(value.pageId, (id) => isMockChannelPatternString(id, /^\d{1,32}$/, 32))
+}
+
+function isMockChannelFlowArgs(value: unknown): boolean {
+  return (
+    isMockChannelRecord(value) &&
+    hasOnlyMockChannelKeys(value, ['flowId']) &&
+    isMockChannelTrimmedString(value.flowId, 1, 80)
+  )
+}
+
+function isMockChannelIdArgs(value: unknown): boolean {
+  return (
+    isMockChannelRecord(value) &&
+    hasOnlyMockChannelKeys(value, ['channelId']) &&
+    isMockChannelTrimmedString(value.channelId, 1, 120)
+  )
+}
+
+function isMockChannelDeleteArgs(value: unknown): boolean {
+  return (
+    isMockChannelRecord(value) &&
+    hasOnlyMockChannelKeys(value, ['channelId', 'postId']) &&
+    isMockChannelTrimmedString(value.channelId, 1, 120) &&
+    isMockChannelPostId(value.postId)
+  )
+}
+
+function isMockChannelMetricsArgs(value: unknown): boolean {
+  if (!isMockChannelRecord(value) || !hasOnlyMockChannelKeys(value, ['channelId', 'postIds'])) return false
+  if (!isMockChannelTrimmedString(value.channelId, 1, 120)) return false
+  const postIds = value.postIds
+  return (
+    Array.isArray(postIds) &&
+    postIds.length >= 1 &&
+    postIds.length <= 100 &&
+    postIds.every(isMockChannelPostId)
+  )
+}
+
+function isMockChannelSetPolicyArgs(value: unknown): boolean {
+  return (
+    isMockChannelRecord(value) &&
+    hasOnlyMockChannelKeys(value, ['channelId', 'policy']) &&
+    isMockChannelTrimmedString(value.channelId, 1, 120) &&
+    isMockChannelPolicyPatch(value.policy)
+  )
+}
+
+export interface MockChannelsOptions {
+  onCall?: (method: string, args: readonly unknown[]) => void
+}
+
+export function createMockChannels(options: MockChannelsOptions = {}): PluginChannels {
+  const report = (method: string, args: readonly unknown[]): void => {
+    options.onCall?.(method, args)
+  }
+  const badArgs = (): { ok: false; message: string } => ({
+    ok: false,
+    message: MOCK_CHANNEL_BAD_ARGS_MESSAGE
+  })
+  const unknownChannel = (): { ok: false; message: string } => ({
+    ok: false,
+    message: MOCK_CHANNEL_UNKNOWN_MESSAGE
+  })
+  return {
+    list: () => {
+      report('list', [])
+      return Promise.resolve({ channels: [] })
+    },
+    connectBegin: (args) => {
+      report('connectBegin', [args])
+      if (!isMockChannelConnectArgs(args)) {
+        return Promise.resolve({
+          ok: false,
+          reason: 'bad-args',
+          message: MOCK_CHANNEL_BAD_ARGS_MESSAGE
+        })
+      }
+      const missing = MOCK_CHANNEL_NETWORK_MISSING[args.network]
+      return Promise.resolve({ ok: false, reason: missing.reason, message: missing.message })
+    },
+    connectStatus: (args) => {
+      report('connectStatus', [args])
+      return Promise.resolve(
+        isMockChannelFlowArgs(args)
+          ? { ok: true, status: 'unknown' }
+          : { ok: false, status: 'unknown', message: MOCK_CHANNEL_BAD_ARGS_MESSAGE }
+      )
+    },
+    connectCancel: (args) => {
+      report('connectCancel', [args])
+      return Promise.resolve({ ok: isMockChannelFlowArgs(args) })
+    },
+    disconnect: (args) => {
+      report('disconnect', [args])
+      return Promise.resolve(isMockChannelIdArgs(args) ? unknownChannel() : badArgs())
+    },
+    publish: (args) => {
+      report('publish', [args])
+      return Promise.resolve(isMockChannelPublishArgs(args) ? unknownChannel() : badArgs())
+    },
+    schedule: (args) => {
+      report('schedule', [args])
+      if (!isMockChannelScheduleArgs(args)) return Promise.resolve(badArgs())
+      if (Date.parse(args.scheduledFor) <= Date.now()) {
+        return Promise.resolve({
+          ok: false,
+          message: 'A scheduled post needs a time in the future.'
+        })
+      }
+      return Promise.resolve(unknownChannel())
+    },
+    delete: (args) => {
+      report('delete', [args])
+      return Promise.resolve(isMockChannelDeleteArgs(args) ? unknownChannel() : badArgs())
+    },
+    metrics: (args) => {
+      report('metrics', [args])
+      return Promise.resolve(isMockChannelMetricsArgs(args) ? unknownChannel() : badArgs())
+    },
+    getPolicy: (args) => {
+      report('getPolicy', [args])
+      return Promise.resolve(isMockChannelIdArgs(args) ? unknownChannel() : badArgs())
+    },
+    setPolicy: (args) => {
+      report('setPolicy', [args])
+      return Promise.resolve(isMockChannelSetPolicyArgs(args) ? unknownChannel() : badArgs())
+    }
+  }
+}
+
 export function createTestContext(opts: TestContextOptions = {}): TestHarness {
   const pluginId = opts.pluginId ?? 'test-plugin'
   const pluginVersion = opts.pluginVersion ?? '1.0.0'
@@ -1603,6 +1925,8 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
       authorizeAssisted: (request) => runSignIn(request),
       cancelAuthorize: () => Promise.resolve(false)
     },
+
+    channels: createMockChannels(),
 
     channel: {
       connect: (options, onMessage) => {
@@ -2253,6 +2577,28 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
     publicPage: {
       read: (request) =>
         Promise.resolve({ finalUrl: request.url, status: 200, html: '<html></html>' })
+    },
+
+    listingFill: {
+      preview: (request) => {
+        const target = new URL(request.url)
+        return Promise.resolve({
+          ok: true as const,
+          previewId: 'mock-preview',
+          finalUrl: request.url,
+          origin: target.origin,
+          path: `${target.pathname}${target.search}`,
+          fields: [],
+          risks: []
+        })
+      },
+      requestConsent: (request) =>
+        Promise.resolve({
+          ok: true as const,
+          consent: `mock-consent:${request.previewId}`,
+          expiresAt: new Date(Date.now() + 120000).toISOString()
+        }),
+      fill: (request) => Promise.resolve({ ok: true as const, filled: request.fields.length })
     },
 
     // Mirrors the host's read rules: a missing id is `null` / `[]` rather than an

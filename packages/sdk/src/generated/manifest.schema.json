@@ -1751,6 +1751,7 @@
           "sprintSignals",
           "film",
           "publicPage",
+          "listingFill",
           "sharedReview",
           "localSigning",
           "friction",
@@ -1759,7 +1760,7 @@
           "auth.accountAddon"
         ]
       },
-      "maxItems": 115
+      "maxItems": 116
     },
     "mobile": {
       "type": "boolean"
