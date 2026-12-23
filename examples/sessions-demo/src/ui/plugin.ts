@@ -55,7 +55,7 @@ askBtn.addEventListener('click', async () => {
     startPolling()
   } catch (err) {
     setStatus('error')
-    messagesDiv.innerHTML = `<div class="message msg-system">Failed to create session: ${String(err)}</div>`
+    messagesDiv.innerHTML = `<div class="message msg-system">Failed to create session: ${escapeHtml(String(err))}</div>`
   }
 })
 

@@ -4,7 +4,7 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
-import { classifyPluginIcon, PLUGIN_CATEGORIES, SIDEBAR_WIDGET_TITLE_MAX } from '@omniscio/plugin-sdk'
+import { classifyPluginIcon, PLUGIN_CATEGORIES, SIDEBAR_WIDGET_TITLE_MAX, validateManifest } from '@omniscio/plugin-sdk'
 import { ok, fail, info, warn, actionableError } from '../lib/output.js'
 
 const CLI_VERSION: string = createRequire(import.meta.url)('../../package.json').version
@@ -27,8 +27,6 @@ function escapeHtml(str: string): string {
     .replace(/"/g, '&quot;')
 }
 
-const MAX_TAGS = 10
-const MAX_TAG_LEN = 30
 const SCAFFOLD_SDK_RANGE_RE = /^(?:\^|~|>=|<=|>|<|=)?\s*(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
 
 export function isValidScaffoldSdkRange(range: string): boolean {
@@ -59,12 +57,11 @@ export function parseTagsInput(raw: string | undefined, fallbackCategory: string
   const out: string[] = []
   for (const part of (raw ?? '').split(',')) {
     const tag = part.trim().toLowerCase()
-    if (tag.length === 0 || tag.length > MAX_TAG_LEN) continue
+    if (tag.length === 0) continue
     if (/[\u0000-\u001f<>]/.test(tag)) continue
     if (seen.has(tag)) continue
     seen.add(tag)
     out.push(tag)
-    if (out.length >= MAX_TAGS) break
   }
   return out.length > 0 ? out : [fallbackCategory]
 }
@@ -551,14 +548,14 @@ export const createCommand = new Command('create')
   .option('--skip-git', 'Skip git init and initial commit')
   .description('Scaffold a new Omniscio plugin project')
   .action(async (name: string, opts: CreateOptions) => {
-    const template = opts.template as Template
-    if (!TEMPLATES.includes(template)) {
-      actionableError(`Invalid template: ${template}`, `Choose from: ${TEMPLATES.join(', ')}`)
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) {
+      actionableError('Plugin name must be kebab-case', 'Use lowercase letters, numbers, and hyphens only.')
       process.exit(1)
     }
 
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) {
-      actionableError('Plugin name must be kebab-case', 'Use lowercase letters, numbers, and hyphens only.')
+    const template = opts.template as Template
+    if (!TEMPLATES.includes(template)) {
+      actionableError(`Invalid template: ${template}`, `Choose from: ${TEMPLATES.join(', ')}`)
       process.exit(1)
     }
 
@@ -647,11 +644,19 @@ export const createCommand = new Command('create')
       process.exit(1)
     }
 
+    const manifest = buildManifest({ id: name, displayName, author, description, icon, category, tags, template, sdkVersion: scaffoldSdkVersion })
+    const validation = validateManifest(manifest)
+    if (!validation.valid) {
+      actionableError(
+        'The plugin details do not make a valid manifest',
+        validation.errors.join('; ')
+      )
+      process.exit(1)
+    }
+
     info(`Scaffolding ${name} with template: ${template}...`)
 
     fs.mkdirSync(targetDir, { recursive: true })
-
-    const manifest = buildManifest({ id: name, displayName, author, description, icon, category, tags, template, sdkVersion: scaffoldSdkVersion })
 
     const isWebview = template === 'webview' || template === 'widget'
     const uiRoot = isWebview ? path.join(targetDir, 'ui') : path.join(targetDir, 'src', 'ui')

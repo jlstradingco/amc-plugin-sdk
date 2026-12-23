@@ -673,6 +673,9 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
       sendMessage: (sid, text, _options, clientRequestId) => {
         try {
           const requestId = parseMockClientRequestId(clientRequestId, 'sendMessage')
+          if (!sessionStatus.has(sid)) {
+            return Promise.reject(new Error(`Session not found: ${sid}`))
+          }
           if (requestId !== undefined) {
             const key = `${opts.pluginId}:${sid}:cr:${requestId}`
             const expiresAt = sessionSendReplays.get(key)
@@ -694,11 +697,14 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
         }
       },
       getStatus: ((sid: string, opts?: { detail?: boolean }) => {
-        const status = sessionStatus.get(sid) ?? 'running'
+        const status = sessionStatus.get(sid)
+        if (status === undefined) return Promise.reject(new Error(`Session not found: ${sid}`))
         return Promise.resolve(opts?.detail === true ? { status, pendingAction: null, recoveryTerminal: false } : status)
       }) as PluginContext['sessions']['getStatus'],
       getUsage: (sid) =>
-        Promise.resolve({ ok: true, kind: 'unknown', sessionId: sid, cumulativeUSD: null }),
+        sessionStatus.has(sid)
+          ? Promise.resolve({ ok: true, kind: 'unknown', sessionId: sid, cumulativeUSD: null })
+          : Promise.reject(new Error(`Session not found: ${sid}`)),
       getDailyBudget: () =>
         Promise.resolve({
           ok: true,
@@ -711,6 +717,9 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
           nextFreeReason: null
         }),
       getMessages: (sid, pagingOpts) => {
+        if (!sessionStatus.has(sid)) {
+          return Promise.reject(new Error(`Session not found: ${sid}`))
+        }
         try {
           return Promise.resolve(pageSessionMessages(sessionMessages.get(sid) ?? [], pagingOpts))
         } catch (err) {
@@ -718,11 +727,17 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
         }
       },
       stop: (sid) => {
+        if (!sessionStatus.has(sid)) {
+          return Promise.reject(new Error(`Session not found: ${sid}`))
+        }
         if (shouldLog) console.log(`${prefix} [sessions] stop(${sid})`)
         sessionStatus.set(sid, 'ended')
         return Promise.resolve()
       },
       archive: (sid) => {
+        if (!sessionStatus.has(sid)) {
+          return Promise.reject(new Error(`Session not found: ${sid}`))
+        }
         if (shouldLog) console.log(`${prefix} [sessions] archive(${sid})`)
         sessionStatus.set(sid, 'archived')
         return Promise.resolve()

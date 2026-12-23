@@ -16,15 +16,16 @@ describe('parseTagsInput', () => {
     expect(parseTagsInput('   ,  , ', 'testing')).toEqual(['testing'])
   })
 
-  it('dedupes and drops control chars / angle brackets / over-long tags', () => {
-    expect(parseTagsInput('chat, chat, <script>, ' + 'x'.repeat(31) + ', ok', 'other')).toEqual([
+  it('dedupes and drops control chars and angle brackets', () => {
+    expect(parseTagsInput('chat, chat, <script>, ok', 'other')).toEqual([
       'chat',
       'ok',
     ])
   })
 
-  it('caps the list at 10 tags', () => {
+  it('passes every distinct tag to the manifest validator without hand limits', () => {
     const many = Array.from({ length: 15 }, (_, i) => `t${i}`).join(',')
-    expect(parseTagsInput(many, 'other')).toHaveLength(10)
+    expect(parseTagsInput(many, 'other')).toHaveLength(15)
+    expect(parseTagsInput('x'.repeat(31), 'other')).toEqual(['x'.repeat(31)])
   })
 })

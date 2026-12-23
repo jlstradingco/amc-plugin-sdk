@@ -638,7 +638,7 @@ export function applyPluginFileWrite(
 }
 
 export function encodePluginFileRead(bytes: Uint8Array, encoding?: PluginFileEncoding): string {
-  return encoding === 'base64' ? bytesToBase64(bytes) : new TextDecoder().decode(bytes)
+  return encoding === 'base64' ? bytesToBase64(bytes) : new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes)
 }
 
 export interface MockSessionCreateOptions {
@@ -1000,6 +1000,11 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
   const sessionSendReplays = new Map<string, number>()
   const teamCloudRecords = new Map<string, MockTeamCloudRecord>()
   const teamCloudUid = opts.auth?.user?.uid ?? 'test-user'
+  let teamCloudLastWrite = 0
+  const teamCloudUpdatedAt = (): string => {
+    teamCloudLastWrite = Math.max(teamCloudLastWrite + 1, Date.now())
+    return new Date(teamCloudLastWrite).toISOString()
+  }
   const recordings: Recording[] = []
   const settings = { ...(opts.settings ?? {}) }
   let teamCloudLockedOpenToMembers = false
@@ -1384,7 +1389,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
             rev,
             deleted: false,
             updatedBy: teamCloudUid,
-            updatedAt: new Date().toISOString()
+            updatedAt: teamCloudUpdatedAt()
           })
           return { ok: true as const }
         }),
@@ -1456,7 +1461,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
             rev,
             deleted: true,
             updatedBy: teamCloudUid,
-            updatedAt: new Date().toISOString()
+            updatedAt: teamCloudUpdatedAt()
           })
           return { ok: true as const }
         }),
@@ -1723,11 +1728,14 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
         }
       },
       getStatus: ((sessionId: string, opts?: { detail?: boolean }) => {
-        const status = sessionStatus.get(sessionId) ?? 'running'
+        const status = sessionStatus.get(sessionId)
+        if (status === undefined) return Promise.reject(new Error(`Session not found: ${sessionId}`))
         return Promise.resolve(opts?.detail === true ? { status, pendingAction: null, recoveryTerminal: false } : status)
       }) as PluginContext['sessions']['getStatus'],
       getUsage: (sessionId) =>
-        Promise.resolve({ ok: true, kind: 'unknown', sessionId, cumulativeUSD: null }),
+        sessionStatus.has(sessionId)
+          ? Promise.resolve({ ok: true, kind: 'unknown', sessionId, cumulativeUSD: null })
+          : Promise.reject(new Error(`Session not found: ${sessionId}`)),
       getDailyBudget: () =>
         Promise.resolve({
           ok: true,
@@ -1740,7 +1748,9 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
           nextFreeReason: null
         }),
       getMessages: (sessionId, opts) =>
-        settled(() => pageSessionMessages(sessionMessages.get(sessionId) ?? [], opts)),
+        sessionStatus.has(sessionId)
+          ? settled(() => pageSessionMessages(sessionMessages.get(sessionId) ?? [], opts))
+          : Promise.reject(new Error(`Session not found: ${sessionId}`)),
       stop: (sessionId) => {
         if (!sessionStatus.has(sessionId)) {
           return Promise.reject(new Error(`Session not found: ${sessionId}`))

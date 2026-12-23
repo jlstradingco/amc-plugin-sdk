@@ -46,6 +46,9 @@ describe('sessions unknown ids are refused', () => {
     await expect(h.ctx.sessions.sendMessage('ghost', 'hello')).rejects.toThrow(
       'Session not found: ghost'
     )
+    await expect(h.ctx.sessions.getStatus('ghost')).rejects.toThrow('Session not found: ghost')
+    await expect(h.ctx.sessions.getUsage('ghost')).rejects.toThrow('Session not found: ghost')
+    await expect(h.ctx.sessions.getMessages('ghost')).rejects.toThrow('Session not found: ghost')
     await expect(h.ctx.sessions.delete('ghost')).rejects.toThrow('Session not found: ghost')
   })
 })
@@ -140,6 +143,12 @@ describe('ctx.fs keeps bytes and encoding', () => {
       ctx.fs.writeFile('keep.txt', 'not base64!', { encoding: 'base64' })
     ).rejects.toThrow('content is not valid base64 or is too large to write.')
     expect(await ctx.fs.readFile('keep.txt')).toBe('keep')
+  })
+
+  it('keeps a leading byte-order mark on text reads', async () => {
+    const { ctx } = createTestContext()
+    await ctx.fs.writeFile('bom.txt', '\uFEFFa,b')
+    expect(await ctx.fs.readFile('bom.txt')).toBe('\uFEFFa,b')
   })
 })
 

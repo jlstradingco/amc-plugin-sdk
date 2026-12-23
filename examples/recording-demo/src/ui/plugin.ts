@@ -36,9 +36,9 @@ function renderList(recordings: Recording[]): void {
     .map((rec) => {
       const seconds = Math.round(rec.durationMs / 1000)
       const ended = rec.endedAt ? new Date(rec.endedAt).toLocaleString() : 'in progress'
-      return `<li class="item">
-        <div class="title">${escapeHtml(rec.sourceLabel)} · ${escapeHtml(rec.status)}</div>
-        <div class="body">${seconds}s · started ${escapeHtml(
+      return `<li class="rec">
+        <div>${escapeHtml(rec.sourceLabel)} · ${escapeHtml(rec.status)}</div>
+        <div>${seconds}s · started ${escapeHtml(
           new Date(rec.startedAt).toLocaleString()
         )} · ${escapeHtml(ended)}</div>
       </li>`

@@ -65,5 +65,5 @@ npm run build
 npm run dev
 ```
 
-Because the bridge is inert, the buttons will report that recording is not yet available — that is
-expected today.
+Omniscio asks you to confirm before a recording starts. If recording is disabled or busy, or you
+dismiss the confirm, the plugin shows the refusal in the status line.

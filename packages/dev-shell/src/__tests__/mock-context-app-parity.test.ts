@@ -37,6 +37,23 @@ describe('sessions.delete matches the host', () => {
   })
 })
 
+describe('sessions unknown ids are refused', () => {
+  it('rejects every guarded call for a session that does not exist and creates nothing', async () => {
+    const ctx = baseContext()
+
+    await expect(ctx.sessions.sendMessage('ghost', 'hello')).rejects.toThrow(
+      'Session not found: ghost'
+    )
+    await expect(ctx.sessions.stop('ghost')).rejects.toThrow('Session not found: ghost')
+    await expect(ctx.sessions.archive('ghost')).rejects.toThrow('Session not found: ghost')
+    await expect(ctx.sessions.getStatus('ghost')).rejects.toThrow('Session not found: ghost')
+    await expect(ctx.sessions.getUsage('ghost')).rejects.toThrow('Session not found: ghost')
+    await expect(ctx.sessions.getMessages('ghost')).rejects.toThrow('Session not found: ghost')
+    await expect(ctx.sessions.delete('ghost')).rejects.toThrow('Session not found: ghost')
+    await expect(ctx.sessions.getStatus('ghost')).rejects.toThrow('Session not found: ghost')
+  })
+})
+
 describe('sessions.create and sendMessage honor retry keys and options', () => {
   it('echoes locked and agent startedBy and validates values the host rejects', async () => {
     const ctx = baseContext()
@@ -132,6 +149,9 @@ describe('ctx.fs keeps bytes and encoding', () => {
       ctx.fs.writeFile('keep.txt', 'not base64!', { encoding: 'base64' })
     ).rejects.toThrow('content is not valid base64 or is too large to write.')
     expect(await ctx.fs.readFile('keep.txt')).toBe('keep')
+
+    await ctx.fs.writeFile('bom.txt', '\uFEFFa,b')
+    expect(await ctx.fs.readFile('bom.txt')).toBe('\uFEFFa,b')
   })
 
   it('honors append and base64 on the real sandbox filesystem', async () => {
@@ -160,6 +180,9 @@ describe('ctx.fs keeps bytes and encoding', () => {
         ctx.fs.writeFile('keep.txt', 'not base64!', { encoding: 'base64' })
       ).rejects.toThrow('content is not valid base64 or is too large to write.')
       expect(await ctx.fs.readFile('keep.txt')).toBe('keep')
+
+      await ctx.fs.writeFile('bom.txt', '\uFEFFa,b')
+      expect(await ctx.fs.readFile('bom.txt')).toBe('\uFEFFa,b')
     } finally {
       fs.rmSync(dir, { recursive: true, force: true })
     }

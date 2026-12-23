@@ -136,25 +136,44 @@ async function syncIssues(ctx: PluginContext): Promise<void> {
   await finishSync(ctx, repo, issues, newCount)
 }
 
+const SYNC_JOB_ID = 'sync-issues'
+const DEFAULT_SYNC_INTERVAL_MINUTES = 15
+const MIN_SYNC_INTERVAL_MINUTES = 5
+const MAX_SYNC_INTERVAL_MINUTES = 60
+
+function syncIntervalMinutes(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return DEFAULT_SYNC_INTERVAL_MINUTES
+  return Math.min(MAX_SYNC_INTERVAL_MINUTES, Math.max(MIN_SYNC_INTERVAL_MINUTES, Math.round(value)))
+}
+
+function syncSchedule(minutes: number): string {
+  return minutes === MAX_SYNC_INTERVAL_MINUTES ? '0 * * * *' : `*/${minutes} * * * *`
+}
+
+async function scheduleSync(ctx: PluginContext): Promise<void> {
+  const minutes = syncIntervalMinutes(await ctx.settings.get('syncInterval'))
+  await ctx.cron.unregister(SYNC_JOB_ID)
+  await ctx.cron.register(SYNC_JOB_ID, syncSchedule(minutes), async () => {
+    await syncIssues(ctx)
+  })
+}
+
 const activate: PluginActivate = (ctx) => {
   return {
     async onEnable() {
       ctx.log.info('GitHub Issues plugin enabled')
-
-      ctx.cron.register('sync-issues', '*/15 * * * *', async () => {
-        await syncIssues(ctx)
-      })
-
+      await scheduleSync(ctx)
       await syncIssues(ctx)
     },
 
     onDisable() {
-      ctx.cron.unregister('sync-issues')
+      ctx.cron.unregister(SYNC_JOB_ID)
       ctx.log.info('GitHub Issues plugin disabled')
     },
 
     async onSettingsChanged() {
       ctx.log.info('Settings changed — re-syncing')
+      await scheduleSync(ctx)
       await syncIssues(ctx)
     }
   }
