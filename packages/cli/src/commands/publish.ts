@@ -5,7 +5,6 @@ import * as fs from 'node:fs'
 import chalk from 'chalk'
 import {
   authenticate,
-  getStoredToken,
   getStoredTokenOrRefresh,
   getTokenPath,
   resolveGithubLogin,
@@ -63,7 +62,7 @@ export const publishCommand = new Command('publish')
       console.log('')
     }
 
-    let token = getStoredToken()
+    let token = await getStoredTokenOrRefresh()
     if (!token) {
       if (!opts.switchAccount) {
         info('You are about to sign in with GitHub to publish.')
@@ -129,15 +128,17 @@ export const publishCommand = new Command('publish')
         try {
           token = (await getStoredTokenOrRefresh()) ?? token
           const myPlugins = await getMyPlugins(token)
-          const submission = myPlugins.submissions.find(s => s.id === result.submissionId)
-          if (!submission) continue
-
-          if (submission.status === 'approved') {
+          const progress = submissionProgress(myPlugins.submissions, result.submissionId)
+          if (progress.state === 'approved') {
             ok('Plugin published!')
             return
           }
-          if (submission.status === 'rejected') {
-            fail(`Rejected: ${submission.reviewNotes ?? 'No feedback provided'}`)
+          if (progress.state === 'rejected') {
+            fail(`Rejected: ${progress.reviewNotes ?? 'No feedback provided'}`)
+            process.exit(1)
+          }
+          if (progress.state === 'withdrawn') {
+            fail('This submission was withdrawn and is no longer under review.')
             process.exit(1)
           }
         } catch {
@@ -167,6 +168,24 @@ export const publishCommand = new Command('publish')
 
 function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms))
+}
+
+export type SubmissionProgress =
+  | { state: 'waiting' }
+  | { state: 'approved' }
+  | { state: 'rejected'; reviewNotes: string | null }
+  | { state: 'withdrawn' }
+
+export function submissionProgress(
+  submissions: ReadonlyArray<{ id: string; status: string; reviewNotes?: string | null }>,
+  submissionId: string
+): SubmissionProgress {
+  const submission = submissions.find((entry) => entry.id === submissionId)
+  if (!submission) return { state: 'withdrawn' }
+  if (submission.status === 'approved') return { state: 'approved' }
+  if (submission.status === 'rejected') return { state: 'rejected', reviewNotes: submission.reviewNotes ?? null }
+  if (submission.status === 'withdrawn') return { state: 'withdrawn' }
+  return { state: 'waiting' }
 }
 
 const SEVERITY_LABEL: Record<string, (s: string) => string> = {

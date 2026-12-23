@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFile, stat } from 'node:fs/promises'
 import { extname } from 'node:path'
-import { uploadPluginMedia, MarketplaceApiError } from './marketplace-api.js'
+import { uploadPluginMedia, boundedServerMessage, MarketplaceApiError } from './marketplace-api.js'
 import type { StoredToken } from './auth.js'
 
 export const MEDIA_MAX_BYTES = 31 * 1024 * 1024
@@ -32,7 +32,8 @@ function failed(file: string, reason: string): MediaFileOutcome {
 function describeFailure(err: unknown): string {
   if (err instanceof MarketplaceApiError) {
     if (err.code === 'FORBIDDEN') {
-      return 'your Marketplace developer account is not approved yet; ask a Marketplace admin'
+      const fallback = 'your Marketplace developer account is not approved yet; ask a Marketplace admin'
+      return boundedServerMessage(err.message.startsWith('HTTP ') ? '' : err.message, fallback)
     }
     return err.message
   }

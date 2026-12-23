@@ -1015,6 +1015,7 @@ export interface PluginCrmLeadInput {
   preferredTime?: string
   sourceRef: string
   companyId: string
+  country: string
 }
 
 export type PluginCrmLeadStatus =

@@ -1299,9 +1299,10 @@ function isPublicHttpsOrigin(text: string): boolean {
     throw err
   }
   if (parsed.protocol !== 'https:' || parsed.origin !== text) return false
-  const host = parsed.hostname.toLowerCase()
+  const host = parsed.hostname.toLowerCase().replace(/\.$/, '')
   if (host === '' || host.startsWith('[')) return false
   if (host === 'localhost' || host.endsWith('.localhost')) return false
+  if (host.endsWith('.local') || host.endsWith('.internal')) return false
   if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)) return false
   return host.includes('.')
 }

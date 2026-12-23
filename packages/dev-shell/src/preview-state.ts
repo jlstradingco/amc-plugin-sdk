@@ -50,7 +50,6 @@ export interface PreviewStateOptions {
   validateSidebarItems(items: unknown): SidebarItemsCheck
   notify(snapshot: PreviewSnapshot): void
   throttleMs: number
-  accessProblem?(): string | undefined
 }
 
 export interface PreviewState {
@@ -68,17 +67,7 @@ export interface ManifestWidgetSource {
   ui?: { widgets?: unknown }
 }
 
-const CHROME_PERMISSION = 'chrome'
 const CHROME_WIDGET_PERMISSION = 'chrome.widget'
-
-export const WIDGET_PERMISSION_REFUSAL =
-  'chrome and chrome.widget permissions are required for the widget namespace'
-
-export function widgetAccessProblem(manifest: ManifestWidgetSource): string | undefined {
-  const granted = manifest.permissions ?? []
-  const allowed = granted.includes(CHROME_PERMISSION) && granted.includes(CHROME_WIDGET_PERMISSION)
-  return allowed ? undefined : WIDGET_PERMISSION_REFUSAL
-}
 
 function isDeclaredWidget(value: unknown): value is DeclaredWidget {
   const widget = value as Partial<DeclaredWidget> | null
@@ -161,14 +150,12 @@ class PreviewStore implements PreviewState {
   }
 
   setWidget(spec: unknown, selector?: WidgetSelector): void {
-    this.assertAccess()
     const problems = this.options.validateWidgetSpec(spec)
     if (problems.length > 0) this.rejectSpec(problems, selector)
     this.update(this.resolveId(selector), { spec, problems: undefined })
   }
 
   clearWidget(selector?: WidgetSelector): void {
-    this.assertAccess()
     if (requestedId(selector) !== undefined) {
       this.update(this.resolveId(selector), { spec: undefined, problems: undefined })
       return
@@ -194,11 +181,6 @@ class PreviewStore implements PreviewState {
       return { ...declared, spec: previous?.spec, problems: previous?.problems }
     })
     this.changed()
-  }
-
-  private assertAccess(): void {
-    const problem = this.options.accessProblem?.()
-    if (problem) throw new Error(problem)
   }
 
   private find(id: string): PreviewWidget | undefined {

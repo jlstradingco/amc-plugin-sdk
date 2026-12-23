@@ -138,6 +138,33 @@ describe('omniscio-plugin login', () => {
     expect(process.exitCode ?? 0).toBe(0)
   })
 
+  it('renews a saved expired sign-in without showing the sign-in banner', async () => {
+    writeToken({
+      ...FRESH_TOKEN,
+      token: 'stale-id-token',
+      expiresAt: new Date(Date.now() - 60_000).toISOString()
+    })
+    const fetchMock = vi.fn(async (url: string) => {
+      if (String(url).includes('securetoken.googleapis.com')) {
+        return {
+          ok: true,
+          json: async () => ({ id_token: 'renewed-id-token', expires_in: '3600' })
+        }
+      }
+      throw new Error(`unexpected fetch ${String(url)}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const login = await importLogin()
+    await login()
+
+    const output = logged.join('\n')
+    expect(output).toContain('Signed in as janedoe')
+    expect(output).not.toContain('You are about to sign in')
+    expect(tokenOnDisk()).toMatchObject({ token: 'renewed-id-token' })
+    expect(process.exitCode ?? 0).toBe(0)
+  })
+
   it('fails with a plain sentence and a non-zero exit when the sign-in never completes', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, json: async () => ({}) })))
 

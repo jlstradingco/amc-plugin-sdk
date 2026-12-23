@@ -64,7 +64,6 @@ The left column of the dev shell is a **Sidebar preview**: it shows what your pl
 
 - A spec that breaks a limit is not drawn. The frame lists plain problems that name the field and the limit, and the `widget.set` call rejects, as it does in Omniscio. The limits are the app's own.
 - A `widgetId` your manifest does not declare rejects the call.
-- A plugin without both `chrome` and `chrome.widget` is refused with Omniscio's wording: "chrome and chrome.widget permissions are required for the widget namespace".
 - `widget.clear` empties the tile you name, or every tile when you name none.
 - `widget.action` answers like the app. `open-place` answers `ran`, the other four actions answer `needs-confirmation`, and an unknown action, or one with no target, rejects. The preview assumes the widget is placed in your sidebar, so it never answers with the refusal Omniscio gives a widget that is not placed. Buttons on a spec show as chips. Clicking one writes "would ask Omniscio to ..." in the log panel; it does not run anything.
 

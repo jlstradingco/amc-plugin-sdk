@@ -102,6 +102,25 @@ describe('checkForgedRowsAreInert', () => {
     await expect(checkForgedRowsAreInert(options('cron', { effects: () => 0 }))).rejects.toThrow(/Positive control failed/)
   })
 
+  it('refuses a non-numeric effects() answer instead of passing on NaN comparisons', async () => {
+    await expect(checkForgedRowsAreInert(options('cron', { effects: () => Number.NaN }))).rejects.toThrow(/effects\(\)/)
+    await expect(
+      checkForgedRowsAreInert(options('cron', { effects: () => '1' as never }))
+    ).rejects.toThrow(/effects\(\)/)
+    await expect(
+      checkForgedRowsAreInert(options('cron', { effects: () => Number.POSITIVE_INFINITY }))
+    ).rejects.toThrow(/effects\(\)/)
+  })
+
+  it('refuses a non-numeric effects() answer on the after-read of a trigger or restart', async () => {
+    let reads = 0
+    const flaky = () => {
+      reads += 1
+      return reads <= 3 ? reads - 1 : Number.NaN
+    }
+    await expect(checkForgedRowsAreInert(options('cron', { effects: flaky }))).rejects.toThrow(/effects\(\)/)
+  })
+
   it('fails when the commands cannot reach the channel at all', async () => {
     await expect(checkForgedRowsAreInert(options('none', { channel: 'not-mail' }))).rejects.toThrow(/did not run through/)
   })

@@ -23,4 +23,12 @@ describe('teamCloud - locked-area access control', () => {
     expect(await ctx.teamCloud!.stop(false)).toEqual({ ok: true })
     expect((await ctx.teamCloud!.access()).stopped).toBe(false)
   })
+
+  it('setting a record does not make the team cloud read as present', async () => {
+    const { ctx } = createTestContext()
+    expect(
+      await ctx.teamCloud!.set({ area: 'shared', id: 'r1', data: { a: 1 }, rev: 1 })
+    ).toEqual({ ok: true })
+    expect(await ctx.teamCloud!.access()).toEqual(closed)
+  })
 })

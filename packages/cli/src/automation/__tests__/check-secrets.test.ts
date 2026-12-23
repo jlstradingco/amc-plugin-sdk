@@ -12,11 +12,18 @@ describe('checkSecrets', () => {
     expect(checkSecrets(withPrompt('Summarize yesterday and post it to the channel.'))).toEqual([])
   })
 
+  const fakeJwt = ['eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9', 'eyJzdWIiOiJ1c2VyLTEyMyJ9', 'FakeSignatureValue1234567890'].join('.')
   const secretInputs = [
     ['an Anthropic-shaped key', 'use sk-ant-api03-AAAAAAAABBBBBBBB'],
     ['a GitHub token', 'token ghp_AAAAAAAAAAAAAAAAAAAAAAAA'],
+    ['a GitHub refresh token', ['token gh', 'r_', 'A'.repeat(24)].join('')],
     ['a GitHub fine-grained token', 'github_pat_AAAAAAAAAAAAAAAAAAAAAA'],
+    ['a JSON Web Token', fakeJwt],
     ['a Google API key', 'key AIzaSyAAAAAAAAAAAAAAAAAAAAAAAA'],
+    ['a Google refresh token', ['refresh 1/', '/', '0gFakeFakeFakeFakeFakeFakeFakeFakeFakeFake'].join('')],
+    ['a Telegram bot token', ['bot 123456789:AA', 'FakeFakeFakeFakeFakeFakeFakeFakeFake'].join('')],
+    ['a private key header', ['-----BEGIN ', 'RSA PRIVATE KEY-----'].join('')],
+    ['a password in a connection string', ['postgres://app:FakePassw0rd', '@db.example.com/app'].join('')],
     ['a Slack token', 'xoxb-AAAAAAAAAAAA-BBBB'],
     ['an AWS access key', 'AKIAIOSFODNN7EXAMPLE'],
     ['a bearer token', 'Bearer abcdefghij0123456789'],
@@ -29,6 +36,10 @@ describe('checkSecrets', () => {
 
   it.each(secretInputs)('flags %s', (_label, input) => {
     expect(codes(withPrompt(input))).toContain('possible-secret')
+  })
+
+  it('does not flag ordinary words such as task-responsibilities', () => {
+    expect(checkSecrets(withPrompt('Update the task-responsibilities notes before publishing.'))).toEqual([])
   })
 
   it('scans the description as well as step prompts', () => {

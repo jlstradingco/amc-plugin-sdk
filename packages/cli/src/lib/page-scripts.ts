@@ -41,16 +41,20 @@ export function classicScriptSrcs(html: string): string[] {
 }
 
 export function listHtmlFiles(target: string): string[] {
-  return listFiles(target).filter((file) => file.endsWith('.html'))
+  return listFiles(target, SKIPPED_DIRS).filter((file) => file.endsWith('.html'))
 }
 
-function listFiles(target: string): string[] {
+function listFiles(target: string, skipped: ReadonlySet<string> = new Set()): string[] {
   if (!fs.existsSync(target)) return []
   if (!fs.statSync(target).isDirectory()) return [target]
   return fs
     .readdirSync(target, { withFileTypes: true })
-    .filter((entry) => !SKIPPED_DIRS.has(entry.name))
-    .flatMap((entry) => listFiles(path.join(target, entry.name)))
+    .filter((entry) => !skipped.has(entry.name))
+    .flatMap((entry) => listFiles(path.join(target, entry.name), skipped))
+}
+
+function isPageFile(name: string): boolean {
+  return name.endsWith('.html') && !name.split('/').includes('node_modules')
 }
 
 export function resolvePageScripts(root: string, page: string): string[] {
@@ -78,7 +82,7 @@ function pageScriptNames(page: string, html: string): string[] {
 export function findPageScriptProblems(files: PackageFiles): PageScriptProblem[] {
   const shipped = new Set(files.names)
   const problems: PageScriptProblem[] = []
-  for (const page of files.names.filter((name) => name.endsWith('.html'))) {
+  for (const page of files.names.filter(isPageFile)) {
     const html = files.read(page)
     if (html === null) {
       problems.push({ page, script: '', reason: 'unreadable-page' })
@@ -117,7 +121,7 @@ function describeProblem(problem: PageScriptProblem): string {
 
 function checkPageScripts(files: PackageFiles, opts: { flat: boolean }): PreflightResult {
   const name = 'Panel scripts'
-  const pageCount = files.names.filter((file) => file.endsWith('.html')).length
+  const pageCount = files.names.filter(isPageFile).length
   const problems = findPageScriptProblems(files)
   if (problems.length > 0) {
     const named = problems.slice(0, MAX_NAMED_PROBLEMS).map(describeProblem).join('; ')

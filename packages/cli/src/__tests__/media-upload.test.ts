@@ -142,7 +142,36 @@ describe('uploadMediaFiles', () => {
     })
     const [outcome] = await uploadMediaFiles(TOKEN, [writeScene()])
     expect(outcome?.kind).toBe('failed')
-    expect(outcome).toMatchObject({ reason: expect.stringContaining('not approved') })
+    expect(outcome).toMatchObject({ reason: expect.stringMatching(/not approved/i) })
+  })
+
+  it('shows a blocked publisher the server message instead of telling them to wait for approval', async () => {
+    stubFetch({
+      postStatus: 403,
+      postBody: {
+        ok: false,
+        error: true,
+        code: 'FORBIDDEN',
+        message: 'Your publisher account is blocked by an administrator.'
+      }
+    })
+    const [outcome] = await uploadMediaFiles(TOKEN, [writeScene()])
+    expect(outcome?.kind).toBe('failed')
+    expect(outcome).toMatchObject({
+      reason: expect.stringContaining('Your publisher account is blocked by an administrator.')
+    })
+  })
+
+  it('keeps an over-long server message out of the failure text', async () => {
+    const huge = 'x'.repeat(5000)
+    stubFetch({
+      postStatus: 403,
+      postBody: { ok: false, error: true, code: 'FORBIDDEN', message: huge }
+    })
+    const [outcome] = await uploadMediaFiles(TOKEN, [writeScene()])
+    expect(outcome?.kind).toBe('failed')
+    expect(outcome).toMatchObject({ reason: expect.stringContaining('not approved yet') })
+    expect(JSON.stringify(outcome)).not.toContain(huge)
   })
 
   it('keeps going after one file fails', async () => {

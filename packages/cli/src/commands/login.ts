@@ -1,10 +1,10 @@
 import { Command } from 'commander'
-import { authenticate, getStoredToken, getTokenPath, resolveGithubLogin } from '../lib/auth.js'
+import { authenticate, getStoredTokenOrRefresh, getTokenPath, resolveGithubLogin } from '../lib/auth.js'
 import { SWITCH_ACCOUNT_GUIDANCE } from '../lib/publish-account.js'
 import { actionableError, info, ok } from '../lib/output.js'
 
 export async function runLogin(): Promise<void> {
-  const stored = getStoredToken()
+  const stored = await getStoredTokenOrRefresh()
   if (stored) {
     const github = (await resolveGithubLogin(stored)) ?? stored.github
     ok(`Signed in as ${github} (uid: ${stored.uid})`)

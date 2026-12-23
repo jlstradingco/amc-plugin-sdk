@@ -8,7 +8,7 @@ import { createMockContext } from './mock-context.js'
 import { callMockBridge, createMockBridge } from './mock-bridge.js'
 import { BRIDGE_CHANNEL, buildPreloadSource, toastBannerScript } from './webview-guest.js'
 import { startHotReload } from './hot-reload.js'
-import { createPreviewState, widgetAccessProblem, widgetsFromManifest, type ManifestWidgetSource, type PreviewSnapshot, type PreviewState } from './preview-state.js'
+import { createPreviewState, widgetsFromManifest, type ManifestWidgetSource, type PreviewSnapshot, type PreviewState } from './preview-state.js'
 import { renderPreviewScript, reloadPluginViewScript } from './shell-ui.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -56,7 +56,6 @@ const preview: PreviewState = createPreviewState({
   validateSidebarItems,
   notify: drawPreview,
   throttleMs: PREVIEW_THROTTLE_MS,
-  accessProblem: () => widgetAccessProblem(currentManifest),
 })
 
 function drawPreview(snapshot: PreviewSnapshot): void {

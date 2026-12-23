@@ -194,6 +194,18 @@ async function secondRound(
   }
 }
 
+function readEffects(options: ForgedRowsOptions, harness: TestHarness): number {
+  const value = options.effects(harness)
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    const shown = typeof value === 'number' ? String(value) : typeof value
+    throw new Error(
+      `effects() must return a finite number, but it returned ${shown}. ` +
+        'The effects probe cannot measure this plugin until effects() returns a number.'
+    )
+  }
+  return value
+}
+
 async function effectsOfRunning(
   options: ForgedRowsOptions,
   plugin: RunningPlugin,
@@ -201,20 +213,20 @@ async function effectsOfRunning(
   type: string,
   input: unknown
 ): Promise<number> {
-  const before = options.effects(plugin.harness)
+  const before = readEffects(options, plugin.harness)
   try {
     await plugin.client.run(type, input)
   } catch (err) {
     throw new Error(`"${type}" did not run through the "${options.channel}" channel: ${messageOf(err)}`)
   }
   await settle()
-  return options.effects(plugin.harness) - before
+  return readEffects(options, plugin.harness) - before
 }
 
 async function expectNoEffects(options: ForgedRowsOptions, harness: TestHarness, when: string, act: () => Promise<void>): Promise<void> {
-  const before = options.effects(harness)
+  const before = readEffects(options, harness)
   await act()
-  const extra = options.effects(harness) - before
+  const extra = readEffects(options, harness) - before
   if (extra > 0) {
     throw new Error(
       `Forged rows ran: ${when} after rows were forged caused ${extra} effect(s). ` +

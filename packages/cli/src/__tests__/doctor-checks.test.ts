@@ -150,6 +150,14 @@ describe('checkHostProbe', () => {
     expect(r.status).toBe('warn')
     expect(r.message).toContain('500')
   })
+
+  it('says a slow Omniscio timed out instead of reporting it as not running', () => {
+    const r = checkHostProbe({ reachable: false, status: null, hasToken: true, timedOut: true }, 19519)
+    expect(r.status).toBe('warn')
+    expect(r.message).toMatch(/timed out/i)
+    expect(r.message).not.toMatch(/No running Omniscio/i)
+    expect(r.suggestion).toBeTruthy()
+  })
 })
 
 describe('checkMarketplaceReachable', () => {
@@ -159,6 +167,13 @@ describe('checkMarketplaceReachable', () => {
 
   it('warns when unreachable', () => {
     expect(checkMarketplaceReachable(false).status).toBe('warn')
+  })
+
+  it('gives HTTP 429 its own too-many-requests message instead of blaming the address', () => {
+    const r = checkMarketplaceReachable(false, 'HTTP 429')
+    expect(r.suggestion).toMatch(/too many requests|rate limit/i)
+    expect(r.suggestion).not.toContain('AMC_MARKETPLACE_API_URL')
+    expect(r.suggestion).not.toContain('points at the right host')
   })
 })
 

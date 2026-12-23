@@ -1,5 +1,5 @@
 import { getBaseUrl, type StoredToken } from '../../lib/auth.js'
-import { MarketplaceApiError } from '../../lib/marketplace-api.js'
+import { boundedServerMessage, MarketplaceApiError } from '../../lib/marketplace-api.js'
 import { sendAuthed } from '../../lib/authed-fetch.js'
 import type { AutomationPublishRequest } from '../lib/envelope.js'
 
@@ -23,22 +23,8 @@ interface ApiErrorResponse {
   message: string
 }
 
-/**
- * Longest server-chosen error string this surface will echo verbatim.
- *
- * Mirrors the plugin surface's guard (lib/marketplace-api.ts): the CLI renders
- * `err.message` straight to the terminal via `fail(err.message)`, so an unbounded,
- * server-chosen string — a stack trace, an HTML error page, a wall of validation
- * detail — must not become the CLI's whole output. A short message is the server's
- * own actionable reason and is kept; anything longer is replaced by a fixed line that
- * still carries the status code.
- */
-const MAX_SERVER_MESSAGE_LENGTH = 300
-
-function boundedServerMessage(body: ApiErrorResponse | null, status: number): string {
-  const raw = typeof body?.message === 'string' ? body.message.trim() : ''
-  if (raw !== '' && raw.length <= MAX_SERVER_MESSAGE_LENGTH) return raw
-  return `The marketplace rejected the request (HTTP ${status}).`
+function rejectionMessage(body: ApiErrorResponse | null, status: number): string {
+  return boundedServerMessage(body?.message, `The marketplace rejected the request (HTTP ${status}).`)
 }
 
 function authHeaders(token: StoredToken): Record<string, string> {
@@ -55,7 +41,7 @@ async function handle<T>(res: Response): Promise<T> {
     }
     throw new MarketplaceApiError(
       body?.code ?? `HTTP_${res.status}`,
-      boundedServerMessage(body, res.status),
+      rejectionMessage(body, res.status),
       []
     )
   }
@@ -102,7 +88,12 @@ export async function validateAutomationRemote(
     if (!res.ok) return null
     const data = (await res.json()) as Partial<ServerValidation>
     if (typeof data.valid !== 'boolean') return null
-    return { valid: data.valid, errors: Array.isArray(data.errors) ? data.errors : [] }
+    const errors = Array.isArray(data.errors)
+      ? data.errors.map((error) =>
+          boundedServerMessage(error, 'The marketplace reported a validation error that is too long to show.')
+        )
+      : []
+    return { valid: data.valid, errors }
   } catch {
     return null
   }

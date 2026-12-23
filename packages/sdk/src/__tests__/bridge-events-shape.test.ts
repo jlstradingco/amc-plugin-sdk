@@ -87,6 +87,35 @@ describe('createTestContext events bus', () => {
     expect(seen).toEqual([{ node: 'a', pct: 50 }])
   })
 
+  it('treats "error" as an ordinary channel instead of throwing', async () => {
+    const h = createTestContext()
+    await expect(h.ctx.events.emit('error', 'no subscriber')).resolves.toBeUndefined()
+
+    const seen: unknown[] = []
+    h.ctx.events.on('error', (data) => seen.push(data))
+    await h.ctx.events.emit('error', 'subscribed')
+
+    expect(seen).toEqual(['subscribed'])
+  })
+
+  it('keeps delivering to later handlers when one throws, and logs the error', async () => {
+    const h = createTestContext()
+    const seen: unknown[] = []
+    h.ctx.events.on('tick', () => {
+      throw new Error('handler boom')
+    })
+    h.ctx.events.on('tick', (data) => seen.push(data))
+
+    await expect(h.ctx.events.emit('tick', 7)).resolves.toBeUndefined()
+
+    expect(seen).toEqual([7])
+    expect(h.logs).toContainEqual({
+      level: 'error',
+      message: "Event handler error for 'tick':",
+      args: ['handler boom']
+    })
+  })
+
   it('on() returns NOTHING on the backend — there is no unsubscribe', () => {
     // The host's worker `ctx.events.on` has no return statement, and the worker
     // protocol has no unsubscribe message at all: the handler set is

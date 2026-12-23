@@ -67,6 +67,15 @@ describe('db — real in-memory collection', () => {
     expect(desc.map((r) => r.pri)).toEqual([9, 3])
   })
 
+  it('rejects a sort direction other than asc or desc, as the host does', async () => {
+    const { ctx } = createTestContext()
+    await ctx.db.insert('t', { pri: 1 })
+    await ctx.db.insert('t', { pri: 2 })
+    await expect(ctx.db.query('t', { orderBy: { pri: 'DESC' } as never })).rejects.toThrow(
+      /invalid orderBy/
+    )
+  })
+
   it('getById, update, delete, deleteWhere work', async () => {
     const { ctx } = createTestContext()
     const a = await ctx.db.insert('c', { v: 1 })
@@ -171,6 +180,25 @@ describe('db.upsert — atomic insert-or-update on a key tuple', () => {
     const { ctx } = createTestContext()
     await expect(ctx.db.upsert('results', [], { worktree: 'w1' })).rejects.toThrow()
   })
+
+  it('treats a NULL in the conflict tuple as distinct, inserting a new row as SQLite does', async () => {
+    const { ctx } = createTestContext()
+    const first = await ctx.db.upsert('links', ['project_id', 'slug'], {
+      project_id: null,
+      slug: 'same',
+      count: 1
+    })
+    const second = await ctx.db.upsert('links', ['project_id', 'slug'], {
+      project_id: null,
+      slug: 'same',
+      count: 2
+    })
+
+    const rows = await ctx.db.query('links')
+    expect(rows).toHaveLength(2)
+    expect(second.id).not.toBe(first.id)
+    expect(rows.map((row) => row.count).sort()).toEqual([1, 2])
+  })
 })
 
 describe('db.writeBatch - atomic multi-step writes', () => {
@@ -201,6 +229,63 @@ describe('db.writeBatch - atomic multi-step writes', () => {
     ).rejects.toThrow()
 
     expect(await ctx.db.query('notes')).toHaveLength(0)
+  })
+
+  it('treats a NULL in a writeBatch upsert conflict tuple as distinct', async () => {
+    const { ctx } = createTestContext()
+    await ctx.db.writeBatch([
+      { op: 'upsert', collection: 'notes', conflictColumns: ['tag'], data: { tag: null, title: 'One' } },
+      { op: 'upsert', collection: 'notes', conflictColumns: ['tag'], data: { tag: null, title: 'Two' } }
+    ])
+    const rows = await ctx.db.query('notes')
+    expect(rows).toHaveLength(2)
+    expect(rows.map((row) => row.title).sort()).toEqual(['One', 'Two'])
+  })
+})
+
+describe('widget set and clear require a complete selector', () => {
+  it('rejects a selector with no widgetId, and records nothing', async () => {
+    const h = createTestContext()
+    const spec = { shape: 'stat', value: '1' } as never
+    await expect(h.ctx.widget!.set(spec, {} as never)).rejects.toThrow(
+      /widget\.set: args\[1\]\.widgetId/
+    )
+    await expect(h.ctx.widget!.clear({} as never)).rejects.toThrow(
+      /widget\.clear: args\[0\]\.widgetId/
+    )
+    expect(h.widgetSpecs).toEqual({})
+    expect(h.widgetCleared).toEqual([])
+  })
+
+  it('rejects a widgetId that is empty, not a string or too long, and rejects unknown selector keys', async () => {
+    const h = createTestContext()
+    const spec = { shape: 'stat', value: '1' } as never
+    await expect(h.ctx.widget!.set(spec, { widgetId: '' })).rejects.toThrow(
+      /widget\.set: args\[1\]\.widgetId/
+    )
+    await expect(h.ctx.widget!.set(spec, { widgetId: 7 } as never)).rejects.toThrow(
+      /widget\.set: args\[1\]\.widgetId/
+    )
+    await expect(
+      h.ctx.widget!.set(spec, { widgetId: 'status', extra: true } as never)
+    ).rejects.toThrow(/widget\.set: args\[1\]\.widgetId/)
+    await expect(h.ctx.widget!.set(spec, { widgetId: 'w'.repeat(33) })).rejects.toThrow(
+      /widget\.set: args\[1\]\.widgetId/
+    )
+    expect(h.widgetSpecs).toEqual({})
+  })
+
+  it('accepts a complete selector and clear with no selector empties every widget', async () => {
+    const h = createTestContext()
+    const spec = { shape: 'stat', value: '1' } as never
+    await h.ctx.widget!.set(spec)
+    await h.ctx.widget!.set(spec, { widgetId: 'status' })
+    expect(h.widgetSpecs).toEqual({ '': spec, status: spec })
+    await h.ctx.widget!.clear({ widgetId: 'status' })
+    expect(h.widgetSpecs).toEqual({ '': spec })
+    await h.ctx.widget!.clear()
+    expect(h.widgetSpecs).toEqual({})
+    expect(h.widgetCleared).toEqual(['status', ''])
   })
 })
 
@@ -487,13 +572,11 @@ describe('sessions.linkPullRequest', () => {
   })
 
   it('refuses a session it never created, before it looks at the URL', async () => {
-    // The host resolves the session first, so a garbage URL against an unknown
-    // session answers 'no-session' — not 'bad-url'. The order is the contract.
     const h = createTestContext()
 
-    const result = await h.ctx.sessions.linkPullRequest('never-created', { url: 'not a url' })
-
-    expect(result).toEqual({ linked: false, reason: 'no-session' })
+    await expect(
+      h.ctx.sessions.linkPullRequest('never-created', { url: 'not a url' })
+    ).rejects.toThrow(/Session not found/)
   })
 
   it('refuses a URL that is not a pull request', async () => {
@@ -864,6 +947,95 @@ describe('createTestContext - email.schedule ids stay unique after a cancel', ()
     expect(await email.status(second.scheduleId)).toMatchObject({
       ok: true,
       schedule: { scheduleId: second.scheduleId, subject: 'Hello' }
+    })
+  })
+})
+
+describe('createTestContext - youtube key setup', () => {
+  it('answers alreadyRunning only while a run is active, not after it ended', async () => {
+    const h = createTestContext({
+      youtubeKeySetup: [{ phase: 'opening' }, { phase: 'done', key: 'key-1', projectId: 'proj-1' }]
+    })
+    expect(await h.ctx.youtube!.startKeySetup()).toEqual({ alreadyRunning: false })
+    expect(await h.ctx.youtube!.startKeySetup()).toEqual({ alreadyRunning: true })
+    expect(await h.ctx.youtube!.keySetupStatus()).toEqual({ phase: 'opening' })
+    expect(await h.ctx.youtube!.keySetupStatus()).toEqual({
+      phase: 'done',
+      key: 'key-1',
+      projectId: 'proj-1'
+    })
+    expect(await h.ctx.youtube!.startKeySetup()).toEqual({ alreadyRunning: false })
+    expect(await h.ctx.youtube!.startKeySetup()).toEqual({ alreadyRunning: true })
+  })
+
+  it('ends the active run when the status reports failed or idle', async () => {
+    const failed = createTestContext({
+      youtubeKeySetup: [{ phase: 'failed', reason: 'cancelled' }]
+    })
+    expect(await failed.ctx.youtube!.startKeySetup()).toEqual({ alreadyRunning: false })
+    expect(await failed.ctx.youtube!.keySetupStatus()).toEqual({
+      phase: 'failed',
+      reason: 'cancelled'
+    })
+    expect(await failed.ctx.youtube!.startKeySetup()).toEqual({ alreadyRunning: false })
+
+    const idle = createTestContext()
+    expect(await idle.ctx.youtube!.startKeySetup()).toEqual({ alreadyRunning: false })
+    expect(await idle.ctx.youtube!.keySetupStatus()).toEqual({ phase: 'idle' })
+    expect(await idle.ctx.youtube!.startKeySetup()).toEqual({ alreadyRunning: false })
+  })
+})
+
+describe('createTestContext - ai availability for a pinned model', () => {
+  it('respects a test-set availability that has no route', async () => {
+    const none = {
+      route: 'none' as const,
+      model: null,
+      pricing: null,
+      billed: false,
+      limits: { maxConcurrent: 0, maxRowsPerRun: 0 }
+    }
+    const h = createTestContext({ ai: { availability: () => none } })
+    expect(await h.ctx.ai.availability()).toEqual(none)
+    expect(await h.ctx.ai.availability({ model: 'claude-pinned' })).toEqual({
+      route: 'none',
+      model: 'claude-pinned',
+      seatId: null,
+      pricing: null,
+      policy: null
+    })
+  })
+
+  it('maps a subscription-only test availability to none for a pinned model', async () => {
+    const h = createTestContext({
+      ai: {
+        availability: async () => ({
+          route: 'subscription' as const,
+          model: 'claude-plan',
+          pricing: { inUsdPerMTok: 0, outUsdPerMTok: 0 },
+          billed: false,
+          limits: { maxConcurrent: 1, maxRowsPerRun: 25 }
+        })
+      }
+    })
+    expect((await h.ctx.ai.availability({ model: 'claude-pinned' })).route).toBe('none')
+  })
+
+  it('keeps the api-key strict answer for a pinned model on an api-key route', async () => {
+    const h = createTestContext({
+      ai: {
+        availability: () => ({
+          route: 'api-key',
+          model: 'test-model',
+          pricing: { inUsdPerMTok: 0, outUsdPerMTok: 0 },
+          billed: true,
+          limits: { maxConcurrent: 1, maxRowsPerRun: null }
+        })
+      }
+    })
+    expect(await h.ctx.ai.availability({ model: 'claude-pinned' })).toMatchObject({
+      route: 'api-key',
+      model: 'claude-pinned'
     })
   })
 })

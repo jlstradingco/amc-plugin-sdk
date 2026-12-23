@@ -109,6 +109,7 @@ export interface HostProbe {
   reachable: boolean
   status: number | null
   hasToken: boolean
+  timedOut?: boolean
 }
 
 export function checkHostReachable(reachable: boolean, port: number): DoctorResult {
@@ -137,6 +138,14 @@ export function checkCliToken(exists: boolean): DoctorResult {
 
 export function checkHostProbe(probe: HostProbe, port: number): DoctorResult {
   if (!probe.reachable) {
+    if (probe.timedOut) {
+      return {
+        name: 'Omniscio host',
+        status: 'warn',
+        message: `Omniscio on 127.0.0.1:${port} timed out — it may be busy starting or under heavy load`,
+        suggestion: 'Try again in a moment; if it keeps timing out, restart Omniscio.'
+      }
+    }
     return {
       name: 'Omniscio host',
       status: 'warn',
@@ -196,6 +205,11 @@ const MARKETPLACE_FAILURE_SUGGESTIONS: { match: RegExp; suggestion: string }[] =
     match: /ECONNREFUSED|ECONNRESET|EHOSTUNREACH|ENETUNREACH/i,
     suggestion:
       'The connection was refused or dropped — a firewall or proxy is blocking it. Publishing requires this API.'
+  },
+  {
+    match: /^HTTP 429$/,
+    suggestion:
+      'The marketplace API is rate limiting requests (HTTP 429: too many requests) — wait a moment and try again; nothing on your side needs to change.'
   },
   {
     match: /^HTTP 5\d\d$/,

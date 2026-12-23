@@ -13,7 +13,6 @@
  *   expect(h.toasts).toHaveLength(1)
  */
 
-import { EventEmitter } from 'node:events'
 import type {
   PluginContext,
   CliHandler,
@@ -467,6 +466,13 @@ function applyQuery<T extends Record<string, unknown>>(
   let out = rows.filter((r) => matchesWhere(r, options?.where))
   if (options?.orderBy) {
     const entries = Object.entries(options.orderBy)
+    for (const [, direction] of entries) {
+      if (direction !== 'asc' && direction !== 'desc') {
+        throw new Error(
+          "plugin-storage: invalid orderBy - map a column name to 'asc' or 'desc' (e.g. { created_at: 'desc' })"
+        )
+      }
+    }
     if (entries.length > 0) {
       const lastDir = entries[entries.length - 1][1] === 'desc' ? -1 : 1
       out = out
@@ -488,6 +494,16 @@ function applyQuery<T extends Record<string, unknown>>(
   }
   const { offset, limit } = hostQueryPage(options)
   return out.slice(offset, offset + limit)
+}
+
+function upsertConflicts(
+  row: Record<string, unknown>,
+  conflictColumns: readonly string[],
+  data: Record<string, unknown>
+): boolean {
+  return conflictColumns.every(
+    (column) => data[column] !== null && data[column] !== undefined && row[column] === data[column]
+  )
 }
 
 /**
@@ -624,18 +640,49 @@ function postAlertMock(harness: TestHarness): PluginInbox['postAlert'] {
   return postAlert
 }
 
+const MAX_WIDGET_ID_LENGTH = 32
+
+function widgetSelectorError(method: 'set' | 'clear', index: number, reason: string): Error {
+  return new Error(`widget.${method}: args[${index}].widgetId \u2014 ${reason}`)
+}
+
+function widgetSelectorId(method: 'set' | 'clear', index: number, selector: unknown): string | undefined {
+  if (selector === undefined) return undefined
+  if (typeof selector !== 'object' || selector === null || Array.isArray(selector)) {
+    throw widgetSelectorError(method, index, 'Invalid input')
+  }
+  const record = selector as Record<string, unknown>
+  const extra = Object.keys(record).find((key) => key !== 'widgetId')
+  if (extra !== undefined) {
+    throw widgetSelectorError(method, index, `Unrecognized key(s) in object: '${extra}'`)
+  }
+  const widgetId = record.widgetId
+  if (widgetId === undefined) throw widgetSelectorError(method, index, 'Required')
+  if (typeof widgetId !== 'string') throw widgetSelectorError(method, index, 'Invalid input')
+  if (widgetId.length < 1) {
+    throw widgetSelectorError(method, index, 'String must contain at least 1 character(s)')
+  }
+  if (widgetId.length > MAX_WIDGET_ID_LENGTH) {
+    throw widgetSelectorError(
+      method,
+      index,
+      `String must contain at most ${MAX_WIDGET_ID_LENGTH} character(s)`
+    )
+  }
+  return widgetId
+}
+
 function widgetMock(harness: TestHarness): PluginBackendWidget {
   return {
-    set: (spec: AnyWidgetSpec, selector?: WidgetSelector) => {
-      harness.widgetSpecs[selector?.widgetId ?? ''] = spec
-      return Promise.resolve()
+    set: async (spec: AnyWidgetSpec, selector?: WidgetSelector) => {
+      const widgetId = widgetSelectorId('set', 1, selector) ?? ''
+      harness.widgetSpecs[widgetId] = spec
     },
-    clear: (selector?: WidgetSelector) => {
-      const widgetId = selector?.widgetId ?? ''
-      if (selector) delete harness.widgetSpecs[widgetId]
+    clear: async (selector?: WidgetSelector) => {
+      const widgetId = widgetSelectorId('clear', 0, selector)
+      if (widgetId !== undefined) delete harness.widgetSpecs[widgetId]
       else harness.widgetSpecs = {}
-      harness.widgetCleared.push(widgetId)
-      return Promise.resolve()
+      harness.widgetCleared.push(widgetId ?? '')
     }
   }
 }
@@ -735,7 +782,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
   const collections = new Map<string, PluginDbRow[]>()
   const statsMethod = opts.db?.statsMethod ?? 'payload-estimate'
   const fsFiles = new Map<string, string>()
-  const eventBus = new EventEmitter()
+  const eventHandlers = new Map<string, Set<(data: unknown) => void>>()
   const cronHandlers = new Map<string, () => void | Promise<void>>()
   const cliHandlers = new Map<string, CliHandler>()
   const inboxDismissHandlers = new Set<(dismissal: InboxDismissal) => void>()
@@ -747,6 +794,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
   let teamCloudLockedOpenToMembers = false
   let teamCloudStopped = false
   let teamCloudPresent = false
+  let youtubeKeySetupRunning = false
   let nextScheduleNumber = 0
 
   const harness: TestHarness = {
@@ -901,7 +949,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
             }
             const rows = working.get(step.collection) ?? []
             const existing = rows.find((row) =>
-              step.conflictColumns.every((c) => row[c] === step.data[c])
+              upsertConflicts(row, step.conflictColumns, step.data)
             )
             if (existing) {
               for (const [k, v] of Object.entries(step.data)) {
@@ -929,8 +977,8 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
         for (const [name, rows] of working) collections.set(name, rows)
         return Promise.resolve(changes)
       },
-      query: (collection, options) =>
-        Promise.resolve(applyQuery(collections.get(collection) ?? [], options).map((r) => ({ ...r }))),
+      query: async (collection, options) =>
+        applyQuery(collections.get(collection) ?? [], options).map((r) => ({ ...r })),
       getById: (collection, id) => {
         const row = (collections.get(collection) ?? []).find((r) => r.id === id)
         return Promise.resolve(row ? { ...row } : null)
@@ -1003,7 +1051,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
         }
 
         const rows = collections.get(collection) ?? []
-        const existing = rows.find((r) => conflictColumns.every((c) => r[c] === data[c]))
+        const existing = rows.find((r) => upsertConflicts(r, conflictColumns, data))
         if (existing) {
           for (const [k, v] of Object.entries(data)) {
             if (conflictColumns.includes(k) || k === 'id' || k === 'created_at') continue
@@ -1100,10 +1148,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
     },
 
     teamCloud: {
-      set: () => {
-        teamCloudPresent = true
-        return Promise.resolve({ ok: true as const })
-      },
+      set: () => Promise.resolve({ ok: true as const }),
       read: () => Promise.resolve(null),
       list: () => Promise.resolve({ records: [], cursor: null }),
       follow: () => Promise.resolve({ records: [], cursor: null }),
@@ -1140,15 +1185,21 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
     youtube: {
       startKeySetup: (options) => {
         harness.youtubeKeySetupStarts.push(options)
-        return Promise.resolve({ alreadyRunning: harness.youtubeKeySetupStarts.length > 1 })
+        if (youtubeKeySetupRunning) return Promise.resolve({ alreadyRunning: true })
+        youtubeKeySetupRunning = true
+        return Promise.resolve({ alreadyRunning: false })
       },
       keySetupStatus: () => {
         const queue = opts.youtubeKeySetup ?? []
-        const next = queue.length > 1 ? queue.shift() : queue[0]
-        return Promise.resolve(next ?? { phase: 'idle' as const })
+        const next = (queue.length > 1 ? queue.shift() : queue[0]) ?? { phase: 'idle' as const }
+        if (next.phase === 'idle' || next.phase === 'done' || next.phase === 'failed') {
+          youtubeKeySetupRunning = false
+        }
+        return Promise.resolve(next)
       },
       cancelKeySetup: () => {
         harness.youtubeKeySetupCancels += 1
+        youtubeKeySetupRunning = false
         return Promise.resolve()
       }
     },
@@ -1273,11 +1324,26 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
     events: {
       emit: (channel, data) => {
         harness.emittedEvents.push({ channel, data })
-        eventBus.emit(channel, data)
+        const handlers = eventHandlers.get(channel)
+        if (handlers) {
+          for (const handler of handlers) {
+            try {
+              handler(data)
+            } catch (err) {
+              harness.logs.push({
+                level: 'error',
+                message: `Event handler error for '${channel}':`,
+                args: [err instanceof Error ? err.message : String(err)]
+              })
+            }
+          }
+        }
         return Promise.resolve()
       },
       on: (channel, handler) => {
-        eventBus.on(channel, handler)
+        const existing = eventHandlers.get(channel)
+        if (existing) existing.add(handler)
+        else eventHandlers.set(channel, new Set([handler]))
       }
     },
 
@@ -1335,16 +1401,14 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
       reveal: () => Promise.resolve(),
       onStatusChange: () => () => {},
       linkPullRequest: (sessionId, input) => {
+        if (!sessionStatus.has(sessionId)) {
+          return Promise.reject(new Error(`Session not found: ${sessionId}`))
+        }
         harness.pullRequestLinks.push({
           sessionId,
           url: input.url,
           ...(input.refresh === undefined ? {} : { refresh: input.refresh })
         })
-        // The host refuses an unknown session before it ever looks at the URL,
-        // so this does too — the order is part of the answer a plugin sees.
-        if (!sessionStatus.has(sessionId)) {
-          return Promise.resolve<PluginSessionLinkPullRequestResult>({ linked: false, reason: 'no-session' })
-        }
         const existing = sessionPullRequestLinks.get(`${sessionId}|${mockPullRequestLinkKey(input.url)}`)
         const built = createMockPullRequestLink(sessionId, input, existing)
         if (!built) {
@@ -1421,32 +1485,43 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
         Promise.resolve(
           opts.ai?.generateStructured ? opts.ai.generateStructured(structuredOpts) : {}
         ),
-      availability: ((ask?: { model: string }) =>
-        Promise.resolve(
-          ask
-            ? ({
-                route: 'api-key',
-                model: ask.model,
-                seatId: '0000000000000000',
-                pricing: { inUsdPerMTok: 0, outUsdPerMTok: 0 },
-                policy: {
-                  servedAs: [ask.model],
-                  retainsPrompts: true,
-                  serverTools: [],
-                  localAccess: false,
-                  source: 'https://example.invalid/test-retention-terms'
-                }
-              } satisfies BridgeAiStrictAvailability)
-            : opts.ai?.availability
-              ? opts.ai.availability()
-              : ({
+      availability: ((ask?: { model: string }) => {
+        const configured = opts.ai?.availability
+        if (ask) {
+          const model = ask.model
+          const strictFrom = (route: BridgeAiAvailability['route']): BridgeAiStrictAvailability =>
+            route === 'api-key'
+              ? {
                   route: 'api-key',
-                  model: 'test-model',
+                  model,
+                  seatId: '0000000000000000',
                   pricing: { inUsdPerMTok: 0, outUsdPerMTok: 0 },
-                  billed: true,
-                  limits: { maxConcurrent: 1, maxRowsPerRun: null }
-                } satisfies BridgeAiAvailability)
-        )) as PluginContext['ai']['availability'],
+                  policy: {
+                    servedAs: [model],
+                    retainsPrompts: true,
+                    serverTools: [],
+                    localAccess: false,
+                    source: 'https://example.invalid/test-retention-terms'
+                  }
+                }
+              : { route: 'none', model, seatId: null, pricing: null, policy: null }
+          if (!configured) return Promise.resolve(strictFrom('api-key'))
+          return Promise.resolve()
+            .then(() => configured())
+            .then((answer) => strictFrom(answer.route))
+        }
+        return Promise.resolve(
+          configured
+            ? configured()
+            : ({
+                route: 'api-key',
+                model: 'test-model',
+                pricing: { inUsdPerMTok: 0, outUsdPerMTok: 0 },
+                billed: true,
+                limits: { maxConcurrent: 1, maxRowsPerRun: null }
+              } satisfies BridgeAiAvailability)
+        )
+      }) as PluginContext['ai']['availability'],
       usage: () =>
         Promise.resolve(
           opts.ai?.usage

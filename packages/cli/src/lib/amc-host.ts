@@ -119,8 +119,13 @@ export interface PluginsDirLookupOptions {
 const APP_DATA_LOOKUP_TIMEOUT_MS = 2000
 const DEFAULT_REQUEST_TIMEOUT_MS = 20_000
 
+function isTimeoutError(err: unknown): boolean {
+  if (err === null || typeof err !== 'object' || !('name' in err)) return false
+  return err.name === 'TimeoutError' || err.name === 'AbortError'
+}
+
 function lookupFailureReason(err: unknown): string {
-  if (err instanceof Error && err.name === 'TimeoutError') return 'Omniscio did not answer in time'
+  if (isTimeoutError(err)) return 'Omniscio did not answer in time'
   const code = (err as { cause?: { code?: string } } | null)?.cause?.code
   if (code === 'ECONNREFUSED') return 'Omniscio is not running'
   return err instanceof Error ? err.message : String(err)
@@ -148,6 +153,7 @@ export interface AmcControlReply {
   json: Record<string, unknown> | null
   error?: string
   serverError?: string
+  timedOut?: boolean
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -180,7 +186,8 @@ export async function requestAmcControl(opts: AmcControlRequestOptions): Promise
       signal: AbortSignal.timeout(opts.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS),
     })
   } catch (err) {
-    return { ok: false, status: 0, json: null, error: lookupFailureReason(err) }
+    const timedOut = isTimeoutError(err)
+    return { ok: false, status: 0, json: null, error: lookupFailureReason(err), ...(timedOut ? { timedOut: true } : {}) }
   }
 
   let json: Record<string, unknown> | null = null

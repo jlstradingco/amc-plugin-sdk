@@ -685,6 +685,8 @@ describe('assistedSignIn (host: public https origins, exact sender hostname, pai
     'https://127.0.0.1',
     'https://[::1]',
     'https://signin',
+    'https://printer.local',
+    'https://metadata.google.internal',
   ])('refuses the origin %j', (origin) => {
     expect(errorsOf(assistedManifest({ allowedOrigins: [origin] }))).toMatch(/^assistedSignIn\.allowedOrigins\.0: /m)
   })

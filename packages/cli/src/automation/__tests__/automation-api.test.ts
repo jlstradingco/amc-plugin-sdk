@@ -136,6 +136,23 @@ describe('validateAutomationRemote', () => {
     expect(await validateAutomationRemote(token, req)).toBeNull()
   })
 
+  it('replaces an over-long server validation error with a bounded message', async () => {
+    const huge = 'x'.repeat(5000)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ valid: false, errors: [huge, 'steps are required'] })
+      })
+    )
+    const verdict = await validateAutomationRemote(token, req)
+    expect(verdict?.errors).toHaveLength(2)
+    expect(verdict?.errors[0]?.length).toBeLessThanOrEqual(300)
+    expect(verdict?.errors[0]).not.toBe(huge)
+    expect(verdict?.errors[0]).toMatch(/too long/i)
+    expect(verdict?.errors[1]).toBe('steps are required')
+  })
+
   it('tolerates a missing errors array on a valid verdict', async () => {
     vi.stubGlobal(
       'fetch',

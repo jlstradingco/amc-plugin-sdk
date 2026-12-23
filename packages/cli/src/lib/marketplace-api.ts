@@ -40,14 +40,22 @@ export class MarketplaceUpgradeRequiredError extends MarketplaceApiError {
 const UPGRADE_REQUIRED_FALLBACK =
   'This version of the Omniscio plugin CLI is too old to use the marketplace. Update it with: npm i -g @omniscio/plugin-cli@latest'
 
+export const MAX_SERVER_MESSAGE_LENGTH = 300
+
+export function boundedServerMessage(raw: unknown, fallback: string): string {
+  const text = typeof raw === 'string' ? raw.trim() : ''
+  if (text !== '' && text.length <= MAX_SERVER_MESSAGE_LENGTH) return text
+  return fallback
+}
+
+const REQUEST_TIMEOUT_MS = 15_000
+
 async function handleResponse<T>(res: Response): Promise<T> {
   if (res.status === UPGRADE_REQUIRED_STATUS) {
     let body: ApiErrorResponse | null = null
     try { body = await res.json() as ApiErrorResponse } catch { /* not JSON */ }
-    const serverMessage = typeof body?.message === 'string' ? body.message.trim() : ''
-    // The server message is echoed only when it is short and plain — an unbounded, server-chosen
-    // string must not become the CLI's terminal output.
-    const message = serverMessage !== '' && serverMessage.length <= 300
+    const serverMessage = boundedServerMessage(body?.message, '')
+    const message = serverMessage !== ''
       ? `${serverMessage}\n\nUpdate with: npm i -g @omniscio/plugin-cli@latest`
       : UPGRADE_REQUIRED_FALLBACK
     throw new MarketplaceUpgradeRequiredError(message)
@@ -58,7 +66,7 @@ async function handleResponse<T>(res: Response): Promise<T> {
     try { body = await res.json() as ApiErrorResponse } catch { /* not JSON */ }
     throw new MarketplaceApiError(
       body?.code ?? `HTTP_${res.status}`,
-      body?.message ?? `HTTP ${res.status} ${res.statusText}`,
+      boundedServerMessage(body?.message, `HTTP ${res.status} ${res.statusText}`),
       body?.details ?? []
     )
   }
@@ -148,13 +156,26 @@ export async function getMyPlugins(
 ): Promise<{ submissions: Array<{ id: string; pluginId: string; version: string; status: string; submittedAt: string; reviewNotes: string | null }> }> {
   const res = await sendAuthed(token, (t) =>
     globalThis.fetch(`${getBaseUrl()}/getMyPlugins`, {
-      headers: authHeaders(t)
+      headers: authHeaders(t),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+    })
+  )
+  return handleResponse(res)
+}
+
+export async function getMyPublisherStatus(token: StoredToken): Promise<{ publisherStatus?: unknown }> {
+  const res = await sendAuthed(token, (t) =>
+    globalThis.fetch(`${getBaseUrl()}/getMyPublisherStatus`, {
+      headers: authHeaders(t),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     })
   )
   return handleResponse(res)
 }
 
 export async function getRegistry(): Promise<{ plugins: Array<{ id: string; version: string; name: string }> }> {
-  const res = await globalThis.fetch(`${getBaseUrl()}/getRegistry`)
+  const res = await globalThis.fetch(`${getBaseUrl()}/getRegistry`, {
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+  })
   return handleResponse(res)
 }

@@ -15,6 +15,7 @@ import {
   type InstalledSdk
 } from '../lib/doctor-checks.js'
 import { SDK_PACKAGE_NAMES, firstResolved } from '../lib/package-names.js'
+import { findInstalledPackageDir } from '../lib/node-modules-package.js'
 import { readCliToken, amcControlPort, requestAmcControl } from '../lib/amc-host.js'
 
 interface FetchOutcome {
@@ -60,15 +61,16 @@ async function fetchWithTimeout(url: string, ms: number, token?: string): Promis
 }
 
 function readPackageVersion(cwd: string, name: string): string | null {
-  const pkgPath = path.join(cwd, 'node_modules', ...name.split('/'), 'package.json')
+  const dir = findInstalledPackageDir(cwd, name)
+  if (!dir) return null
   try {
-    return JSON.parse(fs.readFileSync(pkgPath, 'utf-8')).version ?? null
+    return JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf-8')).version ?? null
   } catch {
     return null
   }
 }
 
-function readInstalledSdk(cwd: string): InstalledSdk | null {
+export function readInstalledSdk(cwd: string): InstalledSdk | null {
   const found = firstResolved(SDK_PACKAGE_NAMES, (name) => readPackageVersion(cwd, name))
   return found ? { name: found.name, version: found.value } : null
 }
@@ -117,7 +119,8 @@ export const doctorCommand = new Command('doctor')
     const hostProbe = {
       reachable: hostReply.status > 0,
       status: hostReply.status > 0 ? hostReply.status : null,
-      hasToken: Boolean(token)
+      hasToken: Boolean(token),
+      timedOut: hostReply.timedOut === true
     }
 
     // Marketplace reachability

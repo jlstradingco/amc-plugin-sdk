@@ -150,6 +150,17 @@ describe('pageScriptsResult on the plugin folder', () => {
     write('dist/backend/index.js', 'export default () => ({})\n')
     expect(pageScriptsResult(dir, { backend: { entryPoint: 'dist/backend/index.js' } }).status).toBe('pass')
   })
+
+  it('accepts a page script that ships inside ui/node_modules and skips dependency pages', () => {
+    write('ui/index.html', '<script src="node_modules/widget-lib/widget.js"></script>')
+    write('ui/node_modules/widget-lib/widget.js', 'var widget = 1\n')
+    write('ui/node_modules/dependency/page.html', '<script src="missing.js"></script>')
+    expect(pageScriptsResult(dir, { ui: { entryPoint: 'ui/index.html' } })).toEqual({
+      name: 'Panel scripts',
+      status: 'pass',
+      message: 'Every page script loads (1 page(s) checked)'
+    })
+  })
 })
 
 describe('pageScriptsResult on a packaged .amcplugin', () => {
