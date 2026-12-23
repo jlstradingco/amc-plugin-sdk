@@ -15,6 +15,7 @@
 
 import type {
   PluginContext,
+  PluginFileEncoding,
   CliHandler,
   CliRequest,
   CliResponse,
@@ -538,6 +539,208 @@ export function createMockSessionMessage(
   }
 }
 
+export const SESSION_MESSAGE_PAGE_DEFAULT = 500
+export const SESSION_MESSAGE_PAGE_MAX = 10_000
+
+export function pageSessionMessages(
+  messages: readonly SessionMessage[],
+  opts?: { after?: string; limit?: number }
+): SessionMessage[] {
+  let start = 0
+  if (opts?.after) {
+    const at = messages.findIndex((row) => row.cursor === opts.after)
+    if (at < 0) {
+      throw new Error('That message cursor is not valid. Omit it to read from the start.')
+    }
+    start = at + 1
+  }
+  const requested = opts?.limit === undefined ? SESSION_MESSAGE_PAGE_DEFAULT : Math.trunc(opts.limit) || 1
+  const take = Math.min(Math.max(1, requested), SESSION_MESSAGE_PAGE_MAX)
+  return messages.slice(start, start + take)
+}
+
+export function listDirNames(paths: Iterable<string>, relativePath = ''): string[] {
+  const dir = relativePath
+    .replace(/\\/g, '/')
+    .replace(/^\.\/+/, '')
+    .replace(/^\/+/, '')
+    .replace(/\/+$/, '')
+  const prefix = dir === '' ? '' : `${dir}/`
+  const names = new Set<string>()
+  for (const path of paths) {
+    if (!path.startsWith(prefix)) continue
+    const rest = path.slice(prefix.length)
+    if (rest === '') continue
+    const slash = rest.indexOf('/')
+    const name = slash === -1 ? rest : rest.slice(0, slash)
+    if (name !== '') names.add(name)
+  }
+  return [...names].sort()
+}
+
+export const FS_WRITE_MAX_BYTES = 20_971_520
+export const FS_FILE_MAX_BYTES = 64 * 1024 * 1024
+const BASE64_CONTENT_PATTERN = /^[A-Za-z0-9+/]*={0,2}$/
+
+function isStrictBase64(value: string): boolean {
+  return value.length % 4 === 0 && BASE64_CONTENT_PATTERN.test(value)
+}
+
+function maxBase64CharsFor(bytes: number): number {
+  return Math.ceil(bytes / 3) * 4
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = ''
+  const chunk = 0x8000
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk))
+  }
+  return btoa(binary)
+}
+
+function base64ToBytes(value: string): Uint8Array {
+  const binary = atob(value)
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i)
+  return bytes
+}
+
+export function decodePluginFileWrite(content: string, encoding?: PluginFileEncoding): Uint8Array {
+  if (encoding !== 'base64') return new TextEncoder().encode(content)
+  if (content.length > maxBase64CharsFor(FS_WRITE_MAX_BYTES) || !isStrictBase64(content)) {
+    throw new Error('content is not valid base64 or is too large to write.')
+  }
+  const bytes = base64ToBytes(content)
+  if (bytes.length > FS_WRITE_MAX_BYTES) {
+    throw new Error(`That file is too large to write (limit ${FS_WRITE_MAX_BYTES} bytes).`)
+  }
+  return bytes
+}
+
+export function applyPluginFileWrite(
+  held: Uint8Array | undefined,
+  content: string,
+  opts?: { encoding?: PluginFileEncoding; append?: boolean }
+): Uint8Array {
+  const piece = decodePluginFileWrite(content, opts?.encoding)
+  if (opts?.append !== true) return piece
+  const base = held ?? new Uint8Array(0)
+  if (base.length + piece.length > FS_FILE_MAX_BYTES) {
+    throw new Error(
+      `That file would be too large (limit ${FS_FILE_MAX_BYTES} bytes once all pieces are added).`
+    )
+  }
+  const joined = new Uint8Array(base.length + piece.length)
+  joined.set(base, 0)
+  joined.set(piece, base.length)
+  return joined
+}
+
+export function encodePluginFileRead(bytes: Uint8Array, encoding?: PluginFileEncoding): string {
+  return encoding === 'base64' ? bytesToBase64(bytes) : new TextDecoder().decode(bytes)
+}
+
+export interface MockSessionCreateOptions {
+  visible: boolean
+  locked: boolean
+  startedBy?: 'me' | 'agent'
+  clientRequestId?: string
+}
+
+export function parseMockClientRequestId(
+  value: unknown,
+  method: 'create' | 'sendMessage'
+): string | undefined {
+  if (value === undefined) return undefined
+  if (typeof value !== 'string' || value.length < 1 || value.length > 128) {
+    throw new Error(`session.${method} \`clientRequestId\` must be text of 1 to 128 characters.`)
+  }
+  return value
+}
+
+export function parseMockSessionCreateOptions(raw: unknown): MockSessionCreateOptions {
+  const opts = (raw ?? {}) as Record<string, unknown>
+  if (opts.locked !== undefined && typeof opts.locked !== 'boolean') {
+    throw new Error('session.create `locked` must be true or false.')
+  }
+  let startedBy: 'me' | 'agent' | undefined
+  if (opts.startedBy !== undefined) {
+    if (opts.startedBy !== 'me' && opts.startedBy !== 'agent') {
+      throw new Error("session.create `startedBy` must be 'me' or 'agent'.")
+    }
+    startedBy = opts.startedBy
+  }
+  const clientRequestId = parseMockClientRequestId(opts.clientRequestId, 'create')
+  return {
+    visible: opts.userInitiated === true,
+    locked: opts.locked === true,
+    startedBy,
+    clientRequestId
+  }
+}
+
+function settled<T>(run: () => T): Promise<T> {
+  try {
+    return Promise.resolve(run())
+  } catch (err) {
+    return Promise.reject(err)
+  }
+}
+
+const SESSION_REQUEST_DEDUP_MS = 10 * 60 * 1000
+const MOCK_TEAM_CLOUD_RECORD_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/
+
+interface MockTeamCloudRecord {
+  id: string
+  data: Record<string, unknown>
+  rev: number
+  deleted: boolean
+  updatedBy: string
+  updatedAt: string
+}
+
+function cloneJson<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T
+}
+
+function mockTeamCloudArea(area: unknown): 'shared' | 'locked' {
+  if (area !== 'shared' && area !== 'locked') throw new Error('team-cloud: unknown area')
+  return area
+}
+
+function mockTeamCloudId(id: unknown): string {
+  if (typeof id !== 'string' || !MOCK_TEAM_CLOUD_RECORD_ID.test(id)) {
+    throw new Error('team-cloud: the record id is not path safe')
+  }
+  return id
+}
+
+function mockTeamCloudRev(rev: unknown): number {
+  if (typeof rev !== 'number' || !Number.isInteger(rev) || rev < 1) {
+    throw new Error('team-cloud: the record rev must be an integer of 1 or more')
+  }
+  return rev
+}
+
+function mockTeamCloudLimit(limit: unknown): number {
+  if (limit === undefined) return 50
+  const value = typeof limit === 'number' && Number.isFinite(limit) ? Math.trunc(limit) : 50
+  return Math.max(1, Math.min(value, 100))
+}
+
+function mockTeamCloudFollowCursor(since: unknown): { updatedAt: string; recordId: string } | null {
+  if (since === undefined || since === null) return null
+  const cursor = typeof since === 'string' ? since : ''
+  const at = cursor.indexOf('|')
+  const updatedAt = at > 0 ? cursor.slice(0, at) : ''
+  const recordId = at > 0 ? cursor.slice(at + 1) : ''
+  if (updatedAt === '' || !MOCK_TEAM_CLOUD_RECORD_ID.test(recordId)) {
+    throw new Error('team-cloud: the follow cursor is not valid')
+  }
+  return { updatedAt, recordId }
+}
+
 const MOCK_PULL_REQUEST_URL =
   /^https?:\/\/([A-Za-z0-9.-]+(?::\d+)?)\/([A-Za-z0-9._-]+)\/([A-Za-z0-9._-]+)\/pull\/(\d+)(?:[/?#].*)?$/
 
@@ -781,7 +984,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
   const secretsMap = new Map<string, string>()
   const collections = new Map<string, PluginDbRow[]>()
   const statsMethod = opts.db?.statsMethod ?? 'payload-estimate'
-  const fsFiles = new Map<string, string>()
+  const fsFiles = new Map<string, Uint8Array>()
   const eventHandlers = new Map<string, Set<(data: unknown) => void>>()
   const cronHandlers = new Map<string, () => void | Promise<void>>()
   const cliHandlers = new Map<string, CliHandler>()
@@ -789,6 +992,14 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
   const sessionStatus = new Map<string, string>()
   const sessionMessages = new Map<string, SessionMessage[]>()
   const sessionPullRequestLinks = new Map<string, PluginPullRequestLink>()
+  const sessionMeta = new Map<string, { visible: boolean; locked: boolean; startedBy?: 'me' | 'agent' }>()
+  const sessionCreateReplays = new Map<
+    string,
+    { expiresAt: number; result: Awaited<ReturnType<PluginContext['sessions']['create']>> }
+  >()
+  const sessionSendReplays = new Map<string, number>()
+  const teamCloudRecords = new Map<string, MockTeamCloudRecord>()
+  const teamCloudUid = opts.auth?.user?.uid ?? 'test-user'
   const recordings: Recording[] = []
   const settings = { ...(opts.settings ?? {}) }
   let teamCloudLockedOpenToMembers = false
@@ -1148,12 +1359,114 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
     },
 
     teamCloud: {
-      set: () => Promise.resolve({ ok: true as const }),
-      read: () => Promise.resolve(null),
-      list: () => Promise.resolve({ records: [], cursor: null }),
-      follow: () => Promise.resolve({ records: [], cursor: null }),
-      delete: () => Promise.resolve({ ok: true as const }),
-      purge: () => Promise.resolve({ ok: true as const }),
+      set: (input) =>
+        settled(() => {
+          const area = mockTeamCloudArea(input?.area)
+          const id = mockTeamCloudId(input?.id)
+          const data = input?.data
+          if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+            throw new Error('team-cloud: the record data must be an object')
+          }
+          const rev = mockTeamCloudRev(input?.rev)
+          const key = `${area}/${id}`
+          const existing = teamCloudRecords.get(key)
+          if (existing === undefined && rev !== 1) {
+            throw new Error('team-cloud: a new record must be written with rev 1')
+          }
+          if (existing !== undefined && rev <= existing.rev) {
+            throw new Error(
+              `team-cloud: the record rev must be greater than the stored revision (${existing.rev})`
+            )
+          }
+          teamCloudRecords.set(key, {
+            id,
+            data: cloneJson(data as Record<string, unknown>),
+            rev,
+            deleted: false,
+            updatedBy: teamCloudUid,
+            updatedAt: new Date().toISOString()
+          })
+          return { ok: true as const }
+        }),
+      read: (input) =>
+        settled(() => {
+          const area = mockTeamCloudArea(input?.area)
+          const id = mockTeamCloudId(input?.id)
+          const record = teamCloudRecords.get(`${area}/${id}`)
+          return record === undefined ? null : cloneJson(record)
+        }),
+      list: (input) =>
+        settled(() => {
+          const area = mockTeamCloudArea(input?.area)
+          const limit = mockTeamCloudLimit(input?.limit)
+          const cursor = typeof input?.cursor === 'string' && input.cursor !== '' ? input.cursor : null
+          const rows = [...teamCloudRecords.entries()]
+            .filter(([key]) => key.startsWith(`${area}/`))
+            .map(([, record]) => record)
+            .filter((record) => cursor === null || record.id > cursor)
+            .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+          const page = rows.slice(0, limit)
+          const last = page[page.length - 1]
+          return {
+            records: page.map(cloneJson),
+            cursor: rows.length > limit && last !== undefined ? last.id : null
+          }
+        }),
+      follow: (input) =>
+        settled(() => {
+          const area = mockTeamCloudArea(input?.area)
+          const cursor = mockTeamCloudFollowCursor(input?.since)
+          const limit = mockTeamCloudLimit(input?.limit)
+          const rows = [...teamCloudRecords.entries()]
+            .filter(([key]) => key.startsWith(`${area}/`))
+            .map(([, record]) => record)
+            .filter(
+              (record) =>
+                cursor === null ||
+                record.updatedAt > cursor.updatedAt ||
+                (record.updatedAt === cursor.updatedAt && record.id > cursor.recordId)
+            )
+            .sort((a, b) => {
+              if (a.updatedAt !== b.updatedAt) return a.updatedAt < b.updatedAt ? -1 : 1
+              return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
+            })
+          const page = rows.slice(0, limit)
+          const last = page[page.length - 1]
+          return {
+            records: page.map(cloneJson),
+            cursor: last ? `${last.updatedAt}|${last.id}` : (input?.since ?? null)
+          }
+        }),
+      delete: (input) =>
+        settled(() => {
+          const area = mockTeamCloudArea(input?.area)
+          const id = mockTeamCloudId(input?.id)
+          const rev = mockTeamCloudRev(input?.rev)
+          const key = `${area}/${id}`
+          const existing = teamCloudRecords.get(key)
+          if (existing === undefined) throw new Error('team-cloud: the record does not exist')
+          if (rev <= existing.rev) {
+            throw new Error(
+              `team-cloud: the record rev must be greater than the stored revision (${existing.rev})`
+            )
+          }
+          teamCloudRecords.set(key, {
+            id,
+            data: {},
+            rev,
+            deleted: true,
+            updatedBy: teamCloudUid,
+            updatedAt: new Date().toISOString()
+          })
+          return { ok: true as const }
+        }),
+      purge: (input) =>
+        settled(() => {
+          const area = mockTeamCloudArea(input?.area)
+          const id = mockTeamCloudId(input?.id)
+          teamCloudRecords.delete(`${area}/${id}`)
+          return { ok: true as const }
+        }),
       stop: (stopped) => {
         teamCloudStopped = stopped
         teamCloudPresent = true
@@ -1349,17 +1662,65 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
 
     sessions: {
       create: (createOpts) => {
-        const sessionId = `test-session-${crypto.randomUUID().slice(0, 8)}`
-        sessionStatus.set(sessionId, 'running')
-        sessionMessages.set(sessionId, [])
-        void createOpts
-        return Promise.resolve({ sessionId })
+        try {
+          const parsed = parseMockSessionCreateOptions(createOpts)
+          const replayKey =
+            parsed.clientRequestId === undefined ? null : `${pluginId}:cr:${parsed.clientRequestId}`
+          if (replayKey !== null) {
+            const cached = sessionCreateReplays.get(replayKey)
+            if (cached !== undefined && cached.expiresAt > Date.now()) {
+              return Promise.resolve({ ...cached.result })
+            }
+            if (cached !== undefined) sessionCreateReplays.delete(replayKey)
+          }
+          const sessionId = `test-session-${crypto.randomUUID().slice(0, 8)}`
+          sessionStatus.set(sessionId, 'running')
+          sessionMessages.set(sessionId, [])
+          sessionMeta.set(sessionId, {
+            visible: parsed.visible,
+            locked: parsed.locked,
+            startedBy: parsed.startedBy
+          })
+          const result = {
+            sessionId,
+            ...(parsed.locked ? { locked: true as const } : {}),
+            ...(parsed.startedBy === 'agent' ? { startedBy: 'agent' as const } : {})
+          }
+          if (replayKey !== null) {
+            sessionCreateReplays.set(replayKey, {
+              expiresAt: Date.now() + SESSION_REQUEST_DEDUP_MS,
+              result
+            })
+          }
+          return Promise.resolve({ ...result })
+        } catch (err) {
+          return Promise.reject(err)
+        }
       },
-      sendMessage: (sessionId, text) => {
-        // Recorded so getMessages() hands back a real row in the real shape.
-        const messages = sessionMessages.get(sessionId) ?? []
-        messages.push(createMockSessionMessage('test-message', messages.length + 1, text))
-        return Promise.resolve()
+      sendMessage: (sessionId, text, _options, clientRequestId) => {
+        try {
+          const requestId = parseMockClientRequestId(clientRequestId, 'sendMessage')
+          if (!sessionStatus.has(sessionId)) {
+            return Promise.reject(new Error(`Session not found: ${sessionId}`))
+          }
+          if (requestId !== undefined) {
+            const key = `${pluginId}:${sessionId}:cr:${requestId}`
+            const expiresAt = sessionSendReplays.get(key)
+            if (expiresAt !== undefined && expiresAt > Date.now()) return Promise.resolve()
+            if (expiresAt !== undefined) sessionSendReplays.delete(key)
+          }
+          const messages = sessionMessages.get(sessionId) ?? []
+          messages.push(createMockSessionMessage('test-message', messages.length + 1, text))
+          if (requestId !== undefined) {
+            sessionSendReplays.set(
+              `${pluginId}:${sessionId}:cr:${requestId}`,
+              Date.now() + SESSION_REQUEST_DEDUP_MS
+            )
+          }
+          return Promise.resolve()
+        } catch (err) {
+          return Promise.reject(err)
+        }
       },
       getStatus: ((sessionId: string, opts?: { detail?: boolean }) => {
         const status = sessionStatus.get(sessionId) ?? 'running'
@@ -1378,27 +1739,49 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
           nextFreeAt: null,
           nextFreeReason: null
         }),
-      getMessages: (sessionId, opts) => {
-        const all = sessionMessages.get(sessionId) ?? []
-        let start = 0
-        if (opts?.after) {
-          const at = all.findIndex((row) => row.cursor === opts.after)
-          if (at < 0) {
-            return Promise.reject(
-              new Error('That message cursor is not valid. Omit it to read from the start.')
-            )
-          }
-          start = at + 1
+      getMessages: (sessionId, opts) =>
+        settled(() => pageSessionMessages(sessionMessages.get(sessionId) ?? [], opts)),
+      stop: (sessionId) => {
+        if (!sessionStatus.has(sessionId)) {
+          return Promise.reject(new Error(`Session not found: ${sessionId}`))
         }
-        const limit = opts?.limit ?? 500
-        return Promise.resolve(all.slice(start, start + limit))
+        sessionStatus.set(sessionId, 'ended')
+        return Promise.resolve()
       },
-      // 'ended' is a real AMC status; 'stopped' — which this mock used to
-      // invent — is not one of the eleven the host can report.
-      stop: (sessionId) => { sessionStatus.set(sessionId, 'ended'); return Promise.resolve() },
-      archive: (sessionId) => { sessionStatus.set(sessionId, 'archived'); return Promise.resolve() },
-      delete: (sessionId) => { sessionStatus.delete(sessionId); sessionMessages.delete(sessionId); return Promise.resolve() },
-      reveal: () => Promise.resolve(),
+      archive: (sessionId) => {
+        if (!sessionStatus.has(sessionId)) {
+          return Promise.reject(new Error(`Session not found: ${sessionId}`))
+        }
+        sessionStatus.set(sessionId, 'archived')
+        return Promise.resolve()
+      },
+      delete: (sessionId) => {
+        if (!sessionStatus.has(sessionId)) {
+          return Promise.reject(new Error(`Session not found: ${sessionId}`))
+        }
+        if (sessionMeta.get(sessionId)?.visible === true) {
+          return Promise.reject(
+            new Error(
+              `Session ${sessionId} does not belong to plugin "${pluginId}" as a hidden plugin session, so it cannot be deleted. Archive it instead.`
+            )
+          )
+        }
+        sessionStatus.delete(sessionId)
+        sessionMessages.delete(sessionId)
+        sessionMeta.delete(sessionId)
+        for (const key of [...sessionPullRequestLinks.keys()]) {
+          if (key.startsWith(`${sessionId}|`)) sessionPullRequestLinks.delete(key)
+        }
+        return Promise.resolve()
+      },
+      reveal: (sessionId) => {
+        if (!sessionStatus.has(sessionId)) {
+          return Promise.reject(new Error(`Session not found: ${sessionId}`))
+        }
+        const meta = sessionMeta.get(sessionId)
+        if (meta !== undefined) meta.visible = true
+        return Promise.resolve()
+      },
       onStatusChange: () => () => {},
       linkPullRequest: (sessionId, input) => {
         if (!sessionStatus.has(sessionId)) {
@@ -1422,6 +1805,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
           const sessionId = `test-session-${crypto.randomUUID().slice(0, 8)}`
           sessionStatus.set(sessionId, 'running')
           sessionMessages.set(sessionId, [])
+          sessionMeta.set(sessionId, { visible: true, locked: false })
           return {
             sessionId,
             projectId: target.projectId,
@@ -1560,27 +1944,19 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
     },
 
     fs: {
-      readFile: (relativePath) => {
-        const content = fsFiles.get(relativePath)
-        return content === undefined
+      readFile: (relativePath, readOpts) => {
+        const bytes = fsFiles.get(relativePath)
+        return bytes === undefined
           ? Promise.reject(new Error(`No such file: ${relativePath}`))
-          : Promise.resolve(content)
+          : Promise.resolve(encodePluginFileRead(bytes, readOpts?.encoding))
       },
-      writeFile: (relativePath, content, writeOpts) => {
-        const held = fsFiles.get(relativePath)
-        const joined =
-          writeOpts?.append && held !== undefined
-            ? writeOpts.encoding === 'base64'
-              ? btoa(atob(held) + atob(content))
-              : held + content
-            : content
-        fsFiles.set(relativePath, joined)
-        return Promise.resolve()
-      },
+      writeFile: (relativePath, content, writeOpts) =>
+        settled(() => {
+          const next = applyPluginFileWrite(fsFiles.get(relativePath), content, writeOpts)
+          fsFiles.set(relativePath, next)
+        }),
       exists: (relativePath) => Promise.resolve(fsFiles.has(relativePath)),
-      listDir: (relativePath) => Promise.resolve(
-        [...fsFiles.keys()].filter((k) => !relativePath || k.startsWith(relativePath))
-      ),
+      listDir: (relativePath) => Promise.resolve(listDirNames(fsFiles.keys(), relativePath)),
       deleteFile: (relativePath) => { fsFiles.delete(relativePath); return Promise.resolve() }
     },
 

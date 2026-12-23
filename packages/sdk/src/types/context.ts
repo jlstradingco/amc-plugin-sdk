@@ -3476,19 +3476,34 @@ export interface PluginMediaLikeResult {
   reason?: PluginMediaLikeState
 }
 
+/** A service the copied-link watcher recognizes. */
+export type PluginCopiedLinkService =
+  | 'youtube'
+  | 'youtube-music'
+  | 'spotify'
+  | 'apple-music'
+  | 'amazon-music'
+  | 'deezer'
+  | 'qobuz'
+  | 'pandora'
+
 /**
  * `ctx.media` - read and control the computer's media session: what is playing (app, title,
  * artist, cover art, progress) and play/pause, next and previous, sent straight to that session;
  * `like` adds the matching song to Liked Songs when it is not there and removes it when it is.
  * `sendKey` presses the system
  * media key only when no session could take the command; a command that may already have been
- * delivered (a timeout) is never followed by the blind key. Requires the `mediaKeys` permission.
+ * delivered (a timeout) is never followed by the blind key. `alwaysAddServices` lists the
+ * services set to add every copied link automatically, and `removeAlwaysAdd` turns one of them
+ * off. Requires the `mediaKeys` permission.
  * Backend only; Windows only for now (other systems answer `supported: false` and `ok: false`).
  */
 export interface PluginMedia {
   sendKey(key: PluginMediaKey): Promise<PluginMediaKeyResult>
   nowPlaying(): Promise<PluginMediaNowPlaying>
   like(): Promise<PluginMediaLikeResult>
+  alwaysAddServices?(): Promise<PluginCopiedLinkService[]>
+  removeAlwaysAdd?(service: PluginCopiedLinkService): Promise<PluginCopiedLinkService[]>
 }
 
 /** Where a YouTube key setup run is. `done` carries the key once; `failed` carries a reason. */

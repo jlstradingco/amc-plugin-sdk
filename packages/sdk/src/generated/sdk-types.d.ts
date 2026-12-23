@@ -1783,8 +1783,10 @@ export interface PluginContext {
     "setDrip": (...args: unknown[]) => Promise<unknown>
   }
   "media": {
+    "alwaysAddServices": (...args: unknown[]) => Promise<unknown>
     "like": (...args: unknown[]) => Promise<unknown>
     "nowPlaying": (...args: unknown[]) => Promise<unknown>
+    "removeAlwaysAdd": (...args: unknown[]) => Promise<unknown>
     "sendKey": (...args: unknown[]) => Promise<unknown>
   }
   "members": {

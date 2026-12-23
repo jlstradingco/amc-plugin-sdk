@@ -10,7 +10,8 @@
  *
  * What it does NOT model: the 240-second host timeout and the 100-calls-in-flight cap.
  */
-import type { PluginRpc } from '../types/context.js'
+import { AsyncLocalStorage } from 'node:async_hooks'
+import type { PluginCallOrigin, PluginRpc } from '../types/context.js'
 import type { BridgeBackend } from '../types/bridge.js'
 import { HOST_NON_SERIALIZABLE_TEXT, jsonImage, messageOf } from '../commands/protocol.js'
 
@@ -21,6 +22,8 @@ export interface RpcDouble {
   readonly backend: BridgeBackend
   /** Every invoke the panel made, in order, as the backend received it. */
   readonly calls: Array<{ method: string; args: unknown[] }>
+  /** Run one backend call as coming from `origin`, as a phone or an older host would. */
+  invokeFrom(origin: PluginCallOrigin | null, method: string, ...args: unknown[]): Promise<unknown>
   /** Stop the backend (calls in flight fail as the host fails them), or start it again. */
   setStopped(stopped: boolean): void
 }
@@ -28,17 +31,26 @@ export interface RpcDouble {
 const NOT_RUNNING = 'Plugin backend is not running'
 const STOPPED_MID_CALL = 'Plugin was stopped'
 const ARGS_NOT_SERIALISABLE = 'Bridge args not serialisable for backend.invoke'
+const DESKTOP_ORIGIN: PluginCallOrigin = Object.freeze({ where: 'desktop' })
 
 /** What the fake host holds between calls. */
 interface HostState {
   readonly handlers: Map<string, (...args: unknown[]) => unknown>
   readonly calls: RpcDouble['calls']
   readonly stopListeners: Set<() => void>
+  readonly origin: AsyncLocalStorage<PluginCallOrigin | null>
   stopped: boolean
 }
 
 export function createRpcDouble(): RpcDouble {
-  const state: HostState = { handlers: new Map(), calls: [], stopListeners: new Set(), stopped: false }
+  const origin = new AsyncLocalStorage<PluginCallOrigin | null>()
+  const state: HostState = {
+    handlers: new Map(),
+    calls: [],
+    stopListeners: new Set(),
+    origin,
+    stopped: false,
+  }
   return {
     rpc: {
       handle: (method, handler) => {
@@ -48,9 +60,12 @@ export function createRpcDouble(): RpcDouble {
         state.handlers.delete(method)
       },
       emit: () => Promise.resolve(),
+      callOrigin: () => origin.getStore() ?? null,
     },
-    backend: { invoke: (method, ...args) => invokeLikeHost(state, method, args) },
+    backend: { invoke: (method, ...args) => invokeLikeHost(state, DESKTOP_ORIGIN, method, args) },
     calls: state.calls,
+    invokeFrom: (callOrigin, method, ...args) =>
+      invokeLikeHost(state, callOrigin, method, args),
     setStopped: (value) => {
       state.stopped = value
       if (value) for (const stop of [...state.stopListeners]) stop()
@@ -59,13 +74,21 @@ export function createRpcDouble(): RpcDouble {
 }
 
 /** One `backend.invoke`, failing and transforming data the way the host does. */
-async function invokeLikeHost(state: HostState, method: string, args: unknown[]): Promise<unknown> {
+async function invokeLikeHost(
+  state: HostState,
+  callOrigin: PluginCallOrigin | null,
+  method: string,
+  args: unknown[]
+): Promise<unknown> {
   if (state.stopped) throw new Error(NOT_RUNNING)
   const delivered = deliver(args)
   state.calls.push({ method, args: delivered })
   const handler = state.handlers.get(method)
   if (!handler) throw new Error(`No backend handler registered for '${method}'`)
-  const result = await runUntilStopped(() => handler(...delivered), state.stopListeners)
+  const result = await runUntilStopped(
+    () => state.origin.run(callOrigin, () => handler(...delivered)),
+    state.stopListeners
+  )
   try {
     return jsonImage(result)
   } catch {

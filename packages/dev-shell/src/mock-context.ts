@@ -15,11 +15,19 @@ import type {
 // entry is in-band: it keeps ONE definition of the backend message row rather
 // than a second copy that can drift from the host.
 import {
+  applyPluginFileWrite,
   coreMessagesPage,
   createMockPullRequestLink,
   createMockSessionMessage,
+  decodePluginFileWrite,
+  encodePluginFileRead,
   estimatePayloadBytes,
+  FS_FILE_MAX_BYTES,
   hostQueryPage,
+  listDirNames,
+  pageSessionMessages,
+  parseMockClientRequestId,
+  parseMockSessionCreateOptions,
 } from '@omniscio/plugin-sdk/testing'
 import type { PreviewState } from './preview-state.js'
 
@@ -217,6 +225,13 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
   const seededSettings = { ...(opts.settings ?? {}) }
   const sessionMessages = new Map<string, SessionMessage[]>()
   const sessionStatus = new Map<string, string>()
+  const sessionMeta = new Map<string, { visible: boolean; locked: boolean; startedBy?: 'me' | 'agent' }>()
+  const sessionCreateReplays = new Map<
+    string,
+    { expiresAt: number; result: Awaited<ReturnType<PluginContext['sessions']['create']>> }
+  >()
+  const sessionSendReplays = new Map<string, number>()
+  const SESSION_REQUEST_DEDUP_MS = 10 * 60 * 1000
   let sessionCounter = 0
 
   // --- Persisted KV storage -------------------------------------------------
@@ -335,7 +350,7 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
   // dev-shell restart just like the host. Without one it stays purely in-memory
   // so fs still works in a throwaway dev session.
   const fsRoot = opts.dataDir ? path.resolve(opts.dataDir) : null
-  const memFiles = new Map<string, string>()
+  const memFiles = new Map<string, Uint8Array>()
   const resolveInSandbox = (relativePath: string): string => {
     const full = path.resolve(fsRoot as string, relativePath)
     const rel = path.relative(fsRoot as string, full)
@@ -345,11 +360,30 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
     return full
   }
   const realFs: PluginContext['fs'] = {
-    readFile: async (rp) => fs.promises.readFile(resolveInSandbox(rp), 'utf-8'),
-    writeFile: async (rp, content) => {
+    readFile: async (rp, readOpts) => {
+      const bytes = await fs.promises.readFile(resolveInSandbox(rp))
+      return encodePluginFileRead(new Uint8Array(bytes), readOpts?.encoding)
+    },
+    writeFile: async (rp, content, writeOpts) => {
+      const piece = decodePluginFileWrite(content, writeOpts?.encoding)
       const full = resolveInSandbox(rp)
       await fs.promises.mkdir(path.dirname(full), { recursive: true })
-      await fs.promises.writeFile(full, content)
+      if (writeOpts?.append === true) {
+        let held = 0
+        try {
+          held = (await fs.promises.stat(full)).size
+        } catch (err) {
+          if ((err as { code?: string }).code !== 'ENOENT') throw err
+        }
+        if (held + piece.length > FS_FILE_MAX_BYTES) {
+          throw new Error(
+            `That file would be too large (limit ${FS_FILE_MAX_BYTES} bytes once all pieces are added).`,
+          )
+        }
+        await fs.promises.appendFile(full, piece)
+        return
+      }
+      await fs.promises.writeFile(full, piece)
     },
     exists: async (rp) => fs.existsSync(resolveInSandbox(rp)),
     listDir: async (rp) => {
@@ -362,16 +396,22 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
     },
   }
   const memFs: PluginContext['fs'] = {
-    readFile: (rp) => {
-      const content = memFiles.get(rp)
-      return content === undefined
+    readFile: (rp, readOpts) => {
+      const bytes = memFiles.get(rp)
+      return bytes === undefined
         ? Promise.reject(new Error(`No such file: ${rp}`))
-        : Promise.resolve(content)
+        : Promise.resolve(encodePluginFileRead(bytes, readOpts?.encoding))
     },
-    writeFile: (rp, content) => { memFiles.set(rp, content); return Promise.resolve() },
+    writeFile: (rp, content, writeOpts) => {
+      try {
+        memFiles.set(rp, applyPluginFileWrite(memFiles.get(rp), content, writeOpts))
+        return Promise.resolve()
+      } catch (err) {
+        return Promise.reject(err)
+      }
+    },
     exists: (rp) => Promise.resolve(memFiles.has(rp)),
-    listDir: (rp) =>
-      Promise.resolve([...memFiles.keys()].filter((k) => !rp || k.startsWith(rp))),
+    listDir: (rp) => Promise.resolve(listDirNames(memFiles.keys(), rp)),
     deleteFile: (rp) => { memFiles.delete(rp); return Promise.resolve() },
   }
 
@@ -591,21 +631,67 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
     },
 
     sessions: {
-      create: (_opts) => {
-        // A counter, not Date.now(): two creates inside the same millisecond
-        // produced the SAME id, so a plugin spawning sessions in a loop saw
-        // them silently merge into one — shared status and shared messages.
-        const sessionId = `mock-session-${++sessionCounter}`
-        if (shouldLog) console.log(`${prefix} [sessions] create -> ${sessionId}`)
-        sessionMessages.set(sessionId, [])
-        sessionStatus.set(sessionId, 'running')
-        return Promise.resolve({ sessionId })
+      create: (createOpts) => {
+        try {
+          const parsed = parseMockSessionCreateOptions(createOpts)
+          const replayKey =
+            parsed.clientRequestId === undefined
+              ? null
+              : `${opts.pluginId}:cr:${parsed.clientRequestId}`
+          if (replayKey !== null) {
+            const cached = sessionCreateReplays.get(replayKey)
+            if (cached !== undefined && cached.expiresAt > Date.now()) {
+              return Promise.resolve({ ...cached.result })
+            }
+            if (cached !== undefined) sessionCreateReplays.delete(replayKey)
+          }
+          const sessionId = `mock-session-${++sessionCounter}`
+          if (shouldLog) console.log(`${prefix} [sessions] create -> ${sessionId}`)
+          sessionMessages.set(sessionId, [])
+          sessionStatus.set(sessionId, 'running')
+          sessionMeta.set(sessionId, {
+            visible: parsed.visible,
+            locked: parsed.locked,
+            startedBy: parsed.startedBy,
+          })
+          const result = {
+            sessionId,
+            ...(parsed.locked ? { locked: true as const } : {}),
+            ...(parsed.startedBy === 'agent' ? { startedBy: 'agent' as const } : {}),
+          }
+          if (replayKey !== null) {
+            sessionCreateReplays.set(replayKey, {
+              expiresAt: Date.now() + SESSION_REQUEST_DEDUP_MS,
+              result,
+            })
+          }
+          return Promise.resolve({ ...result })
+        } catch (err) {
+          return Promise.reject(err)
+        }
       },
-      sendMessage: (sid, text) => {
-        if (shouldLog) console.log(`${prefix} [sessions] sendMessage(${sid}): ${text.slice(0, 80)}...`)
-        const messages = sessionMessages.get(sid) ?? []
-        messages.push(createMockSessionMessage('mock-message', messages.length + 1, text))
-        return Promise.resolve()
+      sendMessage: (sid, text, _options, clientRequestId) => {
+        try {
+          const requestId = parseMockClientRequestId(clientRequestId, 'sendMessage')
+          if (requestId !== undefined) {
+            const key = `${opts.pluginId}:${sid}:cr:${requestId}`
+            const expiresAt = sessionSendReplays.get(key)
+            if (expiresAt !== undefined && expiresAt > Date.now()) return Promise.resolve()
+            if (expiresAt !== undefined) sessionSendReplays.delete(key)
+          }
+          if (shouldLog) console.log(`${prefix} [sessions] sendMessage(${sid}): ${text.slice(0, 80)}...`)
+          const messages = sessionMessages.get(sid) ?? []
+          messages.push(createMockSessionMessage('mock-message', messages.length + 1, text))
+          if (requestId !== undefined) {
+            sessionSendReplays.set(
+              `${opts.pluginId}:${sid}:cr:${requestId}`,
+              Date.now() + SESSION_REQUEST_DEDUP_MS,
+            )
+          }
+          return Promise.resolve()
+        } catch (err) {
+          return Promise.reject(err)
+        }
       },
       getStatus: ((sid: string, opts?: { detail?: boolean }) => {
         const status = sessionStatus.get(sid) ?? 'running'
@@ -624,12 +710,15 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
           nextFreeAt: null,
           nextFreeReason: null
         }),
-      getMessages: (sid) => Promise.resolve([...(sessionMessages.get(sid) ?? [])]),
+      getMessages: (sid, pagingOpts) => {
+        try {
+          return Promise.resolve(pageSessionMessages(sessionMessages.get(sid) ?? [], pagingOpts))
+        } catch (err) {
+          return Promise.reject(err)
+        }
+      },
       stop: (sid) => {
         if (shouldLog) console.log(`${prefix} [sessions] stop(${sid})`)
-        // A stopped session must stop reporting 'running'. This mock used to
-        // hardcode the status, so a plugin polling until the session ended
-        // looped forever against the dev shell while working against the host.
         sessionStatus.set(sid, 'ended')
         return Promise.resolve()
       },
@@ -640,12 +729,28 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
       },
       delete: (sid) => {
         if (shouldLog) console.log(`${prefix} [sessions] delete(${sid})`)
+        if (!sessionStatus.has(sid)) {
+          return Promise.reject(new Error(`Session not found: ${sid}`))
+        }
+        if (sessionMeta.get(sid)?.visible === true) {
+          return Promise.reject(
+            new Error(
+              `Session ${sid} does not belong to plugin "${opts.pluginId}" as a hidden plugin session, so it cannot be deleted. Archive it instead.`,
+            ),
+          )
+        }
         sessionStatus.delete(sid)
         sessionMessages.delete(sid)
+        sessionMeta.delete(sid)
         return Promise.resolve()
       },
       reveal: (sid) => {
         if (shouldLog) console.log(`${prefix} [sessions] reveal(${sid})`)
+        if (!sessionStatus.has(sid)) {
+          return Promise.reject(new Error(`Session not found: ${sid}`))
+        }
+        const meta = sessionMeta.get(sid)
+        if (meta !== undefined) meta.visible = true
         return Promise.resolve()
       },
       linkPullRequest: (sid, input) => {
@@ -667,6 +772,7 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
           const sessionId = `mock-session-${++sessionCounter}`
           sessionMessages.set(sessionId, [])
           sessionStatus.set(sessionId, 'running')
+          sessionMeta.set(sessionId, { visible: true, locked: false })
           if (shouldLog) console.log(`${prefix} [sessions] fanout -> ${sessionId}`)
           return {
             sessionId,

@@ -4541,6 +4541,12 @@
       "permissionSummary": "`mediaKeys`",
       "permissionDetail": "`mediaKeys`",
       "methods": {
+        "alwaysAddServices": {
+          "surfaces": "backend",
+          "permission": "mediaKeys",
+          "availabilityDetail": "Backend only (`ctx.media`)",
+          "permissionDetail": "`mediaKeys`"
+        },
         "like": {
           "surfaces": "backend",
           "permission": "mediaKeys",
@@ -4548,6 +4554,12 @@
           "permissionDetail": "`mediaKeys`"
         },
         "nowPlaying": {
+          "surfaces": "backend",
+          "permission": "mediaKeys",
+          "availabilityDetail": "Backend only (`ctx.media`)",
+          "permissionDetail": "`mediaKeys`"
+        },
+        "removeAlwaysAdd": {
           "surfaces": "backend",
           "permission": "mediaKeys",
           "availabilityDetail": "Backend only (`ctx.media`)",

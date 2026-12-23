@@ -5597,6 +5597,13 @@
       "gate": "firstParty"
     },
     {
+      "method": "ctx.media.alwaysAddServices",
+      "permissions": [
+        "mediaKeys"
+      ],
+      "gate": "permission"
+    },
+    {
       "method": "ctx.media.like",
       "permissions": [
         "mediaKeys"
@@ -5605,6 +5612,13 @@
     },
     {
       "method": "ctx.media.nowPlaying",
+      "permissions": [
+        "mediaKeys"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.media.removeAlwaysAdd",
       "permissions": [
         "mediaKeys"
       ],
