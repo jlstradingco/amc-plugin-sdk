@@ -2,42 +2,42 @@
   "schema": "omniscio.sdk-release-migration/1",
   "targetVersion": "4.0.0",
   "migrationId": "plugin-sdk-4.0.0",
-  "notes": "Omniscio Plugin SDK 4.0.0 is the first published release after 3.5.0 on npm. Versions 3.6.0, 3.7.0, 3.7.1, 3.8.0 and 3.8.1 were prepared but never published, so 4.0.0 also carries every change recorded under them. Upgrading from 3.5.0 has five breaking changes: (1) ctx.auth.getGoogleIdToken is now first-party only and a third-party call is rejected with an error; (2) BridgeSession.getCost returns { costUsd: number | null }; (3) PluginLicenseType is 'free' only and manifests declaring paid or trial are rejected; (4) the exported manifestSchema TypeScript declaration and manifest validator rules changed, so code typed against the 3.5.0 declaration should be re-typechecked against 4.0.0 (free-licence 3.5.0 manifests still validate and the marketplace consumer typecheck passes against the packed 4.0.0 SDK); (5) the webview bridge method Omniscio.sessionHistory.getMessages now takes a positional sessionId string instead of an options object. The remaining four comparator majors are flagged-but-compatible shipped runtime file changes and need no plugin source change: version-planning.js swaps its internal semver comparator for the shared compareVersions helper with unchanged planning for marketplace X.Y.Z versions; logout.js uses the shared signOutStoredSession helper and now deletes an unreadable token file printing Signed out where 3.5.0 printed Not signed in and left the file (expired tokens were already removed in 3.5.0); client.js reads the structured host reasons host-busy and worker-not-ready and reports refused or worker-not-ready where 3.5.0 answered outcome-unknown on unfamiliar wording; markers.js changes only a JSDoc comment that names Omniscio.sessionHistory.getMessages() instead of ctx.sessionHistory, with no executable code change. The items listed as deferred to 4.0.0 in the 3.8.0 changelog entry are still deferred and are not removed in this release.",
+  "notes": "Omniscio Plugin SDK 4.0.0 is the first published release after 3.5.0 on npm. Versions 3.6.0, 3.7.0, 3.7.1, 3.8.0 and 3.8.1 were prepared but never published, so 4.0.0 also carries every change recorded under them. Upgrading from 3.5.0 has seven breaking changes: (1) ctx.auth.getGoogleIdToken is now first-party only and a third-party call is rejected with an error; (2) BridgeSession.getCost returns { costUsd: number | null }; (3) PluginLicenseType is 'free' only and manifests declaring paid or trial are rejected; (4) the exported manifestSchema TypeScript declaration and manifest validator rules changed, so code typed against the 3.5.0 declaration should be re-typechecked against 4.0.0 (free-licence 3.5.0 manifests still validate and the marketplace consumer typecheck passes against the packed 4.0.0 SDK); (5) the webview bridge method Omniscio.sessionHistory.getMessages now takes a positional sessionId string instead of an options object; (6) 54 host methods present in the 3.5.0 host gate table are removed in 4.0.0: the whole bridge.writer.* namespace (51 methods) and the three bridge.nightytidy2.* cloud spend methods (confirmCloudSpend, getCloudSessionsAvailable, getCloudSpendConfirmed), so plugins calling Omniscio.writer.* or Omniscio.nightytidy2.* must remove those calls; (7) bridge.decks.assembleFile and bridge.decks.researchTopic are now reserved to the decks owner plugin and require the ai permission, so third-party plugins must stop calling them. The remaining comparator majors are additive or flagged-but-compatible shipped changes and need no plugin source change: PluginManifest.ui.windows gained the optional alwaysOnTop member, ui gained optional trayPopup, and the business manifest gained the optional scheduledReactions list (PluginBusinessScheduledReaction); the command-tables validator changed only in a comment; and shipped CLI/SDK runtime file changes keep the 3.5.0 CLI and SDK contract (secret scan patterns and secret-assignment detection, automation envelope shareable fields, guarded manifest loading with clearer JSON errors, unsafe manifest path refusals, zip uncompressed-size checks, named unreadable page-script problems, create --sdk-version validation and Ctrl+C handling, internal version-planning/logout/client helper changes, JSDoc-only markers, the forged-rows testing helper, backend and CommonJS UI bundling with linked page stylesheets, stale and orphaned build refusal before packaging, a warning when the marketplace security scan result is absent, approvalGate message checks and promptFile support in automation recipe checks, unknown portable step kind refusal, quoted step-name formatting in automation findings, and version-conflict hints keyed on the server CONFLICT code). The items listed as deferred to 4.0.0 in the 3.8.0 changelog entry are still deferred and are not removed in this release.",
   "findings": [
     {
-      "findingId": "b2616f43028df7a1",
-      "reason": "BREAKING: ctx.auth.getGoogleIdToken now carries the firstParty gate, so a third-party plugin can no longer call it (3.5.0 only required the auth permission). The host rejects a third-party call with an error instead of returning a token.",
-      "migration": "First-party plugins keep using ctx.auth.getGoogleIdToken() unchanged. Third-party plugins must stop calling it: use ctx.auth.getUser() for identity and ctx.auth.getSession('google', scopes) with the auth.session permission when they need a Google OAuth access token."
+      "findingId": "11080a0c03621065",
+      "reason": "BREAKING: host method bridge.nightytidy2.confirmCloudSpend was in the 3.5.0 host gate table and is removed in 4.0.0. The NightyTidy cloud spend bridge was retired, so third-party calls to Omniscio.nightytidy2.confirmCloudSpend() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.nightytidy2.confirmCloudSpend() from your plugin. The NightyTidy cloud spend bridge was retired and third-party plugins cannot reach NightyTidy's own audits or runs in 4.0.0; no plugin-bridge replacement is exported."
     },
     {
-      "findingId": "731b12c126c1db9b",
-      "reason": "BREAKING: BridgeSession.getCost().return.costUsd changed from number to number | null. costUsd is null when the engine reports no dollar cost.",
-      "migration": "Treat costUsd as nullable: check for null before displaying or computing with it, for example show a not-reported state or skip cost accounting when costUsd is null."
+      "findingId": "12c90b4662f3a02c",
+      "reason": "BREAKING: host method bridge.writer.mcCreateAndLink was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.mcCreateAndLink() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.mcCreateAndLink() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
     },
     {
-      "findingId": "34eaa9d8b008f344",
-      "reason": "BREAKING: PluginLicenseType narrowed from 'free' | 'paid' | 'trial' to 'free'. The manifest validator rejects license.type values other than 'free'.",
-      "migration": "Declare license: { type: 'free' } in plugin manifests and remove 'paid' or 'trial' license types."
+      "findingId": "1396369f311cfbae",
+      "reason": "BREAKING: host method bridge.writer.importFromVault was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.importFromVault() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.importFromVault() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
     },
     {
-      "findingId": "62098d2f53349c4d",
-      "reason": "BREAKING: the exported manifestSchema TypeScript declaration changed (type-changed declaration in dist/validators/manifest.d.ts) alongside the additive manifest fields such as the netlify permission and optional business-event detail; the manifest validator rules also changed and now reject paid or trial licences. Code typed against the 3.5.0 declaration should be re-typechecked against 4.0.0.",
-      "migration": "Upgrade @omniscio/plugin-sdk to 4.0.0, declare license: { type: 'free' }, and re-typecheck code that uses manifestSchema or validateManifest. Free-licence 3.5.0 manifests still validate and the marketplace consumer typecheck passes against the packed 4.0.0 SDK."
+      "findingId": "1404ef6cb7db6e14",
+      "reason": "BREAKING: host method bridge.writer.folderList was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.folderList() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.folderList() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
     },
     {
-      "findingId": "b1a6282b57aec8e3",
-      "reason": "BREAKING: the webview bridge method PluginSessionHistory.getMessages (Omniscio.sessionHistory.getMessages) changed from getMessages(options: { sessionId: string }) to getMessages(sessionId: string); old callers fail the TypeScript check.",
-      "migration": "Change Omniscio.sessionHistory.getMessages({ sessionId }) to Omniscio.sessionHistory.getMessages(sessionId). The host already reads the first argument as a string, so runtime behaviour is unchanged. This API is on the webview bridge only; ctx.sessionHistory is not part of the backend context."
+      "findingId": "1fe0c6eb23132496",
+      "reason": "BREAKING: host method bridge.writer.importFromFile was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.importFromFile() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.importFromFile() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
     },
     {
-      "findingId": "f06c928f87d1acc0",
-      "reason": "FLAGGED BUT COMPATIBLE: the shipped CLI runtime file dist/automation/lib/version-planning.js changed only by swapping its internal semver comparator from compareSemver to compareVersions. Evidence: the exported helpers bumpPatch, latestSubmittedVersion, planDefaultVersion and versionAlreadyUsed keep their signatures and behaviour, and for the X.Y.Z versions the marketplace accepts the planned version is unchanged, covered by version-planning.test.ts.",
-      "migration": "No plugin or script change is required; keep using the existing automation helpers and CLI commands."
+      "findingId": "2157854922d4b9c8",
+      "reason": "BREAKING: host method bridge.writer.versionRestore was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.versionRestore() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.versionRestore() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
     },
     {
-      "findingId": "db42f8377729af42",
-      "reason": "FLAGGED BUT COMPATIBLE: the shipped CLI runtime file dist/commands/logout.js now uses the shared signOutStoredSession helper. Evidence: 3.5.0 already removed expired tokens, but its logout printed Not signed in and left an unreadable token file on disk; 4.0.0 deletes that file and prints Signed out (and that the session could not be revoked). The command name and description are unchanged, and cli-secrets-signout.test.ts covers expired-token and corrupt-file logout.",
-      "migration": "No plugin or script change is required; omniscio-plugin logout keeps working. If a script relied on an unreadable token file being left in place, logout now removes it and reports Signed out."
+      "findingId": "21998f542b1cccea",
+      "reason": "BREAKING: host method bridge.writer.saveContent was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.saveContent() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.saveContent() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
     },
     {
       "findingId": "2378a60001dac840",
@@ -45,9 +45,359 @@
       "migration": "No caller change is required; existing code catching CommandError keeps working and may now inspect the more specific code when the host reports host-busy or worker-not-ready."
     },
     {
+      "findingId": "272111a351d28c7b",
+      "reason": "BREAKING: host method bridge.writer.getAppearanceSettings was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.getAppearanceSettings() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.getAppearanceSettings() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "28ece3bae9d80cc6",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped CLI automation helper dist/automation/lib/envelope.js now lists requiresApps and summary among the fields a shared automation envelope carries. Existing fields, validation and helper signatures are unchanged.",
+      "migration": "No plugin or script change is required; shared automation envelopes may now include the optional requiresApps and summary fields."
+    },
+    {
+      "findingId": "296be0cebdfe6501",
+      "reason": "BREAKING: host method bridge.writer.templateCreate was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.templateCreate() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.templateCreate() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "33971f11815492d7",
+      "reason": "BREAKING: host method bridge.writer.exportToVault was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.exportToVault() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.exportToVault() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "34eaa9d8b008f344",
+      "reason": "BREAKING: PluginLicenseType narrowed from 'free' | 'paid' | 'trial' to 'free'. The manifest validator rejects license.type values other than 'free'.",
+      "migration": "Declare license: { type: 'free' } in plugin manifests and remove 'paid' or 'trial' license types."
+    },
+    {
+      "findingId": "36fcec51c418b855",
+      "reason": "BREAKING: host method bridge.writer.aiAutocomplete was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.aiAutocomplete() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.aiAutocomplete() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "38eea607779bd2d9",
+      "reason": "BREAKING: host method bridge.writer.templateDelete was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.templateDelete() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.templateDelete() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "3cc6ab6659bcbee7",
+      "reason": "BREAKING: host method bridge.writer.mcUnlink was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.mcUnlink() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.mcUnlink() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "3d9ee0c926491eb3",
+      "reason": "BREAKING: host method bridge.writer.aiEdit was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.aiEdit() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.aiEdit() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "3ef84753a6a5671f",
+      "reason": "BREAKING: host method bridge.writer.mcLink was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.mcLink() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.mcLink() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "3f35730c254cbc32",
+      "reason": "BREAKING: host method bridge.writer.tagList was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.tagList() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.tagList() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "41c723b050d4a553",
+      "reason": "BREAKING: host method bridge.writer.search was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.search() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.search() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "423e50fae7530b57",
+      "reason": "BREAKING: host method bridge.writer.importFromDrive was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.importFromDrive() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.importFromDrive() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "45602c65d5529eb8",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped CLI build command dist/commands/build.js now reads manifest.json through the shared guarded loader (clear refusal on malformed JSON), checks manifest paths for unsafe entries before compiling, and warns instead of re-running a package.json build script that itself calls omniscio-plugin build. Legacy plugin builds and the existing flags keep working.",
+      "migration": "No plugin change is required. If your package.json build script called omniscio-plugin build recursively, remove that recursion; the CLI build still compiles and validates your plugin."
+    },
+    {
+      "findingId": "4c47f575bd6a396b",
+      "reason": "BREAKING: host method bridge.writer.docMove was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.docMove() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.docMove() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "504a5e32f22383e5",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped CLI automation portability check dist/automation/checks/portability.js now infers each step kind and reports unsupported-step-kind when a step declares a kind that cannot be shared in a portable recipe (allowed kinds: prompt, approval, escalation, pipeline-expansion); sub-recipe and script steps keep their existing findings. Existing portable recipes produce the same findings, while a recipe using an unknown step kind now fails portability instead of passing.",
+      "migration": "No plugin source change is required. If an automation recipe uses a step kind outside prompt, approval, escalation and pipeline-expansion (and it is not a sub-recipe or script step), replace it with a portable kind before sharing the recipe."
+    },
+    {
+      "findingId": "513e30d30098ba23",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped CLI page-script checker dist/lib/page-scripts.js now reports unreadable pages and unreadable scripts as named problems instead of treating them as missing or parseable. Valid plugins produce no new problem, and the exported helper keeps its result shape.",
+      "migration": "No plugin or script change is required; a package with an unreadable page or script file now reports unreadable-page or unreadable-script so it can be fixed."
+    },
+    {
+      "findingId": "52a6a7731c6f0447",
+      "reason": "BREAKING: host method bridge.nightytidy2.getCloudSessionsAvailable was in the 3.5.0 host gate table and is removed in 4.0.0. The NightyTidy cloud spend bridge was retired, so third-party calls to Omniscio.nightytidy2.getCloudSessionsAvailable() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.nightytidy2.getCloudSessionsAvailable() from your plugin. The NightyTidy cloud spend bridge was retired and third-party plugins cannot reach NightyTidy's own audits or runs in 4.0.0; no plugin-bridge replacement is exported."
+    },
+    {
+      "findingId": "59611f5990931cf4",
+      "reason": "BREAKING: host method bridge.writer.driveStatus was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.driveStatus() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.driveStatus() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "5b44c56e958bdbd9",
+      "reason": "BREAKING: host method bridge.writer.versionSnapshot was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.versionSnapshot() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.versionSnapshot() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "5ca7e4bb260f72b9",
+      "reason": "BREAKING: host method bridge.writer.templateList was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.templateList() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.templateList() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "5e3d80c6acf0910b",
+      "reason": "BREAKING: host method bridge.writer.get was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.get() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.get() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "5fbaa6e89bd2c218",
+      "reason": "BREAKING: host method bridge.writer.driveImport was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.driveImport() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.driveImport() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "62098d2f53349c4d",
+      "reason": "BREAKING: the exported manifestSchema TypeScript declaration changed (type-changed declaration in dist/validators/manifest.d.ts) alongside the additive manifest fields such as the netlify permission and optional business-event detail; the manifest validator rules also changed and now reject paid or trial licences. Code typed against the 3.5.0 declaration should be re-typechecked against 4.0.0.",
+      "migration": "Upgrade @omniscio/plugin-sdk to 4.0.0, declare license: { type: 'free' }, and re-typecheck code that uses manifestSchema or validateManifest. Free-licence 3.5.0 manifests still validate and the marketplace consumer typecheck passes against the packed 4.0.0 SDK."
+    },
+    {
+      "findingId": "6342ab598f0294dc",
+      "reason": "BREAKING: host method bridge.writer.folderRename was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.folderRename() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.folderRename() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "67973da5d2596e80",
+      "reason": "BREAKING: host method bridge.writer.tagAdd was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.tagAdd() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.tagAdd() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "692732245aad3ee7",
+      "reason": "BREAKING: host method bridge.writer.folderDelete was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.folderDelete() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.folderDelete() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "6e630d1dabe93a41",
+      "reason": "BREAKING: host method bridge.writer.mcGetLink was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.mcGetLink() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.mcGetLink() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "728b5d9d3a44dbb5",
+      "reason": "BREAKING: host method bridge.writer.folderCreate was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.folderCreate() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.folderCreate() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "731b12c126c1db9b",
+      "reason": "BREAKING: BridgeSession.getCost().return.costUsd changed from number to number | null. costUsd is null when the engine reports no dollar cost.",
+      "migration": "Treat costUsd as nullable: check for null before displaying or computing with it, for example show a not-reported state or skip cost accounting when costUsd is null."
+    },
+    {
+      "findingId": "7418fbd7a4c9e4d3",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped CLI info command dist/commands/info.js now reads manifest.json through the shared guarded loader so a missing or malformed manifest is reported cleanly and the --json shape is unchanged.",
+      "migration": "No plugin or script change is required."
+    },
+    {
+      "findingId": "76ed5f6e0d3ec6ba",
+      "reason": "BREAKING: host method bridge.writer.driveListFiles was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.driveListFiles() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.driveListFiles() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "7a106b5ea5527e10",
+      "reason": "BREAKING: host method bridge.writer.aiOptions was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.aiOptions() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.aiOptions() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "7bf471fb772667aa",
+      "reason": "BREAKING: host method bridge.writer.aiChat was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.aiChat() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.aiChat() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "7f7ae284d90f943b",
+      "reason": "BREAKING: host method bridge.writer.chatHistoryGet was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.chatHistoryGet() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.chatHistoryGet() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "820afadf13a87dfc",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped CLI automation findings formatter dist/automation/lib/findings.js now treats a finding message as already naming its step only when the quoted step name (\"name\") appears, so a step name mentioned without quotes in the sentence no longer suppresses the (step \"...\") suffix. Finding codes, severities and exit behaviour are unchanged.",
+      "migration": "No plugin or script change is required; formatted automation check output may include the (step \"...\") suffix more consistently."
+    },
+    {
+      "findingId": "832353283145653e",
+      "reason": "BREAKING: host method bridge.writer.publishToShares was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.publishToShares() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.publishToShares() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "86ec05b70496e19c",
+      "reason": "BREAKING: host method bridge.writer.tagListAll was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.tagListAll() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.tagListAll() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "8706b6f0c5e8820f",
+      "reason": "BREAKING: host method bridge.writer.docSetPinned was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.docSetPinned() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.docSetPinned() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "873ae8cbb5843b03",
+      "reason": "BREAKING: host method bridge.writer.delete was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.delete() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.delete() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "876250f445978e3b",
+      "reason": "BREAKING: host method bridge.writer.pmStatus was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.pmStatus() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.pmStatus() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "880fa6313ffbbb6f",
+      "reason": "BREAKING: host method bridge.writer.publishToGoogleDoc was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.publishToGoogleDoc() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.publishToGoogleDoc() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "907a8c50b4f2addd",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped CLI secret scanner dist/automation/checks/secrets.js gained an OpenAI project-key pattern (sk-proj-...) and refined secret-assignment detection. It can now flag more real secrets; the command, flags and output contract are unchanged.",
+      "migration": "No plugin or script change is required. A preflight or build that previously passed may now warn about an OpenAI project key or a secret-like assignment it missed before."
+    },
+    {
+      "findingId": "947ad5b3307d35a0",
+      "reason": "BREAKING: host method bridge.writer.create was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.create() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.create() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "9a6b5532204c138b",
+      "reason": "BREAKING: host method bridge.decks.researchTopic is now reserved to the decks owner plugin and requires the ai permission; 3.5.0 listed no gate for it. A third-party plugin call is refused by the ownerPlugin gate.",
+      "migration": "Third-party plugins must stop calling Omniscio.decks.researchTopic(). The method is available only to the decks plugin in 4.0.0; there is no public plugin-bridge replacement, so implement your own research step inside your plugin."
+    },
+    {
+      "findingId": "9cf510b8b309cd60",
+      "reason": "BREAKING: host method bridge.writer.createFromSession was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.createFromSession() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.createFromSession() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "9dd447e57adf29bc",
+      "reason": "BREAKING: host method bridge.writer.exportFile was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.exportFile() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.exportFile() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "a95e4abe0ee5e670",
+      "reason": "BREAKING: host method bridge.writer.restore was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.restore() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.restore() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "ac86207c16da7f83",
+      "reason": "FLAGGED BUT COMPATIBLE: the manifest declarations gained optional members only. PluginManifest.ui.windows gained alwaysOnTop?: boolean on each window entry, PluginManifest.ui gained the optional trayPopup declaration, and the business manifest gained PluginBusinessScheduledReaction { key, command, intervalMinutes } and the optional scheduledReactions list. Every addition is optional, so 3.5.0-era manifests and typed declarations still validate and compile, and the manifest validator now accepts up to 10 scheduled reactions per module (rejecting duplicate keys, a command the module does not declare, and a command whose risk is protected).",
+      "migration": "No plugin change is required. Set alwaysOnTop: true on a windows entry only if you want that pop-out to open above other windows; declare ui.trayPopup only if you call tray.openPopup(); declare business.scheduledReactions only if your module schedules its own declared commands."
+    },
+    {
+      "findingId": "af830351174c5a7d",
+      "reason": "BREAKING: host method bridge.writer.list was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.list() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.list() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "afa2dee8277773aa",
+      "reason": "BREAKING: host method bridge.writer.sendToPm was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.sendToPm() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.sendToPm() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "b1a6282b57aec8e3",
+      "reason": "BREAKING: the webview bridge method PluginSessionHistory.getMessages (Omniscio.sessionHistory.getMessages) changed from getMessages(options: { sessionId: string }) to getMessages(sessionId: string); old callers fail the TypeScript check.",
+      "migration": "Change Omniscio.sessionHistory.getMessages({ sessionId }) to Omniscio.sessionHistory.getMessages(sessionId). The host already reads the first argument as a string, so runtime behaviour is unchanged. This API is on the webview bridge only; ctx.sessionHistory is not part of the backend context."
+    },
+    {
+      "findingId": "b2616f43028df7a1",
+      "reason": "BREAKING: ctx.auth.getGoogleIdToken now carries the firstParty gate, so a third-party plugin can no longer call it (3.5.0 only required the auth permission). The host rejects a third-party call with an error instead of returning a token.",
+      "migration": "First-party plugins keep using ctx.auth.getGoogleIdToken() unchanged. Third-party plugins must stop calling it: use ctx.auth.getUser() for identity and ctx.auth.getSession('google', scopes) with the auth.session permission when they need a Google OAuth access token."
+    },
+    {
+      "findingId": "b4c28ebf12cddd7a",
+      "reason": "BREAKING: host method bridge.nightytidy2.getCloudSpendConfirmed was in the 3.5.0 host gate table and is removed in 4.0.0. The NightyTidy cloud spend bridge was retired, so third-party calls to Omniscio.nightytidy2.getCloudSpendConfirmed() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.nightytidy2.getCloudSpendConfirmed() from your plugin. The NightyTidy cloud spend bridge was retired and third-party plugins cannot reach NightyTidy's own audits or runs in 4.0.0; no plugin-bridge replacement is exported."
+    },
+    {
+      "findingId": "b9e6b5aa23ede54b",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped CLI automation step checks dist/automation/checks/steps.js now require an approval or escalation step to carry approvalGate.message, accept promptFile as the prompt for step kinds that take a prompt, and skip the prompt-required check for step kinds that do not take a prompt (approval, escalation, sub-recipe, pipeline-expansion, script, trigger_automation). Existing valid recipes still pass; an approval or escalation step with no approvalGate.message is now reported as missing-approval-gate.",
+      "migration": "No plugin or script change is required. If a recipe has an approval or escalation step without an approvalGate message, add approvalGate: { message: \"...\" } describing what the person is approving."
+    },
+    {
       "findingId": "bcc9bd738d168f8d",
       "reason": "FLAGGED BUT COMPATIBLE: the shipped SDK runtime file dist/types/markers.js changed only in a JSDoc comment: its documentation text now names Omniscio.sessionHistory.getMessages() instead of the nonexistent ctx.sessionHistory. Evidence: diffing 3.5.0 against 4.0.0 markers.js shows only that comment line changed and no executable declaration or statement changed; the exported markers API is unchanged.",
       "migration": "No plugin or script change is required; no runtime or exported behavior changed."
+    },
+    {
+      "findingId": "c0d52d01bd4f154f",
+      "reason": "BREAKING: host method bridge.decks.assembleFile is now reserved to the decks owner plugin and requires the ai permission; 3.5.0 listed no gate for it. A third-party plugin call is refused by the ownerPlugin gate.",
+      "migration": "Third-party plugins must stop calling Omniscio.decks.assembleFile(). The method is available only to the decks plugin in 4.0.0; there is no public plugin-bridge replacement, so implement your own deck assembly inside your plugin."
+    },
+    {
+      "findingId": "c6255bc090e2f854",
+      "reason": "BREAKING: host method bridge.writer.tagRemove was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.tagRemove() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.tagRemove() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "d0fe3b0e76f527fa",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped CLI create command dist/commands/create.js now validates --sdk-version as one version with at most one operator, reads the category list from the SDK catalog, stops cleanly on Ctrl+C, and refuses unsafe manifest paths. Existing templates, prompts and flags keep working.",
+      "migration": "No plugin change is required. Pass --sdk-version as a single value such as 4.0.0, ^4.0.0 or >=4.0.0; compound ranges written as two comparisons are refused."
+    },
+    {
+      "findingId": "d1fae9df9169b3f7",
+      "reason": "BREAKING: host method bridge.writer.clone was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.clone() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.clone() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "d345d0a776f13d70",
+      "reason": "BREAKING: host method bridge.writer.versionList was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.versionList() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.versionList() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "db42f8377729af42",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped CLI runtime file dist/commands/logout.js now uses the shared signOutStoredSession helper. Evidence: 3.5.0 already removed expired tokens, but its logout printed Not signed in and left an unreadable token file on disk; 4.0.0 deletes that file and prints Signed out (and that the session could not be revoked). The command name and description are unchanged, and cli-secrets-signout.test.ts covers expired-token and corrupt-file logout.",
+      "migration": "No plugin or script change is required; omniscio-plugin logout keeps working. If a script relied on an unreadable token file being left in place, logout now removes it and reports Signed out."
+    },
+    {
+      "findingId": "dd8054d06e386f0c",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped CLI package-selection helper dist/lib/package-selection.js now uses the shared guarded manifest loader and reads a zip entry declared uncompressed size when validating an .amcplugin archive. Existing archives and helper signatures are unchanged.",
+      "migration": "No plugin or script change is required."
+    },
+    {
+      "findingId": "e2cb42f5c3d35485",
+      "reason": "BREAKING: host method bridge.writer.updateMeta was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.updateMeta() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.updateMeta() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "e34cda132f3e1136",
+      "reason": "BREAKING: host method bridge.writer.versionGet was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.versionGet() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.versionGet() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "e5633fb54dfad35c",
+      "reason": "BREAKING: host method bridge.writer.templateGet was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.templateGet() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.templateGet() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "ead8f2d7bdae97ad",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped CLI dev command dist/commands/dev.js now reads manifest.json through the shared guarded loader so a malformed manifest produces a clear error instead of an uncaught JSON exception. Its options and dev-shell behavior are unchanged.",
+      "migration": "No plugin or script change is required."
+    },
+    {
+      "findingId": "f06c928f87d1acc0",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped CLI runtime file dist/automation/lib/version-planning.js changed only by swapping its internal semver comparator from compareSemver to compareVersions. Evidence: the exported helpers bumpPatch, latestSubmittedVersion, planDefaultVersion and versionAlreadyUsed keep their signatures and behaviour, and for the X.Y.Z versions the marketplace accepts the planned version is unchanged, covered by version-planning.test.ts.",
+      "migration": "No plugin or script change is required; keep using the existing automation helpers and CLI commands."
+    },
+    {
+      "findingId": "f5954715fd9cc21e",
+      "reason": "BREAKING: host method bridge.writer.unpublishFromShares was in the 3.5.0 host gate table and is removed in 4.0.0. The writer plugin-bridge namespace is gone, so calls to Omniscio.writer.unpublishFromShares() are refused as unknown methods.",
+      "migration": "Remove every call to Omniscio.writer.unpublishFromShares() from your plugin. The writer plugin-bridge namespace was removed because its only caller (the Writer plugin copy) was retired; Writer Studio is built into Omniscio and never used this bridge. There is no plugin-bridge replacement in 4.0.0."
+    },
+    {
+      "findingId": "fa45ab9e49891c2c",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped manifest validator dist/validators/command-tables.js changed only in a source comment (a name removed from a descriptive sentence). No validation rule, message or exported signature changed, and 3.5.0-era manifests validate the same.",
+      "migration": "No plugin change is required."
+    },
+    {
+      "findingId": "fb9e9485a71b017f",
+      "reason": "FLAGGED BUT COMPATIBLE: the shipped SDK testing helper dist/testing/forged-rows.js (checkForgedRowsAreInert) now also observes status values found in declared tables, runs scheduled jobs before forging, passes the manifest into the test context, and names the trigger round when a forged row causes an effect. Existing callers keep the same options and behavior, and forged rows are caught more reliably.",
+      "migration": "No plugin change is required; existing calls to checkForgedRowsAreInert keep working and may detect more forged-row effects."
     }
   ]
 }

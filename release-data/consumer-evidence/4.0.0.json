@@ -5,17 +5,17 @@
     {
       "name": "@omniscio/plugin-cli",
       "version": "4.0.0",
-      "integrity": "801f0d5104da2253bd55dfd6a749751feddb4a30ac69ec59cdd21c52ca704d55"
+      "integrity": "e858d88e690464a09fad49aa5ca4291140b24fa0dc008bff1818da26e3f7332e"
     },
     {
       "name": "@omniscio/plugin-dev-shell",
       "version": "4.0.0",
-      "integrity": "ecd06e706f1d0e9a8702d82ce3189d8c5c9641a649b8dec758740b87eeb4f1b0"
+      "integrity": "34496f5491346a8b63146a4dee5124a71832c836144437126a1d1de49cd8775d"
     },
     {
       "name": "@omniscio/plugin-sdk",
       "version": "4.0.0",
-      "integrity": "55c4e3561a6ecf0e89a01d1d85614ead19925e0dff7218e5e784356872fd394b"
+      "integrity": "744b1a736c7b0bfe6a8c986e841809a22b94c50ddfff26eda516fecc3fb56a1d"
     }
   ],
   "records": [
@@ -345,5 +345,5 @@
       "case": "marketplace-caret-validate"
     }
   ],
-  "evidenceDigest": "02e6b2d78e93bf585c3192e53f0902e69b2f5c3b5d292b203e8c8e583ede434b"
+  "evidenceDigest": "cbd4a9fce9ce5df112bf22b0b114f17176ebe21073639afdc4b65ac9aeb7b548"
 }

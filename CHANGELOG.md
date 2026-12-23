@@ -44,6 +44,16 @@ remain deferred and are not removed in this release.
   `Omniscio.sessionHistory.getMessages(sessionId)`. This API exists on the webview bridge only
   (`ctx.sessionHistory` is not part of the backend context). The host already read the first
   argument as a string, so runtime behaviour is unchanged.
+- **54 host bridge methods were removed.** The entire `bridge.writer.*` namespace (51 methods,
+  `Omniscio.writer.*`) and the three NightyTidy cloud spend methods
+  (`bridge.nightytidy2.confirmCloudSpend`, `bridge.nightytidy2.getCloudSessionsAvailable`,
+  `bridge.nightytidy2.getCloudSpendConfirmed`) were present in the 3.5.0 host gate table and are
+  removed in 4.0.0. Remove calls to them; the writer bridge had no remaining plugin caller and the
+  NightyTidy cloud bridge was retired, and neither has a plugin-bridge replacement.
+- **The decks AI methods are decks-only.** `bridge.decks.assembleFile` and
+  `bridge.decks.researchTopic` now require the `ai` permission and are reserved to the `decks`
+  owner plugin. Third-party plugins must stop calling `Omniscio.decks.assembleFile()` and
+  `Omniscio.decks.researchTopic()`; there is no public plugin-bridge replacement.
 
 ### Flagged but compatible
 
@@ -59,6 +69,51 @@ remain deferred and are not removed in this release.
   - `plugin-cli` `dist/automation/lib/version-planning.js` now uses the shared `compareVersions`
     helper. For the X.Y.Z versions the marketplace accepts, the planned version is unchanged.
     Evidence: `version-planning.test.ts`.
+  - `plugin-cli` `dist/automation/checks/secrets.js` adds an OpenAI project-key pattern and
+    refines secret-assignment detection; `dist/automation/lib/envelope.js` adds `requiresApps`
+    and `summary` to the shareable automation envelope fields. A project that ships a real secret
+    may now be flagged where 3.5.0 missed it; shared envelopes may carry the two optional fields.
+    Evidence: `preflight-banned-scan.test.ts` and the CLI automation tests.
+  - `plugin-cli` `dist/commands/build.js`, `dist/commands/dev.js`, `dist/commands/info.js`,
+    `dist/lib/package-selection.js` and `dist/lib/page-scripts.js` now share the guarded manifest
+    loader (malformed `manifest.json` is a clean refusal), refuse unsafe manifest paths before
+    building or installing, check zip uncompressed sizes, and report unreadable page and script
+    files by name. Existing builds, installs and valid plugins keep working; a `package.json`
+    build script that calls `omniscio-plugin build` itself is warned about instead of re-run.
+    Evidence: `cli-manifest-guard.test.ts`, `build-link-safety.test.ts`,
+    `page-scripts.test.ts`, `archive-size.test.ts`.
+  - `plugin-cli` `dist/commands/create.js` validates `--sdk-version` as one version with at most
+    one operator and reads categories from the SDK catalog; see Fixed below.
+  - `plugin-sdk` `dist/testing/forged-rows.js` (`checkForgedRowsAreInert`) now also observes
+    status values from declared tables, runs scheduled jobs before forging, passes the manifest
+    into the test context, and names the trigger round when a forged row causes an effect.
+    Evidence: `testing-forged-rows.test.ts`, `testing-harness.test.ts`.
+  - `plugin-sdk` `dist/validators/command-tables.js` changed only in a source comment; no
+    validation rule changed. `dist/types/manifest.d.ts` gains optional `alwaysOnTop` on
+    `PluginManifest.ui.windows` entries, optional `ui.trayPopup`, and the optional business
+    `scheduledReactions` list (`PluginBusinessScheduledReaction`: `key`, `command`,
+    `intervalMinutes`). All additions are optional, so 3.5.0-era manifests and typed declarations
+    still validate and compile. The manifest validator (`dist/validators/manifest.js`) accepts up
+    to 10 scheduled reactions per module and rejects duplicate keys, a command the module does not
+    declare, and a command whose risk is `protected`; 3.5.0-era manifests without
+    `scheduledReactions` validate unchanged. Evidence: `bare-floor-manifest` and
+    `marketplace-caret-validate`.
+  - `plugin-cli` `dist/lib/compile.js`, `dist/lib/build-freshness.js`, `dist/commands/publish.js`,
+    `dist/automation/commands/publish.js`, `dist/automation/checks/portability.js`,
+    `dist/automation/checks/steps.js`, `dist/automation/lib/findings.js` and the new
+    `dist/automation/lib/step-kinds.js` sharpen existing behaviour without changing the CLI
+    contract: backend entry points and CommonJS UI scripts are bundled (and emitted page
+    stylesheets linked into the HTML), packaging refuses a stale build (tsconfig, lockfiles and
+    `node_modules` now count as inputs) or output with no matching source, publish warns instead
+    of reporting a clean scan when the security-scan result is absent, version-conflict hints key
+    on the server's `CONFLICT` code, shared automation recipes refuse unknown non-portable step
+    kinds, approval and escalation steps must carry `approvalGate.message`, a `promptFile` counts
+    as a prompt, and formatting treats a step name as already named only when quoted. Existing
+    plugins, recipes and command output keep working; a few invalid recipes now report a clearer
+    error. Evidence: the CLI build, compile, publish and automation test suites
+    (`build-backend.test.ts`, `build-dist-cleanup.test.ts`, `build-freshness.test.ts`,
+    `compile.test.ts`, `publish-security-report.test.ts`, `check-portability.test.ts`,
+    `check-steps.test.ts`, `command-publish.test.ts`, `findings.test.ts`).
 
 ### Fixed
 

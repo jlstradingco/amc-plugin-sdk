@@ -691,6 +691,13 @@
       "gate": "permission"
     },
     {
+      "method": "bridge.db.writeBatch",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
       "method": "bridge.decks.aiBudget",
       "permissions": [],
       "gate": "none"
@@ -2905,7 +2912,21 @@
       "gate": "permission"
     },
     {
+      "method": "bridge.marketing.getDrip",
+      "permissions": [
+        "marketing"
+      ],
+      "gate": "firstParty"
+    },
+    {
       "method": "bridge.marketing.getReport",
+      "permissions": [
+        "marketing"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.marketing.setDrip",
       "permissions": [
         "marketing"
       ],
@@ -3765,6 +3786,16 @@
       "gate": "permission"
     },
     {
+      "method": "bridge.sessionLauncher.onChange",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.sessionLauncher.set",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
       "method": "bridge.sessionsPane.closeChat",
       "permissions": [],
       "gate": "none"
@@ -4239,10 +4270,8 @@
     },
     {
       "method": "bridge.vault.requestAccess",
-      "permissions": [
-        "vault.read"
-      ],
-      "gate": "permission"
+      "permissions": [],
+      "gate": "none"
     },
     {
       "method": "bridge.widget.action",
@@ -4757,6 +4786,83 @@
       "gate": "permission"
     },
     {
+      "method": "ctx.channels.connectBegin",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.connectCancel",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.connectStatus",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.delete",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.disconnect",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.getPolicy",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.list",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.metrics",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.publish",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.schedule",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.channels.setPolicy",
+      "permissions": [
+        "channels.publish"
+      ],
+      "gate": "firstParty"
+    },
+    {
       "method": "ctx.cli.handle",
       "permissions": [
         "cli"
@@ -4925,6 +5031,13 @@
       "gate": "permission"
     },
     {
+      "method": "ctx.db.writeBatch",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
       "method": "ctx.documents.closeExtractionSource",
       "permissions": [],
       "gate": "none"
@@ -4980,6 +5093,13 @@
       "method": "ctx.documents.uploadSave",
       "permissions": [
         "documents.uploads"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.documents.wordToPdf",
+      "permissions": [
+        "documents.convert"
       ],
       "gate": "permission"
     },
@@ -5451,7 +5571,21 @@
       "gate": "none"
     },
     {
+      "method": "ctx.marketing.getDrip",
+      "permissions": [
+        "marketing"
+      ],
+      "gate": "firstParty"
+    },
+    {
       "method": "ctx.marketing.getReport",
+      "permissions": [
+        "marketing"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "ctx.marketing.setDrip",
       "permissions": [
         "marketing"
       ],
@@ -6364,6 +6498,11 @@
     },
     {
       "method": "ctx.tray.closePopup",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "ctx.tray.onMenuItemClick",
       "permissions": [],
       "gate": "none"
     },
