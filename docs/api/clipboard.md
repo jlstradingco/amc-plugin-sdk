@@ -61,21 +61,23 @@ type BridgeClipboardFormat = 'text' | 'image' | 'html' | 'rtf'
 ```typescript
 const omniscio = window.Omniscio ?? window.AgentMC
 
-pasteButton.disabled = !(await omniscio.clipboard.has('text'))
+async function setupClipboard() {
+  pasteButton.disabled = !(await omniscio.clipboard.has('text'))
 
-pasteButton.addEventListener('click', async () => {
-  const text = await omniscio.clipboard.readText()
-  editor.value += text
-})
+  pasteButton.addEventListener('click', async () => {
+    const text = await omniscio.clipboard.readText()
+    editor.value += text
+  })
 
-copyButton.addEventListener('click', async () => {
-  try {
-    await omniscio.clipboard.writeText(editor.value)
-    omniscio.toast.show({ type: 'success', message: 'Copied' })
-  } catch {
-    omniscio.toast.show({ type: 'error', message: 'Could not copy. The text may be over 1 MiB.' })
-  }
-})
+  copyButton.addEventListener('click', async () => {
+    try {
+      await omniscio.clipboard.writeText(editor.value)
+      omniscio.toast.show({ type: 'success', message: 'Copied' })
+    } catch {
+      omniscio.toast.show({ type: 'error', message: 'Could not copy. The text may be over 1 MiB.' })
+    }
+  })
+}
 ```
 
 ## Notes

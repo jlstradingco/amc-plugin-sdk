@@ -48,10 +48,10 @@ async function writeZip(file: string, entries: Record<string, string>): Promise<
   return file
 }
 
-function writeFolder(files: Record<string, string>): string {
+function writeFolder(files: Record<string, string>, manifest: unknown = MANIFEST): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'amc-preflight-source-'))
   dirs.push(dir)
-  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(MANIFEST, null, 2))
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2))
   for (const [relative, content] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(dir, relative)), { recursive: true })
     fs.writeFileSync(path.join(dir, relative), content)
@@ -108,6 +108,22 @@ beforeEach(() => {
 afterEach(() => {
   for (const dir of dirs) fs.rmSync(dir, { recursive: true, force: true })
   dirs = []
+})
+
+describe('preflight refuses a manifest the app would refuse', () => {
+  it('fails when manifest.json has no ui block and names the cure', async () => {
+    const withoutUi = Object.fromEntries(
+      Object.entries(MANIFEST).filter(([key]) => key !== 'ui')
+    )
+    const dir = writeFolder(cleanFolderFiles(), withoutUi)
+
+    const { results, hasFailure } = await runPreflight(dir, { changelog: 'Update' })
+
+    expect(hasFailure).toBe(true)
+    const manifest = results.find(result => result.name === 'Manifest')
+    expect(manifest?.status).toBe('fail')
+    expect(manifest?.message).toContain('"ui": {}')
+  })
 })
 
 describe('preflight reads the chosen package instead of the folder', () => {

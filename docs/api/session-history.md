@@ -90,21 +90,21 @@ interface HistoryGrantResult {
 ```typescript
 export function activate(ctx: PluginContext) {
   ctx.cli.handle('/summarize-history', async () => {
-    let sessions = await Omniscio.sessionHistory.listSessions()
+    let sessions = await window.Omniscio.sessionHistory.listSessions()
 
     if (sessions.length === 0) {
-      const grant = await Omniscio.sessionHistory.requestAccess({ kinds: ['session'] })
+      const grant = await window.Omniscio.sessionHistory.requestAccess({ kinds: ['session'] })
       if (grant.cancelled) {
         // The user declining is a normal outcome, not a failure.
         return { status: 200, body: { summary: null, reason: 'No sessions shared' } }
       }
-      sessions = await Omniscio.sessionHistory.listSessions()
+      sessions = await window.Omniscio.sessionHistory.listSessions()
     }
 
     const first = sessions[0]
     if (!first) return { status: 200, body: { summary: null, reason: 'Nothing granted' } }
 
-    const messages = await Omniscio.sessionHistory.getMessages(first.id)
+    const messages = await window.Omniscio.sessionHistory.getMessages(first.id)
     const transcript = messages.map((m) => `${m.role}: ${m.content}`).join('\n')
 
     return { status: 200, body: { summary: await ctx.ai.generateTitle(transcript) } }

@@ -119,8 +119,10 @@ untouched. A job that was running when Omniscio restarts is not resumed: `status
 `files` from `status()` is ready to hand to `export.saveDataFile`:
 
 ```ts
-const job = await Omniscio.film.start({ page: 'film.html', durationSeconds: 42, shareMaxBytes: 9_000_000, name: 'my-film' })
-// ... poll status() until state is 'done'
-const full = status.files?.find((file) => file.name.endsWith('-1080p.mp4'))
-if (full) await Omniscio.export.saveDataFile({ name: full.name })
+async function saveFilm() {
+  const job = await window.Omniscio.film.start({ page: 'film.html', durationSeconds: 42, shareMaxBytes: 9_000_000, name: 'my-film' })
+  // ... poll status() until state is 'done'
+  const full = status.files?.find((file) => file.name.endsWith('-1080p.mp4'))
+  if (full) await window.Omniscio.export.saveDataFile({ name: full.name })
+}
 ```

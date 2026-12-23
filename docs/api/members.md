@@ -93,12 +93,14 @@ interface BridgeMemberInviteResult {
 // Webview
 const omniscio = window.Omniscio ?? window.AgentMC
 
-try {
-  const people = await omniscio.members.list()
-  const admins = people.filter((p) => p.role === 'owner' || p.role === 'admin')
-  renderAssigneePicker(people, admins)
-} catch {
-  renderAssigneePicker([], [])
+async function showMembers() {
+  try {
+    const people = await omniscio.members.list()
+    const admins = people.filter((p) => p.role === 'owner' || p.role === 'admin')
+    renderAssigneePicker(people, admins)
+  } catch {
+    renderAssigneePicker([], [])
+  }
 }
 ```
 

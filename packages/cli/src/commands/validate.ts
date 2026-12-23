@@ -3,13 +3,14 @@ import * as path from 'node:path'
 import * as fs from 'node:fs'
 import { validateManifest, classifyPluginIcon } from '@omniscio/plugin-sdk'
 import { ok, fail, warn } from '../lib/output.js'
-import { readManifestOrExit } from '../lib/manifest.js'
+import { missingUiBlockMessage, readManifestOrExit } from '../lib/manifest.js'
 import {
   isTypeScriptProject,
   resolveBannedScanDirs,
   entryPointShips,
   entryPointState,
   assertSafeManifestPaths,
+  manifestPathSegments,
   ManifestPathError,
 } from '../lib/project.js'
 import { scanBannedImports } from '../lib/banned-imports.js'
@@ -22,6 +23,11 @@ function reportEntryPoint(
   entryPoint: string,
   compiledFromTs = false
 ): 'built' | 'unbuilt' | 'error' {
+  const segments = manifestPathSegments(entryPoint)
+  if (segments[0] !== 'dist' && !fs.existsSync(path.join(cwd, entryPoint))) {
+    fail(`${label} not found: ${entryPoint}`)
+    return 'error'
+  }
   const { state, source, buildDir } = entryPointState(cwd, entryPoint, compiledFromTs)
   if (state === 'missing') {
     fail(`${label} not found: ${entryPoint}`)
@@ -58,6 +64,12 @@ export const validateCommand = new Command('validate')
       hasErrors = true
     } else {
       ok('Manifest schema')
+    }
+
+    const missingUi = missingUiBlockMessage(manifest)
+    if (missingUi !== null) {
+      fail(missingUi)
+      hasErrors = true
     }
 
     try {
@@ -108,6 +120,13 @@ export const validateCommand = new Command('validate')
     const uiPages: Array<{ label: string; entryPoint: string | undefined }> = [
       { label: 'UI entry point', entryPoint: manifest.ui?.entryPoint },
       { label: 'Widget entry point', entryPoint: manifest.ui?.widget?.entryPoint },
+      { label: 'Overlay entry point', entryPoint: manifest.ui?.overlay?.entryPoint },
+      { label: 'Tray popup entry point', entryPoint: manifest.ui?.trayPopup?.entryPoint },
+      { label: 'Settings panel entry point', entryPoint: manifest.ui?.settingsPanel?.entryPoint },
+      ...Object.entries(manifest.ui?.windows ?? {}).map(([key, window]) => ({
+        label: `Window "${key}" entry point`,
+        entryPoint: window?.entryPoint,
+      })),
     ]
     for (const { label, entryPoint } of uiPages) {
       if (!entryPoint) continue

@@ -32,7 +32,9 @@ Retrieve a stored value by its key.
 
 ```typescript
 // Frontend
-const lastRun = await Omniscio.storage.get('lastRun')
+async function readLastRun() {
+  const lastRun = await window.Omniscio.storage.get('lastRun')
+}
 
 // Backend
 const lastRun = await ctx.storage.get('lastRun')
@@ -57,8 +59,10 @@ Store a value under a key. Overwrites any existing value for that key.
 
 ```typescript
 // Frontend
-await Omniscio.storage.set('lastRun', Date.now())
-await Omniscio.storage.set('config', { theme: 'dark', limit: 50 })
+async function saveStorage() {
+  await window.Omniscio.storage.set('lastRun', Date.now())
+  await window.Omniscio.storage.set('config', { theme: 'dark', limit: 50 })
+}
 
 // Backend
 await ctx.storage.set('lastRun', Date.now())
@@ -132,7 +136,9 @@ Remove a key and its value from storage.
 
 ```typescript
 // Frontend
-await Omniscio.storage.delete('lastRun')
+async function clearStorage() {
+  await window.Omniscio.storage.delete('lastRun')
+}
 
 // Backend
 await ctx.storage.delete('lastRun')
@@ -156,10 +162,12 @@ List all stored key-value pairs, optionally filtered by a key prefix.
 
 ```typescript
 // Frontend -- list all entries
-const all = await Omniscio.storage.list()
+async function listStorageEntries() {
+  const all = await window.Omniscio.storage.list()
 
-// Frontend -- list entries with a prefix
-const configEntries = await Omniscio.storage.list('config:')
+  // Frontend -- list entries with a prefix
+  const configEntries = await window.Omniscio.storage.list('config:')
+}
 
 // Backend
 const all = await ctx.storage.list()

@@ -671,8 +671,10 @@ opening the main window. Declare the page in the manifest and ask for it at the 
 ```
 
 ```js
-await AgentMC.tray.openPopup()
-await AgentMC.tray.closePopup()
+async function toggleTrayPopup() {
+  await window.AgentMC.tray.openPopup()
+  await window.AgentMC.tray.closePopup()
+}
 ```
 
 What Omniscio guarantees:

@@ -24,7 +24,7 @@ import { findBannedImports, scanBannedImports } from '../lib/banned-imports.js'
 import { pageScriptsResult } from '../lib/page-scripts.js'
 import { packageSizeResult } from '../lib/package-size.js'
 import { ok, fail, warn, info, heading, actionableError } from '../lib/output.js'
-import { readManifestOrExit } from '../lib/manifest.js'
+import { missingUiBlockMessage, readManifestOrExit } from '../lib/manifest.js'
 
 const PACKAGE_README = /^readme\.md$/i
 const PACKAGE_CODE = /\.(?:js|mjs|cjs)$/
@@ -310,6 +310,21 @@ export async function runPreflight(
           status: 'fail',
           message: `manifest.json is invalid: ${validation.errors[0] ?? 'unknown error'}`,
           suggestion: "Run 'omniscio-plugin validate' to see all manifest errors."
+        }
+      ]
+    }
+  }
+
+  const missingUi = missingUiBlockMessage(manifest)
+  if (missingUi !== null) {
+    return {
+      hasFailure: true,
+      results: [
+        {
+          name: 'Manifest',
+          status: 'fail',
+          message: missingUi,
+          suggestion: 'Add "ui": {} to manifest.json, then run preflight again.'
         }
       ]
     }

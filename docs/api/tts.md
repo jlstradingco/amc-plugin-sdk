@@ -51,12 +51,12 @@ interface SynthesizedSpeech {
 // Backend
 export function activate(ctx: PluginContext) {
   ctx.cli.handle('/speak', async (req) => {
-    if (!(await Omniscio.tts.isAvailable())) {
+    if (!(await window.Omniscio.tts.isAvailable())) {
       return { status: 503, body: { error: 'No voice configured in Omniscio settings' } }
     }
 
     try {
-      const speech = await Omniscio.tts.synthesize(String(req.body))
+      const speech = await window.Omniscio.tts.synthesize(String(req.body))
       return { status: 200, body: { audio: speech.audioBase64, mime: speech.mime } }
     } catch (err) {
       // The daily cap is the common cause here, and it is not the user's mistake.
@@ -71,8 +71,10 @@ Playing it in your plugin's UI is a data URL away:
 
 ```typescript
 // Frontend -- the audio arrives from your own backend, not from the bridge
-const audio = new Audio(`data:${mime};base64,${audioBase64}`)
-await audio.play()
+async function playSpeech() {
+  const audio = new Audio(`data:${mime};base64,${audioBase64}`)
+  await audio.play()
+}
 ```
 
 ## Notes

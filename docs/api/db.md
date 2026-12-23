@@ -20,6 +20,8 @@ interface QueryOptions {
 
 **A `where` filter compares each column by equality.** A single column may also take `{ gte, lte }` (either side optional) to read a window of that column as one read - `where: { date: { gte: from, lte: to } }` - so a date range is one query instead of one per day. Any other operator key is refused.
 
+**Booleans are stored and compared as `0` and `1`.** The store refuses `true` and `false` in rows and in `where` / `deleteWhere` filters, so write `done: 1` and filter `{ done: 1 }`.
+
 **`orderBy` applies every column you list, in order.** Ties fall back to the row id in the direction of the last listed column (unless `rowid` itself is listed). An empty `orderBy` uses the default insertion order (row id ascending).
 
 **A query returns one page.** Without a `limit` you get at most the first **100** rows — in insertion
@@ -55,18 +57,20 @@ Insert a new row into a collection. An `id` field is generated automatically if 
 
 ```typescript
 // Frontend
-const task = await Omniscio.db.insert('tasks', {
-  title: 'Review PR #42',
-  priority: 1,
-  done: false,
-})
-console.log(task.id) // 'a1b2c3...'
+async function addTask() {
+  const task = await window.Omniscio.db.insert('tasks', {
+    title: 'Review PR #42',
+    priority: 1,
+    done: 0,
+  })
+  console.log(task.id) // 'a1b2c3...'
+}
 
 // Backend
 const task = await ctx.db.insert('tasks', {
   title: 'Review PR #42',
   priority: 1,
-  done: false,
+  done: 0,
 })
 ```
 
@@ -89,14 +93,16 @@ Query rows from a collection with optional filters, ordering, and pagination.
 
 ```typescript
 // Frontend -- get all tasks
-const allTasks = await Omniscio.db.query('tasks')
+async function listTasks() {
+  const allTasks = await window.Omniscio.db.query('tasks')
 
-// Frontend -- filtered and sorted
-const urgent = await Omniscio.db.query('tasks', {
-  where: { priority: 1, done: false },
-  orderBy: { created_at: 'desc' },
-  limit: 10,
-})
+  // Frontend -- filtered and sorted
+  const urgent = await window.Omniscio.db.query('tasks', {
+    where: { priority: 1, done: 0 },
+    orderBy: { created_at: 'desc' },
+    limit: 10,
+  })
+}
 
 // Backend -- paginated
 const page2 = await ctx.db.query('tasks', {
@@ -125,7 +131,9 @@ Retrieve a single row by its ID.
 
 ```typescript
 // Frontend
-const task = await Omniscio.db.getById('tasks', 'a1b2c3')
+async function loadTask() {
+  const task = await window.Omniscio.db.getById('tasks', 'a1b2c3')
+}
 
 // Backend
 const task = await ctx.db.getById('tasks', 'a1b2c3')
@@ -154,14 +162,16 @@ Update specific fields on an existing row. Fields not included in the update are
 
 ```typescript
 // Frontend
-await Omniscio.db.update('tasks', 'a1b2c3', {
-  done: true,
-  completedAt: Date.now(),
-})
+async function updateTask() {
+  await window.Omniscio.db.update('tasks', 'a1b2c3', {
+    done: 1,
+    completedAt: Date.now(),
+  })
+}
 
 // Backend
 await ctx.db.update('tasks', 'a1b2c3', {
-  done: true,
+  done: 1,
   completedAt: Date.now(),
 })
 ```
@@ -178,7 +188,7 @@ Update one row only if it still holds the values you expect. The check and the w
 |---|---|---|
 | `collection` | `string` | The collection name |
 | `id` | `string` | The row ID to update |
-| `expect` | `Record<string, string \| number \| null>` | 1 to 16 columns and the value each must still hold. `null` matches an empty column. Text up to 4096 characters. Booleans are not accepted: store and compare `0` / `1`. |
+| `expect` | `Record<string, string \| number \| null>` | 1 to 16 columns and the value each must still hold. `null` matches an empty column. Text up to 4096 characters. Booleans are not accepted (see [QueryOptions](#queryoptions)). |
 | `fields` | `Record<string, unknown>` | The fields to write, as in `update()` |
 
 **Returns:** `Promise<{ updated: boolean; row: PluginDbRow | null }>`
@@ -227,7 +237,9 @@ Delete a single row by its ID.
 
 ```typescript
 // Frontend
-await Omniscio.db.delete('tasks', 'a1b2c3')
+async function deleteTask() {
+  await window.Omniscio.db.delete('tasks', 'a1b2c3')
+}
 
 // Backend
 await ctx.db.delete('tasks', 'a1b2c3')
@@ -252,7 +264,9 @@ Delete all rows matching a set of field equality conditions.
 
 ```typescript
 // Frontend -- delete all completed tasks
-await Omniscio.db.deleteWhere('tasks', { done: true })
+async function deleteCompletedTasks() {
+  await window.Omniscio.db.deleteWhere('tasks', { done: 1 })
+}
 
 // Backend -- delete all low-priority items
 await ctx.db.deleteWhere('tasks', { priority: 0 })

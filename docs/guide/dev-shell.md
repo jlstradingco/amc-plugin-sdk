@@ -193,8 +193,11 @@ If your page may also run outside the dev shell, guard the call so the rest of i
 
 ```typescript
 const amc = (window as unknown as { Omniscio?: Omniscio }).Omniscio
-if (amc?.widget?.set) {
-  await amc.widget.set({ shape: 'stat', value: '3', label: 'open items', icon: 'Bell' })
+
+async function renderWidgetPreview() {
+  if (amc?.widget?.set) {
+    await amc.widget.set({ shape: 'stat', value: '3', label: 'open items', icon: 'Bell' })
+  }
 }
 ```
 

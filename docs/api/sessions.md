@@ -363,9 +363,11 @@ Like the backend `create()`, the session has no built-in tools unless your manif
 [`sessionTools: true`](../guide/manifest#sessiontools).
 
 ```typescript
-const { sessionId } = await Omniscio.session.create({
-  prompt: 'Review the latest changes',
-})
+async function createSession() {
+  const { sessionId } = await window.Omniscio.session.create({
+    prompt: 'Review the latest changes',
+  })
+}
 ```
 
 ### `sendMessage(sessionId: string, opts: { text: string; images?: PluginSessionImage[] }): Promise<void>`
@@ -374,7 +376,9 @@ Note the options-object signature instead of a plain string. `images` follows th
 the backend (see [`sessions.images`](../guide/permissions#sessions-images)).
 
 ```typescript
-await Omniscio.session.sendMessage(sessionId, { text: 'Check for memory leaks' })
+async function sendMessage() {
+  await window.Omniscio.session.sendMessage(sessionId, { text: 'Check for memory leaks' })
+}
 ```
 
 ### `getMessages(sessionId: string): Promise<BridgeSessionMessage[]>`
@@ -387,8 +391,10 @@ read (absent when the turn fetched no page; at most 50 entries, url at most 2048
 at most 300).
 
 ```typescript
-const messages = await Omniscio.session.getMessages(sessionId)
-messages.forEach((m) => console.log(`${m.role}: ${m.content}`))
+async function showSessionMessages() {
+  const messages = await window.Omniscio.session.getMessages(sessionId)
+  messages.forEach((m) => console.log(`${m.role}: ${m.content}`))
+}
 ```
 
 For a cleaned, user/assistant-only transcript use [`Omniscio.sessionHistory.getMessages()`](./session-history.md)
@@ -400,8 +406,10 @@ Resolves an **object**, not a bare string. `pendingAction` is `null` unless the 
 on something.
 
 ```typescript
-const { status, pendingAction } = await Omniscio.session.getStatus(sessionId)
-if (status === 'needs_you') console.log(`Waiting on: ${pendingAction}`)
+async function showSessionStatus() {
+  const { status, pendingAction } = await window.Omniscio.session.getStatus(sessionId)
+  if (status === 'needs_you') console.log(`Waiting on: ${pendingAction}`)
+}
 ```
 
 ::: danger Comparing the result to a string never matches
@@ -415,7 +423,9 @@ to compile; it is now a type error.
 Rename a session. Frontend only.
 
 ```typescript
-await Omniscio.session.rename(sessionId, 'Security Audit - Round 2')
+async function renameSession() {
+  await window.Omniscio.session.rename(sessionId, 'Security Audit - Round 2')
+}
 ```
 
 ### `stop(sessionId: string): Promise<void>`
@@ -425,7 +435,9 @@ waiting on the user is ended rather than left open. Only your own sessions can b
 other id is refused. The same call is `ctx.sessions.stop(sessionId)` on the backend.
 
 ```typescript
-await Omniscio.session.stop(sessionId)
+async function stopSession() {
+  await window.Omniscio.session.stop(sessionId)
+}
 ```
 
 ### `delete(sessionId: string): Promise<void>`
@@ -440,7 +452,9 @@ launched into a real project, another plugin's session, or one that cannot be st
 paired phone cannot call it.
 
 ```typescript
-await Omniscio.session.delete(sessionId)
+async function deleteSession() {
+  await window.Omniscio.session.delete(sessionId)
+}
 ```
 
 ### `deleteVisible(sessionIds: string[]): Promise<void>`
@@ -492,10 +506,12 @@ fixed and carries none of the fields. An Omniscio older than this release has no
 > ones as gone.
 
 ```typescript
-try {
-  await Omniscio.session.deleteVisible(chatIds)
-} catch (err) {
-  showNotice(err instanceof Error ? err.message : String(err))
+async function closeVisibleChats() {
+  try {
+    await window.Omniscio.session.deleteVisible(chatIds)
+  } catch (err) {
+    showNotice(err instanceof Error ? err.message : String(err))
+  }
 }
 ```
 
@@ -509,10 +525,12 @@ person to send; there is no option to send it for them. `autoSend` is accepted o
 3.5.0 compatibility data and is always ignored: the draft always waits for the person to send it.
 
 ```typescript
-await Omniscio.session.launchWithDraft({
-  projectId: 'proj-abc-123',
-  draftText: 'Refactor the auth module to use OAuth 2.0',
-})
+async function launchWithDraft() {
+  await window.Omniscio.session.launchWithDraft({
+    projectId: 'proj-abc-123',
+    draftText: 'Refactor the auth module to use OAuth 2.0',
+  })
+}
 ```
 
 ## Per-context chats (`Omniscio.sessionsPane`)
@@ -553,8 +571,10 @@ first. Omniscio draws the panel and the box; you draw only the button that opens
 Open and close it with the call you already use for tabs:
 
 ```ts
-await Omniscio.host.setSurfaceTab({ tab: 'sessions' }) // open
-await Omniscio.host.setSurfaceTab({ tab: 'items' }) // close
+async function toggleSurfaceTabs() {
+  await window.Omniscio.host.setSurfaceTab({ tab: 'sessions' }) // open
+  await window.Omniscio.host.setSurfaceTab({ tab: 'items' }) // close
+}
 ```
 
 Omniscio owns the state and pushes it back on the `surfaceTab` command as
@@ -594,9 +614,11 @@ your plugin, no second left column, and no right-hand panel. Your switch is the 
 Tell Omniscio where your rail is with the call you already use for the switch:
 
 ```ts
-await Omniscio.host.setSurfaceTab({ tab: 'sessions', rail: { width: 264, top: 52 } })
-await Omniscio.host.setSurfaceTab({ tab: 'items', rail: { width: 264, top: 52 } })
-await Omniscio.host.setSurfaceTab({ tab: 'sessions', sessionId, rail: { width: 264, top: 52 } })
+async function setSessionsRail() {
+  await window.Omniscio.host.setSurfaceTab({ tab: 'sessions', rail: { width: 264, top: 52 } })
+  await window.Omniscio.host.setSurfaceTab({ tab: 'items', rail: { width: 264, top: 52 } })
+  await window.Omniscio.host.setSurfaceTab({ tab: 'sessions', sessionId, rail: { width: 264, top: 52 } })
+}
 ```
 
 - `rail.width` is your left rail's width in whole pixels (48 to 800). `rail.top` is where the session
@@ -672,8 +694,10 @@ is refused.
 both are empty for a chat that belongs to no item. Without `perContext` nothing changes.
 
 ```typescript
-await Omniscio.sessionsPane.setContext({ key: doc.id, label: doc.fileName })
-await Omniscio.sessionsPane.setContext(null)
+async function setSessionsPaneContext() {
+  await window.Omniscio.sessionsPane.setContext({ key: doc.id, label: doc.fileName })
+  await window.Omniscio.sessionsPane.setContext(null)
+}
 ```
 
 ### `sessionsPane.openChat(options?: { quote?: string; page?: number }): Promise<void>`
@@ -695,9 +719,11 @@ Delivered through `events.on` with a boolean: `true` when your Chat opens, `fals
 It fires once per change, and not at all for a first report of closed.
 
 ```typescript
-Omniscio.events.on('sessionsPane.chatOpenChanged', (open) => setChatButtonPressed(open === true))
-await Omniscio.sessionsPane.openChat({ quote: 'the words', page: 3 })
-await Omniscio.sessionsPane.closeChat()
+async function syncChatPane() {
+  window.Omniscio.events.on('sessionsPane.chatOpenChanged', (open) => setChatButtonPressed(open === true))
+  await window.Omniscio.sessionsPane.openChat({ quote: 'the words', page: 3 })
+  await window.Omniscio.sessionsPane.closeChat()
+}
 ```
 
 ## Notes

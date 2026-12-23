@@ -48,14 +48,23 @@ A plugin declares `chrome.widget` for the widget, and `chrome` as well when it u
 }
 ```
 
-`src/ui/plugin.ts`:
+`ui/index.html`:
 
-```typescript
-import type { Omniscio } from '@omniscio/plugin-sdk/browser'
+```html
+<!DOCTYPE html>
+<html>
+  <body>
+    <script src="plugin.js"></script>
+  </body>
+</html>
+```
 
+`ui/plugin.js`:
+
+```javascript
 const amc = window.Omniscio ?? window.AgentMC
 
-export function render(open: number) {
+function render(open) {
   void amc.widget.set({
     shape: 'stat',
     value: String(open),
@@ -127,10 +136,12 @@ shows, keep that choice in your panel page and plugin storage.
 Target a specific widget by passing its id:
 
 ```typescript
-await amc.widget.set(
-  { shape: 'progress', title: 'Release', progress: 0.6, label: 'checks', value: '12/20' },
-  { widgetId: 'today' },
-)
+async function showProgressWidget() {
+  await amc.widget.set(
+    { shape: 'progress', title: 'Release', progress: 0.6, label: 'checks', value: '12/20' },
+    { widgetId: 'today' },
+  )
+}
 ```
 
 A sidebar tile needs the widget sidebar switched on. When it is off, the person has nowhere to put the tile, so keep your titlebar widget working on its own.
@@ -144,15 +155,17 @@ Omniscio keeps at most **three** plugin screens mounted at once. It always keeps
 A rich shape carries its own data — a list of rows, a series for a chart, a note's text, a progress value — and a widget may also carry **buttons**. A button is data too: you name it and say what it asks for, and Omniscio draws it and runs it through its own action door, asking the person first wherever the action could spend money or touch a session.
 
 ```typescript
-await amc.widget.set({
-  shape: 'list',
-  title: 'Today',
-  items: [
-    { label: 'Stand-up', detail: '9:30' },
-    { label: 'Release review', detail: '14:00', tone: 'needs-you' },
-  ],
-  buttons: [{ id: 'open-inbox', label: 'Open inbox', action: 'open-place', target: 'omniscio://inbox' }],
-})
+async function showListWidget() {
+  await amc.widget.set({
+    shape: 'list',
+    title: 'Today',
+    items: [
+      { label: 'Stand-up', detail: '9:30' },
+      { label: 'Release review', detail: '14:00', tone: 'needs-you' },
+    ],
+    buttons: [{ id: 'open-inbox', label: 'Open inbox', action: 'open-place', target: 'omniscio://inbox' }],
+  })
+}
 ```
 
 The full button and action list, and what each one asks the person, is in [Widget](../api/widget.md#buttons) — the same page that owns every limit.

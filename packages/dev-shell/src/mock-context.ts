@@ -652,7 +652,7 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
         if (shouldLog) console.log(`${prefix} [sessions] linkPullRequest(${sid}): ${input.url}`)
         // The host refuses an unknown session before it ever looks at the URL.
         if (!sessionStatus.has(sid)) {
-          return Promise.resolve({ linked: false as const, reason: 'no-session' as const })
+          return Promise.reject(new Error(`Session not found: ${sid}`))
         }
         const built = createMockPullRequestLink(sid, input)
         if (!built) return Promise.resolve({ linked: false as const, reason: 'bad-url' as const })

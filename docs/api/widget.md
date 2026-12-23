@@ -128,14 +128,16 @@ The widget sidebar has room for more than a number. These four shapes share `too
 | `progress` | `progress`: 0 to 1, with an optional `label` (up to 16) and `value` (up to 8) |
 
 ```typescript
-await amc.widget.set({
-  shape: 'list',
-  title: 'Today',
-  items: [
-    { label: 'Stand-up', detail: '9:30' },
-    { label: 'Release review', detail: '14:00', tone: 'needs-you' },
-  ],
-})
+async function showWidget() {
+  await amc.widget.set({
+    shape: 'list',
+    title: 'Today',
+    items: [
+      { label: 'Stand-up', detail: '9:30' },
+      { label: 'Release review', detail: '14:00', tone: 'needs-you' },
+    ],
+  })
+}
 ```
 
 ### Buttons
@@ -232,10 +234,12 @@ The person can resize any widget from 1×1 to 6×6 afterwards. A plugin widget's
 - A hidden sidebar pauses its widgets' pages at once and unloads them after a few minutes, so your page may start again when the user reopens it. Send your spec as soon as the page loads, rather than only when your data changes.
 
 ```typescript
-await amc.widget.set(
-  { shape: 'progress', title: 'Release', progress: 0.6, label: 'checks', value: '12/20' },
-  { widgetId: 'today' },
-)
+async function showProgressWidget() {
+  await amc.widget.set(
+    { shape: 'progress', title: 'Release', progress: 0.6, label: 'checks', value: '12/20' },
+    { widgetId: 'today' },
+  )
+}
 ```
 
 The [Sidebar Widgets Demo](../examples/#sidebar-widgets-demo) offers a tile and a panel, with a button and an in-page action.

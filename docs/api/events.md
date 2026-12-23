@@ -86,8 +86,10 @@ Emit on a channel. It reaches your backend worker's `ctx.events.on` handlers and
 It resolves once Omniscio accepts the bridge call. It does not tell you whether anyone was listening. A call that breaks a limit (a channel name over 200 characters, a payload over 1 MiB) or is refused rejects the returned promise, carrying the bridge's stable error `code`, so you can handle an oversized payload or permission failure directly.
 
 ```typescript
-await Omniscio.events.emit('sync:request', null)
-await Omniscio.events.emit('task:cancel', { taskId: 'abc-123' })
+async function emitEvents() {
+  await window.Omniscio.events.emit('sync:request', null)
+  await window.Omniscio.events.emit('task:cancel', { taskId: 'abc-123' })
+}
 ```
 
 ### `on(channel: string, handler: (data: unknown) => void): BridgeEventSubscription`
@@ -95,13 +97,15 @@ await Omniscio.events.emit('task:cancel', { taskId: 'abc-123' })
 Subscribe to a channel. Call the returned function to stop. Unlike the backend half, the UI's `on` does return a working unsubscribe. Its `ready` promise resolves only after Omniscio has acknowledged the subscription, so await it before emitting an event that the new listener must receive.
 
 ```typescript
-const unsubscribe = Omniscio.events.on('sync:complete', (data) => {
-  const { count } = data as { count: number }
-  showToast(`Synced ${count} records`)
-})
+async function listenForSync() {
+  const unsubscribe = window.Omniscio.events.on('sync:complete', (data) => {
+    const { count } = data as { count: number }
+    showToast(`Synced ${count} records`)
+  })
 
-await unsubscribe.ready
-unsubscribe()
+  await unsubscribe.ready
+  unsubscribe()
+}
 ```
 
 ### `onSessionStatus(callback: (event: unknown) => void): () => void`
@@ -121,7 +125,7 @@ panel, poll `Omniscio.session.getStatus()` instead.
 :::
 
 ```typescript
-const unsubscribe = Omniscio.events.onSessionStatus((event) => {
+const unsubscribe = window.Omniscio.events.onSessionStatus((event) => {
   const { sessionId, status } = event as { sessionId: string; status: string }
   if (sessionId !== mySessionId) return
   console.log('My session is now:', status)
@@ -225,13 +229,13 @@ The same `sync:complete` events already reach your webview -- no extra work in t
 
 ```typescript
 // UI
-Omniscio.events.on('sync:complete', (data) => {
+window.Omniscio.events.on('sync:complete', (data) => {
   const { count } = data as { count: number }
   render(`Synced ${count} records`)
 })
 
 syncButton.onclick = () => {
-  Omniscio.events.emit('sync:request', null)
+  window.Omniscio.events.emit('sync:request', null)
   render('Syncing...')
 }
 ```

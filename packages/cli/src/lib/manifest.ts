@@ -24,7 +24,14 @@ export interface ManifestData {
   cron?: { jobs?: Array<{ id?: string; schedule?: string }> }
   cli?: { endpoints?: unknown[] }
   settings?: unknown[]
-  ui?: { entryPoint?: string; widget?: { entryPoint?: string } }
+  ui?: {
+    entryPoint?: string
+    widget?: { entryPoint?: string }
+    overlay?: { entryPoint?: string }
+    trayPopup?: { entryPoint?: string }
+    settingsPanel?: { entryPoint?: string }
+    windows?: Record<string, { entryPoint?: string }>
+  }
   [key: string]: unknown
 }
 
@@ -53,6 +60,12 @@ export function readManifestFile(cwd: string): ManifestReadResult {
     return { kind: 'unreadable', error: 'manifest.json must contain a JSON object.' }
   }
   return { kind: 'ok', manifest: parsed }
+}
+
+export function missingUiBlockMessage(manifest: ManifestData): string | null {
+  const ui = manifest.ui
+  if (ui !== null && typeof ui === 'object' && !Array.isArray(ui)) return null
+  return 'manifest.json is missing the required "ui" block. Add "ui": {} to manifest.json.'
 }
 
 export function reportUnreadableManifest(error: string): void {

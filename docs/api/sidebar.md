@@ -55,8 +55,8 @@ Set the numeric badge shown on your plugin's sidebar icon. Pass `0` to clear the
 
 ```typescript
 // Frontend
-Omniscio.sidebar.setBadge(3)   // Show "3" badge
-Omniscio.sidebar.setBadge(0)   // Clear badge
+window.Omniscio.sidebar.setBadge(3)   // Show "3" badge
+window.Omniscio.sidebar.setBadge(0)   // Clear badge
 
 // Backend
 ctx.sidebar.setBadge(5)
@@ -80,7 +80,7 @@ Replace the list of items shown under your plugin in the sidebar. Each item can 
 
 ```typescript
 // Frontend
-Omniscio.sidebar.setItems([
+window.Omniscio.sidebar.setItems([
   { id: 'task-1', title: 'Security Audit', status: 'running', progress: 45 },
   { id: 'task-2', title: 'Code Review', status: 'waiting', needsYou: true },
   { id: 'task-3', title: 'Deploy', status: 'building', currentStep: 2, totalSteps: 5 },
@@ -93,7 +93,7 @@ ctx.sidebar.setItems([
 ])
 
 // Clear all items
-Omniscio.sidebar.setItems([])
+window.Omniscio.sidebar.setItems([])
 ```
 
 ## Notes
@@ -157,7 +157,7 @@ the column shows "No matches" with a **Clear search** button, and — if you als
 with the typed text in its payload:
 
 ```typescript
-Omniscio.commands.onCommand((command, payload) => {
+window.Omniscio.commands.onCommand((command, payload) => {
   if (command === 'createNew') {
     openNewItemEditor(payload?.query as string | undefined)
   }
@@ -177,12 +177,12 @@ On every drop or key move, Omniscio shows the new order straight away and sends 
 command:
 
 ```typescript
-Omniscio.commands.onCommand(async (command, payload) => {
+window.Omniscio.commands.onCommand(async (command, payload) => {
   if (command !== 'reorderItems') return
   const nextOrder = Array.isArray(payload?.itemIds) ? payload.itemIds : []
   try {
     await saveOrder(nextOrder)
-    Omniscio.sidebar.setItems(orderedBy(nextOrder, items))
+    window.Omniscio.sidebar.setItems(orderedBy(nextOrder, items))
     return { ok: true }
   } catch {
     return { ok: false }

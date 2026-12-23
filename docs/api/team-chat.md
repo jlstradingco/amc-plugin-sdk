@@ -166,24 +166,26 @@ The picture of one custom emoji in the workspace the person is using, as bytes y
 ### Custom emoji example
 
 ```typescript
-const offered = await Omniscio.teamChat.offerCustomEmoji({
-  imageBase64: pngBase64,
-  contentType: 'image/png',
-  suggestedShortcode: 'party-fox'
-})
-if (offered.ok && offered.outcome === 'added') {
-  Omniscio.toast.show({ type: 'success', message: `Added :${offered.shortcode}:` })
-} else if (!offered.ok) {
-  Omniscio.toast.show({ type: 'info', message: offered.message })
-}
+async function manageCustomEmoji() {
+  const offered = await window.Omniscio.teamChat.offerCustomEmoji({
+    imageBase64: pngBase64,
+    contentType: 'image/png',
+    suggestedShortcode: 'party-fox'
+  })
+  if (offered.ok && offered.outcome === 'added') {
+    window.Omniscio.toast.show({ type: 'success', message: `Added :${offered.shortcode}:` })
+  } else if (!offered.ok) {
+    window.Omniscio.toast.show({ type: 'info', message: offered.message })
+  }
 
-const list = await Omniscio.teamChat.listCustomEmoji()
-if (list.ok) console.log(`${list.emoji.length} emoji in ${list.workspaceName}`)
+  const list = await window.Omniscio.teamChat.listCustomEmoji()
+  if (list.ok) console.log(`${list.emoji.length} emoji in ${list.workspaceName}`)
 
-const picture = await Omniscio.teamChat.getCustomEmojiImage({ shortcode: 'party-fox' })
-if (picture.ok) {
-  const image = new Image()
-  image.src = `data:${picture.contentType};base64,${picture.base64}`
+  const picture = await window.Omniscio.teamChat.getCustomEmojiImage({ shortcode: 'party-fox' })
+  if (picture.ok) {
+    const image = new Image()
+    image.src = `data:${picture.contentType};base64,${picture.base64}`
+  }
 }
 ```
 

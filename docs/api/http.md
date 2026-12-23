@@ -72,15 +72,17 @@ Send one file from a folder the person picked for your plugin (with `Omniscio.ex
 ```
 
 ```typescript
-const picked = await window.Omniscio.export.pickFolder({ title: 'Choose your reels folder' })
-if (picked.selected) {
-  const answer = await window.Omniscio.http.uploadFile({
-    url: `https://rupload.facebook.com/video-upload/v21.0/${videoId}`,
-    filePath: `${picked.path}/reel.mp4`,
-    headers: { Authorization: `OAuth ${pageToken}`, offset: '0' },
-    sizeHeader: 'file_size',
-  })
-  if (!answer.ok) console.warn(`Upload refused by the site: ${answer.status} ${answer.bodyText}`)
+async function uploadReel() {
+  const picked = await window.Omniscio.export.pickFolder({ title: 'Choose your reels folder' })
+  if (picked.selected) {
+    const answer = await window.Omniscio.http.uploadFile({
+      url: `https://rupload.facebook.com/video-upload/v21.0/${videoId}`,
+      filePath: `${picked.path}/reel.mp4`,
+      headers: { Authorization: `OAuth ${pageToken}`, offset: '0' },
+      sizeHeader: 'file_size',
+    })
+    if (!answer.ok) console.warn(`Upload refused by the site: ${answer.status} ${answer.bodyText}`)
+  }
 }
 ```
 

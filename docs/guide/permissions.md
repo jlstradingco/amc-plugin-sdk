@@ -371,8 +371,10 @@ Sign in to the shared account Omniscio's Team Chat lives in as the signed-in per
 can use the Firebase Web SDK without running its own sign-in flow:
 
 ```typescript
-const { config, customToken } = await AgentMC.auth.getWebAuth()
-// firebase.initializeApp(config); await signInWithCustomToken(auth, customToken)
+async function getWebAuth() {
+  const { config, customToken } = await window.AgentMC.auth.getWebAuth()
+  // firebase.initializeApp(config); await signInWithCustomToken(auth, customToken)
+}
 ```
 
 This is **elevated** and separate from `auth` on purpose. The custom token carries the person's own

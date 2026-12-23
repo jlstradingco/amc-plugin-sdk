@@ -102,9 +102,11 @@ async function linkNoteToTask(noteId: string, query: string) {
   }
 }
 
-const links = await omniscio.boardLinks.listForEntity({ entityId: 'note-42' })
-for (const link of links) {
-  console.log(`${link.itemName} (${link.label ?? 'no label'})`)
+async function showEntityLinks() {
+  const links = await omniscio.boardLinks.listForEntity({ entityId: 'note-42' })
+  for (const link of links) {
+    console.log(`${link.itemName} (${link.label ?? 'no label'})`)
+  }
 }
 ```
 

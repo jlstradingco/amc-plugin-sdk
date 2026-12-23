@@ -42,7 +42,7 @@ Register a handler for a CLI endpoint. The `path` must match an endpoint declare
 ```typescript
 // Simple status endpoint
 ctx.cli.handle('status', async (req) => {
-  const count = await ctx.db.query('tasks', { where: { done: false } })
+  const count = await ctx.db.query('tasks', { where: { done: 0 } })
   return {
     status: 200,
     body: {
@@ -59,7 +59,7 @@ ctx.cli.handle('tasks/create', async (req) => {
   }
 
   const { title, priority } = req.body as { title: string; priority: number }
-  const task = await ctx.db.insert('tasks', { title, priority, done: false })
+  const task = await ctx.db.insert('tasks', { title, priority, done: 0 })
 
   return {
     status: 201,

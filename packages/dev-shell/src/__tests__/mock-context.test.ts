@@ -529,6 +529,24 @@ describe('sessions mock issues distinct ids', () => {
   })
 })
 
+describe('sessions mock refuses an unknown session before the URL check', () => {
+  it('rejects with the host refusal instead of answering no-session', async () => {
+    const ctx = createMockContext({ pluginId: 'p', pluginVersion: '1.0.0', logToConsole: false })
+    await expect(
+      ctx.sessions.linkPullRequest('missing-session', { url: 'https://github.com/acme/widget/pull/1' })
+    ).rejects.toThrow('Session not found: missing-session')
+  })
+
+  it('still links a pull request to a session the plugin created', async () => {
+    const ctx = createMockContext({ pluginId: 'p', pluginVersion: '1.0.0', logToConsole: false })
+    const { sessionId } = await ctx.sessions.create({ prompt: 'fix the widget' })
+    const result = await ctx.sessions.linkPullRequest(sessionId, {
+      url: 'https://github.com/acme/widget/pull/1'
+    })
+    expect(result.linked).toBe(true)
+  })
+})
+
 describe('ctx.workspace refuses to fake a capability it cannot model', () => {
   // Deliberately NOT a working in-memory fake — but note the reason is no longer
   // "the host has no workspace namespace". The host shipped one on 2026-08-05;

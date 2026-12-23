@@ -23,10 +23,12 @@ Send a system prompt and user prompt to an AI model and receive a text response.
 
 ```typescript
 // Frontend
-const summary = await Omniscio.ai.generateMessage(
-  'You are a technical writer. Summarize code changes in 2-3 sentences.',
-  'Added pagination to the /users endpoint with cursor-based navigation...',
-)
+async function summarizeChanges() {
+  const summary = await window.Omniscio.ai.generateMessage(
+    'You are a technical writer. Summarize code changes in 2-3 sentences.',
+    'Added pagination to the /users endpoint with cursor-based navigation...',
+  )
+}
 
 // Backend
 const review = await ctx.ai.generateMessage(
@@ -94,11 +96,13 @@ Generate a short, descriptive title from a block of text. Useful for automatical
 
 ```typescript
 // Frontend
-const title = await Omniscio.ai.generateTitle(
-  'This PR migrates the authentication system from session cookies to JWT tokens, ' +
-  'adds refresh token rotation, and updates all middleware...',
-)
-// title: "JWT Auth Migration with Refresh Token Rotation"
+async function titleReport() {
+  const title = await window.Omniscio.ai.generateTitle(
+    'This PR migrates the authentication system from session cookies to JWT tokens, ' +
+    'adds refresh token rotation, and updates all middleware...',
+  )
+  // title: "JWT Auth Migration with Refresh Token Rotation"
+}
 
 // Backend
 const title = await ctx.ai.generateTitle(reportContent)
@@ -165,9 +169,11 @@ error. It asks the same resolver those calls use, so a key saved in an isolated 
 **Example:**
 
 ```typescript
-const ready = await Omniscio.ai.isConfigured()
-if (!ready) {
-  Omniscio.toast.show({ type: 'info', message: 'Add an AI API key in Settings first.' })
+async function checkAiConfigured() {
+  const ready = await window.Omniscio.ai.isConfigured()
+  if (!ready) {
+    window.Omniscio.toast.show({ type: 'info', message: 'Add an AI API key in Settings first.' })
+  }
 }
 ```
 
@@ -193,9 +199,11 @@ throws for "not set up": that is simply `route: 'none'`. Available from the pane
 **Example:**
 
 ```typescript
-const route = await Omniscio.ai.availability()
-if (route.route === 'none') {
-  Omniscio.toast.show({ type: 'info', message: 'No AI is set up on this computer yet.' })
+async function checkAiRoute() {
+  const route = await window.Omniscio.ai.availability()
+  if (route.route === 'none') {
+    window.Omniscio.toast.show({ type: 'info', message: 'No AI is set up on this computer yet.' })
+  }
 }
 ```
 
@@ -216,14 +224,16 @@ person's own Anthropic API key sent straight to Anthropic, and only for a model 
 **Example:**
 
 ```typescript
-const seat = await Omniscio.ai.availability({ model: pinnedModel })
-if (seat.route === 'api-key') {
-  const answer = await Omniscio.ai.completeText({
-    prompt: 'Summarise this row.',
-    model: seat.model,
-    expectSeat: seat.seatId ?? undefined,
-    costLabel: 'rows'
-  })
+async function checkPinnedSeat() {
+  const seat = await window.Omniscio.ai.availability({ model: pinnedModel })
+  if (seat.route === 'api-key') {
+    const answer = await window.Omniscio.ai.completeText({
+      prompt: 'Summarise this row.',
+      model: seat.model,
+      expectSeat: seat.seatId ?? undefined,
+      costLabel: 'rows'
+    })
+  }
 }
 ```
 
@@ -246,11 +256,13 @@ false` means that engine cannot run here (no account, or the person's settings f
 **Example:**
 
 ```typescript
-const { engines } = await Omniscio.ai.listEngines()
-const usable = engines.filter((engine) => engine.ready)
-const model = usable[0]?.defaultModel
-if (!model) {
-  Omniscio.toast.show({ type: 'info', message: 'No AI engine is ready on this computer yet.' })
+async function listUsableEngines() {
+  const { engines } = await window.Omniscio.ai.listEngines()
+  const usable = engines.filter((engine) => engine.ready)
+  const model = usable[0]?.defaultModel
+  if (!model) {
+    window.Omniscio.toast.show({ type: 'info', message: 'No AI engine is ready on this computer yet.' })
+  }
 }
 ```
 
@@ -280,8 +292,10 @@ call. The estimate is the API-equivalent value of the plan call and is not a cha
 **Example:**
 
 ```typescript
-const use = await Omniscio.ai.usage()
-Omniscio.toast.show({ type: 'info', message: `This month: ${use.requests} AI calls, about $${use.costUsd.toFixed(2)}.` })
+async function showMonthlyAiUse() {
+  const use = await window.Omniscio.ai.usage()
+  window.Omniscio.toast.show({ type: 'info', message: `This month: ${use.requests} AI calls, about $${use.costUsd.toFixed(2)}.` })
+}
 ```
 
 ---
@@ -315,15 +329,17 @@ The picture always arrives as `base64` bytes, so a canvas that draws it is never
 **Example:**
 
 ```typescript
-const caps = await AgentMC.host.getCapabilities()
-if (caps.includes('ai-images')) {
-  const result = await AgentMC.ai.generateImage({
-    subject: 'A watercolor fox reading a map in the snow',
-    model: 'gemini-3.1-flash-lite-image',
-    aspectRatio: '1:1'
-  })
-  if (result.ok) showPicture(result.base64 ?? result.url)
-  else if (result.code !== 'declined') showMessage(result.message)
+async function generatePicture() {
+  const caps = await window.AgentMC.host.getCapabilities()
+  if (caps.includes('ai-images')) {
+    const result = await window.AgentMC.ai.generateImage({
+      subject: 'A watercolor fox reading a map in the snow',
+      model: 'gemini-3.1-flash-lite-image',
+      aspectRatio: '1:1'
+    })
+    if (result.ok) showPicture(result.base64 ?? result.url)
+    else if (result.code !== 'declined') showMessage(result.message)
+  }
 }
 ```
 
@@ -344,15 +360,17 @@ Make a set of pictures with Image Studio, paid from the user's Omniscio credit, 
 **Example:**
 
 ```typescript
-const result = await AgentMC.ai.generateImageSet([
-  { subject: 'A watercolor fox, front view', model: 'gemini-3.1-flash-lite-image', aspectRatio: '1:1' },
-  { subject: 'The same fox, side view', model: 'gemini-3.1-flash-lite-image', aspectRatio: '1:1' }
-])
-if (result.ok) {
-  result.items.forEach((item) => {
-    if (item.ok) showPicture(item.base64 ?? item.url)
-  })
-} else if (result.code !== 'declined') showMessage(result.message)
+async function generatePictureSet() {
+  const result = await window.AgentMC.ai.generateImageSet([
+    { subject: 'A watercolor fox, front view', model: 'gemini-3.1-flash-lite-image', aspectRatio: '1:1' },
+    { subject: 'The same fox, side view', model: 'gemini-3.1-flash-lite-image', aspectRatio: '1:1' }
+  ])
+  if (result.ok) {
+    result.items.forEach((item) => {
+      if (item.ok) showPicture(item.base64 ?? item.url)
+    })
+  } else if (result.code !== 'declined') showMessage(result.message)
+}
 ```
 
 ### `getImageSpend(): Promise<BridgeImageSpend | BridgeImageRefusal>` (panel and worker)
@@ -364,8 +382,10 @@ What **this plugin** has spent on pictures today and this calendar month, and it
 **Example:**
 
 ```typescript
-const spend = await AgentMC.ai.getImageSpend()
-if (spend.ok) showGuard(spend.todayUsd, spend.dailyLimitUsd, spend.monthUsd)
+async function showImageSpend() {
+  const spend = await window.AgentMC.ai.getImageSpend()
+  if (spend.ok) showGuard(spend.todayUsd, spend.dailyLimitUsd, spend.monthUsd)
+}
 ```
 
 ### `opts.requestId` — name a request
@@ -381,13 +401,15 @@ See each picture of a set the moment it is made, instead of waiting for the whol
 The callback gets one event per picture, in the order asked: `{ requestId, index, count, item, costUsd }`. `requestId` is the set's own id or `null`, `item` is exactly what the final `items[index]` will hold (a picture or a refusal), and `costUsd` is that picture's own charge (`0` for one that was not made). Only the panel that asked receives them. A set refused as a whole sends no event. The final answer of `generateImageSet` is unchanged, so a plugin that never subscribes works exactly as before. The last event and the final answer travel separately, so treat the final answer as the record and the events as progress.
 
 ```typescript
-const off = AgentMC.ai.onImageSetItem(({ requestId, index, count, item }) => {
-  if (requestId !== 'batch-7') return
-  showProgress(index + 1, count)
-  if (item.ok) showPicture(item.base64 ?? item.url)
-})
-const result = await AgentMC.ai.generateImageSet(requests, { requestId: 'batch-7' })
-off()
+async function generateSetWithProgress() {
+  const off = window.AgentMC.ai.onImageSetItem(({ requestId, index, count, item }) => {
+    if (requestId !== 'batch-7') return
+    showProgress(index + 1, count)
+    if (item.ok) showPicture(item.base64 ?? item.url)
+  })
+  const result = await window.AgentMC.ai.generateImageSet(requests, { requestId: 'batch-7' })
+  off()
+}
 ```
 
 ### `claimImages(requestId): Promise<BridgeImageClaim | BridgeImageRefusal>` (panel only)
@@ -397,8 +419,10 @@ Get back the pictures already made and paid for under a `requestId`, for 24 hour
 **Returns:** `{ ok: true, items }`, where each item is `{ index, item }`: the picture's position in its request and the same picture result `generateImage` returned, `costUsd` included, in order. A picture that was not made is not listed. An unknown id, an expired id and another plugin's id all answer `{ ok: false, code: 'not-found', message }`. At most 60 claims a minute; a faster call answers `busy`.
 
 ```typescript
-const kept = await AgentMC.ai.claimImages('batch-7')
-if (kept.ok) kept.items.forEach(({ index, item }) => placePicture(index, item.base64 ?? item.url))
+async function claimBatchPictures() {
+  const kept = await window.AgentMC.ai.claimImages('batch-7')
+  if (kept.ok) kept.items.forEach(({ index, item }) => placePicture(index, item.base64 ?? item.url))
+}
 ```
 
 ### `estimateImagePolish(polish): Promise<BridgeImagePolishEstimate | BridgeImageRefusal>` (panel only)
@@ -410,8 +434,10 @@ Omniscio's own price for enlarging one of this plugin's pictures, or removing it
 **Returns:** `{ ok: true, op, priceUsd }`, the most the person's credit can be charged, Omniscio's fee included. A refusal is `{ ok: false, code, message }` with the same codes as `generateImage`.
 
 ```typescript
-const quote = await AgentMC.ai.estimateImagePolish({ op: 'upscale', imageId, scaleFactor: 4 })
-if (quote.ok) showPrice(quote.priceUsd)
+async function estimatePicturePolish() {
+  const quote = await window.AgentMC.ai.estimateImagePolish({ op: 'upscale', imageId, scaleFactor: 4 })
+  if (quote.ok) showPrice(quote.priceUsd)
+}
 ```
 
 ### `polishImage(polish, opts?): Promise<BridgeImageResult | BridgeImageRefusal>` (panel only)
@@ -427,8 +453,10 @@ Enlarge one of this plugin's pictures, or remove its background, through Image S
 **Retries:** Omniscio never retries a paid polish by itself, because a re-run of a billable change re-bills. Without a `requestId`, a retry of the identical polish inside the short retry window reuses the same paid-call key, so it is one charge, and asking again after a picture was delivered is a new paid call. A polish refused before it is paid charges nothing.
 
 ```typescript
-const polished = await AgentMC.ai.polishImage({ op: 'remove-background', imageId })
-if (polished.ok) drawOnTransparency(polished.base64)
+async function polishPicture() {
+  const polished = await window.AgentMC.ai.polishImage({ op: 'remove-background', imageId })
+  if (polished.ok) drawOnTransparency(polished.base64)
+}
 ```
 
 ### Clips — `estimateClip`, `generateClip`, `onClipProgress`, `claimClip` (panel only)
@@ -457,13 +485,15 @@ Any other field is refused before anything is priced or asked. `opts` accepts on
 **`claimClip(requestId)`** gets a kept clip back for 24 hours after it was made, free. An unknown id, an expired id and another plugin's id all answer `not-found`.
 
 ```typescript
-const off = AgentMC.ai.onClipProgress(({ state, elapsedSec }) => showClipProgress(state, elapsedSec))
-const result = await AgentMC.ai.generateClip(
-  { prompt: 'A paper fox running through snow, stop-motion', durationSec: 6, aspectRatio: '16:9' },
-  { requestId: 'clip-7' }
-)
-off()
-if (result.ok) playClip(result.base64)
+async function generateClipWithProgress() {
+  const off = window.AgentMC.ai.onClipProgress(({ state, elapsedSec }) => showClipProgress(state, elapsedSec))
+  const result = await window.AgentMC.ai.generateClip(
+    { prompt: 'A paper fox running through snow, stop-motion', durationSec: 6, aspectRatio: '16:9' },
+    { requestId: 'clip-7' }
+  )
+  off()
+  if (result.ok) playClip(result.base64)
+}
 ```
 
 ### `deleteImage(imageId): Promise<BridgeImageCleanup | BridgeImageRefusal>` (panel only)
@@ -475,8 +505,10 @@ Delete one picture THIS plugin made: Image Studio's stored copy of it and the 24
 **Returns:** `{ ok: true }`.
 
 ```typescript
-const gone = await AgentMC.ai.deleteImage(imageId)
-if (gone.ok) forgetInLibrary(imageId)
+async function deletePicture() {
+  const gone = await window.AgentMC.ai.deleteImage(imageId)
+  if (gone.ok) forgetInLibrary(imageId)
+}
 ```
 
 ### `clearTemporaryCopies(): Promise<BridgeImageCleanup | BridgeImageRefusal>` (panel only)
@@ -486,7 +518,9 @@ Delete every 24-hour kept picture copy of this plugin. The pictures in Image Stu
 **Returns:** `{ ok: true }`.
 
 ```typescript
-await AgentMC.ai.clearTemporaryCopies()
+async function clearTemporaryCopies() {
+  await window.AgentMC.ai.clearTemporaryCopies()
+}
 ```
 
 ## Notes

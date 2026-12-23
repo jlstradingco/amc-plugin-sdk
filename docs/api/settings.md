@@ -16,9 +16,11 @@ Retrieve all settings for your plugin as a key-value object.
 
 ```typescript
 // Frontend
-const settings = await Omniscio.settings.getAll()
-const apiUrl = settings.apiUrl as string
-const maxRetries = settings.maxRetries as number
+async function loadSettings() {
+  const settings = await window.Omniscio.settings.getAll()
+  const apiUrl = settings.apiUrl as string
+  const maxRetries = settings.maxRetries as number
+}
 
 // Backend
 const settings = await ctx.settings.getAll()
@@ -43,12 +45,14 @@ Retrieve a single setting by its key.
 
 ```typescript
 // Frontend
-const apiKey = await Omniscio.settings.get('apiKey') as string
-if (!apiKey) {
-  Omniscio.toast.show({
-    type: 'error',
-    message: 'Please configure your API key in Settings > Plugins',
-  })
+async function checkApiKey() {
+  const apiKey = await window.Omniscio.settings.get('apiKey') as string
+  if (!apiKey) {
+    window.Omniscio.toast.show({
+      type: 'error',
+      message: 'Please configure your API key in Settings > Plugins',
+    })
+  }
 }
 
 // Backend
@@ -82,7 +86,9 @@ running plugin picks the change up without a restart.
 
 ```typescript
 // Frontend — a settings screen saving one field
-await Omniscio.settings.set('apiUrl', input.value.trim())
+async function saveSettings() {
+  await window.Omniscio.settings.set('apiUrl', input.value.trim())
+}
 
 // Backend
 await ctx.settings.set('syncInterval', 60)
@@ -111,7 +117,7 @@ A backend reacts through its `onSettingsChanged` lifecycle hook instead.
 
 ```typescript
 useEffect(() => {
-  const off = Omniscio.settings.onChange((settings) => {
+  const off = window.Omniscio.settings.onChange((settings) => {
     setThemeAccent(settings.accent as string)
   })
   return off

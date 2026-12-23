@@ -24,8 +24,10 @@ export function activate(ctx: PluginContext) {
 
 ```typescript
 // src/ui/plugin.ts
-const value = await Omniscio.storage.get('initialized')
-Omniscio.toast.show({ type: 'info', message: 'Hello from the UI' })
+async function initUi() {
+  const value = await window.Omniscio.storage.get('initialized')
+  window.Omniscio.toast.show({ type: 'info', message: 'Hello from the UI' })
+}
 ```
 
 ::: tip One bridge, two names
@@ -41,7 +43,9 @@ Your backend registers a handler with `ctx.rpc`, and your panel calls it with `O
 ctx.rpc?.handle('notes:count', async () => (await ctx.db.query('notes')).length)
 
 // panel
-const count = await Omniscio.backend?.invoke('notes:count')
+async function showNoteCount() {
+  const count = await window.Omniscio.backend?.invoke('notes:count')
+}
 ```
 
 | Member | Description |
@@ -72,8 +76,10 @@ These five errors mean the call never reached your worker:
 `Omniscio.host.getCapabilities()` resolves to the capability tokens this Omniscio supports, such as `'ai-engine-choice'`. A missing token means no. It needs no permission and exists from Omniscio v0.1.89.
 
 ```typescript
-const tokens = (await Omniscio.host?.getCapabilities()) ?? []
-const canPickEngine = tokens.includes('ai-engine-choice')
+async function checkEngineChoice() {
+  const tokens = (await window.Omniscio.host?.getCapabilities()) ?? []
+  const canPickEngine = tokens.includes('ai-engine-choice')
+}
 ```
 
 The backend twin, `ctx.host.getCapabilities()`, is typed ahead of the Omniscio release that adds it, and is `undefined` until then.
@@ -83,12 +89,14 @@ The backend twin, `ctx.host.getCapabilities()`, is typed ahead of the Omniscio r
 `Omniscio.modelPicker.open(request)` opens Omniscio's own model picker over your button and resolves to the row picked (`''` = the default row) or `null` when dismissed. Never draw your own engine or model picker. It needs no permission: check for the `'model-picker'` token first, and show a plain select on an older host or when the call rejects.
 
 ```typescript
-const picked = await Omniscio.modelPicker.open({
-  value: stored,
-  defaultLabel: 'Claude, Sonnet',
-  options: [{ value: 'deepseek:v4', label: 'V4', group: 'DeepSeek' }],
-  anchor: button.getBoundingClientRect().toJSON()
-})
+async function pickModel() {
+  const picked = await window.Omniscio.modelPicker.open({
+    value: stored,
+    defaultLabel: 'Claude, Sonnet',
+    options: [{ value: 'deepseek:v4', label: 'V4', group: 'DeepSeek' }],
+    anchor: button.getBoundingClientRect().toJSON()
+  })
+}
 ```
 
 Every row needs a `group` (its heading); `disabled` + `reason` shows a row that cannot be picked yet. Only `''`, `null` or one of your enabled values ever comes back.
@@ -104,13 +112,15 @@ sets on your page's `:root` — see [Theming](../guide/theming).
 
 ```typescript
 // Get the current theme — this is a PROMISE
-const theme = await Omniscio.theme.get()
-// theme: { mode: string; accent: string; surfaces: Record<string, unknown> }
-// NOTE: static placeholder host-side — mode is always 'dark' today.
+async function readTheme() {
+  const theme = await window.Omniscio.theme.get()
+  // theme: { mode: string; accent: string; surfaces: Record<string, unknown> }
+  // NOTE: static placeholder host-side — mode is always 'dark' today.
 
-// The whole active theme, both modes, every custom-theme key (null until the app reports it)
-const full = await Omniscio.theme.getFull()
-// full: { id: string; mode: 'dark' | 'light'; dark: Record<string, string>; light: Record<string, string> } | null
+  // The whole active theme, both modes, every custom-theme key (null until the app reports it)
+  const full = await window.Omniscio.theme.getFull()
+  // full: { id: string; mode: 'dark' | 'light'; dark: Record<string, string>; light: Record<string, string> } | null
+}
 ```
 
 | Method | Returns | Description |
@@ -135,7 +145,7 @@ const loc = window.__AMC_LOCALE__
 // loc: { uiLanguage: 'zh-TW', formattingLocale: 'zh-TW', numberRegion: 'TW', dir: 'ltr', timeZone: 'Asia/Taipei' }
 
 // Later changes, without a reload
-const unsubscribe = Omniscio.locale.onChange((loc) => {
+const unsubscribe = window.Omniscio.locale.onChange((loc) => {
   loadCatalog(loc.uiLanguage)
   document.documentElement.dir = loc.dir
 })
@@ -160,59 +170,61 @@ const unsubscribe = Omniscio.locale.onChange((loc) => {
 Save files, generate PDFs, and interact with the user's filesystem through system dialogs.
 
 ```typescript
-// Save a text file (shows Save As dialog)
-await Omniscio.export.saveFile({
-  filename: 'report.md',
-  content: markdownContent,
-  type: 'text/markdown',
-})
+async function exportFiles() {
+  // Save a text file (shows Save As dialog)
+  await window.Omniscio.export.saveFile({
+    filename: 'report.md',
+    content: markdownContent,
+    type: 'text/markdown',
+  })
 
-// Generate and save a PDF — note the casing, and it takes HTML
-const saved = await Omniscio.export.savePdf({
-  filename: 'report.pdf',
-  html: renderedHtml,
-})
-if (!saved.saved) console.log('user cancelled')
+  // Generate and save a PDF — note the casing, and it takes HTML
+  const saved = await window.Omniscio.export.savePdf({
+    filename: 'report.pdf',
+    html: renderedHtml,
+  })
+  if (!saved.saved) console.log('user cancelled')
 
-// Let the user pick a folder. The answer is an object, not a path string.
-const picked = await Omniscio.export.pickFolder({
-  title: 'Choose output directory',
-})
-if (!picked.selected) return
-const folder = picked.path
+  // Let the user pick a folder. The answer is an object, not a path string.
+  const picked = await window.Omniscio.export.pickFolder({
+    title: 'Choose output directory',
+  })
+  if (!picked.selected) return
+  const folder = picked.path
 
-// Write multiple files to a directory
-await Omniscio.export.writeFiles({
-  directory: folder,
-  files: [
-    { name: 'index.ts', content: tsCode },
-    { name: 'styles.css', content: cssCode },
-  ],
-})
+  // Write multiple files to a directory
+  await window.Omniscio.export.writeFiles({
+    directory: folder,
+    files: [
+      { name: 'index.ts', content: tsCode },
+      { name: 'styles.css', content: cssCode },
+    ],
+  })
 
-// Verify files exist
-await Omniscio.export.verifyFiles({
-  directory: folder,
-  files: ['index.ts', 'styles.css'],
-})
+  // Verify files exist
+  await window.Omniscio.export.verifyFiles({
+    directory: folder,
+    files: ['index.ts', 'styles.css'],
+  })
 
-// Open a folder in the system file manager
-await Omniscio.export.openFolder({ path: folder })
+  // Open a folder in the system file manager
+  await window.Omniscio.export.openFolder({ path: folder })
 
-// Stream a file out of your plugin's data folder to where the user chooses
-await Omniscio.export.saveDataFile({ name: 'backups/latest.zip' })
+  // Stream a file out of your plugin's data folder to where the user chooses
+  await window.Omniscio.export.saveDataFile({ name: 'backups/latest.zip' })
 
-// Bring a file the user picks into your plugin's data folder
-await Omniscio.export.openDataFile({ name: 'upload.csv' })
+  // Bring a file the user picks into your plugin's data folder
+  await window.Omniscio.export.openDataFile({ name: 'upload.csv' })
 
-// Render HTML files to PDFs in a folder you picked (no dialog)
-await Omniscio.export.writePdfs({
-  directory: folder,
-  files: [{ name: 'report.pdf', html: reportHtml }],
-})
+  // Render HTML files to PDFs in a folder you picked (no dialog)
+  await window.Omniscio.export.writePdfs({
+    directory: folder,
+    files: [{ name: 'report.pdf', html: reportHtml }],
+  })
 
-// The host's default export folder
-const { path: defaultFolder } = await Omniscio.export.getDefaultFolder()
+  // The host's default export folder
+  const { path: defaultFolder } = await window.Omniscio.export.getDefaultFolder()
+}
 ```
 
 | Method | Description |
@@ -234,8 +246,10 @@ const { path: defaultFolder } = await Omniscio.export.getDefaultFolder()
 `Omniscio.print.page({ html, landscape? })` shows a page of your own HTML in the computer's print dialog. **No permission is needed**: the person chooses the printer and presses Print.
 
 ```typescript
-const result = await Omniscio.print.page({ html: renderedHtml })
-if (!result.printed) console.log('the person closed the dialog')
+async function printPage() {
+  const result = await window.Omniscio.print.page({ html: renderedHtml })
+  if (!result.printed) console.log('the person closed the dialog')
+}
 ```
 
 It resolves `{ printed: true }` when the person sent the page to a printer, `{ printed: false }` when they closed the dialog, and rejects when the printer refused the job, nobody answered within 5 minutes, or no Omniscio window is showing. A plugin has one page waiting at a time and may start one every 3 seconds. The page is drawn in a hidden window that cannot reach your plugin, so keep styles and images inside the html. Printing without a dialog (labels) stays on the backend's `ctx.print` and needs the `print` permission.
@@ -246,21 +260,23 @@ Query and create Omniscio projects.
 
 ```typescript
 // List all projects
-const projects = await Omniscio.project.listAll()
+async function manageProjects() {
+  const projects = await window.Omniscio.project.listAll()
 
-// Find a project by folder path
-const project = await Omniscio.project.findByFolder('/path/to/repo')
+  // Find a project by folder path
+  const project = await window.Omniscio.project.findByFolder('/path/to/repo')
 
-// Create a new project
-const newProject = await Omniscio.project.create({
-  name: 'My App',
-  folderPath: '/path/to/my-app',
-})
+  // Create a new project
+  const newProject = await window.Omniscio.project.create({
+    name: 'My App',
+    folderPath: '/path/to/my-app',
+  })
 
-// Open Omniscio's Add Project dialog with a folder pre-selected
-await Omniscio.project.openAddDialog({
-  preselectedFolder: '/path/to/repo',
-})
+  // Open Omniscio's Add Project dialog with a folder pre-selected
+  await window.Omniscio.project.openAddDialog({
+    preselectedFolder: '/path/to/repo',
+  })
+}
 ```
 
 | Method | Description |
@@ -276,10 +292,12 @@ Read files bundled with your plugin (from the `assets/` directory in your plugin
 
 ```typescript
 // Read a bundled file
-const template = await Omniscio.assets.readFile('templates/default.md')
+async function readBundledAssets() {
+  const template = await window.Omniscio.assets.readFile('templates/default.md')
 
-// List files in a directory
-const files = await Omniscio.assets.listFiles('templates')
+  // List files in a directory
+  const files = await window.Omniscio.assets.listFiles('templates')
+}
 ```
 
 | Method | Returns | Description |
@@ -293,36 +311,38 @@ Read and append to files the user picked from the OS file picker, and hand the u
 
 ```typescript
 // Ask for a file. Resolves [] if the user cancels.
-const [doc] = await Omniscio.documents.open({
-  mode: 'readwrite',
-  title: 'Choose a PDF',
-  filters: [{ name: 'PDF', extensions: ['pdf'] }]
-})
-if (!doc) return
+async function editDocument() {
+  const [doc] = await window.Omniscio.documents.open({
+    mode: 'readwrite',
+    title: 'Choose a PDF',
+    filters: [{ name: 'PDF', extensions: ['pdf'] }]
+  })
+  if (!doc) return
 
-// Read the bytes via fetch. `url` is opaque — never parse it.
-const bytes = await (await fetch(doc.url)).arrayBuffer()
+  // Read the bytes via fetch. `url` is opaque — never parse it.
+  const bytes = await (await fetch(doc.url)).arrayBuffer()
 
-// Append. Always stat() first — expectedLength is only loosely checked.
-// btoa() accepts Latin-1 only, so encode text as UTF-8 bytes first for accents and emoji.
-const textBytes = new TextEncoder().encode('appended text')
-const base64Delta = btoa(Array.from(textBytes, (byte) => String.fromCharCode(byte)).join(''))
-const { length } = await Omniscio.documents.stat(doc.id)
-await Omniscio.documents.append(doc.id, base64Delta, { expectedLength: length })
+  // Append. Always stat() first — expectedLength is only loosely checked.
+  // btoa() accepts Latin-1 only, so encode text as UTF-8 bytes first for accents and emoji.
+  const textBytes = new TextEncoder().encode('appended text')
+  const base64Delta = btoa(Array.from(textBytes, (byte) => String.fromCharCode(byte)).join(''))
+  const { length } = await window.Omniscio.documents.stat(doc.id)
+  await window.Omniscio.documents.append(doc.id, base64Delta, { expectedLength: length })
 
-// Recover Handles after a webview reload, and release when done.
-console.log(`${(await Omniscio.documents.list()).length} still open`)
-await Omniscio.documents.close(doc.id)
+  // Recover Handles after a webview reload, and release when done.
+  console.log(`${(await window.Omniscio.documents.list()).length} still open`)
+  await window.Omniscio.documents.close(doc.id)
 
-// Hand the user a NEW file. The Save window is the consent; nothing else is created.
-const one = await Omniscio.documents.saveCopy({ name: 'summary.pdf', base64 })
-if (one.saved) console.log(one.names) // ['summary.pdf'] — a bare name, never a path
+  // Hand the user a NEW file. The Save window is the consent; nothing else is created.
+  const one = await window.Omniscio.documents.saveCopy({ name: 'summary.pdf', base64 })
+  if (one.saved) console.log(one.names) // ['summary.pdf'] — a bare name, never a path
 
-// Several at once, into a folder they pick. Never replaces an existing file.
-const many = await Omniscio.documents.saveCopies({
-  title: 'Where should the parts go?',
-  files: [{ name: 'part 1.pdf', base64 }, { name: 'part 2.pdf', base64 }]
-})
+  // Several at once, into a folder they pick. Never replaces an existing file.
+  const many = await window.Omniscio.documents.saveCopies({
+    title: 'Where should the parts go?',
+    files: [{ name: 'part 1.pdf', base64 }, { name: 'part 2.pdf', base64 }]
+  })
+}
 ```
 
 | Method | Returns | Description |

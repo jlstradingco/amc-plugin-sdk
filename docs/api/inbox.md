@@ -196,9 +196,11 @@ await ctx.inbox.setItems([])
 
 ```typescript
 // Frontend
-await Omniscio.inbox.setItems([
-  { id: 'welcome', title: 'Finish setup', body: 'Connect an account to get started.' },
-])
+async function setInboxItems() {
+  await window.Omniscio.inbox.setItems([
+    { id: 'welcome', title: 'Finish setup', body: 'Connect an account to get started.' },
+  ])
+}
 ```
 
 ## Notes

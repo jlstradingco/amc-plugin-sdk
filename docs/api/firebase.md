@@ -79,17 +79,17 @@ interface FirebaseSetupStatus {
 ```typescript
 export function activate(ctx: PluginContext) {
   ctx.cli.handle('/firebase/projects', async () => {
-    const projects = await Omniscio.firebase.listProjects()
+    const projects = await window.Omniscio.firebase.listProjects()
     if (projects.length > 0) return { status: 200, body: { projects } }
 
     // Empty is ambiguous -- turn it into an answer the user can act on.
-    const status = await Omniscio.firebase.setupStatus()
+    const status = await window.Omniscio.firebase.setupStatus()
 
     if (!status.cliInstalled) {
       return { status: 200, body: { projects: [], hint: 'Install the Firebase CLI to continue.' } }
     }
     if (!status.signedIn) {
-      await Omniscio.firebase.startLogin()
+      await window.Omniscio.firebase.startLogin()
       return { status: 200, body: { projects: [], hint: 'A browser window was opened to sign in.' } }
     }
     if (status.firebaseAccess === 'needs-tos') {
