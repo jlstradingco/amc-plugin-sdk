@@ -522,6 +522,12 @@ export interface PluginBusinessReaction {
   filter?: Record<string, unknown>
 }
 
+export interface PluginBusinessScheduledReaction {
+  key: string
+  command: string
+  intervalMinutes: number
+}
+
 export interface PluginBusinessRuleFact {
   command: string
   fact: string
@@ -1026,6 +1032,7 @@ export interface PluginBusinessManifest {
   commands?: Record<string, PluginBusinessCommand>
   events?: Record<string, PluginBusinessEvent>
   reactions?: PluginBusinessReaction[]
+  scheduledReactions?: PluginBusinessScheduledReaction[]
   ruleFacts?: PluginBusinessRuleFact[]
 }
 

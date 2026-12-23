@@ -4,6 +4,7 @@ import { isBuiltin } from 'node:module'
 import { buildSync } from 'esbuild'
 import { actionableError, warn } from './output.js'
 import { copyNonTsFiles } from './project.js'
+import { lstatIfPresent, isWithin } from './install.js'
 import { classicParseError, listHtmlFiles, resolvePageScripts } from './page-scripts.js'
 import { runTypeScript, TypeScriptNotInstalledError } from './tsc.js'
 
@@ -208,19 +209,6 @@ function bundleBackend(cwd: string, distDir: string): UiBundle | null {
   const code = fs.readFileSync(paths.outfile, 'utf-8')
   assertOnlyBuiltinImports(code, path.relative(cwd, paths.outfile))
   return paths
-}
-
-function lstatIfPresent(target: string): fs.Stats | null {
-  try {
-    return fs.lstatSync(target)
-  } catch {
-    return null
-  }
-}
-
-function isWithin(root: string, target: string): boolean {
-  const relative = path.relative(root, target)
-  return relative === '' || (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative))
 }
 
 function distCanBeReplaced(cwd: string, distDir: string): boolean {

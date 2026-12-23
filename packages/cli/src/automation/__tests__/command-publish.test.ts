@@ -490,7 +490,7 @@ describe('runPublish', () => {
         return Promise.resolve({
           ok: false,
           status: 409,
-          json: async () => ({ error: true, code: 'VERSION_EXISTS', message: 'version already exists' })
+          json: async () => ({ error: true, code: 'CONFLICT', message: 'Version 1.0.0 already exists' })
         })
       })
       vi.stubGlobal('fetch', fetchMock)
@@ -499,6 +499,58 @@ describe('runPublish', () => {
       expect(res.exitCode).toBe(1)
       const printed = info.mock.calls.map((c) => String(c[0])).join('\n')
       expect(printed).toContain('--version 1.0.1')
+    })
+
+    const conflictAnswers = [
+      'Version 1.0.0 already exists',
+      'You already have a pending submission for version 1.0.0. Wait for it to be reviewed.',
+      'Version 1.0.0 was rejected. Make your changes, bump the version, and resubmit.'
+    ]
+
+    it.each(conflictAnswers)('gives the version hint for the CONFLICT answer %j', async (message) => {
+      write({ ...good, name: 'My Thing' })
+      const info = vi.spyOn(console, 'log').mockImplementation(() => {})
+      const fetchMock = vi.fn().mockImplementation((url: string) => {
+        if (String(url).includes('/getMyAutomations')) {
+          return Promise.resolve({ ok: true, json: async () => ({ submissions: [] }) })
+        }
+        return Promise.resolve({
+          ok: false,
+          status: 409,
+          json: async () => ({ error: true, code: 'CONFLICT', message })
+        })
+      })
+      vi.stubGlobal('fetch', fetchMock)
+
+      const res = await runPublish({ cwd: dir, token, yes: true })
+      expect(res.exitCode).toBe(1)
+      const printed = info.mock.calls.map((c) => String(c[0])).join('\n')
+      expect(printed).toContain('--version 1.0.1')
+    })
+
+    it('does not give the version hint for a non-CONFLICT error with version-like words', async () => {
+      write({ ...good, name: 'My Thing' })
+      const info = vi.spyOn(console, 'log').mockImplementation(() => {})
+      const fetchMock = vi.fn().mockImplementation((url: string) => {
+        if (String(url).includes('/getMyAutomations')) {
+          return Promise.resolve({ ok: true, json: async () => ({ submissions: [] }) })
+        }
+        return Promise.resolve({
+          ok: false,
+          status: 400,
+          json: async () => ({
+            error: true,
+            code: 'VALIDATION_FAILED',
+            message: 'version already exists in a duplicated block'
+          })
+        })
+      })
+      vi.stubGlobal('fetch', fetchMock)
+
+      const res = await runPublish({ cwd: dir, token, yes: true })
+      expect(res.exitCode).toBe(1)
+      const printed = info.mock.calls.map((c) => String(c[0])).join('\n')
+      expect(printed).not.toContain('--version 1.0.1')
     })
   })
 

@@ -1,5 +1,6 @@
 import type { Finding } from '../lib/findings.js'
 import { collectAllSteps } from '../lib/recipe-steps.js'
+import { PORTABLE_STEP_KINDS, inferStepKind } from '../lib/step-kinds.js'
 
 /**
  * Does this recipe depend on anything the importer will not have?
@@ -32,10 +33,13 @@ export function checkPortability(recipe: Record<string, unknown>): Finding[] {
     })
   }
 
+  const allowedKinds = [...PORTABLE_STEP_KINDS].join(', ')
+
   for (const { step: s, label } of collectAllSteps(recipe)) {
     const at = { stepName: label }
+    const kind = inferStepKind(s)
 
-    if (s.kind === 'sub-recipe' || s.subRecipe) {
+    if (kind === 'sub-recipe' || s.subRecipe) {
       findings.push({
         severity: 'error',
         code: 'sub-recipe-step',
@@ -45,7 +49,7 @@ export function checkPortability(recipe: Record<string, unknown>): Finding[] {
       })
     }
 
-    if (s.kind === 'script' || s.script) {
+    if (kind === 'script' || s.script) {
       findings.push({
         severity: 'error',
         code: 'script-step',
@@ -72,6 +76,18 @@ export function checkPortability(recipe: Record<string, unknown>): Finding[] {
         message: `"${label}" is pinned to a specific local project.`,
         ...at,
         fix: 'Remove "targetProjectId" so the importer picks their own project.'
+      })
+    }
+
+    const declaredKind = typeof s.kind === 'string' && s.kind.length > 0 ? s.kind : undefined
+    const isKnownHandledKind = declaredKind === 'sub-recipe' || declaredKind === 'script'
+    if (declaredKind && !PORTABLE_STEP_KINDS.has(declaredKind) && !isKnownHandledKind) {
+      findings.push({
+        severity: 'error',
+        code: 'unsupported-step-kind',
+        message: `"${label}" uses step kind "${declaredKind}", which cannot be shared. Allowed kinds: ${allowedKinds}.`,
+        ...at,
+        fix: `Use one of: ${allowedKinds}.`
       })
     }
   }

@@ -83,4 +83,16 @@ describe('reportFindings rendering', () => {
     const out = render([{ severity: 'warning', code: 'x', message: 'Just a note.' }])
     expect(out.join(' ')).toContain('Just a note.')
   })
+
+  it('keeps the location for a step named prompt when the message only mentions the word prompt', () => {
+    const out = render([
+      {
+        severity: 'warning',
+        code: 'possible-secret',
+        message: 'steps[0].prompt looks like a secret value.',
+        stepName: 'prompt'
+      }
+    ])
+    expect(out.join(' ')).toContain('(step "prompt")')
+  })
 })

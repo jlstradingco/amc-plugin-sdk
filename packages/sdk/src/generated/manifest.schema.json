@@ -2451,6 +2451,36 @@
             "additionalProperties": false
           }
         },
+        "scheduledReactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+              },
+              "command": {
+                "type": "string",
+                "maxLength": 120,
+                "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+              },
+              "intervalMinutes": {
+                "type": "integer",
+                "minimum": 15,
+                "maximum": 10080
+              }
+            },
+            "required": [
+              "key",
+              "command",
+              "intervalMinutes"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 10
+        },
         "ruleFacts": {
           "type": "array",
           "items": {

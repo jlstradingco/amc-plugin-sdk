@@ -151,4 +151,60 @@ describe('checkPortability', () => {
     expect(() => checkPortability({ steps: [null, 3] })).not.toThrow()
     expect(() => checkPortability({ steps: 'nope' })).not.toThrow()
   })
+
+  describe('step kinds outside the portable allow-list', () => {
+    it('refuses trigger_automation with the kind and allowed kinds named', () => {
+      const found = checkPortability({
+        ...base,
+        steps: [{ name: 'chain', kind: 'trigger_automation', triggerAutomation: { automationId: 'x' } }]
+      })
+      expect(found).toHaveLength(1)
+      expect(found[0]?.code).toBe('unsupported-step-kind')
+      expect(found[0]?.message).toContain('trigger_automation')
+      for (const allowed of ['prompt', 'approval', 'escalation', 'pipeline-expansion']) {
+        expect(found[0]?.message).toContain(allowed)
+      }
+      expect(found[0]?.fix).toBeTruthy()
+    })
+
+    it('refuses a misspelled kind with the kind and allowed kinds named', () => {
+      const found = checkPortability({ ...base, steps: [{ name: 'a', kind: 'propmt' }] })
+      expect(found).toHaveLength(1)
+      expect(found[0]?.code).toBe('unsupported-step-kind')
+      expect(found[0]?.message).toContain('propmt')
+      expect(found[0]?.message).toContain('prompt')
+    })
+
+    it('allows the four portable kinds', () => {
+      for (const kind of ['prompt', 'approval', 'escalation', 'pipeline-expansion']) {
+        const step =
+          kind === 'approval' || kind === 'escalation'
+            ? { name: 'a', kind, approvalGate: { message: 'ok' } }
+            : kind === 'prompt'
+              ? { name: 'a', kind, prompt: 'go' }
+              : { name: 'a', kind, expand: { pipeline: 'lane', itemsRef: 'items' } }
+        expect(codes({ ...base, steps: [step] })).toEqual([])
+      }
+    })
+
+    it('refuses an unsupported kind inside a pipeline too', () => {
+      const found = checkPortability({
+        ...base,
+        pipelines: { review: [{ name: 'run', kind: 'trigger_automation' }] }
+      })
+      expect(found.map((f) => f.code)).toContain('unsupported-step-kind')
+      expect(found[0]?.stepName).toBe('review › run')
+    })
+
+    it('does not double-report a sub-recipe or script step as an unsupported kind', () => {
+      const found = checkPortability({
+        ...base,
+        steps: [
+          { name: 'a', kind: 'sub-recipe', subRecipe: { recipeId: 'x' } },
+          { name: 'b', kind: 'script', script: './x.sh' }
+        ]
+      })
+      expect(found.map((f) => f.code).sort()).toEqual(['script-step', 'sub-recipe-step'])
+    })
+  })
 })

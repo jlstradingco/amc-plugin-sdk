@@ -190,4 +190,70 @@ describe('checkSteps', () => {
       expect(checkSteps({ steps: [{ name: 'a', prompt: 'go' }] })).toEqual([])
     })
   })
+
+  describe('step kinds the app accepts without a prompt', () => {
+    const promptlessSteps = [
+      { kind: 'approval', approvalGate: { message: 'Approve the plan?' } },
+      { kind: 'escalation', approvalGate: { message: 'Decide what to do.' } },
+      { kind: 'sub-recipe', subRecipe: { recipeId: 'child' } },
+      { kind: 'pipeline-expansion', expand: { pipeline: 'lane', itemsRef: 'items' } },
+      { kind: 'script', script: 'tidy:pick-next' },
+      { kind: 'trigger_automation', triggerAutomation: { automationId: 'other' } },
+      { subRecipe: { recipeId: 'child' } },
+      { approvalGate: { message: 'Continue?' } },
+      { triggerAutomation: { automationId: 'other' } }
+    ]
+
+    it.each(promptlessSteps)('accepts %j without asking for a prompt', (step) => {
+      const found = checkSteps({ steps: [{ name: 's', ...step }] })
+      expect(found.map((f) => f.code)).not.toContain('empty-prompt')
+      expect(found).toEqual([])
+    })
+
+    it('still demands a prompt from a prompt step', () => {
+      expect(codes([{ name: 'a', kind: 'prompt' }])).toContain('empty-prompt')
+    })
+
+    it('still demands a prompt from a misspelled kind', () => {
+      expect(codes([{ name: 'a', kind: 'propmt' }])).toContain('empty-prompt')
+    })
+
+    it('accepts a promptFile as the prompt source the app accepts', () => {
+      expect(codes([{ name: 'a', promptFile: './brief.md' }])).not.toContain('empty-prompt')
+    })
+  })
+
+  describe('approval and escalation steps', () => {
+    it('flags an approval step with no approvalGate once, and not as an empty prompt', () => {
+      const found = checkSteps({ steps: [{ name: 'gate', kind: 'approval' }] })
+      expect(found.map((f) => f.code)).toEqual(['missing-approval-gate'])
+      expect(found[0]?.message).toContain('approvalGate')
+      expect(found[0]?.message).toContain('message')
+      expect(found[0]?.fix).toBeTruthy()
+    })
+
+    it('flags an escalation step with no approvalGate once, and not as an empty prompt', () => {
+      const found = checkSteps({ steps: [{ name: 'escalate', kind: 'escalation' }] })
+      expect(found.map((f) => f.code)).toEqual(['missing-approval-gate'])
+      expect(found[0]?.message).toContain('escalation')
+    })
+
+    it('flags an approvalGate with no message', () => {
+      const found = checkSteps({ steps: [{ name: 'gate', kind: 'approval', approvalGate: {} }] })
+      expect(found.map((f) => f.code)).toEqual(['missing-approval-gate'])
+    })
+
+    it('flags an approvalGate with an empty message', () => {
+      const found = checkSteps({
+        steps: [{ name: 'gate', kind: 'approval', approvalGate: { message: '' } }]
+      })
+      expect(found.map((f) => f.code)).toEqual(['missing-approval-gate'])
+    })
+
+    it('accepts an inferred approval step that carries a gate message', () => {
+      expect(checkSteps({ steps: [{ name: 'gate', approvalGate: { message: 'Ship it?' } }] })).toEqual(
+        []
+      )
+    })
+  })
 })

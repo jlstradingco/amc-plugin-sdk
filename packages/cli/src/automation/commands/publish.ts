@@ -322,19 +322,8 @@ async function lookupPendingSubmission(
   }
 }
 
-/**
- * Does this server rejection look like a duplicate-version collision?
- *
- * The automation API surfaces the server's own `code` when it sends one and falls
- * back to `HTTP_<status>` otherwise, so a 409 can arrive either as a semantic code
- * or as `HTTP_409`. Match on both, plus the words a version-conflict message tends to
- * use, so the actionable hint fires whichever shape the server chose.
- */
 function isVersionConflict(err: MarketplaceApiError): boolean {
-  const haystack = `${err.code} ${err.message}`.toLowerCase()
-  return /\b409\b|immutable|already (?:exists|published|submitted)|duplicate version|version .*exists/.test(
-    haystack
-  )
+  return err.code === 'CONFLICT'
 }
 
 /**

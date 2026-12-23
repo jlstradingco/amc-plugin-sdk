@@ -21,7 +21,7 @@ function normalizeEntryName(entry: string): string {
   return entry.replace(/[. ]+$/, '').toLowerCase()
 }
 
-function isWithin(root: string, target: string): boolean {
+export function isWithin(root: string, target: string): boolean {
   const relative = path.relative(root, target)
   return relative !== '' && relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative)
 }
@@ -31,7 +31,7 @@ function relativeLabel(root: string, target: string): string {
   return relative === '' ? target : relative
 }
 
-function lstatIfPresent(target: string): fs.Stats | null {
+export function lstatIfPresent(target: string): fs.Stats | null {
   try {
     return fs.lstatSync(target)
   } catch {

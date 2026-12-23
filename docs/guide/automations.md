@@ -45,9 +45,13 @@ omniscio-automation validate
 Six groups of checks run locally:
 
 - **Structure** — a name, at least one step, a known `executionMode`.
-- **Steps** — every step has a name and a non-empty prompt, and every entry in a
-  steps array is actually a step. Omniscio's own pre-flight blocks a run on an empty
-  prompt, so a published automation with one can never actually run.
+- **Steps** — every step has a name, and every prompt step carries a non-empty
+  `prompt` (a `promptFile` also counts locally, though a file on disk cannot be
+  shared). Approval, escalation, sub-recipe, pipeline-expansion, script and
+  trigger_automation steps run without a prompt; approval and escalation steps
+  instead need an `approvalGate` with a message. Every entry in a steps array is
+  actually a step. Omniscio's own pre-flight blocks a run on an empty prompt, so a
+  published automation with one can never actually run.
 - **Portability** — nothing the person installing it will not have. See below.
 - **Secrets** — anything key-shaped or a path pointing into your home directory,
   anywhere in what gets published.
@@ -89,14 +93,15 @@ refuses it — with the fix:
 |---|---|---|
 | A **sub-recipe** step | Calls a recipe the importer does not have | Inline the steps, or publish the sub-recipe separately |
 | A **script** step | Runs a file that only exists on your disk | Replace with a prompt step |
+| An **unsupported step kind** | Only prompt, approval, escalation and pipeline-expansion steps travel | Use one of those kinds |
 | A **prompt file** | Reads the prompt from disk instead of carrying it | Inline the prompt text |
 | A **target project** | Pins the step to one of *your* projects | Remove `targetProjectId` |
 | **Project scope** | The whole automation is tied to a local project | Set `"scope": "global"` |
 
 These are checked in your `steps` **and** in every named array under
 `pipelines`. Both are published, so both have to be portable — and the same goes
-for the step checks: a pipeline step with an empty prompt is caught too, because
-it would stop the automation just as surely as a top-level one.
+for the step checks: a prompt step inside a pipeline with an empty prompt is caught
+too, because it would stop the automation just as surely as a top-level one.
 
 ::: tip Stricter than the server, on purpose
 The marketplace only inspects your top-level `steps`, so a script step inside a

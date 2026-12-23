@@ -510,6 +510,34 @@ const businessReactionSchema = z
   })
   .strict()
 
+const BUSINESS_SCHEDULED_REACTION_KEY = /^[a-z0-9][a-z0-9_-]{0,63}$/
+const BUSINESS_SCHEDULED_REACTIONS_MAX = 10
+const BUSINESS_SCHEDULED_REACTION_MIN_MINUTES = 15
+const BUSINESS_SCHEDULED_REACTION_MAX_MINUTES = 10080
+const businessScheduledReactionSchema = z
+  .object({
+    key: z
+      .string()
+      .max(64)
+      .regex(
+        BUSINESS_SCHEDULED_REACTION_KEY,
+        'must be lowercase letters, digits, underscores or hyphens, starting with a letter or digit, at most 64 characters'
+      ),
+    command: z
+      .string()
+      .max(MANIFEST_VALUE_BOUNDS.businessCommandMax)
+      .regex(
+        BUSINESS_COMMAND,
+        'must name a command as "<type>.<verb>", lowercase letters, digits, underscores and dots, with the verb last'
+      ),
+    intervalMinutes: z
+      .number()
+      .int()
+      .min(BUSINESS_SCHEDULED_REACTION_MIN_MINUTES)
+      .max(BUSINESS_SCHEDULED_REACTION_MAX_MINUTES),
+  })
+  .strict()
+
 const businessRuleFactSchema = z
   .object({
     command: z
@@ -581,6 +609,10 @@ const businessSchema = z
       .optional(),
     events: z.record(businessDefinitionKey, businessEventSchema).optional(),
     reactions: z.array(businessReactionSchema).optional(),
+    scheduledReactions: z
+      .array(businessScheduledReactionSchema)
+      .max(BUSINESS_SCHEDULED_REACTIONS_MAX)
+      .optional(),
     ruleFacts: z.array(businessRuleFactSchema).max(BUSINESS_RULE_FACTS_MAX).optional(),
   })
   .strict()
@@ -1831,7 +1863,8 @@ function businessBlockProblems(manifest: {
     optionalRequires?: Record<string, string>
     provides?: Record<string, string>
     types?: Record<string, { id?: string; commitment?: readonly string[] }>
-    commands?: Record<string, { from?: string; to?: string }>
+    commands?: Record<string, { risk?: string; from?: string; to?: string }>
+    scheduledReactions?: ReadonlyArray<{ key: string; command: string; intervalMinutes: number }>
   }
 }): string[] {
   const business = manifest.business!
@@ -1911,6 +1944,25 @@ function businessBlockProblems(manifest: {
           `command "${name}" names ${field} "${state}", which is not a commitment state of "${typeId}" (${states.join(', ') || 'none declared'})`
         )
       }
+    }
+  }
+  const seenScheduledKeys = new Set<string>()
+  for (const reaction of business.scheduledReactions ?? []) {
+    if (seenScheduledKeys.has(reaction.key)) {
+      problems.push(`scheduled reaction "${reaction.key}" is declared twice`)
+    }
+    seenScheduledKeys.add(reaction.key)
+    const command = business.commands?.[reaction.command]
+    if (command === undefined) {
+      problems.push(
+        `scheduled reaction "${reaction.key}" runs "${reaction.command}", which this module does not declare as its own command`
+      )
+      continue
+    }
+    if (command.risk === 'protected') {
+      problems.push(
+        `scheduled reaction "${reaction.key}" runs "${reaction.command}", whose risk is protected: a service principal has no person decider`
+      )
     }
   }
   return problems

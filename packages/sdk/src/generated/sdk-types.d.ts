@@ -531,6 +531,11 @@ export interface PluginManifest {
       "effect": string
       "filter"?: Record<string, unknown>
     }>
+    "scheduledReactions"?: Array<{
+      "key": string
+      "command": string
+      "intervalMinutes": number
+    }>
     "ruleFacts"?: Array<{
       "command": string
       "fact": string

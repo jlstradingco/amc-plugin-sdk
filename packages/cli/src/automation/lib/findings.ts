@@ -66,7 +66,7 @@ function line(f: Finding): string {
   // checks lead with the step name because the sentence reads better that way, and
   // repeating it turned every portability finding into
   //   "ship" runs a local script ... (step "ship")
-  const alreadyNamed = f.stepName !== undefined && f.message.includes(f.stepName)
+  const alreadyNamed = f.stepName !== undefined && f.message.includes(`"${f.stepName}"`)
   const where = f.stepName && !alreadyNamed ? ` (step "${f.stepName}")` : ''
   return `${f.message}${where}`
 }

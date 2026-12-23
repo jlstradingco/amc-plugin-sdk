@@ -76,6 +76,18 @@ describe('build output cleanup', () => {
     expect(fs.readdirSync(dir).filter((name) => name.startsWith('.omniscio-build-'))).toEqual([])
   })
 
+  it('leaves no dist or staging folder when a first build fails', () => {
+    const failing = (cwd: string, outDir?: string): void => {
+      fs.mkdirSync(outDir ?? path.join(cwd, 'dist'), { recursive: true })
+      throw new Error('compile exploded')
+    }
+
+    expect(() => compilePlugin(dir, failing)).toThrow(/compile exploded/)
+
+    expect(fs.existsSync(path.join(dir, 'dist'))).toBe(false)
+    expect(fs.readdirSync(dir).filter((name) => name.startsWith('.omniscio-build-'))).toEqual([])
+  })
+
   it('never removes a dist that is a link to a folder outside the plugin', () => {
     if (process.platform === 'win32') return
     outside = fs.mkdtempSync(path.join(os.tmpdir(), 'amc-build-outside-'))
