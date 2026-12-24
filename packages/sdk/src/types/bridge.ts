@@ -1967,11 +1967,13 @@ export interface BridgeHost {
    * its AI sessions (`'sessions'`), for a plugin that draws the switch inside its own webview.
    * The plugin can only move ITSELF, and the host owns the result — it pushes the tab back under
    * the `surfaceTab` command, so render the host's answer rather than assuming this call won.
+   * `rail.chatLook` draws your open chat as a panel in your own light or dark look. Send it only
+   * when `getCapabilities()` lists `'rail-chat-look'`; an older Omniscio refuses the call.
    */
   setSurfaceTab(input: {
     tab: 'items' | 'sessions'
     sessionId?: string
-    rail?: { width: number; top: number; folded?: boolean }
+    rail?: { width: number; top: number; folded?: boolean; chatLook?: 'light' | 'dark' }
   }): Promise<void>
   openSettings?(): Promise<void>
   openTraining?(): Promise<void>

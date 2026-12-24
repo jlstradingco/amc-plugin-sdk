@@ -642,6 +642,29 @@ async function setSessionsRail() {
   kept-alive plugin in the background that sends `tab: 'items'` changes its own tab and never closes
   the session the person has open.
 
+#### A chat that wears your plugin's look (`rail.chatLook`)
+
+By default a rail chat runs edge to edge in the app's theme. If your page has its own light and dark
+look, ask for the chat to match it:
+
+```ts
+async function openChatInMyLook(sessionId: string, look: 'light' | 'dark') {
+  const tokens = (await window.Omniscio.host?.getCapabilities()) ?? []
+  const chatLook = tokens.includes('rail-chat-look') ? { chatLook: look } : {}
+  await window.Omniscio.host.setSurfaceTab({ tab: 'sessions', sessionId, rail: { width: 264, top: 52, ...chatLook } })
+}
+```
+
+- The chat becomes a rounded panel with a 14 px gap at the top, right and bottom, in that look.
+- Send it on every call, like the rest of `rail`. Send it again with the current tab when your look
+  changes, and the open chat follows. Leave it out and the chat looks as it always has.
+- Only your chat inside your plugin wears it. The same chat in the Inbox keeps the person's theme, and
+  so do menus and dialogs that open over the whole app.
+- Your page shows through the gap. `surfaceTab` carries `rail.chatOpen`, which is `true` while one of
+  your chats is on screen, so you can keep the page plain behind it.
+- An Omniscio without the `rail-chat-look` token refuses the whole call, so check for it first.
+  Desktop only: a phone accepts the value and draws the chat as usual.
+
 #### `placement` and `ownSwitch` together
 
 The two keys are separate and never merged:

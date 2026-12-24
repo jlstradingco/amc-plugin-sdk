@@ -13,6 +13,10 @@ which are released together.
 
 ### Added
 
+- **A rail chat can wear your plugin's look.** `host.setSurfaceTab` accepts `rail.chatLook`
+  (`'light'` or `'dark'`), which draws your open chat as a rounded panel in that look, and the
+  `surfaceTab` command carries `rail.chatOpen`. Send it only when `host.getCapabilities()` lists
+  `rail-chat-look`; an older Omniscio refuses the call.
 - **A board's Done rule.** `boards.getBoard` now returns `done` (`{ columnId, labels, groupId }` or
   `null`), so a plugin can mark an item done with the board's own status value or Done group instead
   of guessing one. A status column the user cannot see is never named.
