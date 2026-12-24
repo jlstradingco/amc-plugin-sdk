@@ -492,17 +492,50 @@ export interface PluginSessionCreateOptions {
   access?: 'text' | 'web'
   startedBy?: 'me' | 'agent'
   name?: string
+  /**
+   * Thinking level for the session's model. Refused when given together with `scope`.
+   */
   thinkingLevel?: 'auto' | 'minimal' | 'low' | 'medium' | 'high' | 'max' | 'xhigh' | 'ultra' | null
+  /**
+   * Route through which the engine is called; `null` leaves the default route.
+   * Refused when given together with `scope`.
+   */
   route?: string | null
+  /**
+   * Id of a custom provider configured in the app. Refused when given together with `scope`.
+   */
   customProviderId?: string | null
+  /**
+   * Id of a configured engine instance. Refused when given together with `scope`.
+   */
   engineInstanceId?: string | null
+  /**
+   * Turn individual MCP servers on or off by name; the plugin's own declared servers are
+   * merged in. Refused when given together with `scope`, and refused behind the plugin floor.
+   */
   mcpOverrides?: Record<string, boolean>
+  /**
+   * Per-skill preference. Refused when given together with `scope`, and refused behind the
+   * plugin floor.
+   */
   skillPreferences?: Record<string, 'inherit' | 'on' | 'off'>
+  /**
+   * Id of a saved SSH host to run the session on. Refused behind the plugin floor and when
+   * given together with `scope`.
+   */
   sshRemoteId?: string | null
+  /**
+   * Name of a WSL distribution to run the session in. Refused behind the plugin floor and
+   * when given together with `scope`.
+   */
   wslDistro?: string | null
-  location?: 'local' | 'cloud' | 'auto' | 'pool'
-  computerId?: string
-  machineId?: string
+  /**
+   * Where the session runs: `'local'` on this computer, `'cloud'` on the app's cloud where the
+   * host allows it, or `'auto'` to leave the choice to the host. While the plugin floor locks
+   * the session to this computer, `'cloud'` is refused. Running on another computer or in the
+   * shared pool is not supported and is refused out loud. Refused when given together with `scope`.
+   */
+  location?: 'local' | 'cloud' | 'auto'
 }
 
 export interface PluginSessionCreateResult {

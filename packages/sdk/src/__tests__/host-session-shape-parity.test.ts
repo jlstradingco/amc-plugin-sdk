@@ -18,7 +18,7 @@ import {
  * §B2): one create surface that declared an option the host drops, one status
  * read with two shapes, and one message read with three.
  *
- * Verified against the host source at `origin/master` 9a95c573fa — not against
+ * Verified against the host source at `origin/master` 7981b72162 — not against
  * the mock these tests happen to drive.
  */
 
@@ -51,6 +51,15 @@ describe(`sessions.create parity (${HOST_SOURCES.sessionBridge}:95-110)`, () => 
       | 'access'
       | 'startedBy'
       | 'name'
+      | 'thinkingLevel'
+      | 'route'
+      | 'customProviderId'
+      | 'engineInstanceId'
+      | 'mcpOverrides'
+      | 'skillPreferences'
+      | 'sshRemoteId'
+      | 'wslDistro'
+      | 'location'
     >()
   })
 
@@ -69,6 +78,33 @@ describe(`sessions.create parity (${HOST_SOURCES.sessionBridge}:95-110)`, () => 
     void (() => create({ prompt: 'x', access: 'everything' }))
     // @ts-expect-error startedBy is 'me' or 'agent'
     void (() => create({ prompt: 'x', startedBy: 'robot' }))
+  })
+
+  it('types the session setup options the host honours and refuses the rest', () => {
+    const create = createTestContext({ pluginId: 'p' }).ctx.sessions.create
+    void (() =>
+      create({
+        prompt: 'x',
+        thinkingLevel: 'high',
+        route: 'api',
+        customProviderId: 'cp-1',
+        engineInstanceId: 'deepseek-inst',
+        mcpOverrides: { 'pl-notes': true },
+        skillPreferences: { 'my-skill': 'on' },
+        sshRemoteId: 'remote-1',
+        wslDistro: 'Ubuntu',
+        location: 'cloud'
+      }))
+    // @ts-expect-error another computer is refused by the host, never declared
+    void (() => create({ prompt: 'x', computerId: 'comp-1' }))
+    // @ts-expect-error another machine is refused by the host, never declared
+    void (() => create({ prompt: 'x', machineId: 'machine-1' }))
+    // @ts-expect-error the shared pool is refused by the host, never declared
+    void (() => create({ prompt: 'x', location: 'pool' }))
+    // @ts-expect-error turbo is not a thinking level
+    void (() => create({ prompt: 'x', thinkingLevel: 'turbo' }))
+    // @ts-expect-error 'sometimes' is not a skill preference
+    void (() => create({ prompt: 'x', skillPreferences: { 'skill-1': 'sometimes' } }))
   })
 
   it('types sendMessage pictures with the four allowed image types and nothing else', () => {
