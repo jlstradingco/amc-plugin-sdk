@@ -79,6 +79,8 @@ Send a follow-up message to an existing session.
 
 The picture limits (count, size, pixels, the per-session total) and the refusal codes a rejected
 send starts with are listed under [`sessions.images`](../guide/permissions#sessions-images).
+Check `host.getCapabilities()` for `session-pictures-v2` before sending more pictures than an older
+host accepts (4 a message, 20 a session).
 
 **Example:**
 

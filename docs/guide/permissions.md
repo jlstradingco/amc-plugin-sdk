@@ -509,9 +509,11 @@ Send pictures to one of your own AI sessions so the AI can look at them. Declare
 Pictures reach **only a session that has no tools**: any session of a plugin that did not declare `sessionTools`, hidden or visible, except a web (`access: 'web'`) session. A session that can use tools refuses them with `IMAGES_REQUIRE_TOOLLESS_SESSION`, so a picture can never carry instructions to something that could act on them.
 
 - Each picture is `{ data, mimeType }`, and the message **text is still required**: pictures with empty text are refused (`INVALID_IMAGES` on the backend, a plain `Message text is required` on the panel).
-- 1 to 4 pictures per message; `image/png`, `image/jpeg`, `image/webp` or `image/gif`, as bare base64 whose bytes really are that type.
-- At most 2 MB per picture and 6 MB per message (measured on the encoded text), and at most 2000 px on each side.
-- One session accepts at most 20 pictures or 16 MB encoded over its whole life; after that, `IMAGES_SESSION_LIMIT` says to start a fresh session. Picture sends to one session are handled one at a time, so two sent together cannot both slip under the limit.
+- 1 to 12 pictures per message; `image/png`, `image/jpeg`, `image/webp` or `image/gif`, as bare base64 whose bytes really are that type.
+- At most 2 MB per picture and 12 MB per message (measured on the encoded text), and at most 2000 px on each side.
+- One session accepts at most 60 pictures or 18 MB encoded over its whole life; after that, `IMAGES_SESSION_LIMIT` says to start a fresh session. Picture sends to one session are handled one at a time, so two sent together cannot both slip under the limit.
+- Check `host.getCapabilities()` for `session-pictures-v2` before sending more than the older host takes (4 pictures, 6 MB a message, 20 pictures or 16 MB a session); an older host refuses the larger message instead.
+- At Gemini's 20 MB total request size, one session filled to 18 MB leaves about 1 MB for the conversation text.
 - The session's model must be able to see pictures, or you get `ENGINE_CANNOT_SEE_IMAGES`.
 - Any other picture that breaks a rule is refused with `INVALID_IMAGES`, and the message names the reason. Each of these codes leads the error message.
 - Sending pictures without the `sessions.images` permission is a plain permission error, with no picture code.
