@@ -1,6 +1,6 @@
 # Share
 
-Publish an HTML page or one picture to Omniscio Shares as a public or workspace-only link, read how often a link this plugin published was opened, and take the link down again.
+Publish an HTML page or one picture to Omniscio Shares as a public or workspace-only link, renew a link this plugin published, read how often it was opened, and take the link down again.
 
 <ApiGate namespace="share" />
 
@@ -18,7 +18,7 @@ A link opens for anyone who has it unless you ask for workspace-only. Publish on
 }
 ```
 
-`share.images` is an elevated permission, shown as "Share Pictures". It covers `publishImage` only. A plugin that also takes its pictures down with `revokeArtifact`, or reads their views with `getArtifactViews`, declares both.
+`share.images` is an elevated permission, shown as "Share Pictures". It covers `publishImage` only. A plugin that also takes its pictures down with `revokeArtifact`, renews them with `extend`, or reads their views with `getArtifactViews`, declares both `share.images` and `firebase`. The same applies to a page-only plugin (`share.pages`) and a video-only plugin (`share.video`): those calls are gated on `firebase`.
 
 ## Who can open the link
 
@@ -64,6 +64,41 @@ Publish one PNG (up to 5,242,880 bytes) or one GIF (up to 8,388,608 bytes) as an
 - `viewAudience` is `'link'` (the default) or `'workspace'`; see [Who can open the link](#who-can-open-the-link).
 
 **Rejects** with `SHARE_TOO_LARGE` for a picture over its type's limit, `SHARE_SIGN_IN_REQUIRED` when the user is not signed in, and `SHARE_NO_WORKSPACE` for a workspace-only publish with no workspace.
+
+---
+
+### `extend(opts: BridgeShareExtendRequest): Promise<BridgeShareExtendResult>`
+
+Move the end date of a live link this plugin published later, keeping the same address, password and audience. Check `host.getCapabilities()` for `share-extend` before calling it.
+
+```js
+const { token, url, expiresAt, pending } = await Omniscio.share.extend({
+  token, // the token a publish call returned
+  expiresInDays: 180 // whole days from now: 1 to 180
+})
+```
+
+- **Same link, new end date.** The link keeps its address, password, view audience, comments settings and expiry-warning setting. Only the end date moves. If the person ticked the expiry warning, moving the date clears the old warning and the new date can warn once more.
+- **Bounds.** `expiresInDays` is a whole number from 1 to 180; anything outside that range is refused rather than clamped. Each call sets the end to now plus that many days, so a link can be renewed again and again, but the end can never pass 700 days after the link was published. A request that would end earlier than the current end is refused.
+- **The person stays in control.** A revoke or date change that lands while a renewal is in flight is never overwritten, and a revoke is final. A shorter date the person set can be extended again by a later renewal; tell the person that revoking the link in Shares is the lasting stop. Renewal stops when the link is revoked, deleted or expired, and when the plugin is removed.
+- **`pending`.** `true` means Omniscio could not confirm the new end date with the share service. The new date is kept with a retry mark, but it is not a promise: the link may still end at the old date (for example when the service missed the write or another account is signed in). Call `extend` again for a definite answer; while an end date is still unconfirmed a further `extend` rejects as `share-extend-unconfirmed` and says the date is unknown instead of stacking another date.
+- **Re-publishing can shorten it.** Publishing identical content again (with `publishImage`, or `publishArtifact` with `expiresInDays`) reuses the same link and may cut its end date back; `publishPage` never shortens it. Do not re-publish just to renew: use `extend`.
+- **Storage life.** The link's stored files live as long as its end date: the relay tears a share down within 48 hours after it ends, and its aged-video clean-up and storage lifecycles stay above 700 days (730 days on master), beyond the renewal cap.
+
+**Rejects** with a `err.code` class and a finer `err.reason` label (branch on either; codes not listed below may arrive from a newer host):
+
+| `err.code` | `err.reason` | Meaning |
+|---|---|---|
+| `SHARE_SIGN_IN_REQUIRED` | `share-sign-in-required` | The person is not signed in |
+| `NOT_FOUND` | `share-not-found` | No live published link of this plugin under that token, or it belongs to another account |
+| `CONFLICT` | `share-not-expiring` | The link has no end date to move |
+| `CONFLICT` | `share-expired` | The link has already ended |
+| `CONFLICT` | `share-extend-too-old` | The new end date would pass 700 days after the link was published (or its creation date is unreadable) |
+| `CONFLICT` | `share-extend-not-later` | The requested end date is earlier than the current end |
+| `CONFLICT` | `share-changed` | The link was revoked, deleted or changed while the renewal was running |
+| `CONFLICT` | `share-lifetime-refused` | The share service refused the new end date; the old date was kept |
+| `SERVICE_UNAVAILABLE` | `share-extend-unconfirmed` | An earlier renewal's end date is still unconfirmed (unknown); a further `extend` was refused and nothing was changed |
+| `RATE_LIMITED` | | More than 30 extensions a minute for this plugin |
 
 ---
 
@@ -152,6 +187,23 @@ interface BridgeShareRevokeResult {
   deferred: boolean
 }
 
+interface BridgeShareExtendRequest {
+  /** The token a publish call returned. */
+  token: string
+  /** Whole days to add from now: 1 to 180. The end can never pass 700 days after publish. */
+  expiresInDays: number
+}
+
+interface BridgeShareExtendResult {
+  token: string
+  /** The public link, unchanged. */
+  url: string
+  /** The new end date, as an ISO timestamp. */
+  expiresAt: string
+  /** `true` when Omniscio could not confirm the new end date with the share service. The link may still end at the old date; call extend again for a definite answer. */
+  pending: boolean
+}
+
 interface BridgeShareViews {
   /** How many times people opened the link. */
   viewCount: number
@@ -215,7 +267,7 @@ async function unshare() {
 ## Notes
 
 - Webview only.
-- A link published without an expiry set lasts 30 days. Ask for a shorter one with `expiresInDays`, from 1 to 30 whole days; a value outside that range is refused. A link is never given a longer life than 30 days.
-- The result reports `expiresAt`, the moment the link stops working. Read it rather than assuming it matches what you asked for: publishing a page that already has a live link can shorten that link, and the date you get back is always the real one.
+- A link published without an expiry set lasts 30 days. Ask for a shorter one with `expiresInDays`, from 1 to 30 whole days; a value outside that range is refused. Publishing never asks for more than 30 days at once; after publishing, `extend` can move the end date later, at most 180 days from now per call and never past 700 days after publish.
+- The result reports `expiresAt`, the moment the link stops working. Read it rather than assuming it matches what you asked for: publishing a page that already has a live link can shorten that link (including an extended one), and the date you get back is always the real one.
 - A page must be one self-contained HTML document of at most 20 MB.
-- `@omniscio/plugin-sdk/browser` exports `BridgeShare`, `BridgeSharePublishRequest`, `BridgeSharePublishImageRequest`, `BridgeSharePublishResult`, `BridgeShareRevokeResult`, `BridgeShareViews` and `BridgeHostFailureCode`.
+- `@omniscio/plugin-sdk/browser` exports `BridgeShare`, `BridgeSharePublishRequest`, `BridgeSharePublishImageRequest`, `BridgeSharePublishResult`, `BridgeShareRevokeResult`, `BridgeShareExtendRequest`, `BridgeShareExtendResult`, `BridgeShareViews` and `BridgeHostFailureCode`.

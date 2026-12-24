@@ -6293,8 +6293,14 @@
       "availability": "Webview only",
       "availabilityDetail": "Webview only (`Omniscio.share`)",
       "permissionSummary": "`firebase`, `share.pages` (elevated), `share.images` (elevated), `share.video` (elevated)",
-      "permissionDetail": "`firebase` for `getArtifactViews`, `publishArtifact`, `revokeArtifact`; `share.pages` (elevated) for `publishPage`, `republishPage`, `revokePage`; `share.images` (elevated) for `publishImage`; `share.video` (elevated) for `publishVideo`",
+      "permissionDetail": "`firebase` for `extend`, `getArtifactViews`, `publishArtifact`, `revokeArtifact`; `share.pages` (elevated) for `publishPage`, `republishPage`, `revokePage`; `share.images` (elevated) for `publishImage`; `share.video` (elevated) for `publishVideo`",
       "methods": {
+        "extend": {
+          "surfaces": "webview",
+          "permission": "firebase",
+          "availabilityDetail": "Webview only (`Omniscio.share`)",
+          "permissionDetail": "`firebase`"
+        },
         "getArtifactViews": {
           "surfaces": "webview",
           "permission": "firebase",

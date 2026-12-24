@@ -3846,6 +3846,13 @@
       "gate": "none"
     },
     {
+      "method": "bridge.share.extend",
+      "permissions": [
+        "firebase"
+      ],
+      "gate": "permission"
+    },
+    {
       "method": "bridge.share.getArtifactViews",
       "permissions": [
         "firebase"

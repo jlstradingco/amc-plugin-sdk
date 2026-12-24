@@ -2790,6 +2790,25 @@ export interface BridgeShareRevokePageResult {
   status: 'revoked' | 'pending' | 'none'
 }
 
+/** What `Omniscio.share.extend()` takes. */
+export interface BridgeShareExtendRequest {
+  /** The token a publish call returned. */
+  token: string
+  /** Whole days to add from now: 1 to 180. The new end date can never pass 700 days after the link was published. */
+  expiresInDays: number
+}
+
+/** What `Omniscio.share.extend()` resolves to. */
+export interface BridgeShareExtendResult {
+  token: string
+  /** The public link, unchanged. */
+  url: string
+  /** The new end date, as an ISO timestamp. */
+  expiresAt: string
+  /** `true` when Omniscio could not confirm the new end date with the share service. The link may still end at the old date; call extend again for a definite answer. */
+  pending: boolean
+}
+
 export interface BridgeSnip {
   capture(): Promise<unknown>
 }
@@ -3048,6 +3067,13 @@ export interface BridgeShare {
    * that is not one of this plugin's own shares.
    */
   revokeArtifact(opts: { token: string }): Promise<BridgeShareRevokeResult>
+  /**
+   * Move the end date of a link this plugin published later, keeping the same address, password and
+   * audience. Needs `firebase`. Check for `share-extend`. A link can be renewed repeatedly, each
+   * call at most 180 days from now and never past 700 days after it was published. A revoke made
+   * while a renewal is in flight is never overwritten; a shorter date can be extended again later.
+   */
+  extend(opts: BridgeShareExtendRequest): Promise<BridgeShareExtendResult>
   /**
    * How often a link this plugin published was opened. `null` for any token that is not one of this
    * plugin's links. Needs `firebase`. Check for `share-artifact-views`.

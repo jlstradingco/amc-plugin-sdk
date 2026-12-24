@@ -22,6 +22,13 @@ which are released together.
   of guessing one. A status column the user cannot see is never named.
 - **Quick answers from `ai.completeText`.** A new optional `thinking: 'off'` asks for an answer
   without the model's reasoning step, or at its lowest effort where it cannot be switched off.
+- **`share.extend` renews the end date of a link your plugin published.** Call
+  `Omniscio.share.extend({ token, expiresInDays })` to move a live link's end date later, keeping
+  the same address, password and audience. `expiresInDays` is 1 to 180 whole days from now, and a
+  link's end can never pass 700 days after it was published. Requires the `firebase` permission (a
+  page-, picture- or video-only plugin must also declare it). Check for the `share-extend` host
+  capability token first. The call resolves `{ token, url, expiresAt, pending }`; refusals carry
+  `err.code` and a finer `err.reason`. Full notes: `docs/api/share.md`.
 
 ## [4.0.0] - 2026-12-22
 
