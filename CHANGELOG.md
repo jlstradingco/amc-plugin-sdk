@@ -13,6 +13,10 @@ which are released together.
 
 ### Added
 
+- **A rail plugin is told which of its chats is open.** `rail.chatSessionId` on the `surfaceTab` command is
+  the id of the chat beside your rail, or `null`, so your menu can follow a chat the person opened from
+  somewhere else. Omniscio also opens a rail plugin on its own page when it was left there, instead of
+  putting a waiting chat over it.
 - **A rail chat can wear your plugin's look.** `host.setSurfaceTab` accepts `rail.chatLook`
   (`'light'` or `'dark'`), which draws your open chat as a rounded panel in that look, and the
   `surfaceTab` command carries `rail.chatOpen`. Send it only when `host.getCapabilities()` lists

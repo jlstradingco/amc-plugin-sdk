@@ -666,6 +666,11 @@ async function openChatInMyLook(sessionId: string, look: 'light' | 'dark') {
   so do menus and dialogs that open over the whole app.
 - Your page shows through the gap. `surfaceTab` carries `rail.chatOpen`, which is `true` while one of
   your chats is on screen, so you can keep the page plain behind it.
+- `rail.chatSessionId` is the id of that chat, or `null` when none is open. The person can open one of your
+  chats from the Inbox or a notification, so use it to move your own menu to match. It never names a chat
+  from another project. An older Omniscio leaves the key out.
+- Omniscio opens your plugin on your own page when that is where the person left it, with no chat picked for
+  them. When `rail.chatSessionId` is present, a chat that is open is one the person chose.
 - An Omniscio without the `rail-chat-look` token refuses the whole call, so check for it first.
   Desktop only: a phone accepts the value and draws the chat as usual.
 
