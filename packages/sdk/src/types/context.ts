@@ -2,6 +2,11 @@ import type {
   BridgeAiAvailability,
   BridgeAiStrictAvailability,
   BridgeAiUsage,
+  BridgeApprovalCancelResult,
+  BridgeApprovalDecision,
+  BridgeApprovalRaiseResult,
+  BridgeApprovalRequest,
+  BridgeApprovalStatusResult,
   BridgeImageRefusal,
   BridgeImageSpend,
   BridgeLive,
@@ -5182,6 +5187,14 @@ export interface PluginFriction {
   openSession(input: { sessionId: string }): Promise<FrictionOpenSessionResult>
 }
 
+export interface PluginApprovals {
+  request(request: BridgeApprovalRequest): Promise<BridgeApprovalRaiseResult>
+  status(request: { requestId: string }): Promise<BridgeApprovalStatusResult>
+  cancel(request: { requestId: string }): Promise<BridgeApprovalCancelResult>
+  pending(): Promise<{ decisions: BridgeApprovalDecision[] }>
+  ack(request: { requestId: string }): Promise<{ requestId: string; acked: boolean }>
+}
+
 export interface PluginContext {
   pluginId: string
   pluginVersion: string
@@ -5237,6 +5250,7 @@ export interface PluginContext {
   widget?: PluginBackendWidget
   toast: PluginToast
   inbox: PluginInbox
+  approvals?: PluginApprovals
   /** Requires `notifications`. See {@link PluginNotifications}. */
   notifications?: PluginNotifications
   auth: PluginAuth

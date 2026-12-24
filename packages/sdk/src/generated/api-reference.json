@@ -433,39 +433,39 @@
       }
     },
     "approvals": {
-      "availability": "Webview only",
-      "availabilityDetail": "Webview only (`Omniscio.approvals`)",
+      "availability": "Both",
+      "availabilityDetail": "Both (backend `ctx.approvals` / frontend `Omniscio.approvals`)",
       "permissionSummary": "`approvals`",
       "permissionDetail": "`approvals`",
       "methods": {
         "ack": {
-          "surfaces": "webview",
+          "surfaces": "both",
           "permission": "approvals",
-          "availabilityDetail": "Webview only (`Omniscio.approvals`)",
+          "availabilityDetail": "Both (backend `ctx.approvals` / frontend `Omniscio.approvals`)",
           "permissionDetail": "`approvals`"
         },
         "cancel": {
-          "surfaces": "webview",
+          "surfaces": "both",
           "permission": "approvals",
-          "availabilityDetail": "Webview only (`Omniscio.approvals`)",
+          "availabilityDetail": "Both (backend `ctx.approvals` / frontend `Omniscio.approvals`)",
           "permissionDetail": "`approvals`"
         },
         "pending": {
-          "surfaces": "webview",
+          "surfaces": "both",
           "permission": "approvals",
-          "availabilityDetail": "Webview only (`Omniscio.approvals`)",
+          "availabilityDetail": "Both (backend `ctx.approvals` / frontend `Omniscio.approvals`)",
           "permissionDetail": "`approvals`"
         },
         "request": {
-          "surfaces": "webview",
+          "surfaces": "both",
           "permission": "approvals",
-          "availabilityDetail": "Webview only (`Omniscio.approvals`)",
+          "availabilityDetail": "Both (backend `ctx.approvals` / frontend `Omniscio.approvals`)",
           "permissionDetail": "`approvals`"
         },
         "status": {
-          "surfaces": "webview",
+          "surfaces": "both",
           "permission": "approvals",
-          "availabilityDetail": "Webview only (`Omniscio.approvals`)",
+          "availabilityDetail": "Both (backend `ctx.approvals` / frontend `Omniscio.approvals`)",
           "permissionDetail": "`approvals`"
         }
       }

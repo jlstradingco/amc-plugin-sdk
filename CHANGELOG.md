@@ -80,6 +80,22 @@ remain deferred and are not removed in this release.
   owner plugin. Third-party plugins must stop calling `Omniscio.decks.assembleFile()` and
   `Omniscio.decks.researchTopic()`; there is no public plugin-bridge replacement.
 
+### Migration notes
+
+- **Marketplace messages over 300 characters are shortened.** Automation rejection messages and
+  server validation errors keep a short server message verbatim; a message longer than 300
+  characters is replaced by a fixed fallback that names the HTTP status or says the validation
+  error is too long to show.
+- **`omniscio-plugin status` no longer starts a login.** Run `omniscio-plugin login` first; when
+  signed out with no stored token, `status` prints an error naming `omniscio-plugin login` and
+  exits 1, so it is safe in CI.
+- **The testing RPC double records call origin.** `createRpcDouble()` now carries
+  `ctx.rpc.callOrigin()` and `invokeFrom(origin, method, ...args)`. `backend.invoke` keeps the
+  desktop origin, so 3.5.0-style tests behave as before.
+- **`Omniscio.ai.completeText(request)` is new on the webview bridge.** It takes a
+  `BridgeTextCompletionRequest` and resolves a `BridgeTextCompletionResult`. Hand-written
+  `BridgeAi` fakes must add `completeText`; 3.5.0 callers have no need to call it.
+
 ### Flagged but compatible
 
 - **Shipped runtime files changed in the CLI and SDK; no plugin or script change is required.**

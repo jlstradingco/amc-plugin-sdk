@@ -4567,6 +4567,41 @@
       "gate": "firstParty"
     },
     {
+      "method": "ctx.approvals.ack",
+      "permissions": [
+        "approvals"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.approvals.cancel",
+      "permissions": [
+        "approvals"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.approvals.pending",
+      "permissions": [
+        "approvals"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.approvals.request",
+      "permissions": [
+        "approvals"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.approvals.status",
+      "permissions": [
+        "approvals"
+      ],
+      "gate": "permission"
+    },
+    {
       "method": "ctx.auth.getGoogleIdToken",
       "permissions": [
         "auth"

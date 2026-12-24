@@ -1557,6 +1557,13 @@ export interface PluginContext {
     "undo": (...args: unknown[]) => Promise<unknown>
     "writeKit": (...args: unknown[]) => Promise<unknown>
   }
+  "approvals": {
+    "ack": (...args: unknown[]) => Promise<unknown>
+    "cancel": (...args: unknown[]) => Promise<unknown>
+    "pending": (...args: unknown[]) => Promise<unknown>
+    "request": (...args: unknown[]) => Promise<unknown>
+    "status": (...args: unknown[]) => Promise<unknown>
+  }
   "auth": {
     "getGoogleIdToken": (...args: unknown[]) => Promise<unknown>
     "getSession": (...args: unknown[]) => Promise<unknown>
