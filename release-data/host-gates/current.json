@@ -4362,6 +4362,11 @@
       "gate": "none"
     },
     {
+      "method": "ctx.adsLedger.call",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
       "method": "ctx.agentTools.retry",
       "permissions": [],
       "gate": "none"

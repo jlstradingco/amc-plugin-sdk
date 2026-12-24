@@ -4471,6 +4471,30 @@ export interface PluginAdCatalog {
   statusBatch(input: { ids: string[] }): Promise<unknown>
 }
 
+/**
+ * The shared spend ledger, called as the signed-in person through the host's first-party
+ * bridge. It is reserved to the bundled Search Ads plugin: the host refuses every other caller,
+ * and it never hands the plugin a bearer token or an arbitrary URL.
+ */
+export interface PluginAdsLedger {
+  call(
+    callName:
+      | 'adsLedgerReserve'
+      | 'adsLedgerRelease'
+      | 'adsLedgerSettle'
+      | 'adsLedgerCreateBrand'
+      | 'adsLedgerSetLimits'
+      | 'adsLedgerSetStop'
+      | 'adsLedgerClearStop'
+      | 'adsLedgerRecordSpend'
+      | 'adsLedgerReadLimits'
+      | 'adsLedgerCheckCeiling'
+      | 'adsLedgerClearHolds'
+      | 'adsLedgerSetChannelDisconnected',
+    data: Record<string, unknown>
+  ): Promise<unknown>
+}
+
 /** One record this plugin keeps in the workspace the person is signed in to. */
 export interface PluginTeamCloudRecord {
   id: string
@@ -5453,6 +5477,11 @@ export interface PluginContext {
    * Optional so a `PluginContext` double written before the SDK typed it still compiles.
    */
   adCatalog?: PluginAdCatalog
+  /**
+   * Backend only, and reserved to the bundled Search Ads plugin. See {@link PluginAdsLedger}.
+   * Optional so a `PluginContext` double written before the SDK typed it still compiles.
+   */
+  adsLedger?: PluginAdsLedger
   /**
    * Backend only. Requires `teamCloud`. See {@link PluginTeamCloud}. Optional, so a
    * `PluginContext` double written before the SDK typed it still compiles.

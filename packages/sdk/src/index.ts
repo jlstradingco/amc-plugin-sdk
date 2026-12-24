@@ -444,6 +444,7 @@ export type {
   PluginNetlify,
   PluginNetlifyStatus,
   PluginNetlifyHandoverResult,
+  PluginAdsLedger,
   // Backend types
   PluginBackend,
   PluginActivate,

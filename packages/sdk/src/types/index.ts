@@ -94,6 +94,7 @@ export type {
   PluginFloorPinAnswer, PluginFloor, PluginPin,
   FrictionReviewIntervalValue, FrictionReviewIntervalHours, FrictionSettingSource, FrictionReviewModelPair, FrictionReviewIntervalView, FrictionReviewModelView, FrictionProjectReviewView, FrictionReviewPatch, FrictionProject, FrictionRepoActivity, FrictionMember, FrictionTakenBy, FrictionFixer, FrictionCause, FrictionInProgress, FrictionOutcomeResult, FrictionOutcome, FrictionSpend, FrictionReview, FrictionSnapshot, FrictionHostSettings, FrictionHostPatch, FrictionProjectPatch, FrictionSettings, FrictionSettingsPatch, FrictionSettingsResult, FrictionCloseResult, FrictionReopenResult, FrictionTakeResult, FrictionReleaseResult, FrictionOpenSessionResult, FrictionStartFixResult, FrictionTickOutcome, FrictionTickRoute, FrictionTickBusy, FrictionTickOverseer, FrictionRoundDecision, FrictionProjectRoundResult, FrictionReviewNowResult, PluginFriction,
   PluginNetlify, PluginNetlifyStatus, PluginNetlifyHandoverResult,
+  PluginAdsLedger,
   ListingFillFieldType, ListingFillRisk, ListingFillSelectOption, ListingFillField,
   ListingFillFieldValue, ListingFillRefusalCode, ListingFillRefusal, ListingFillPreviewRequest,
   ListingFillPreviewResult, ListingFillConsentRequest, ListingFillConsentResult,

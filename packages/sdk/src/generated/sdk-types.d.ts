@@ -1527,6 +1527,9 @@ export interface PluginContext {
     "taxonomy": (...args: unknown[]) => Promise<unknown>
     "thumb": (...args: unknown[]) => Promise<unknown>
   }
+  "adsLedger": {
+    "call": (...args: unknown[]) => Promise<unknown>
+  }
   "agentTools": {
     "retry": (...args: unknown[]) => Promise<unknown>
     "status": (...args: unknown[]) => Promise<unknown>

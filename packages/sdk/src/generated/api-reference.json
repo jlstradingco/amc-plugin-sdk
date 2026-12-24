@@ -50,6 +50,21 @@
         }
       }
     },
+    "adsLedger": {
+      "availability": "Backend only",
+      "availabilityDetail": "Backend only (`ctx.adsLedger`)",
+      "permissionSummary": "None",
+      "permissionDetail": "None (`search-ads` plugin only)",
+      "methods": {
+        "call": {
+          "surfaces": "backend",
+          "permission": "none",
+          "ownerPlugin": "search-ads",
+          "availabilityDetail": "Backend only (`ctx.adsLedger`)",
+          "permissionDetail": "None (`search-ads` plugin only)"
+        }
+      }
+    },
     "agentTools": {
       "availability": "Backend only",
       "availabilityDetail": "Backend only (`ctx.agentTools`)",

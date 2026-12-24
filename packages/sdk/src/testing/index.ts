@@ -71,6 +71,7 @@ import type {
 import type {
   AppClonerStudyStatus,
   PluginAppCloner,
+  PluginAdsLedger,
   PluginAgentToolStatus,
   PluginBrandRef,
   PluginLabelImageJob,
@@ -207,6 +208,8 @@ export interface TestContextOptions {
   /** Without an override every print job answers `status: 'spooled'` for the printer it named. */
   printJob?: (job: PluginLabelImageJob | PluginRawJob) => PluginPrintJobResult | Promise<PluginPrintJobResult>
   oauth?: (request: PluginOAuthRequest) => PluginOAuthResult | Promise<PluginOAuthResult>
+  /** Answers `ctx.adsLedger.call(name, data)`. Without it `ctx.adsLedger` is absent. */
+  adsLedger?: PluginAdsLedger
   db?: {
     /**
      * What `ctx.db.stats()` reports as its `method`. Defaults to 'payload-estimate',
@@ -1666,6 +1669,8 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
           status: { connected: false, accountId: null, accountName: null }
         })
     },
+
+    ...(opts.adsLedger === undefined ? {} : { adsLedger: opts.adsLedger }),
 
     brands: {
       list: () => Promise.resolve({ kits: [...(opts.brands ?? [])] }),
