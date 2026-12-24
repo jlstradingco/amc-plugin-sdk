@@ -5750,6 +5750,62 @@
       "gate": "permission"
     },
     {
+      "method": "ctx.musicFolder.enrollStandard",
+      "permissions": [
+        "musicFolders"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "ctx.musicFolder.list",
+      "permissions": [
+        "musicFolders"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "ctx.musicFolder.mediaUrl",
+      "permissions": [
+        "musicFolders"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "ctx.musicFolder.pick",
+      "permissions": [
+        "musicFolders"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "ctx.musicFolder.remove",
+      "permissions": [
+        "musicFolders"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "ctx.musicFolder.scan",
+      "permissions": [
+        "musicFolders"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "ctx.musicFolder.unwatch",
+      "permissions": [
+        "musicFolders"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "ctx.musicFolder.watch",
+      "permissions": [
+        "musicFolders"
+      ],
+      "gate": "ownerPlugin"
+    },
+    {
       "method": "ctx.netlify.connectFromPlugin",
       "permissions": [
         "netlify"

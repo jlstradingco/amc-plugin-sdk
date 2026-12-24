@@ -446,6 +446,15 @@
     ]
   },
   {
+    "name": "musicFolders",
+    "label": "Music folders",
+    "description": "Read the music files in your Music folder and other folders you choose, including their song tags, and play them in Media. It never changes or deletes your files.",
+    "tier": "elevated",
+    "namespaces": [
+      "musicFolder"
+    ]
+  },
+  {
     "name": "youtubeKeySetup",
     "label": "YouTube Key Setup",
     "description": "Open a Google sign-in window and create a YouTube-only API key in your own Google Cloud account",

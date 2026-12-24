@@ -181,6 +181,12 @@ export type {
   ListingFillFillRequest,
   ListingFillFillResult,
   PluginListingFill,
+  PluginMusicFolder,
+  PluginMusicFolderSummary,
+  PluginMusicFileRow,
+  PluginMusicScanSkipped,
+  PluginMusicFolderError,
+  PluginMusicFolderEnrollState,
   // Workspace (`workspace.read` / `.write` / `.exec`)
   WorktreeRef,
   WorktreeStatus,

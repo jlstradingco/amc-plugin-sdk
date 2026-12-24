@@ -58,6 +58,7 @@ mediaKeys
 members.manage
 members.read
 microphone
+musicFolders
 navigation
 netlify
 network

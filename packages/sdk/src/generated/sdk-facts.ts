@@ -71,6 +71,7 @@ export const PLUGIN_PERMISSIONS = [
   "chrome.widget",
   "launch",
   "mediaKeys",
+  "musicFolders",
   "youtubeKeySetup",
   "firebase",
   "recording",

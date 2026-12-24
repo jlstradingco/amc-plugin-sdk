@@ -130,6 +130,7 @@ describe('SDK <-> host permission parity', () => {
     'network.upload': { surface: BRIDGE, key: 'http' },
     launch: null,
     mediaKeys: { surface: CTX, key: 'media' },
+    musicFolders: null,
     youtubeKeySetup: { surface: CTX, key: 'youtube' },
     oauth: null,
     'oauth.assistedSignIn': { surface: CTX, key: 'oauth' },

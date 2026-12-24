@@ -54,6 +54,7 @@ export type PluginPermission =
   | "chrome.widget"
   | "launch"
   | "mediaKeys"
+  | "musicFolders"
   | "youtubeKeySetup"
   | "firebase"
   | "recording"
@@ -425,7 +426,7 @@ export interface PluginManifest {
       "riskLevel": "low" | "medium" | "high"
     }
   }>
-  "permissions"?: Array<"storage" | "secrets" | "sessions" | "ai" | "ai.subscription" | "ai.images" | "ai.imageDelete" | "ai.clips" | "ai.music" | "tts" | "stt" | "microphone" | "network" | "network.upload" | "cron" | "cli" | "notifications" | "system" | "rss" | "auth" | "auth.session" | "auth.sharedSignIn" | "auth.actAsUser" | "sessions.readHistory" | "sessions.images" | "boards.read" | "boards.link" | "boards.write" | "tasks.read" | "tasks.write" | "sessions.launchAny" | "sessions.observeStatus" | "sessions.control" | "vault.read" | "vault.write" | "calendar.read" | "timeTracker.read" | "timeTracker.write" | "storageBackup.read" | "calendar.write" | "teamChat.read" | "teamChat.write" | "inbox" | "inbox.read" | "navigation" | "chrome" | "chrome.widget" | "launch" | "mediaKeys" | "youtubeKeySetup" | "firebase" | "recording" | "spend" | "spend.report" | "performance.read" | "marketing" | "coreRead" | "oauth" | "oauth.assistedSignIn" | "channel" | "workspace.read" | "workspace.write" | "workspace.exec" | "documents.read" | "itemFolders" | "print" | "share.images" | "share.video" | "share.pages" | "docs.publish" | "app.reads" | "documents.write" | "documents.convert" | "documents.pages" | "documents.uploads" | "members.read" | "members.manage" | "people.read" | "coaching-profile" | "brands" | "netlify" | "teamCloud" | "teamChat.emoji" | "handoff" | "reports" | "feedback" | "email.send" | "email.outbound" | "channels.publish" | "sms.send" | "encryption.read" | "pickedItem.read" | "plugins.read" | "limits" | "credits.read" | "webassembly" | "email.fromName" | "live" | "cardService" | "appCloner" | "profile.photo" | "image" | "presence" | "overlayCards" | "snip" | "quickClip" | "phoneUpload" | "sprintSignals" | "film" | "publicPage" | "listingFill" | "sharedReview" | "localSigning" | "friction" | "crm-leads" | "approvals" | "auth.accountAddon">
+  "permissions"?: Array<"storage" | "secrets" | "sessions" | "ai" | "ai.subscription" | "ai.images" | "ai.imageDelete" | "ai.clips" | "ai.music" | "tts" | "stt" | "microphone" | "network" | "network.upload" | "cron" | "cli" | "notifications" | "system" | "rss" | "auth" | "auth.session" | "auth.sharedSignIn" | "auth.actAsUser" | "sessions.readHistory" | "sessions.images" | "boards.read" | "boards.link" | "boards.write" | "tasks.read" | "tasks.write" | "sessions.launchAny" | "sessions.observeStatus" | "sessions.control" | "vault.read" | "vault.write" | "calendar.read" | "timeTracker.read" | "timeTracker.write" | "storageBackup.read" | "calendar.write" | "teamChat.read" | "teamChat.write" | "inbox" | "inbox.read" | "navigation" | "chrome" | "chrome.widget" | "launch" | "mediaKeys" | "musicFolders" | "youtubeKeySetup" | "firebase" | "recording" | "spend" | "spend.report" | "performance.read" | "marketing" | "coreRead" | "oauth" | "oauth.assistedSignIn" | "channel" | "workspace.read" | "workspace.write" | "workspace.exec" | "documents.read" | "itemFolders" | "print" | "share.images" | "share.video" | "share.pages" | "docs.publish" | "app.reads" | "documents.write" | "documents.convert" | "documents.pages" | "documents.uploads" | "members.read" | "members.manage" | "people.read" | "coaching-profile" | "brands" | "netlify" | "teamCloud" | "teamChat.emoji" | "handoff" | "reports" | "feedback" | "email.send" | "email.outbound" | "channels.publish" | "sms.send" | "encryption.read" | "pickedItem.read" | "plugins.read" | "limits" | "credits.read" | "webassembly" | "email.fromName" | "live" | "cardService" | "appCloner" | "profile.photo" | "image" | "presence" | "overlayCards" | "snip" | "quickClip" | "phoneUpload" | "sprintSignals" | "film" | "publicPage" | "listingFill" | "sharedReview" | "localSigning" | "friction" | "crm-leads" | "approvals" | "auth.accountAddon">
   "mobile"?: boolean
   "usageActions"?: Array<string>
   "aiCostLabels"?: Array<string>
@@ -1823,6 +1824,16 @@ export interface PluginContext {
   }
   "members": {
     "list": (...args: unknown[]) => Promise<unknown>
+  }
+  "musicFolder": {
+    "enrollStandard": (...args: unknown[]) => Promise<unknown>
+    "list": (...args: unknown[]) => Promise<unknown>
+    "mediaUrl": (...args: unknown[]) => Promise<unknown>
+    "pick": (...args: unknown[]) => Promise<unknown>
+    "remove": (...args: unknown[]) => Promise<unknown>
+    "scan": (...args: unknown[]) => Promise<unknown>
+    "unwatch": (...args: unknown[]) => Promise<unknown>
+    "watch": (...args: unknown[]) => Promise<unknown>
   }
   "netlify": {
     "connectFromPlugin": (...args: unknown[]) => Promise<unknown>

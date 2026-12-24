@@ -99,6 +99,8 @@ export type {
   ListingFillFieldValue, ListingFillRefusalCode, ListingFillRefusal, ListingFillPreviewRequest,
   ListingFillPreviewResult, ListingFillConsentRequest, ListingFillConsentResult,
   ListingFillFillRequest, ListingFillFillResult, PluginListingFill,
+  PluginMusicFolder, PluginMusicFolderSummary, PluginMusicFileRow, PluginMusicScanSkipped,
+  PluginMusicFolderError, PluginMusicFolderEnrollState,
 } from './context.js'
 
 // Titlebar and sidebar widgets (`chrome.widget`) — declared with the bridge types

@@ -4699,6 +4699,70 @@
         }
       }
     },
+    "musicFolder": {
+      "availability": "Backend only",
+      "availabilityDetail": "Backend only (`ctx.musicFolder`)",
+      "permissionSummary": "`musicFolders` (elevated)",
+      "permissionDetail": "`musicFolders` (elevated) (`media` plugin only)",
+      "methods": {
+        "enrollStandard": {
+          "surfaces": "backend",
+          "permission": "musicFolders",
+          "ownerPlugin": "media",
+          "availabilityDetail": "Backend only (`ctx.musicFolder`)",
+          "permissionDetail": "`musicFolders` (elevated) (`media` plugin only)"
+        },
+        "list": {
+          "surfaces": "backend",
+          "permission": "musicFolders",
+          "ownerPlugin": "media",
+          "availabilityDetail": "Backend only (`ctx.musicFolder`)",
+          "permissionDetail": "`musicFolders` (elevated) (`media` plugin only)"
+        },
+        "mediaUrl": {
+          "surfaces": "backend",
+          "permission": "musicFolders",
+          "ownerPlugin": "media",
+          "availabilityDetail": "Backend only (`ctx.musicFolder`)",
+          "permissionDetail": "`musicFolders` (elevated) (`media` plugin only)"
+        },
+        "pick": {
+          "surfaces": "backend",
+          "permission": "musicFolders",
+          "ownerPlugin": "media",
+          "availabilityDetail": "Backend only (`ctx.musicFolder`)",
+          "permissionDetail": "`musicFolders` (elevated) (`media` plugin only)"
+        },
+        "remove": {
+          "surfaces": "backend",
+          "permission": "musicFolders",
+          "ownerPlugin": "media",
+          "availabilityDetail": "Backend only (`ctx.musicFolder`)",
+          "permissionDetail": "`musicFolders` (elevated) (`media` plugin only)"
+        },
+        "scan": {
+          "surfaces": "backend",
+          "permission": "musicFolders",
+          "ownerPlugin": "media",
+          "availabilityDetail": "Backend only (`ctx.musicFolder`)",
+          "permissionDetail": "`musicFolders` (elevated) (`media` plugin only)"
+        },
+        "unwatch": {
+          "surfaces": "backend",
+          "permission": "musicFolders",
+          "ownerPlugin": "media",
+          "availabilityDetail": "Backend only (`ctx.musicFolder`)",
+          "permissionDetail": "`musicFolders` (elevated) (`media` plugin only)"
+        },
+        "watch": {
+          "surfaces": "backend",
+          "permission": "musicFolders",
+          "ownerPlugin": "media",
+          "availabilityDetail": "Backend only (`ctx.musicFolder`)",
+          "permissionDetail": "`musicFolders` (elevated) (`media` plugin only)"
+        }
+      }
+    },
     "navigation": {
       "availability": "Webview only",
       "availabilityDetail": "Webview only (`Omniscio.navigation`)",

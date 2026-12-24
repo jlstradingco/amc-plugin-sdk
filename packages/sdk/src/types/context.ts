@@ -3794,6 +3794,87 @@ export interface PluginHomeServers {
   request(input: PluginHomeServerRequestInput): Promise<PluginHomeServerRequestResult>
 }
 
+export interface PluginMusicFolderSummary {
+  id: string
+  label: string
+  kind: 'standard' | 'picked'
+  path: string
+  addedAt: number
+}
+
+export interface PluginMusicFileRow {
+  fileId: string
+  folderId: string
+  relativePath: string
+  name: string
+  ext: string
+  sizeBytes: number
+  modifiedAt: number
+  title: string
+  artist: string
+  album: string | null
+  albumArtist: string | null
+  track: number | null
+  disc: number | null
+  year: number | null
+  genre: string | null
+  isrc: string | null
+  explicit: boolean | null
+  durationMs: number | null
+  bitrate: number | null
+  sampleRate: number | null
+  placeholder: boolean
+  tagsRead: boolean
+}
+
+export interface PluginMusicScanSkipped {
+  placeholders: number
+  symlinks: number
+  unreadable: number
+}
+
+export interface PluginMusicFolderError {
+  ok: false
+  error: 'not-found' | 'folder-missing' | 'busy' | 'stale-cursor' | 'unavailable' | 'not-a-folder'
+}
+
+export type PluginMusicFolderEnrollState = 'enrolled' | 'hidden' | 'not-found' | 'empty'
+
+export interface PluginMusicFolder {
+  enrollStandard(): Promise<
+    | {
+        ok: true
+        state: PluginMusicFolderEnrollState
+        folder: PluginMusicFolderSummary | null
+        created: boolean
+      }
+    | PluginMusicFolderError
+  >
+  pick(): Promise<
+    | { ok: true; state: 'picked'; folder: PluginMusicFolderSummary }
+    | { ok: true; state: 'cancelled' }
+    | PluginMusicFolderError
+  >
+  list(): Promise<{ ok: true; folders: PluginMusicFolderSummary[] } | PluginMusicFolderError>
+  remove(id: string): Promise<{ ok: true; removed: boolean } | PluginMusicFolderError>
+  scan(
+    id: string,
+    cursor?: string | null
+  ): Promise<
+    | {
+        ok: true
+        rows: PluginMusicFileRow[]
+        cursor: string | null
+        done: boolean
+        skipped: PluginMusicScanSkipped
+      }
+    | PluginMusicFolderError
+  >
+  watch(id: string): Promise<{ ok: true; watching: boolean } | PluginMusicFolderError>
+  unwatch(id: string): Promise<{ ok: true; watching: boolean } | PluginMusicFolderError>
+  mediaUrl(fileId: string): Promise<{ ok: true; url: string; mime: string } | PluginMusicFolderError>
+}
+
 /** Where a YouTube key setup run is. `done` carries the key once; `failed` carries a reason. */
 export type PluginYouTubeKeySetupPhase =
   | 'idle'
@@ -5422,6 +5503,8 @@ export interface PluginContext {
   launch?: PluginLaunch
   /** Backend only. Requires `mediaKeys`. See {@link PluginMedia}. Optional for the same reason as `members`. */
   media?: PluginMedia
+  /** Backend only. Requires `musicFolders`. See {@link PluginMusicFolder}. Optional for the same reason as `members`. */
+  musicFolder?: PluginMusicFolder
   /** Backend only. Requires `youtubeKeySetup`. See {@link PluginYouTube}. Optional for the same reason as `members`. */
   youtube?: PluginYouTube
   /** Backend only. Requires `network`. See {@link PluginHomeServers}. Optional for the same reason as `members`. */

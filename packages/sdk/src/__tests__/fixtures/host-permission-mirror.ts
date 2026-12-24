@@ -96,6 +96,7 @@ export const HOST_PERMISSIONS = [
   'chrome.widget',
   'launch',
   'mediaKeys',
+  'musicFolders',
   'youtubeKeySetup',
   'firebase',
   'recording',
@@ -165,7 +166,7 @@ export const HOST_PERMISSIONS = [
   'approvals',
 ] as const
 
-export const HOST_UNION_SIZE = 117
+export const HOST_UNION_SIZE = 118
 
 export const SDK_AHEAD_PERMISSIONS = [] as const
 

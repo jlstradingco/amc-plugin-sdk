@@ -52,6 +52,7 @@ export const PUBLISHED_PERMISSIONS: string[] = [
   'chrome.widget',
   'launch',
   'mediaKeys',
+  'musicFolders',
   'youtubeKeySetup',
   'firebase',
   'recording',

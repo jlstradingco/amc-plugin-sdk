@@ -1694,6 +1694,7 @@
           "chrome.widget",
           "launch",
           "mediaKeys",
+          "musicFolders",
           "youtubeKeySetup",
           "firebase",
           "recording",
@@ -1764,7 +1765,7 @@
           "auth.accountAddon"
         ]
       },
-      "maxItems": 117
+      "maxItems": 118
     },
     "mobile": {
       "type": "boolean"
