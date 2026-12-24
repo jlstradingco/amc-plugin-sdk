@@ -7320,19 +7320,40 @@
       "availability": "Both",
       "availabilityDetail": "Both (backend `ctx.window` / frontend `Omniscio.window`)",
       "permissionSummary": "None",
-      "permissionDetail": "None",
+      "permissionDetail": "None (first-party only) for `captureProtected`, `focus`, `setBounds`; None for `close`, `open`",
       "methods": {
+        "captureProtected": {
+          "surfaces": "both",
+          "permission": "none",
+          "firstParty": true,
+          "availabilityDetail": "Both (backend `ctx.window` / frontend `Omniscio.window`)",
+          "permissionDetail": "None (first-party only)"
+        },
         "close": {
           "surfaces": "both",
           "permission": "none",
           "availabilityDetail": "Both (backend `ctx.window` / frontend `Omniscio.window`)",
           "permissionDetail": "None"
         },
+        "focus": {
+          "surfaces": "both",
+          "permission": "none",
+          "firstParty": true,
+          "availabilityDetail": "Both (backend `ctx.window` / frontend `Omniscio.window`)",
+          "permissionDetail": "None (first-party only)"
+        },
         "open": {
           "surfaces": "both",
           "permission": "none",
           "availabilityDetail": "Both (backend `ctx.window` / frontend `Omniscio.window`)",
           "permissionDetail": "None"
+        },
+        "setBounds": {
+          "surfaces": "both",
+          "permission": "none",
+          "firstParty": true,
+          "availabilityDetail": "Both (backend `ctx.window` / frontend `Omniscio.window`)",
+          "permissionDetail": "None (first-party only)"
         }
       }
     },

@@ -657,7 +657,9 @@ async function openChatInMyLook(sessionId: string, look: 'light' | 'dark') {
 }
 ```
 
-- The chat becomes a rounded panel with a 14 px gap at the top, right and bottom, in that look.
+- The chat becomes a rounded panel in that look, with a gap of 14 of your page's own pixels at the
+  top, right and bottom. The gap is measured from your page's edges, so a menu with the same margin
+  lines up with it at any text size.
 - Send it on every call, like the rest of `rail`. Send it again with the current tab when your look
   changes, and the open chat follows. Leave it out and the chat looks as it always has.
 - Only your chat inside your plugin wears it. The same chat in the Inbox keeps the person's theme, and

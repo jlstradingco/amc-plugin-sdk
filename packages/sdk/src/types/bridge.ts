@@ -3558,12 +3558,37 @@ export interface BridgeTray {
  * itself when Omniscio restarts. Your plugin hears `window:closed` with the
  * window's key once it closes, and `window:visibility` with `{ key, state }`
  * when the window is `shown`, `hidden`, `minimized`, `restored` or `closed`.
+ *
+ * A declaration with `floating: true` (first-party plugins only) opens one small
+ * frameless window that stays on top and never takes keyboard focus on open.
+ * `setBounds` moves and resizes it and `focus` gives it the keyboard. Omniscio asks
+ * Windows to leave it out of screen captures. That is best effort, never proof that the
+ * window is private: Remote Desktop viewers still see the window, Windows 10 before
+ * version 2004 shows it as a black box, its title and what accessibility readers read
+ * are not covered, macOS screen capture can still record it
+ * and Linux has no capture exclusion.
+ * Omniscio does not ask for the window on every macOS Space. On Windows it may appear on
+ * every virtual desktop. A window opened or moved while you are presenting can appear on
+ * the shared screen. `captureProtected` answers `true` only
+ * when the exclusion was requested on Windows without an error. Do not decide to show
+ * private content on that answer alone.
  */
 export interface BridgeWindow {
   /** Opens your declared window, or brings it forward if it is already open. */
   open(key: string): Promise<'opened' | 'already-open' | 'refused'>
   /** Closes your declared window if it is open. */
   close(key: string): Promise<void>
+  /** Floating windows only. Absent on an Omniscio that predates it. */
+  setBounds?(key: string, bounds: { x?: number; y?: number; width?: number; height?: number }): Promise<void>
+  /** Floating windows only. Absent on an Omniscio that predates it. */
+  focus?(key: string): Promise<void>
+  /**
+   * Floating windows only. `true` means the window is open and its exclusion from screen
+   * captures was requested on Windows without an error. It is best effort, not a promise that
+   * nobody can see the window. `false` on macOS, on Linux and for a closed window. Absent on an
+   * Omniscio that predates it.
+   */
+  captureProtected?(key: string): Promise<boolean>
 }
 
 export type BridgeRunStartResult =

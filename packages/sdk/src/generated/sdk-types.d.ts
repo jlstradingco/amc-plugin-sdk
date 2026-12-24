@@ -250,6 +250,7 @@ export interface PluginManifest {
       "width"?: number
       "height"?: number
       "alwaysOnTop"?: boolean
+      "floating"?: boolean
     }>
     "hideProjectPanel"?: boolean
     "hideSessionsPane"?: boolean
@@ -1495,8 +1496,11 @@ export interface AgentMC {
     "set": (...args: unknown[]) => Promise<unknown>
   }
   "window": {
+    "captureProtected": (...args: unknown[]) => Promise<unknown>
     "close": (...args: unknown[]) => Promise<unknown>
+    "focus": (...args: unknown[]) => Promise<unknown>
     "open": (...args: unknown[]) => Promise<unknown>
+    "setBounds": (...args: unknown[]) => Promise<unknown>
   }
 }
 
@@ -2055,8 +2059,11 @@ export interface PluginContext {
     "set": (...args: unknown[]) => Promise<unknown>
   }
   "window": {
+    "captureProtected": (...args: unknown[]) => Promise<unknown>
     "close": (...args: unknown[]) => Promise<unknown>
+    "focus": (...args: unknown[]) => Promise<unknown>
     "open": (...args: unknown[]) => Promise<unknown>
+    "setBounds": (...args: unknown[]) => Promise<unknown>
   }
   "workspace": {
     "deleteFile": (...args: unknown[]) => Promise<unknown>

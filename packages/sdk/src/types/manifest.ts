@@ -739,9 +739,19 @@ export interface PluginManifest {
      * name it passes to `window.open(key)`. At most 4; keys are lowercase
      * letters, digits and hyphens (up to 40 characters); width and height are
      * 200-10000 px. Set `alwaysOnTop` to true to open the window above other
-     * windows; it defaults to false.
+     * windows; it defaults to false. At most one window may set `floating` to
+     * true (first-party plugins only): a frameless, always-on-top page that
+     * never takes focus when it opens. Omniscio asks Windows to leave it out
+     * of screen captures, best effort only: Remote Desktop viewers still see
+     * the window, Windows 10 before version 2004 shows it as a black box, its
+     * title and what accessibility readers read are not covered, macOS screen
+     * capture can still record it and Linux has no capture exclusion. Do not
+     * decide to show private content because the window is floating. Omniscio
+     * does not ask for the window on every macOS Space. On Windows it may
+     * appear on every virtual desktop. A window opened or moved while you are
+     * presenting can appear on the shared screen.
      */
-    windows?: Record<string, { entryPoint: string; title?: string; width?: number; height?: number; alwaysOnTop?: boolean }>
+    windows?: Record<string, { entryPoint: string; title?: string; width?: number; height?: number; alwaysOnTop?: boolean; floating?: boolean }>
     /**
      * A small window beside the system tray, opened by the plugin's own code with
      * `tray.openPopup()` and closed again on blur or Escape. `entryPoint` must be

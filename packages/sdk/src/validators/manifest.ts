@@ -690,11 +690,16 @@ const uiSchema = z.object({
         width: z.number().int().min(MANIFEST_VALUE_BOUNDS.windowSizeMin).max(MANIFEST_VALUE_BOUNDS.windowSizeMax).optional(),
         height: z.number().int().min(MANIFEST_VALUE_BOUNDS.windowSizeMin).max(MANIFEST_VALUE_BOUNDS.windowSizeMax).optional(),
         alwaysOnTop: z.boolean().optional(),
+        floating: z.boolean().optional(),
       })
     )
     .refine(
       (windows) => Object.keys(windows).length <= MANIFEST_VALUE_BOUNDS.windowsMax,
       `at most ${MANIFEST_VALUE_BOUNDS.windowsMax} windows may be declared`
+    )
+    .refine(
+      (windows) => Object.values(windows).filter((window) => window.floating === true).length <= 1,
+      'at most one window may be floating'
     )
     .optional(),
   trayPopup: z

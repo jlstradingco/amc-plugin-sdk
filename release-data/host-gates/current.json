@@ -4307,12 +4307,27 @@
       "gate": "permission"
     },
     {
+      "method": "bridge.window.captureProtected",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
       "method": "bridge.window.close",
       "permissions": [],
       "gate": "none"
     },
     {
+      "method": "bridge.window.focus",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
       "method": "bridge.window.open",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.window.setBounds",
       "permissions": [],
       "gate": "none"
     },
@@ -6716,12 +6731,27 @@
       "gate": "permission"
     },
     {
+      "method": "ctx.window.captureProtected",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
       "method": "ctx.window.close",
       "permissions": [],
       "gate": "none"
     },
     {
+      "method": "ctx.window.focus",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
       "method": "ctx.window.open",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "ctx.window.setBounds",
       "permissions": [],
       "gate": "none"
     },

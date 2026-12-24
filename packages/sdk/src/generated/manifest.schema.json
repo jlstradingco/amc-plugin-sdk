@@ -698,6 +698,9 @@
               },
               "alwaysOnTop": {
                 "type": "boolean"
+              },
+              "floating": {
+                "type": "boolean"
               }
             },
             "required": [
