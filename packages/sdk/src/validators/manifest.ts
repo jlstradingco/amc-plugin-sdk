@@ -433,6 +433,19 @@ const businessFieldSchema = z
   })
   .strict()
 
+const businessCompleteReadsSchema = z
+  .object({
+    command: z
+      .string()
+      .max(MANIFEST_VALUE_BOUNDS.businessCommandMax)
+      .regex(
+        BUSINESS_COMMAND,
+        'must name a command as "<type>.<verb>", lowercase letters, digits, underscores and dots, with the verb last'
+      ),
+    types: z.array(businessTypeId).min(1).max(64),
+  })
+  .strict()
+
 const businessTypeSchema = z
   .object({
     id: businessTypeId.optional(),
@@ -440,6 +453,7 @@ const businessTypeSchema = z
     version: businessVersion,
     commitment: z.array(z.enum(BUSINESS_COMMITMENT_STATES)).min(2).max(5).optional(),
     implements: businessImplements.optional(),
+    completeReads: businessCompleteReadsSchema.optional(),
     fields: z.record(businessDefinitionKey, businessFieldSchema).optional(),
   })
   .strict()

@@ -490,6 +490,10 @@ export interface PluginManifest {
       "version": string
       "commitment"?: Array<"draft" | "issued" | "posted" | "reversed" | "voided">
       "implements"?: Array<string>
+      "completeReads"?: {
+        "command": string
+        "types": Array<string>
+      }
       "fields"?: Record<string, {
         "visibility": "public" | "masked"
         "disclosure": "none" | "summary" | "full"

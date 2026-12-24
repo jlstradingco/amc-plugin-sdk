@@ -2193,6 +2193,31 @@
                 "minItems": 1,
                 "maxItems": 20
               },
+              "completeReads": {
+                "type": "object",
+                "properties": {
+                  "command": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+                  },
+                  "types": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 64,
+                      "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)*$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 64
+                  }
+                },
+                "required": [
+                  "command",
+                  "types"
+                ],
+                "additionalProperties": false
+              },
               "fields": {
                 "type": "object",
                 "propertyNames": {

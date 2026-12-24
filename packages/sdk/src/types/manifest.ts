@@ -448,6 +448,13 @@ export type PluginBusinessRiskClass = 'reversible' | 'posting' | 'protected'
 export type PluginBusinessSchedule = 'daily' | 'weekly' | 'monthly'
 
 /** One record type a business module declares. A `document` declares its commitment lifecycle. */
+export interface PluginBusinessCompleteReads {
+  /** The command that produces this record's derived content. */
+  command: string
+  /** The record types whose complete rows this record is derived from. */
+  types: string[]
+}
+
 export interface PluginBusinessType {
   /** The id other manifests use to reference this type, such as `sales.invoice`; defaults to `<namespace>.<key>`. A `custom.`, `biz.` or `fin.` prefix is reserved. */
   id?: string
@@ -456,6 +463,8 @@ export interface PluginBusinessType {
   commitment?: PluginBusinessCommitmentState[]
   /** The contracts this type implements, each `<id>@<major>` such as `sales.document@1`; a later version may add one and never drops one. */
   implements?: string[]
+  /** Opt-in reads declaration for a record type derived from whole-company inputs. */
+  completeReads?: PluginBusinessCompleteReads
   fields?: Record<string, PluginBusinessField>
 }
 
