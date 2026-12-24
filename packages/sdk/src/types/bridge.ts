@@ -2679,20 +2679,33 @@ export interface BridgeSharePublishImageRequest {
   expiresInDays?: 1 | 7 | 30
 }
 
-/** What to publish with `Omniscio.share.publishVideo()`. */
-export interface BridgeSharePublishVideoRequest {
-  /**
-   * One H.264 MP4 video (up to 12,582,912 bytes), as plain base64 with no `data:` prefix. Omniscio
-   * reads the type from the bytes; anything else is refused, whatever the file name says.
-   */
-  base64: string
-  /** Shown as the video's name. Its extension is ignored and replaced by the real type. */
-  fileName?: string
-  /** The page title. */
-  title?: string
-  /** How long the link lives: 1, 7 or 30 days. Omit it for 30 days. */
-  expiresInDays?: 1 | 7 | 30
-}
+/** What to publish with `Omniscio.share.publishVideo()`: a video's bytes, or a file path. */
+export type BridgeSharePublishVideoRequest =
+  | {
+      /**
+       * One H.264 MP4 video (up to 12,582,912 bytes), as plain base64 with no `data:` prefix.
+       * Omniscio reads the type from the bytes; anything else is refused, whatever the file name says.
+       */
+      base64: string
+      /** Shown as the video's name. Its extension is ignored and replaced by the real type. */
+      fileName?: string
+      /** The page title. */
+      title?: string
+      /** How long the link lives: 1, 7 or 30 days. Omit it for 30 days. */
+      expiresInDays?: 1 | 7 | 30
+    }
+  | {
+      /**
+       * A path inside the plugin's own data folder, up to 4096 characters, with no `..`, no drive or
+       * leading slash and no NUL. One H.264 MP4 video of up to 524,288,000 bytes. Needs the host
+       * capability `share-video-file`. Check `host.getCapabilities()` for it before calling.
+       */
+      path: string
+      /** The page title. */
+      title?: string
+      /** How long the link lives: 1, 7 or 30 days. Omit it for 30 days. */
+      expiresInDays?: 1 | 7 | 30
+    }
 
 /** What `Omniscio.share.revokeArtifact()` resolves to. */
 export interface BridgeShareRevokeResult {

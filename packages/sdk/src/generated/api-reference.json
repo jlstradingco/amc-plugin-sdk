@@ -5221,6 +5221,20 @@
         }
       }
     },
+    "outboundMail": {
+      "availability": "Backend only",
+      "availabilityDetail": "Backend only (`ctx.outboundMail`)",
+      "permissionSummary": "`email.outbound` (elevated)",
+      "permissionDetail": "`email.outbound` (elevated)",
+      "methods": {
+        "send": {
+          "surfaces": "backend",
+          "permission": "email.outbound",
+          "availabilityDetail": "Backend only (`ctx.outboundMail`)",
+          "permissionDetail": "`email.outbound` (elevated)"
+        }
+      }
+    },
     "overlayCards": {
       "availability": "Both",
       "availabilityDetail": "Both (backend `ctx.overlayCards` / frontend `Omniscio.overlayCards`)",

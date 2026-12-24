@@ -50,7 +50,7 @@ interface BridgeFilmStartRequest {
     startSeconds?: number      // wait this long before the track starts
   }[]
   durationSeconds: number      // 0.5 to 900
-  shareMaxBytes: number        // at least 1 MB, at most 12 MB
+  shareMaxBytes: number        // at least 1,000,000 bytes, at most 524,288,000 bytes (500 MiB)
   outputDir?: string           // a folder inside your data folder, created if missing; defaults to its root
   name: string                 // letters, digits, "-" and "_", up to 64
 }

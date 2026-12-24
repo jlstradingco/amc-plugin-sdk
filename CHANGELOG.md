@@ -29,6 +29,9 @@ which are released together.
   page-, picture- or video-only plugin must also declare it). Check for the `share-extend` host
   capability token first. The call resolves `{ token, url, expiresAt, pending }`; refusals carry
   `err.code` and a finer `err.reason`. Full notes: `docs/api/share.md`.
+- **`share.publishVideo` accepts a file path, not only base64.** Pass `{ path, title?, expiresInDays? }` with a path relative to the plugin's own data folder (1 to 4096 characters, no `..`, no absolute path, no NUL) to publish one H.264 MP4 of up to 524,288,000 bytes (500 MiB). The host copies the regular file into a private staging folder, blanks source metadata in place, publishes the copy and removes it when the publish call settles. The base64 shape stays at 12,582,912 bytes and takes the same check-and-blank path. One publish gets 15 minutes; when the 15 minutes are up, copying, blanking and uploading stop and the call fails. Check for the new `share-video-file` host capability token first. Path refusals carry `err.code` and a finer `err.reason` (`share-video-path-forbidden`, `share-video-not-found`, `share-video-busy`, `share-video-disk-full`). Full notes: `docs/api/share.md`.
+- **`film.start({ shareMaxBytes })`** now accepts 1,000,000 to 524,288,000 bytes (previously at most 12 MB).
+- **`BridgeSharePublishVideoRequest` is a union**: the base64 shape, or the new `path` shape.
 
 ## [4.0.0] - 2026-12-22
 

@@ -1,6 +1,6 @@
 # Share
 
-Publish an HTML page or one picture to Omniscio Shares as a public or workspace-only link, renew a link this plugin published, read how often it was opened, and take the link down again.
+Publish an HTML page, one picture or one video to Omniscio Shares as a public or workspace-only link, renew a link this plugin published, read how often it was opened, and take the link down again.
 
 <ApiGate namespace="share" />
 
@@ -67,6 +67,29 @@ Publish one PNG (up to 5,242,880 bytes) or one GIF (up to 8,388,608 bytes) as an
 
 ---
 
+### `publishVideo(opts: BridgeSharePublishVideoRequest): Promise<BridgeSharePublishResult>`
+
+Publish one H.264 MP4 video as a comments-off video page and resolve its link. Requires `share.video`, which is shown to the user as "Share Video"; `firebase` does not grant it.
+
+```js
+const { token, url, expiresAt } = await Omniscio.share.publishVideo({
+  base64: mp4BytesAsBase64, // plain base64, up to 12,582,912 bytes — or pass `path` instead
+  title: 'Trip film',
+  expiresInDays: 7
+})
+```
+
+- **Two ways to hand over the video.** `base64` carries the bytes (up to 12,582,912, no `data:` prefix). `path` names a file relative to the plugin's own data folder (1 to 4096 characters, no `..`, no absolute path, no NUL): one H.264 MP4 of up to 524,288,000 bytes. Check `host.getCapabilities()` for `share-video-file` before passing `path`; an older Omniscio refuses the call.
+- **The type comes from the bytes.** Only an H.264 MP4 passes; anything else is refused as `unsupported-type`, whatever the file name says. Source metadata boxes (`udta`, `meta` and XMP `uuid`) in the movie header and its tracks are blanked in place before upload: each becomes a `free` box of the same size with its payload zeroed, so the file size and every other byte stay the same. Boxes inside movie fragments (`moof`/`traf`) are not entered, as before.
+- **The link is a page with comments off.** The call has no option to turn comments on. `expiresInDays` is 1, 7 or 30 (30 when omitted). `publishVideo` takes no audience.
+- **A path publish copies first.** The host reads only a regular file inside the plugin's data folder (never a pipe, device, directory or link out of it), copies it to a private staging folder, checks and blanks the copy, and publishes that copy, never the source. The staged copy is removed once the publish call has settled, whether it succeeded or was refused. A second path publish from the same plugin while one is in flight is refused `CONFLICT` (`share-video-busy`). A `base64` publish is still staged and swept after 24 hours on success, as before.
+- **One publish gets 15 minutes.** When the 15 minutes are up, copying, blanking and uploading stop and the call fails.
+- **Every published video counts against the person's hosted-video allowance.**
+- **Rejects** with `FORBIDDEN` (`share-video-path-forbidden`), `NOT_FOUND` (`share-video-not-found`), `SHARE_TOO_LARGE`, `DISK_FULL` (`share-video-disk-full`), `CONFLICT` (`share-video-busy`), `SHARE_SIGN_IN_REQUIRED`, `firebase-quota`, `RATE_LIMITED` (more than ten publishes a minute for this plugin) or `VALIDATION_FAILED`.
+- If the call is cut off in the final confirming seconds after the upload has finished, the link can still become public even though the call fails; a plugin that did not receive the token cannot find or take down that link through the bridge, and `revokeArtifact({ token })` takes down a link only when the plugin has its token.
+
+---
+
 ### `extend(opts: BridgeShareExtendRequest): Promise<BridgeShareExtendResult>`
 
 Move the end date of a live link this plugin published later, keeping the same address, password and audience. Check `host.getCapabilities()` for `share-extend` before calling it.
@@ -83,7 +106,7 @@ const { token, url, expiresAt, pending } = await Omniscio.share.extend({
 - **The person stays in control.** A revoke or date change that lands while a renewal is in flight is never overwritten, and a revoke is final. A shorter date the person set can be extended again by a later renewal; tell the person that revoking the link in Shares is the lasting stop. Renewal stops when the link is revoked, deleted or expired, and when the plugin is removed.
 - **`pending`.** `true` means Omniscio could not confirm the new end date with the share service. The new date is kept with a retry mark, but it is not a promise: the link may still end at the old date (for example when the service missed the write or another account is signed in). Call `extend` again for a definite answer; while an end date is still unconfirmed a further `extend` rejects as `share-extend-unconfirmed` and says the date is unknown instead of stacking another date.
 - **Re-publishing can shorten it.** Publishing identical content again (with `publishImage`, or `publishArtifact` with `expiresInDays`) reuses the same link and may cut its end date back; `publishPage` never shortens it. Do not re-publish just to renew: use `extend`.
-- **Storage life.** The link's stored files live as long as its end date: the relay tears a share down within 48 hours after it ends, and its aged-video clean-up and storage lifecycles stay above 700 days (730 days on master), beyond the renewal cap.
+- **Storage life.** The link's stored files live as long as its end date. After a link ends, the share service's expiry sweep removes the whole share: it starts two days after the end date and runs every six hours (up to 25 shares a run). Separately, the share service removes stored videos 730 days after a share was created (its aged-video clean-up; a server setting, `SHARE_VIDEO_MAX_AGE_DAYS`, sets that age, and `0` turns it off), and its storage lifecycle rules delete stored share files 730 days after they are stored, whatever the link's end date. The 700-day limit on renewal keeps every end date at least 30 days before that 730-day clean-up.
 
 **Rejects** with a `err.code` class and a finer `err.reason` label (branch on either; codes not listed below may arrive from a newer host):
 
@@ -170,6 +193,24 @@ interface BridgeSharePublishImageRequest {
   /** 1, 7 or 30. Omit it for 30 days. */
   expiresInDays?: 1 | 7 | 30
 }
+
+type BridgeSharePublishVideoRequest =
+  | {
+      /** One H.264 MP4 video (up to 12,582,912 bytes) as plain base64, no `data:` prefix. */
+      base64: string
+      /** Shown as the video's name. Its extension is ignored and replaced by the real type. */
+      fileName?: string
+      title?: string
+      /** 1, 7 or 30. Omit it for 30 days. */
+      expiresInDays?: 1 | 7 | 30
+    }
+  | {
+      /** A path inside the plugin's own data folder: 1 to 4096 characters, no `..`, absolute path or NUL. One H.264 MP4 of up to 524,288,000 bytes. Needs `share-video-file`. */
+      path: string
+      title?: string
+      /** 1, 7 or 30. Omit it for 30 days. */
+      expiresInDays?: 1 | 7 | 30
+    }
 
 interface BridgeSharePublishResult {
   /** Pass this to `revokeArtifact` to take the link down. */
@@ -270,4 +311,4 @@ async function unshare() {
 - A link published without an expiry set lasts 30 days. Ask for a shorter one with `expiresInDays`, from 1 to 30 whole days; a value outside that range is refused. Publishing never asks for more than 30 days at once; after publishing, `extend` can move the end date later, at most 180 days from now per call and never past 700 days after publish.
 - The result reports `expiresAt`, the moment the link stops working. Read it rather than assuming it matches what you asked for: publishing a page that already has a live link can shorten that link (including an extended one), and the date you get back is always the real one.
 - A page must be one self-contained HTML document of at most 20 MB.
-- `@omniscio/plugin-sdk/browser` exports `BridgeShare`, `BridgeSharePublishRequest`, `BridgeSharePublishImageRequest`, `BridgeSharePublishResult`, `BridgeShareRevokeResult`, `BridgeShareExtendRequest`, `BridgeShareExtendResult`, `BridgeShareViews` and `BridgeHostFailureCode`.
+- `@omniscio/plugin-sdk/browser` exports `BridgeShare`, `BridgeSharePublishRequest`, `BridgeSharePublishImageRequest`, `BridgeSharePublishVideoRequest`, `BridgeSharePublishResult`, `BridgeShareRevokeResult`, `BridgeShareExtendRequest`, `BridgeShareExtendResult`, `BridgeShareViews` and `BridgeHostFailureCode`.

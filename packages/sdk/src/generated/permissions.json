@@ -784,6 +784,15 @@
     ]
   },
   {
+    "name": "email.outbound",
+    "label": "Send cold outbound email",
+    "description": "Send cold outbound email from a mailbox you connect yourself, only for a batch you approved, up to 20 a day. It never uses your Omniscio agent address and never sends from a shared Omniscio domain.",
+    "tier": "elevated",
+    "namespaces": [
+      "outboundMail"
+    ]
+  },
+  {
     "name": "channels.publish",
     "label": "Publish to social channels",
     "description": "Connect your social accounts and publish, schedule or delete posts through them. Every post follows the channel practice you set, and tokens stay in this app.",

@@ -109,6 +109,7 @@ export const PLUGIN_PERMISSIONS = [
   "reports",
   "feedback",
   "email.send",
+  "email.outbound",
   "channels.publish",
   "sms.send",
   "encryption.read",

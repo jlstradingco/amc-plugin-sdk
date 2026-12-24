@@ -1507,6 +1507,33 @@ export interface PluginEmail {
   sender(): Promise<PluginEmailSender>
 }
 
+export interface PluginOutboundMailbox {
+  host: string
+  port: number
+  secure: boolean
+  user: string
+  pass: string
+  fromAddress: string
+  fromName?: string
+}
+
+export interface PluginOutboundMailMessage {
+  mailbox: PluginOutboundMailbox
+  to: string
+  subject: string
+  text: string
+  unsubscribeMailto?: string
+  replyTo?: string
+}
+
+export type PluginOutboundMailResult =
+  | { ok: true; messageId: string }
+  | { ok: false; reason: 'not-permitted' | 'invalid-input' | 'shared-domain' | 'send-failed' }
+
+export interface PluginOutboundMail {
+  send(message: PluginOutboundMailMessage): Promise<PluginOutboundMailResult>
+}
+
 /** Autonomy for a connected channel: draft only, ask every time, or post inside the written policy. */
 export type PluginChannelAutonomy = 'draft-only' | 'approve-each' | 'auto-within-policy'
 
@@ -5224,6 +5251,8 @@ export interface PluginContext {
   /** Requires `listingFill`. Optional because an older Omniscio has none. See {@link PluginListingFill}. */
   listingFill?: PluginListingFill
   email?: PluginEmail
+  /** Requires `email.outbound`. Sends only through the dedicated mailbox the person connected. */
+  outboundMail?: PluginOutboundMail
   /** Requires `sms.send`. See {@link PluginSms}. Optional so an older host still compiles. */
   sms?: PluginSms
   /** Connect social accounts and publish, schedule, delete or read metrics through the host door. Requires `channels.publish`. */

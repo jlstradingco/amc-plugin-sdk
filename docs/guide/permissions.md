@@ -665,7 +665,7 @@ in a queue of up to four.
 
 `start()` takes the page path, its assets, up to eight soundtrack tracks (`.wav` or `.mp3`, each with
 a volume and a start delay), the film's length in seconds (0.5 to 900), the most bytes the share copy
-may weigh, an optional folder inside the data folder (created if it does not exist yet), and a name. It answers at once with a job id.
+may weigh (1,000,000 to 524,288,000), an optional folder inside the data folder (created if it does not exist yet), and a name. It answers at once with a job id.
 `status()` reports `queued`, `rendering`, `encoding`, `sharing`, `done`, `failed` or `cancelled`, with
 progress from 0 to 1; on `done` it names the two files it saved (`<name>-1080p.mp4` and
 `<name>-share.mp4`, both relative to the data folder) and their sizes. `cancel()` stops a job.
@@ -1219,13 +1219,24 @@ Publish a picture your plugin made as a public link on Omniscio Shares, with com
 Publish an H.264 MP4 video your plugin made as a public link on Omniscio Shares, with comments off.
 It is **elevated**, and the `firebase` permission does not grant it:
 
-- `publishVideo` takes one H.264 MP4 of at most 12,582,912 bytes, as plain base64 with no `data:`
-  prefix. Omniscio reads the type from the bytes and refuses anything else, whatever the file name
-  says.
+- `publishVideo` takes either `{ base64, fileName?, title?, expiresInDays? }` — one H.264 MP4 of at
+  most 12,582,912 bytes as plain base64 with no `data:` prefix — or
+  `{ path, title?, expiresInDays? }` — a path relative to the plugin's own data folder (1 to 4096
+  characters, no `..`, no absolute path, no NUL) naming one H.264 MP4 of at most 524,288,000 bytes.
+  Check `host.getCapabilities()` for `share-video-file` before calling with `path`. Omniscio reads
+  the type from the bytes and refuses anything else, whatever the file name says; source metadata
+  boxes (`udta`, `meta`, XMP `uuid`) in the movie header and its tracks are blanked in place before
+  upload, while boxes inside movie fragments (`moof`/`traf`) are not entered, as before.
 - The link lives 1, 7 or 30 days (30 when `expiresInDays` is omitted), and anyone with the link can
   watch the video. Only this plugin can take its own links down, with `revokeArtifact`, and renew
   them with `extend`, both of which also need the `firebase` permission.
 - Every published video counts against the person's hosted-video allowance.
+- A `path` publish reads only a regular file inside the plugin's data folder, copies it to a private
+  staging folder, checks and blanks the copy, publishes the copy and removes it once the publish
+  call has settled. Refusals carry `FORBIDDEN` (`share-video-path-forbidden`), `NOT_FOUND`
+  (`share-video-not-found`), `SHARE_TOO_LARGE`, `DISK_FULL` (`share-video-disk-full`), `CONFLICT`
+  (`share-video-busy` while another path publish from this plugin is in flight),
+  `SHARE_SIGN_IN_REQUIRED`, `firebase-quota` and `RATE_LIMITED`.
 - `publishArtifact` still needs the `firebase` permission; `share.video` adds only
   `publishVideo`.
 

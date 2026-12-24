@@ -5770,6 +5770,13 @@
       "gate": "none"
     },
     {
+      "method": "ctx.outboundMail.send",
+      "permissions": [
+        "email.outbound"
+      ],
+      "gate": "permission"
+    },
+    {
       "method": "ctx.overlayCards.dismissOffer",
       "permissions": [
         "overlayCards"
