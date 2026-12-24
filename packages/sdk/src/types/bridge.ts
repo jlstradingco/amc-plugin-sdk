@@ -1794,6 +1794,34 @@ export interface WidgetChrome {
   panel?: 'popover' | 'none'
 }
 
+/** The remaining balance behind one split part: dollars left and how long it lasts. */
+export interface WidgetSplitBalance {
+  /** Dollars remaining, 0 or more. */
+  usd: number
+  /** Hours the balance lasts, 0 or more, or null when the time is unknown. */
+  hoursLeft: number | null
+}
+
+/** One part of a split stat's total. Omniscio picks its colour by position and writes the wording. */
+export interface WidgetSplitPart {
+  /** The vendor or source's name, 1 to 16 characters. */
+  label: string
+  /** This part's share of the total, 0 to 1. */
+  share: number
+  /** A short figure, at most 8 characters. */
+  value?: string
+  /** The remaining balance: an object, null when unavailable, or omitted when not shown. */
+  balance?: WidgetSplitBalance | null
+}
+
+/** A breakdown of a stat's total, drawn as a split bar and a click-open card. */
+export interface WidgetSplit {
+  /** The total figure, at most 8 characters. */
+  total: string
+  /** 1 to 6 parts, in display order. */
+  parts: WidgetSplitPart[]
+}
+
 /**
  * One of the five compact shapes, drawn in the titlebar and in the sidebar.
  *
@@ -1817,6 +1845,8 @@ export interface CompactWidgetSpec extends WidgetChrome {
   progress?: number
   /** Up to 32 finite numbers, for the `sparkline` shape. */
   series?: number[]
+  /** An optional breakdown of a `stat`'s total; 2 or more parts draw a split bar and open a card. */
+  split?: WidgetSplit
 }
 
 /** The fields every rich sidebar shape shares. */
@@ -1868,6 +1898,8 @@ export interface WidgetSpec {
   progress?: number
   series?: number[]
   panel?: 'popover' | 'none'
+  /** An optional breakdown of a `stat`'s total; 2 or more parts draw a split bar and open a card. */
+  split?: WidgetSplit
 }
 
 export type AnyWidgetSpec = WidgetSpec | CompactWidgetSpec | RichWidgetSpec

@@ -1,6 +1,7 @@
 import {
   RICH_WIDGET_SHAPES,
   WIDGET_ACTION_IDS,
+  WIDGET_BALANCE_MIN,
   WIDGET_BUTTON_ID_PATTERN_SOURCE,
   WIDGET_BUTTON_LABEL_MAX,
   WIDGET_BUTTON_LABEL_MIN,
@@ -25,6 +26,11 @@ import {
   WIDGET_PROGRESS_MIN,
   WIDGET_SHAPES,
   WIDGET_SPARKLINE_SERIES_MAX,
+  WIDGET_SPLIT_LABEL_MIN,
+  WIDGET_SPLIT_PARTS_MAX,
+  WIDGET_SPLIT_PARTS_MIN,
+  WIDGET_SPLIT_SHARE_MAX,
+  WIDGET_SPLIT_SHARE_MIN,
   WIDGET_TITLE_MAX,
   WIDGET_TITLE_MIN,
   WIDGET_TONES,
@@ -60,6 +66,15 @@ const BUTTON_ID_PATTERN = new RegExp(WIDGET_BUTTON_ID_PATTERN_SOURCE)
 const TONE_CHECK = checkOneOf(WIDGET_TONES)
 const PROGRESS_CHECK = numberCheck({ min: WIDGET_PROGRESS_MIN, max: WIDGET_PROGRESS_MAX })
 const FINITE_CHECK = numberCheck({ finite: true })
+const SPLIT_TOTAL_CHECK = stringCheck({ max: WIDGET_VALUE_MAX })
+const SPLIT_LABEL_CHECK = stringCheck({ min: WIDGET_SPLIT_LABEL_MIN, max: WIDGET_LABEL_MAX })
+const SPLIT_VALUE_CHECK = stringCheck({ max: WIDGET_VALUE_MAX })
+const SPLIT_SHARE_CHECK = numberCheck({
+  min: WIDGET_SPLIT_SHARE_MIN,
+  max: WIDGET_SPLIT_SHARE_MAX,
+  finite: true,
+})
+const BALANCE_AMOUNT_CHECK = numberCheck({ min: WIDGET_BALANCE_MIN, finite: true })
 
 function checkEach(value: unknown, path: string, check: FieldCheck): FieldProblem[] {
   if (!Array.isArray(value)) return []
@@ -127,12 +142,52 @@ function sharedChromeProblems(spec: Record<string, unknown>): FieldProblem[] {
   ]
 }
 
+function balanceProblems(value: unknown, path: string): FieldProblem[] {
+  if (value === null) return []
+  if (!isRecord(value)) return [{ path, message: `${path} must be an object or null` }]
+  return [
+    ...requiredField(value, 'usd', BALANCE_AMOUNT_CHECK, path),
+    ...requiredField(
+      value,
+      'hoursLeft',
+      (hours, hoursPath) => (hours === null ? [] : BALANCE_AMOUNT_CHECK(hours, hoursPath)),
+      path
+    ),
+  ]
+}
+
+function splitPartProblems(value: unknown, path: string): FieldProblem[] {
+  if (!isRecord(value)) return [{ path, message: `${path} must be an object` }]
+  return [
+    ...requiredField(value, 'label', SPLIT_LABEL_CHECK, path),
+    ...requiredField(value, 'share', SPLIT_SHARE_CHECK, path),
+    ...optionalField(value, 'value', SPLIT_VALUE_CHECK, path),
+    ...optionalField(value, 'balance', balanceProblems, path),
+  ]
+}
+
+function splitProblems(value: unknown, path: string): FieldProblem[] {
+  if (!isRecord(value)) return [{ path, message: `${path} must be an object` }]
+  const parts: FieldCheck = (partsValue, partsPath) => [
+    ...checkCount(partsValue, partsPath, {
+      min: WIDGET_SPLIT_PARTS_MIN,
+      max: WIDGET_SPLIT_PARTS_MAX,
+    }),
+    ...checkEach(partsValue, partsPath, splitPartProblems),
+  ]
+  return [
+    ...requiredField(value, 'total', SPLIT_TOTAL_CHECK, path),
+    ...requiredField(value, 'parts', parts, path),
+  ]
+}
+
 function compactProblems(spec: Record<string, unknown>): FieldProblem[] {
   return [
     ...optionalField(spec, 'value', stringCheck({ max: WIDGET_VALUE_MAX })),
     ...optionalField(spec, 'label', stringCheck({ max: WIDGET_LABEL_MAX })),
     ...optionalField(spec, 'progress', PROGRESS_CHECK),
     ...optionalField(spec, 'series', checkSeries({ max: WIDGET_SPARKLINE_SERIES_MAX })),
+    ...optionalField(spec, 'split', splitProblems),
     ...sharedChromeProblems(spec),
   ]
 }

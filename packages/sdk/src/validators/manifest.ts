@@ -1930,6 +1930,54 @@ function businessCommandTypeKey(namespace: string, typeId: string): string {
   return typeId.startsWith(qualified) ? typeId.slice(qualified.length) : typeId
 }
 
+function businessCompleteReadsProblems(business: {
+  namespace: string
+  requires?: Record<string, string>
+  optionalRequires?: Record<string, string>
+  requests?: Readonly<Record<string, readonly string[]>>
+  types?: Record<
+    string,
+    {
+      id?: string
+      completeReads?: { command: string; types: readonly string[] }
+    }
+  >
+  commands?: Record<string, unknown>
+}): string[] {
+  const problems: string[] = []
+  const declared = new Set<string>()
+  for (const [key, type] of Object.entries(business.types ?? {})) {
+    declared.add(key)
+    declared.add(type.id ?? `${business.namespace}.${key}`)
+  }
+  const requested = new Set(Object.values(business.requests ?? {}).flat())
+  const roots = new Set([
+    business.namespace,
+    ...Object.keys(business.requires ?? {}),
+    ...Object.keys(business.optionalRequires ?? {}),
+  ])
+  const commands = business.commands ?? {}
+  for (const [key, type] of Object.entries(business.types ?? {})) {
+    const rule = type.completeReads
+    if (rule === undefined) continue
+    const typeId = type.id ?? `${business.namespace}.${key}`
+    if (!Object.prototype.hasOwnProperty.call(commands, rule.command)) {
+      problems.push(
+        `type "${typeId}" completeReads names command "${rule.command}", which the manifest does not declare`
+      )
+    }
+    for (const reference of rule.types) {
+      const root = reference.split('.')[0] ?? reference
+      if (!declared.has(reference) && !requested.has(reference) && !roots.has(root)) {
+        problems.push(
+          `type "${typeId}" completeReads names "${reference}", which is neither a declared type, a requested type nor a required contract`
+        )
+      }
+    }
+  }
+  return problems
+}
+
 function businessBlockProblems(manifest: {
   plugin: { id: string }
   storage: { collections: Record<string, unknown>; kv?: unknown }
@@ -1938,7 +1986,15 @@ function businessBlockProblems(manifest: {
     requires?: Record<string, string>
     optionalRequires?: Record<string, string>
     provides?: Record<string, string>
-    types?: Record<string, { id?: string; commitment?: readonly string[] }>
+    requests?: Readonly<Record<string, readonly string[]>>
+    types?: Record<
+      string,
+      {
+        id?: string
+        commitment?: readonly string[]
+        completeReads?: { command: string; types: readonly string[] }
+      }
+    >
     commands?: Record<string, { risk?: string; from?: string; to?: string }>
     scheduledReactions?: ReadonlyArray<{ key: string; command: string; intervalMinutes: number }>
   }
@@ -2041,6 +2097,7 @@ function businessBlockProblems(manifest: {
       )
     }
   }
+  problems.push(...businessCompleteReadsProblems(business))
   return problems
 }
 

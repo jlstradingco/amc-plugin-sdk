@@ -93,6 +93,7 @@ interface CompactWidgetSpec {
   series?: number[]   // up to 32 finite numbers, for the sparkline shape
   buttons?: WidgetButton[] // up to 3, drawn under the widget in the sidebar
   panel?: 'popover' | 'none'
+  split?: WidgetSplit // optional breakdown for the stat shape
 }
 ```
 
@@ -102,6 +103,11 @@ legacy compact specs and the optional-selector overload `set(spec)` for 3.5.0 co
 `icon` list is a small host allow-list that cannot borrow account/settings glyphs, and `panel`
 defaults to a 320x256 popover (your `ui.widget.entryPoint` page if declared, otherwise your
 plugin panel) while `'none'` makes the widget a non-clickable indicator.
+
+A `stat` may add a `split` breakdown: a `total` figure and 1 to 6 `parts`, each a `label`, a `share`
+from 0 to 1, an optional `value` and an optional `balance` (`{ usd, hoursLeft }` with `hoursLeft`
+`null` when unknown, `null` when unavailable, or omitted). Two or more parts draw a thin split bar
+and clicking the widget opens a card; Omniscio picks every colour and writes the balance wording.
 
 | Field | Notes |
 |---|---|
@@ -113,6 +119,7 @@ plugin panel) while `'none'` makes the widget a non-clickable indicator.
 | `icon` | A name from the allow-list below. 1-50 characters of letters, digits and `-` |
 | `progress` | A number from 0 to 1 |
 | `series` | At most 32 numbers, each finite (no `NaN` or `Infinity`) |
+| `split` | For `stat`: `total` (up to 8 characters) and 1 to 6 `parts` of `label` (1-16), `share` (0-1), optional `value` (up to 8) and optional `balance` (`{ usd, hoursLeft }` or `null`) |
 | `buttons` | Up to 3 [buttons](#buttons) Omniscio draws under the widget in the sidebar |
 | `panel` | `'popover'` (default) opens a popover on click; `'none'` makes a pure, non-clickable indicator |
 
