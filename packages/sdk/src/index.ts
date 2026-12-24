@@ -462,11 +462,22 @@ export type { WidgetSpecProblem } from './validators/widget-spec.js'
 export { validateSidebarItems } from './validators/sidebar-items.js'
 export type { DroppedSidebarRow, SidebarItemsCheck } from './validators/sidebar-items.js'
 export {
+  PHONE_UPLOAD_CHANNEL,
+  PHONE_UPLOAD_MEDIA_TYPES,
   PLUGIN_CATEGORIES,
   PLUGIN_EMAIL_UNSUBSCRIBE_PLACEHOLDER,
+  PRESENCE_EVENT_CHANNELS,
+  QUICK_CLIP_EVENT,
   SIDEBAR_TAG_COLORS,
   SIDEBAR_WIDGET_TITLE_MAX,
   WIDGET_ACTION_IDS,
+} from './generated/sdk-facts.js'
+export type {
+  PhoneUploadMediaType,
+  PhoneUploadPayload,
+  PresenceSignal,
+  PresenceSignalPayload,
+  QuickClipPayload,
 } from './generated/sdk-facts.js'
 export { MARKETPLACE_LIMITS } from './marketplace-limits.js'
 export type { MarketplaceLimits } from './marketplace-limits.js'

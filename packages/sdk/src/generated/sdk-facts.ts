@@ -581,6 +581,46 @@ export const SIDEBAR_TAG_COLORS = [
 
 export type SidebarTagColor = (typeof SIDEBAR_TAG_COLORS)[number]
 
+export const PRESENCE_EVENT_CHANNELS = {
+  "locked": "presence:locked",
+  "unlocked": "presence:unlocked",
+  "suspended": "presence:suspended",
+  "resumed": "presence:resumed",
+  "idle": "presence:idle"
+} as const
+
+export const QUICK_CLIP_EVENT = "quickClip.clip"
+
+export const PHONE_UPLOAD_CHANNEL = "phone-upload"
+
+export const PHONE_UPLOAD_MEDIA_TYPES = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/heic"
+] as const
+
+export type PresenceSignal = keyof typeof PRESENCE_EVENT_CHANNELS
+
+export interface PresenceSignalPayload {
+  at: number
+  idleSeconds?: number
+}
+
+export interface QuickClipPayload {
+  text: string | null
+  imageDataUrl: string | null
+  tooLarge: boolean
+}
+
+export type PhoneUploadMediaType = (typeof PHONE_UPLOAD_MEDIA_TYPES)[number]
+
+export interface PhoneUploadPayload {
+  name: string
+  mediaType: PhoneUploadMediaType
+  data: string
+}
+
 export const MANIFEST_VALUE_BOUNDS = {
   pluginIdMax: 100,
   pluginIconMax: 50,
