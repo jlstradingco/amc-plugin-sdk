@@ -603,16 +603,13 @@ export const PHONE_UPLOAD_MEDIA_TYPES = [
 
 export type PresenceSignal = keyof typeof PRESENCE_EVENT_CHANNELS
 
-export interface PresenceSignalPayload {
-  at: number
-  idleSeconds?: number
-}
+export type PresenceSignalPayload<S extends PresenceSignal = PresenceSignal> =
+  S extends 'idle' ? { at: number; idleSeconds: number } : { at: number }
 
-export interface QuickClipPayload {
-  text: string | null
-  imageDataUrl: string | null
-  tooLarge: boolean
-}
+export type QuickClipPayload =
+  | { text: string | null; imageDataUrl: string; tooLarge: false }
+  | { text: string | null; imageDataUrl: null; tooLarge: true }
+  | { text: string | null; imageDataUrl: null; tooLarge: false }
 
 export type PhoneUploadMediaType = (typeof PHONE_UPLOAD_MEDIA_TYPES)[number]
 
