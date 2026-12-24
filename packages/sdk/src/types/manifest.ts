@@ -1053,7 +1053,14 @@ export interface PluginBusinessManifest {
   events?: Record<string, PluginBusinessEvent>
   reactions?: PluginBusinessReaction[]
   scheduledReactions?: PluginBusinessScheduledReaction[]
+  servicePrincipals?: PluginBusinessServicePrincipal[]
   ruleFacts?: PluginBusinessRuleFact[]
+}
+
+export interface PluginBusinessServicePrincipal {
+  key: string
+  commands: string[]
+  types?: string[]
 }
 
 /** Runtime state of a plugin's backend worker. */

@@ -552,6 +552,43 @@ const businessScheduledReactionSchema = z
   })
   .strict()
 
+const BUSINESS_SERVICE_PRINCIPALS_MAX = 10
+const businessServicePrincipalSchema = z
+  .object({
+    key: z
+      .string()
+      .max(64)
+      .regex(
+        BUSINESS_SCHEDULED_REACTION_KEY,
+        'must be lowercase letters, digits, underscores or hyphens, starting with a letter or digit, at most 64 characters'
+      ),
+    commands: z
+      .array(
+        z
+          .string()
+          .max(MANIFEST_VALUE_BOUNDS.businessCommandMax)
+          .regex(
+            BUSINESS_COMMAND,
+            'must name a command as "<type>.<verb>", lowercase letters, digits, underscores and dots, with the verb last'
+          )
+      )
+      .min(1)
+      .max(50),
+    types: z
+      .array(
+        z
+          .string()
+          .max(MANIFEST_VALUE_BOUNDS.businessIdentifierMax)
+          .regex(
+            BUSINESS_REQUEST_REFERENCE,
+            'must be lowercase letters, digits, underscores, hyphens and dots, starting with a letter'
+          )
+      )
+      .max(50)
+      .optional(),
+  })
+  .strict()
+
 const businessRuleFactSchema = z
   .object({
     command: z
@@ -626,6 +663,10 @@ const businessSchema = z
     scheduledReactions: z
       .array(businessScheduledReactionSchema)
       .max(BUSINESS_SCHEDULED_REACTIONS_MAX)
+      .optional(),
+    servicePrincipals: z
+      .array(businessServicePrincipalSchema)
+      .max(BUSINESS_SERVICE_PRINCIPALS_MAX)
       .optional(),
     ruleFacts: z.array(businessRuleFactSchema).max(BUSINESS_RULE_FACTS_MAX).optional(),
   })
