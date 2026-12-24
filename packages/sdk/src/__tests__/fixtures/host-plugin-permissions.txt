@@ -36,6 +36,7 @@ documents.read
 documents.uploads
 documents.write
 email.fromName
+email.outbound
 email.send
 encryption.read
 feedback

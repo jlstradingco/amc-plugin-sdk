@@ -212,7 +212,13 @@ async function checkAiRoute() {
 Pass `thinking: 'off'` when someone is waiting on a short reply. The model answers without its reasoning step where it can be switched off, and at its lowest effort where it cannot. Some other AI engines have no such switch and answer as usual. Leave the field out for work where a better answer is worth the wait. A host older than this release refuses the unknown field, so require a host that has it or retry without it.
 
 ```typescript
-const line = await Omniscio.ai.completeText({ prompt: 'One kind line to get started.', thinking: 'off' })
+async function getStartingLine() {
+  const line = await window.Omniscio.ai.completeText({
+    prompt: 'One kind line to get started.',
+    thinking: 'off'
+  })
+  return line
+}
 ```
 
 ### `availability({ model }): Promise<BridgeAiStrictAvailability>`

@@ -25,6 +25,7 @@ const MANIFEST = {
     license: { type: 'free' }
   },
   sdkVersion: '4.0.0',
+  ui: {},
   permissions: ['storage'],
   settings: [],
   storage: { collections: {} },

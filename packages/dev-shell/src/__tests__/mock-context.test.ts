@@ -85,7 +85,7 @@ describe('createMockContext', () => {
 
   it('log methods write to the matching console method when logging is on', () => {
     const spies = {
-      info: vi.spyOn(console, 'info').mockImplementation(() => {}),
+      info: vi.spyOn(console, 'log').mockImplementation(() => {}),
       warn: vi.spyOn(console, 'warn').mockImplementation(() => {}),
       error: vi.spyOn(console, 'error').mockImplementation(() => {}),
       debug: vi.spyOn(console, 'debug').mockImplementation(() => {})

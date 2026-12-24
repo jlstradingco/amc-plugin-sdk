@@ -95,7 +95,9 @@ function normalized(source: string): string {
 export function interfaceBodyIn(source: string, iface: string): string | null {
   const text = normalized(source)
   const escaped = iface.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const header = new RegExp(`export interface ${escaped}(?=[\\s<{])[^\\n]*\\{`).exec(text)
+  const header = new RegExp(
+    `export interface ${escaped}(?=[\\s<{])(?:(?!\\b(?:export|interface|type|class|function|const|declare)\\b)[^{;])*\\{`
+  ).exec(text)
   if (!header) return null
   const fromInterface = text.slice(header.index)
   const end = fromInterface.indexOf('\n}')

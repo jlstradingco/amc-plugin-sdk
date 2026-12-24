@@ -153,4 +153,28 @@ describe('interfaceBodyIn generic interface headers', () => {
     expect(body).toContain('read(): Promise<TMessage>')
     expect(body).not.toContain('siblingOnly')
   })
+
+  it('reads a body when the interface header extends onto the next line', () => {
+    const source = [
+      'export interface BridgeAi',
+      "  extends Omit<PluginAi, 'generateMessage'> {",
+      '  availability(): Promise<BridgeAiAvailability>',
+      '}'
+    ].join('\n')
+    const body = interfaceBodyIn(source, 'BridgeAi')
+    expect(body).not.toBeNull()
+    expect(body).toContain('availability(): Promise<BridgeAiAvailability>')
+  })
+
+  it('returns null when the named interface has no body instead of capturing the next declaration', () => {
+    const source = [
+      'export interface Missing',
+      'export interface Next {',
+      '  present(): void',
+      '}'
+    ].join('\n')
+    expect(interfaceBodyIn(source, 'Missing')).toBeNull()
+    const spaced = ['export interface Missing', '', 'export interface Next {', '  present(): void', '}'].join('\n')
+    expect(interfaceBodyIn(spaced, 'Missing')).toBeNull()
+  })
 })

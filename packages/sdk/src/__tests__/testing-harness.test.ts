@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest'
+import { Socket } from 'node:net'
+import { describe, it, expect, vi } from 'vitest'
 import { createTestContext, hostQueryPage } from '../testing/index.js'
 import { HOST_DB_QUERY_PAGE } from './fixtures/host-mirror.js'
 import { describeFakeDbContract } from './db-fake-contract.js'
@@ -646,6 +647,36 @@ describe('createTestContext — core (coreRead)', () => {
   it('returns [] for messages of a session it was not given', async () => {
     const { ctx } = createTestContext({ core: { sessions, messages: { ghost: makeMessages(3) } } })
     expect(await coreOf(ctx).messages.list('ghost')).toEqual([])
+  })
+})
+
+describe('createTestContext - outboundMail', () => {
+  it('answers ok with a mock messageId and opens no network socket', async () => {
+    const connectSpy = vi.spyOn(Socket.prototype, 'connect').mockImplementation(() => {
+      throw new Error('the outboundMail fake must not connect to a mail server')
+    })
+    try {
+      const { ctx } = createTestContext()
+      const outbound = ctx.outboundMail
+      if (outbound === undefined) throw new Error('this harness has no outboundMail namespace')
+      const result = await outbound.send({
+        mailbox: {
+          host: 'smtp.invalid',
+          port: 587,
+          secure: false,
+          user: 'outbound-user',
+          pass: 'outbound-pass',
+          fromAddress: 'sender@example.test'
+        },
+        to: 'person@example.test',
+        subject: 'Hello',
+        text: 'A test message.'
+      })
+      expect(result).toEqual({ ok: true, messageId: 'mock-message' })
+      expect(connectSpy).not.toHaveBeenCalled()
+    } finally {
+      connectSpy.mockRestore()
+    }
   })
 })
 

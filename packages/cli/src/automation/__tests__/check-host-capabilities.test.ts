@@ -83,7 +83,7 @@ describe('checkHostCapabilities — shared route prefixes', () => {
     const longer = {
       surface: 'agent-inbox',
       pathPrefixes: ['/agent/inbox'],
-      status: null,
+      status: 'GET /agent/inbox/status',
       identity: null
     }
     for (const matrix of [[...SHARED, longer], [longer, ...SHARED]]) {

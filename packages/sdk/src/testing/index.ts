@@ -2451,6 +2451,10 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
         )
     },
 
+    outboundMail: {
+      send: () => Promise.resolve({ ok: true as const, messageId: 'mock-message' })
+    },
+
     sms: {
       send: (message) => {
         harness.sentTexts.push(message)

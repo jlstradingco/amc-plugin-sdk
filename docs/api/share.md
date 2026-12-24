@@ -72,11 +72,14 @@ Publish one PNG (up to 5,242,880 bytes) or one GIF (up to 8,388,608 bytes) as an
 Publish one H.264 MP4 video as a comments-off video page and resolve its link. Requires `share.video`, which is shown to the user as "Share Video"; `firebase` does not grant it.
 
 ```js
-const { token, url, expiresAt } = await Omniscio.share.publishVideo({
-  base64: mp4BytesAsBase64, // plain base64, up to 12,582,912 bytes — or pass `path` instead
-  title: 'Trip film',
-  expiresInDays: 7
-})
+async function publishTripFilm() {
+  const { token, url, expiresAt } = await window.Omniscio.share.publishVideo({
+    base64: mp4BytesAsBase64, // plain base64, up to 12,582,912 bytes - or pass `path` instead
+    title: 'Trip film',
+    expiresInDays: 7
+  })
+  return { token, url, expiresAt }
+}
 ```
 
 - **Two ways to hand over the video.** `base64` carries the bytes (up to 12,582,912, no `data:` prefix). `path` names a file relative to the plugin's own data folder (1 to 4096 characters, no `..`, no absolute path, no NUL): one H.264 MP4 of up to 524,288,000 bytes. Check `host.getCapabilities()` for `share-video-file` before passing `path`; an older Omniscio refuses the call.
@@ -95,10 +98,13 @@ const { token, url, expiresAt } = await Omniscio.share.publishVideo({
 Move the end date of a live link this plugin published later, keeping the same address, password and audience. Check `host.getCapabilities()` for `share-extend` before calling it.
 
 ```js
-const { token, url, expiresAt, pending } = await Omniscio.share.extend({
-  token, // the token a publish call returned
-  expiresInDays: 180 // whole days from now: 1 to 180
-})
+async function extendShare(shareToken) {
+  const { token, url, expiresAt, pending } = await window.Omniscio.share.extend({
+    token: shareToken, // the token a publish call returned
+    expiresInDays: 180 // whole days from now: 1 to 180
+  })
+  return { token, url, expiresAt, pending }
+}
 ```
 
 - **Same link, new end date.** The link keeps its address, password, view audience, comments settings and expiry-warning setting. Only the end date moves. If the person ticked the expiry warning, moving the date clears the old warning and the new date can warn once more.
