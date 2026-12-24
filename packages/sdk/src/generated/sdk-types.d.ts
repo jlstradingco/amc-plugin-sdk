@@ -521,6 +521,13 @@ export interface PluginManifest {
     "commands"?: Record<string, {
       "version": string
       "risk": "reversible" | "posting" | "protected"
+      "summary"?: string
+      "params"?: Array<{
+        "key": string
+        "kind": "text" | "number" | "boolean" | "id" | "date" | "list" | "object"
+        "required": boolean
+        "note"?: string
+      }>
       "from"?: "draft" | "issued" | "posted" | "reversed" | "voided"
       "to"?: "draft" | "issued" | "posted" | "reversed" | "voided"
       "schedule"?: "daily" | "weekly" | "monthly"
