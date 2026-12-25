@@ -3929,6 +3929,46 @@ export interface BridgePrMergingOnboardResult {
   prUrl?: string
 }
 
+/** Why a mirror read went to GitHub instead of being answered by the mirror. */
+export type BridgePrMergingMirrorReadReason =
+  | 'stale'
+  | 'incomplete-copy'
+  | 'not-in-mirror'
+  | 'unsupported-question'
+  | 'more-pages'
+  | 'needs-mergeable'
+  | 'no-grant'
+  | 'timeout'
+  | 'mirror-error'
+  | 'safety-check'
+
+/** Mirror read counts for one computer over the last hour. */
+export interface BridgePrMergingMirrorReadStats {
+  windowMs: number
+  answered: number
+  eligible: number
+  topReason: BridgePrMergingMirrorReadReason | null
+  reasons: Partial<Record<BridgePrMergingMirrorReadReason, number>>
+}
+
+/** One computer's GitHub mirror status, as {@link BridgePrMerging.mirrorComputers} answers. */
+export interface BridgePrMergingMirrorRow {
+  computerId: string
+  name: string
+  isThisComputer: boolean
+  state: 'ok' | 'needs-update' | 'offline'
+  mode: string | null
+  signedIn: boolean | null
+  lastCheckAt: number | null
+  stats: BridgePrMergingMirrorReadStats | null
+}
+
+/** What {@link BridgePrMerging.mirrorComputers} answers. */
+export interface BridgePrMergingMirrorComputersResult {
+  at: number
+  rows: BridgePrMergingMirrorRow[]
+}
+
 /**
  * `Omniscio.prMerging` — read one page of the read-only PR merging snapshot,
  * and record one host-confirmed approve, hold or withdraw decision for a pull
@@ -3941,6 +3981,7 @@ export interface BridgePrMerging {
   decide(input: BridgePrMergingDecisionRequest): Promise<BridgePrMergingDecisionResult>
   execute(input: BridgePrMergingBrokerActionRequest): Promise<BridgePrMergingBrokerActionResult>
   onboard(input: BridgePrMergingOnboardRequest): Promise<BridgePrMergingOnboardResult>
+  mirrorComputers(): Promise<BridgePrMergingMirrorComputersResult>
 }
 
 /**
