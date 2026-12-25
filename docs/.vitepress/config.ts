@@ -117,6 +117,8 @@ export default defineConfig({
             { text: 'Shell', link: '/api/shell' },
             { text: 'Speech to Text', link: '/api/stt' },
             { text: 'Film', link: '/api/film' },
+            { text: 'Music Folders', link: '/api/music-folder' },
+            { text: 'Ads Ledger', link: '/api/ads-ledger' },
             { text: 'Tasks', link: '/api/tasks' },
             { text: 'Team Chat', link: '/api/team-chat' },
             { text: 'Vault', link: '/api/vault' }

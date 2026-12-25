@@ -83,7 +83,7 @@ early. Do not build teardown into `onDisable` expecting it to work.
 
 Emit on a channel. It reaches your backend worker's `ctx.events.on` handlers and your own webview subscribers.
 
-It resolves once Omniscio accepts the bridge call. It does not tell you whether anyone was listening. A call that breaks a limit (a channel name over 200 characters, a payload over 1 MiB) or is refused rejects the returned promise, carrying the bridge's stable error `code`, so you can handle an oversized payload or permission failure directly.
+It resolves once Omniscio accepts the bridge call. It does not tell you whether anyone was listening. A call whose arguments break a rule rejects the returned promise: an empty channel name or one over 200 characters, a payload over 1 MiB, a payload nested deeper than 32 levels, or a value that cannot be serialized as JSON. The bridge's stable error `code` is `VALIDATION_FAILED` when the host refuses the arguments. No permission is required, so a permission is never why an emit rejects.
 
 ```typescript
 async function emitEvents() {

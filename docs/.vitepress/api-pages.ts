@@ -307,4 +307,16 @@ export const API_PAGES: readonly ApiPageEntry[] = [
     description: "Make MP4 videos from a film page, in the plugin's own folder",
     namespace: "film"
   },
+  {
+    title: "Music Folders",
+    link: "./music-folder",
+    description: "Scan the person's music folders and play their tracks (Media plugin only)",
+    namespace: "musicFolder"
+  },
+  {
+    title: "Ads Ledger",
+    link: "./ads-ledger",
+    description: "Call the shared spend ledger from the Search Ads plugin",
+    namespace: "adsLedger"
+  },
 ]

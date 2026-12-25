@@ -78,6 +78,31 @@ remain deferred and are not removed in this release.
   refused for a missing declared permission: event subscriptions, `ctx.presence` and
   `ctx.quickClip` need none, and `Omniscio.phoneUpload.send` is gated by the plugin being served on
   a phone, the photo's size and picture-signature checks, and a running backend subscribed to it.
+- **The `musicFolder` namespace is documented.** The backend-only `ctx.musicFolder` namespace is
+  reserved to the bundled Media plugin: its gate declares the `musicFolders` permission for the
+  install consent card, the host enforces the `media` owner and refuses every other plugin, and
+  granted permissions do not open it. Its eight worker methods (`enrollStandard`, `pick`, `list`,
+  `remove`, `scan`, `watch`, `unwatch`, `mediaUrl`) enroll the computer's standard Music folder or a
+  folder the person picks, page through audio files with `cursor`/`done`/`skipped`, watch for
+  `musicFolder.changed` events, and mint playback URLs for scanned files. `PluginMusicFolder`,
+  `PluginMusicFolderSummary`, `PluginMusicFileRow`, `PluginMusicScanSkipped`,
+  `PluginMusicFolderError` and `PluginMusicFolderEnrollState` are exported from
+  `@omniscio/plugin-sdk`. `createTestContext()` has no `musicFolder` option, so `ctx.musicFolder` is
+  absent in tests unless you supply your own double. Full notes: `docs/api/music-folder.md`.
+- **The `adsLedger` namespace is documented.** The backend-only `ctx.adsLedger.call(callName, data)`
+  bridge is reserved to the bundled, first-party Search Ads plugin: it requires no permission,
+  refuses every other caller, and sends one of twelve fixed shared-spend-ledger callables
+  (`adsLedgerReserve`, `adsLedgerRelease`, `adsLedgerSettle`, `adsLedgerCreateBrand`,
+  `adsLedgerSetLimits`, `adsLedgerSetStop`, `adsLedgerClearStop`, `adsLedgerRecordSpend`,
+  `adsLedgerReadLimits`, `adsLedgerCheckCeiling`, `adsLedgerClearHolds`,
+  `adsLedgerSetChannelDisconnected`) to the Omniscio-owned functions host with the person's Firebase
+  ID token added in main; it never hands the plugin a bearer token or an arbitrary URL.
+  `PluginAdsLedger` is exported from `@omniscio/plugin-sdk`, and `createTestContext({ adsLedger })`
+  answers `ctx.adsLedger.call` in tests; without it `ctx.adsLedger` is absent. Full notes:
+  `docs/api/ads-ledger.md`.
+- **Business commands can state `summary` and `params`.** The manifest validator and
+  `PluginBusinessCommand` type now accept the host's optional `business.commands.*.summary` and
+  `params` fields.
 
 ### Breaking changes
 

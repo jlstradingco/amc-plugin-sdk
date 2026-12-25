@@ -47,7 +47,7 @@ Full TypeScript types and Zod validators for the plugin manifest format. Catches
 
 **Sandboxed APIs**
 
-Storage, database, sessions, AI, filesystem, HTTP, cron, CLI endpoints, sidebar, toasts, events, settings, inbox, email, boards, clipboard, shell, process, OAuth, live channels and more — all scoped per-plugin and gated by the permissions the user approves.
+Storage, database, sessions, AI, filesystem, HTTP, cron, CLI endpoints, sidebar, toasts, events, settings, inbox, email, boards, clipboard, shell, process, OAuth, live channels and more — all scoped per-plugin. Declare the permissions your plugin uses in `manifest.json` so the install consent card shows them; the capability gates check plugin identity and reservation (including owner-only and first-party APIs), not the granted permission list.
 
 </td>
 <td>
