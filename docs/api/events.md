@@ -176,7 +176,7 @@ import {
   `{ text: string | null; imageDataUrl: string; tooLarge: false }` when a picture fits the bridge,
   `{ text: string | null; imageDataUrl: null; tooLarge: true }` when the copied picture is too large
   (you get the text alone), or `{ text: string | null; imageDataUrl: null; tooLarge: false }` when
-  the clipboard holds no picture.
+  the clipboard holds no picture, or the copy was left out as private, or the read failed.
 - `PHONE_UPLOAD_CHANNEL` is `'phone-upload'`. `PHONE_UPLOAD_MEDIA_TYPES` is
   `['image/png', 'image/jpeg', 'image/webp', 'image/heic']`; `PhoneUploadMediaType` is one of those
   four strings, and `PhoneUploadPayload` is `{ name: string; mediaType: PhoneUploadMediaType; data:
