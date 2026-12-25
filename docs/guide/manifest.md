@@ -1417,7 +1417,25 @@ content and the record types whose complete rows it is derived from:
   is unaffected.
 - **The business manifest types are not exported from the package root.** Author the `business`
   block as manifest data and type the manifest with `PluginManifest`; there is no public import for
-  `PluginBusinessType` or `PluginBusinessCompleteReads`.
+  `PluginBusinessType`, `PluginBusinessCompleteReads`, `PluginBusinessParamSpec` or
+  `PluginBusinessParamKind`.
+
+### Command summary and parameters
+
+A command entry under `business.commands.<key>` takes an optional `summary` and an optional `params`
+list:
+
+| Field | Type | Required | Rules |
+|---|---|---|---|
+| `summary` | string | No | 1 to 140 characters. |
+| `params` | array | No | At most 50 strict objects: `key` (1 to 120 characters), `kind` (one of `text`, `number`, `boolean`, `id`, `date`, `list`, `object`), `required` (boolean), and optional `note` (1 to 500 characters). |
+
+- **Manifests without them stay valid.** Omit both fields when you do not use them; an existing
+  manifest that carries neither is unchanged.
+- **`params` restricts the parameter names a command accepts.** Once declared, any sent parameter
+  whose name is not listed is refused in preview and execute; `params: []` accepts no parameters,
+  while omitting `params` installs no such check. List every parameter the command accepts. This
+  check matches names only; it does not enforce a parameter's `kind` or `required`.
 
 ## Complete Examples
 

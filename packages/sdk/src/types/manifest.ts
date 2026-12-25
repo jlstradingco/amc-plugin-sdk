@@ -502,10 +502,21 @@ export interface PluginBusinessField {
   target?: string
 }
 
+export type PluginBusinessParamKind = 'text' | 'number' | 'boolean' | 'id' | 'date' | 'list' | 'object'
+
+export interface PluginBusinessParamSpec {
+  key: string
+  kind: PluginBusinessParamKind
+  required: boolean
+  note?: string
+}
+
 /** One named command, keyed as `<type>.<verb>` in the manifest. */
 export interface PluginBusinessCommand {
   version: string
   risk: PluginBusinessRiskClass
+  summary?: string
+  params?: PluginBusinessParamSpec[]
   from?: PluginBusinessCommitmentState
   to?: PluginBusinessCommitmentState
   schedule?: PluginBusinessSchedule

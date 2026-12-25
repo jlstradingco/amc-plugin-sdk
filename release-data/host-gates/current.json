@@ -5534,6 +5534,13 @@
       "gate": "permission"
     },
     {
+      "method": "ctx.image.redact",
+      "permissions": [
+        "image"
+      ],
+      "gate": "permission"
+    },
+    {
       "method": "ctx.image.resize",
       "permissions": [
         "image"

@@ -332,6 +332,9 @@ const BUSINESS_FIELD_OPTION_COLORS = [
 ] as const
 const BUSINESS_FIELD_OPTION_LABEL_MAX = 80
 const BUSINESS_PLUGIN_PREFIX = 'biz-'
+const BUSINESS_PARAM_KINDS = ['text', 'number', 'boolean', 'id', 'date', 'list', 'object'] as const
+const BUSINESS_ACTION_SUMMARY_MAX = 140
+const BUSINESS_COMMAND_PARAMS_MAX = 50
 
 const businessVersion = z
   .string()
@@ -474,10 +477,21 @@ const businessTypeSchema = z
     }
   })
 
+const businessParamSpecSchema = z
+  .object({
+    key: z.string().min(1).max(120),
+    kind: z.enum(BUSINESS_PARAM_KINDS),
+    required: z.boolean(),
+    note: z.string().min(1).max(500).optional(),
+  })
+  .strict()
+
 const businessCommandSchema = z
   .object({
     version: businessVersion,
     risk: z.enum(['reversible', 'posting', 'protected']),
+    summary: z.string().min(1).max(BUSINESS_ACTION_SUMMARY_MAX).optional(),
+    params: z.array(businessParamSpecSchema).max(BUSINESS_COMMAND_PARAMS_MAX).optional(),
     from: z.enum(BUSINESS_COMMITMENT_STATES).optional(),
     to: z.enum(BUSINESS_COMMITMENT_STATES).optional(),
     schedule: z.enum(['daily', 'weekly', 'monthly']).optional(),

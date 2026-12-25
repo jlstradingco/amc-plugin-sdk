@@ -1786,6 +1786,7 @@ export interface PluginContext {
   "image": {
     "decode": (...args: unknown[]) => Promise<unknown>
     "fingerprint": (...args: unknown[]) => Promise<unknown>
+    "redact": (...args: unknown[]) => Promise<unknown>
     "resize": (...args: unknown[]) => Promise<unknown>
   }
   "inbox": {

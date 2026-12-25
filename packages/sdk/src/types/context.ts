@@ -4771,6 +4771,13 @@ export interface PluginHandoffFile {
  * `ctx.rpc.handle`: it receives `{ from, name }` and returns an array. `readFile` reads a file
  * passed to YOU; anyone else gets `not-found`, and the file is gone 24 hours after it was passed.
  */
+export interface PluginImageBox {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
 export interface PluginImage {
   decode(request: { data: string }): Promise<unknown>
   resize(request: {
@@ -4780,6 +4787,13 @@ export interface PluginImage {
     format?: 'png' | 'jpeg' | 'webp'
   }): Promise<unknown>
   fingerprint(request: { data: string }): Promise<unknown>
+  redact(request: {
+    data: string
+    crop: PluginImageBox | null
+    covers: readonly PluginImageBox[]
+    maxWidth: number
+    maxHeight: number
+  }): Promise<unknown>
 }
 
 export interface PluginOcr {

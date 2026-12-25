@@ -1479,13 +1479,14 @@ the site.
 
 ### `image`
 
-**Grants access to:** `ctx.image` (**backend** - `decode`, `resize`, `fingerprint`)
+**Grants access to:** `ctx.image` (**backend** - `decode`, `resize`, `fingerprint`, `redact`)
 
 Open, shrink and fingerprint pictures the plugin already has, on this computer. Nothing is sent anywhere. The work runs on the worker, never on the screen, and a picture is capped in size before it is read.
 
 - **Formats:** PNG, JPEG, WebP, GIF and HEIC. A GIF or an animated WebP is read as its first frame.
 - **`decode({ data })`** answers `{ format, width, height }`.
 - **`resize({ data, maxWidth, maxHeight, format? })`** answers `{ data, format, width, height }` - the copy fits inside the box with its shape kept and is never enlarged. `format` is `png`, `jpeg` or `webp`; leave it out and a PNG, JPEG or WebP stays itself while a GIF or HEIC becomes a PNG.
+- **`redact({ data, crop, covers, maxWidth, maxHeight })`** answers `{ data, format, width, height }` - a JPEG copy with every box in `covers` painted one solid color and everything outside `crop` cut off (`crop: null` keeps the whole picture). A box is `{ x, y, width, height }`, each a fraction from 0 to 1 of the picture as the app screen shows it (a rotation tag turns a JPEG or PNG but not a WebP), and a call takes up to 100 covers. The copy holds neither the hidden pixels nor the metadata of the picture.
 - **`fingerprint({ data })`** answers `{ exact, resizeProof }`. Both are strings tagged with the algorithm that made them. `exact` is the same for two copies with identical pixels at identical size, so the same picture saved again is caught. `resizeProof` is a perceptual hash: two pictures are the same picture resized when their values differ in at most 40 of 255 bits, and the SDK's `imageFingerprintDistance(a, b)` and `imageFingerprintsMatch(a, b)` answer that for you instead of comparing strings yourself.
 - **A resemblance is only a hint.** Treat a `resizeProof` match as "looks like one you already have" and show it beside the new picture. Never skip, merge or delete a picture because of it - only an `exact` match identifies two copies of one picture.
 - **Caps:** about 24 MB of picture per call (the plugin bridge's own argument limit), 50 million pixels once opened, and an encoded copy that must fit the same bridge limit. Anything over a cap is refused with a plain reason; nothing is quietly shrunk behind your back.

@@ -3222,6 +3222,12 @@
           "availabilityDetail": "Backend only (`ctx.image`)",
           "permissionDetail": "`image`"
         },
+        "redact": {
+          "surfaces": "backend",
+          "permission": "image",
+          "availabilityDetail": "Backend only (`ctx.image`)",
+          "permissionDetail": "`image`"
+        },
         "resize": {
           "surfaces": "backend",
           "permission": "image",
