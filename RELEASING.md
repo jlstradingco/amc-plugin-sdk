@@ -233,7 +233,10 @@ number it carries. Both are plain Node (18 or newer), fetch nothing, and add no 
       pinned commit's `src/shared/unreleased-features/` entries with the repo renderer, never
       substituted with an empty table. The mirror delivers them
       as `plugin-sdk/release-data/host-gates/current.json` alongside the tracked baseline history;
-      `current.json` is never tracked in the source tree.
+      `current.json` is never tracked in the source tree. Gate kinds are derived restriction-first:
+      `firstParty`, then `ownerPlugin`, then `none`, then `permission`; the immutable 3.5.0 baseline
+      branch keeps the legacy none-first mapping so `3.5.0.json` regenerates byte-identically, and
+      any newly recorded history uses restriction-first.
     - Prep and publish both require the baseline history for the published baseline version and the
       current derived data for the candidate version. Missing, malformed or wrong-version gate data
       is a named `hold` before any submission or publish call; current data is never substituted

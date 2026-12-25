@@ -1629,6 +1629,7 @@ export interface PluginChannelPublishArgs {
   link?: string
   replyToId?: string
   idempotencyKey?: string
+  requireImmediate?: boolean
 }
 
 export interface PluginChannelDoorResult {

@@ -5,11 +5,11 @@ Call the shared spend ledger from a plugin backend through the host's narrow fir
 <ApiGate namespace="adsLedger" />
 
 `ctx.adsLedger` is available in the background worker only and is reserved to the bundled Search
-Ads plugin (`ownerPlugin: 'search-ads'`). Its gate requires no permission; the host checks that the
-caller is `search-ads` with a first-party source and refuses every other plugin with `FORBIDDEN`
-before any network request. Declaring permissions does not open it to a third-party plugin. The
-bridge is optional on the type (`PluginContext.adsLedger?: PluginAdsLedger`); check it before
-calling.
+Ads plugin (`ownerPlugin: 'search-ads'`). Its gate requires no permission. The worker refuses a
+call from any other plugin before any network request, and that rejection carries no error code.
+After that, the host also checks that the caller is the first-party `search-ads` plugin before it
+sends anything. Declaring permissions does not open it to a third-party plugin. The bridge is
+optional on the type (`PluginContext.adsLedger?: PluginAdsLedger`); check it before calling.
 
 The host adds the signed-in person's Firebase ID token in main and sends the request to the
 Omniscio-owned first-party functions host; the plugin never receives a bearer token or an arbitrary

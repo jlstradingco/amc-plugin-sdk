@@ -5504,6 +5504,13 @@
           "availabilityDetail": "Webview only (`Omniscio.prMerging`)",
           "permissionDetail": "None (`pr-merging` plugin only)"
         },
+        "mirrorComputers": {
+          "surfaces": "webview",
+          "permission": "none",
+          "ownerPlugin": "pr-merging",
+          "availabilityDetail": "Webview only (`Omniscio.prMerging`)",
+          "permissionDetail": "None (`pr-merging` plugin only)"
+        },
         "onboard": {
           "surfaces": "webview",
           "permission": "none",

@@ -435,37 +435,37 @@
     {
       "method": "bridge.autohotkey.generateIndex",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.autohotkey.getStatus",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.autohotkey.regenerateManagedFile",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.autohotkey.runSetup",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.autohotkey.saveScriptFile",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.autohotkey.setAutostart",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.autohotkey.startScript",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.backend.invoke",
@@ -517,12 +517,12 @@
     {
       "method": "bridge.books.delete",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.books.import",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.calendar.requestAccess",
@@ -700,7 +700,7 @@
     {
       "method": "bridge.decks.aiBudget",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.decks.assembleBoardContext",
@@ -726,52 +726,52 @@
     {
       "method": "bridge.decks.cancelVideoExport",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.decks.claimHostCopy",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.decks.claimUnownedDecks",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.decks.deleteHostCopy",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.decks.discardDesignerFiles",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.decks.exportPptx",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.decks.exportVideo",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.decks.hostCopyUnowned",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.decks.measureArtifact",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.decks.renderHtml",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.decks.researchTopic",
@@ -783,7 +783,7 @@
     {
       "method": "bridge.decks.videoExportStatus",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsPublish.publishPage",
@@ -795,232 +795,232 @@
     {
       "method": "bridge.docsSops.acknowledgePage",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.askQuestion",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.createPage",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.createSpace",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.deleteConversation",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.deletePage",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.diffVersions",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.getHostReservedKeys",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.getPage",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.getPrefs",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.getQuota",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.getSpace",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.getSpaceAccess",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.grantSpaceMember",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.heartbeatDraft",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.importFromSource",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.listConversations",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.listDigests",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.listEditableSpaces",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.listImportRuns",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.listPageAcks",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.listPages",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.listSpaceMembers",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.listSpaces",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.listVersions",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.markVerified",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.movePage",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.movePageToSpace",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.openDraft",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.pollAnswer",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.publishDraft",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.readConversation",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.readLinkedSource",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.releaseDraft",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.resolveDeepLink",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.restoreVersion",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.revokeSpaceMember",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.rewriteBlock",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.saveDraft",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.searchPages",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.setPrefs",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.setSpaceArchived",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.setSpaceVisibility",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.stopAnswer",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.updatePage",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.docsSops.updateSpaceSwitches",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.documents.append",
@@ -1060,12 +1060,12 @@
     {
       "method": "bridge.documents.openOriginInChat",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.documents.origin",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.documents.pageCount",
@@ -1106,7 +1106,7 @@
     {
       "method": "bridge.documents.sendToOrigin",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.documents.stat",
@@ -1305,292 +1305,292 @@
     {
       "method": "bridge.flashcards.aiDraftCards",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.aiSaveCards",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.cardBulk",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.cardCreate",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.cardDelete",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.cardList",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.cardListByTag",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.cardSetTags",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.cardSnooze",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.cardStats",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.cardUpdate",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.cramStart",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.dailyGoalGet",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.dailyGoalUpdate",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.exportCsv",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.gradeCard",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.gradeUndo",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.importCancel",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.importCommit",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.importCsv",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.importParse",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.leechApply",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.leechDismiss",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.leechList",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.leechRewrite",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.mediaDelete",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.mediaGet",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.mediaList",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.mediaUpload",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.packCreate",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.packDelete",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.packGet",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.packList",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.packRename",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.packSessionAttribution",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.packSetTypeAnswerMode",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.pickApkgFile",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.pickCsvFile",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.reviewEnd",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.reviewStart",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.reviewStartByTag",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.sessionList",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.sessionOpen",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.sessionStartOnCard",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.sessionStartOnPack",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.settingsGet",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.settingsUpdate",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.stats",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.tagList",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.trashEmpty",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.trashList",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.trashPurge",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.trashRestore",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.trickleDismiss",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.flashcards.trickleEnqueue",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.focusScenes.file",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.focusScenes.remove",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.focusScenes.status",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.friction.getSettings",
@@ -1846,7 +1846,7 @@
     {
       "method": "bridge.host.allowSession",
       "permissions": [],
-      "gate": "none"
+      "gate": "firstParty"
     },
     {
       "method": "bridge.host.getCapabilities",
@@ -1861,7 +1861,7 @@
     {
       "method": "bridge.host.listAgentAccess",
       "permissions": [],
-      "gate": "none"
+      "gate": "firstParty"
     },
     {
       "method": "bridge.host.openSettings",
@@ -1881,7 +1881,7 @@
     {
       "method": "bridge.host.revokeSession",
       "permissions": [],
-      "gate": "none"
+      "gate": "firstParty"
     },
     {
       "method": "bridge.host.setSurfaceTab",
@@ -1905,97 +1905,97 @@
     {
       "method": "bridge.humanTestingAiPass.start",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.humanTestingCapture.abandon",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.humanTestingCapture.begin",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.humanTestingCapture.finish",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.humanTestingCapture.pauseForReveal",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.humanTestingCapture.resumeAfterSignIn",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.humanTestingCapture.review",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.humanTestingCapture.screenshot",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.humanTestingCapture.status",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.humanTestingCapture.upload",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.humanTestingEnvironment.close",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.humanTestingEnvironment.open",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.humanTestingFixSession.keep",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.humanTestingFixSession.pick",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.humanTestingFixSession.start",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.humanTestingSetupCopy.fetch",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.humanTestingSetupCopy.load",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.humanTestingSetupCopy.preview",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.humanTestingSetupCopy.send",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inbox.postAlert",
@@ -2014,142 +2014,142 @@
     {
       "method": "bridge.inboxOverseers.addRule",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.bringBackItem",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.editRule",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.getAlwaysThrough",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.getOverseer",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.getQuietHours",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.getScreenedProjects",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.grade",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.listAlertRouting",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.listHeldItems",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.listHubs",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.listJudgments",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.listMutedFires",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.listRules",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.openJudgedChat",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.patchOverseer",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.releaseHeldItem",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.removeRule",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.ruleCandidates",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.scoreboard",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.setAlwaysThrough",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.setHubMode",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.setQuietHours",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.setScreenedProjects",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.spend",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.start",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.stop",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.inboxOverseers.unmute",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.keybindings.onCommand",
@@ -2232,142 +2232,142 @@
     {
       "method": "bridge.lms.addSampleCourse",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.applyCourseProposal",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.cancelImport",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.checkSopUpdates",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.completeLesson",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.copyCourseFromShareLink",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.copyLibraryListingToDraft",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.createAssignment",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.createConcept",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.createConceptVersion",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.createCourse",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.createCourseShareLink",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.createDeckCard",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.createGlossaryTerm",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.createLesson",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.createModule",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.createMyDeckCard",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.createResource",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.deleteAssignment",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.deleteConcept",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.deleteConceptVersion",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.deleteCourse",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.deleteDeckCard",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.deleteGlossaryTerm",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.deleteLesson",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.deleteModule",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.deleteMyDeckCard",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.deleteResource",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.doceboAiReview",
@@ -2379,37 +2379,37 @@
     {
       "method": "bridge.lms.doceboAuthComplete",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.doceboAuthStart",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.doceboListCourses",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.enrollInWorkspaceCourse",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.enrollUser",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.ensureSampleCourse",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.flushProgressOutbox",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.generateOutline",
@@ -2421,107 +2421,107 @@
     {
       "method": "bridge.lms.getCertificate",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getConcept",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getCourse",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getCourseDeckStatus",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getCourseRetention",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getCourseShareLink",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getEnrollment",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getImportStatus",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getLearnerCourse",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getLearnerLessonPage",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getLessonDrip",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getLessonPage",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getLibraryListing",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getLmsSettings",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getManagerDashboardAgg",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getMedia",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getMediaUrl",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getQuizMisses",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getTeamProgress",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.getTeamQuizTries",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.glossaryTermsForLesson",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.helperAsk",
@@ -2533,157 +2533,157 @@
     {
       "method": "bridge.lms.hostReservedKeys",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.importMedia",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.ingestMaterial",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.issueCertificate",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listCompletionsByEnrollment",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listConcepts",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listCourseAssignments",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listCourseLearnerProgress",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listCourses",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listDeckCards",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listEnrollmentsByCourse",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listGlossaryTerms",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listLessonsByModule",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listLibraryListings",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listLmsMembers",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listModulesByCourse",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listMyAssignments",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listMyDeckCards",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listMyEnrollments",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listMyLibraryListings",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listQuizAttempts",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listResources",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listSopPinPages",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listSopPinSpaces",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.listWorkspaceCourses",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.notifyMember",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.nudgeLearners",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.pinSop",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.prefsGet",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.prefsReset",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.prefsSet",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.proposeCourseFromMaterial",
@@ -2709,57 +2709,57 @@
     {
       "method": "bridge.lms.publishToLibrary",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.publishWorkspaceCourse",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.pullWorkspaceCourse",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.pullWorkspaceCourseForEditing",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.reorderConceptVersions",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.reorderDeckCards",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.reorderResources",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.reportLibraryListing",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.resetQuizAttempts",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.restoreCourseDeck",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.retireWorkspaceCourse",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.rewriteBlock",
@@ -2771,112 +2771,112 @@
     {
       "method": "bridge.lms.search",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.setLessonDrip",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.setLmsRoles",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.setMemberManagers",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.startImport",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.stopLessonDrip",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.submitQuizAttempt",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.turnOffCourseShareLink",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.unpublishLibraryListing",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.updateAssignmentDueAt",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.updateConcept",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.updateConceptVersion",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.updateCourse",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.updateDeckCard",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.updateEnrollmentCurrentLesson",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.updateGlossaryTerm",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.updateLesson",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.updateLmsSettings",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.updateModule",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.updateMyDeckCard",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.updateResource",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.lms.whoAmI",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.locale.onChange",
@@ -2968,292 +2968,292 @@
     {
       "method": "bridge.nightytidy2.actOnLinkedRun",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.addSubsystem",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.approveFixPlan",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.archiveOldRuns",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.archiveRun",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.askAi",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.cancelManualRuns",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.clearHistory",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.createCustomAudit",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.deleteCustomAudit",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.deleteRun",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.deleteSubscription",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.deleteSubsystem",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.getApplyInfo",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.getCampaignProgress",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.getCompanyLaneModels",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.getCostPreview",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.getCycleSummary",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.getDeck",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.getEngineCatalog",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.getFixPreview",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.getHomeOverview",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.getLaunchRisk",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.getLinkedRunFindings",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.getNextRun",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.getNightyTidyLimits",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.getReport",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.getRunFindings",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.getRunReport",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.getRunReportView",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.getShowAlternateProviders",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.launchFixes",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.listAudits",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.listCampaignHeldFindings",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.listCustomAudits",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.listInFlightRuns",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.listProjects",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.listRecentReportsByRepo",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.listRunComputers",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.listRunsForAudit",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.listRunsForProject",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.listSubscriptions",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.listSubsystems",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.mergeSubsystems",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.onCustomAuditsUpdated",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.onRunUpdated",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.onSubscriptionsUpdated",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.previewRunTitle",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.reviewFinding",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.runAuditNow",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.setNightyTidyLimits",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.startFixing",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.stopRuns",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.subsystemScope",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.unarchiveRun",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.updateCustomAudit",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.updateSubsystem",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.nightytidy2.upsertSubscription",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.notifications.clear",
@@ -3357,22 +3357,27 @@
     {
       "method": "bridge.prMerging.decide",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.prMerging.execute",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.prMerging.mirrorComputers",
+      "permissions": [],
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.prMerging.onboard",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.prMerging.read",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.process.exec",
@@ -3444,7 +3449,7 @@
     {
       "method": "bridge.release.read",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.reports.submit",
@@ -3502,117 +3507,117 @@
     {
       "method": "bridge.scan.acknowledgeFinding",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.checkSentrySdk",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.dismissFinding",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.exportReport",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.getAttentionItems",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.getClassifiedFindings",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.getDismissedFindings",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.getFindings",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.getPentestTarget",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.getScanDetail",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.getSchedule",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.getSentryOverride",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.listProjectsWithScores",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.listSchedules",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.listSentryProjects",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.resolveFinding",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.savePentestTarget",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.scheduleScan",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.setSentryOverride",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.startPentestScan",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.startScan",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.testSentryConnection",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.scan.undismissFinding",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.secrets.delete",
@@ -4006,52 +4011,52 @@
     {
       "method": "bridge.shotflow.imageCopy",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.shotflow.imageDelete",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.shotflow.imageGet",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.shotflow.imagePut",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.shotflow.importFromWebsite",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.shotflow.parseScript",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.shotflow.projectMediaDelete",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.shotflow.voiceDelete",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.shotflow.voiceGet",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.shotflow.voicePut",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.sidebar.setBadge",
@@ -4068,27 +4073,27 @@
     {
       "method": "bridge.siteMonitor.history",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.siteMonitor.list",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.siteMonitor.settings",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.siteMonitor.team",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.siteMonitor.workspaces",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "bridge.snip.capture",
@@ -4309,7 +4314,7 @@
     {
       "method": "bridge.window.captureProtected",
       "permissions": [],
-      "gate": "none"
+      "gate": "firstParty"
     },
     {
       "method": "bridge.window.close",
@@ -4319,7 +4324,7 @@
     {
       "method": "bridge.window.focus",
       "permissions": [],
-      "gate": "none"
+      "gate": "firstParty"
     },
     {
       "method": "bridge.window.open",
@@ -4329,42 +4334,42 @@
     {
       "method": "bridge.window.setBounds",
       "permissions": [],
-      "gate": "none"
+      "gate": "firstParty"
     },
     {
       "method": "ctx.adCatalog.detail",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "ctx.adCatalog.isEnabled",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "ctx.adCatalog.search",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "ctx.adCatalog.statusBatch",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "ctx.adCatalog.taxonomy",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "ctx.adCatalog.thumb",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "ctx.adsLedger.call",
       "permissions": [],
-      "gate": "none"
+      "gate": "ownerPlugin"
     },
     {
       "method": "ctx.agentTools.retry",
@@ -5505,12 +5510,12 @@
     {
       "method": "ctx.host.listAgentAccess",
       "permissions": [],
-      "gate": "none"
+      "gate": "firstParty"
     },
     {
       "method": "ctx.host.revokeSession",
       "permissions": [],
-      "gate": "none"
+      "gate": "firstParty"
     },
     {
       "method": "ctx.http.fetch",
@@ -6801,7 +6806,7 @@
     {
       "method": "ctx.window.captureProtected",
       "permissions": [],
-      "gate": "none"
+      "gate": "firstParty"
     },
     {
       "method": "ctx.window.close",
@@ -6811,7 +6816,7 @@
     {
       "method": "ctx.window.focus",
       "permissions": [],
-      "gate": "none"
+      "gate": "firstParty"
     },
     {
       "method": "ctx.window.open",
@@ -6821,7 +6826,7 @@
     {
       "method": "ctx.window.setBounds",
       "permissions": [],
-      "gate": "none"
+      "gate": "firstParty"
     },
     {
       "method": "ctx.workspace.deleteFile",

@@ -97,9 +97,10 @@ deleted.
 
 ### `scan(id: string, cursor?: string | null): Promise<...>`
 
-Scans an enrolled folder in pages. Omit `cursor` (or pass `null` or `''`) to start a new scan; pass
-the returned `cursor` on each later call until `done: true`. A page returns up to 100 rows or 800 ms
-of work. The answer is `{ ok: true, rows, cursor, done, skipped }`:
+Scans an enrolled folder in pages. Omit `cursor` or pass `null` to start a new scan; an empty
+string fails argument validation. Pass the returned `cursor` on each later call until `done: true`.
+A page returns up to 100 rows or 800 ms of work. The answer is `{ ok: true, rows, cursor, done,
+skipped }`:
 
 - `rows` are `PluginMusicFileRow[]`; `fileId` is a 64-character hex id, the only id `mediaUrl` accepts.
 - `cursor` is `null` when `done` is `true`.

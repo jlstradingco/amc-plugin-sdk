@@ -1286,6 +1286,7 @@ export interface AgentMC {
   "prMerging": {
     "decide": (...args: unknown[]) => Promise<unknown>
     "execute": (...args: unknown[]) => Promise<unknown>
+    "mirrorComputers": (...args: unknown[]) => Promise<unknown>
     "onboard": (...args: unknown[]) => Promise<unknown>
     "read": (...args: unknown[]) => Promise<unknown>
   }
