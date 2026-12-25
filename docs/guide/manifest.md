@@ -48,6 +48,7 @@ The `manifest.json` file is the central configuration for your plugin. It declar
 | `usageActions` | array | No | The feature actions your plugin counts with `usage.record(action)`, up to 20 — see [`usageActions`](#usageactions) |
 | `help` | object | No | Help articles and videos shown for your plugin's page in the app's Help drawer, up to 10 of each — see [`help`](#help) |
 | `permissions` | array | No | Requested API permissions |
+| `business` | object | No | Business module declarations on a `biz-<id>` plugin: record types, commands, events and reactions — see [`business` Block: `completeReads`](#business-block-completereads) |
 | `linkClaims` | array | No | External links your plugin handles, up to 20 — see [`linkClaims`](#linkclaims) |
 | `uploadHosts` | array | No | Legacy field accepted for compatibility and ignored — see [`uploadHosts`](#uploadhosts) |
 | `usageActions` | array | No | Action names your plugin reports for usage counts, up to 20, each 1-40 lowercase letters, digits or hyphens — see [`usageActions`](#usageactions) |
@@ -1364,6 +1365,59 @@ figures.
 - **Shape.** Up to 20 names, each 1 to 40 characters of lowercase `a`–`z`, digits and `-`, with no
   duplicates.
 - It must be an array of valid entries; anything else fails `omniscio-plugin validate`.
+
+## `business` Block: `completeReads`
+
+A business module (a plugin whose id starts with `biz-`) may carry a `business` block with record
+types (`business.types`), commands (`business.commands`), events and reactions. A record type under
+`business.types.<key>` takes an optional `completeReads` rule naming the command that derives its
+content and the record types whose complete rows it is derived from:
+
+```json
+{
+  "business": {
+    "schema": 1,
+    "namespace": "retail",
+    "types": {
+      "invoice_line": { "kind": "master", "version": "1" },
+      "invoice_total": {
+        "kind": "master",
+        "version": "1",
+        "completeReads": {
+          "command": "invoice_total.recompute",
+          "types": ["retail.invoice_line"]
+        }
+      }
+    },
+    "commands": {
+      "invoice_total.recompute": { "version": "1", "risk": "reversible" }
+    }
+  }
+}
+```
+
+- **Shape.** `completeReads` is an optional strict object with `command` (up to 120 characters, a
+  command name `<type>.<verb>` of lowercase letters, digits, underscores and dots) and `types` (1 to
+  64 type references, each up to 64 characters of lowercase letters, digits, underscores, hyphens and
+  dots, starting with a letter). Prefer fully qualified type ids such as `retail.invoice_line`.
+  Single-segment entries are accepted too. Unknown keys are rejected.
+- **The command must be declared.** `command` must be one of the keys of this manifest's
+  `business.commands`.
+- **Allowed type references.** Prefer fully qualified type ids such as `retail.invoice_line`. The
+  validator accepts an entry when it is a declared type of this manifest (a `business.types` key or a
+  stated `id`), a reference named in `business.requests`, or a reference whose first segment matches
+  this module's own namespace or a required or optional contract root (a key of `business.requires`
+  or `business.optionalRequires`), including a bare root on its own. A matching root only makes the
+  reference valid — it does not name every type under that root. A reserved-prefix reference is
+  accepted through `business.requests`, and a three-segment command name remains accepted.
+- **Effect.** `completeReads` is opt-in. When omitted, the type is read like any other record. When
+  set, Omniscio hides the derived record as missing from a reader whose grants, filters, masks,
+  limits or uncleared tags touch one of the contributing types listed in `types` or the producing
+  command; a reader who can see every contributing row, and a type that declares no `completeReads`,
+  is unaffected.
+- **The business manifest types are not exported from the package root.** Author the `business`
+  block as manifest data and type the manifest with `PluginManifest`; there is no public import for
+  `PluginBusinessType` or `PluginBusinessCompleteReads`.
 
 ## Complete Examples
 

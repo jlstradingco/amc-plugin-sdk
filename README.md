@@ -342,9 +342,17 @@ import { validateManifest } from '@omniscio/plugin-sdk/validators'
 
 ## Permissions
 
-Plugins declare required permissions in `manifest.json`. Omniscio enforces these at runtime:
+Plugins declare the permissions they use in `manifest.json`; Omniscio shows them on the install
+consent card. Declare the permissions your plugin actually uses so the consent card matches.
 
-| Permission | Grants access to |
+The event, presence, quickClip and phoneUpload calls described here are not refused for a missing
+declared permission: `ctx.events` and host channel subscriptions (including `quickClip.clip`,
+`phone-upload` and `presence:*`) work without one, as do `ctx.presence` (`watch`/`unwatch`) and
+`ctx.quickClip` (`register`/`unregister`). `Omniscio.phoneUpload.send` is gated by the plugin being
+served on a phone, the photo's size and picture-signature checks, and a running backend subscribed
+to it — not by the `phoneUpload` permission.
+
+| Permission | Covers |
 |---|---|
 | `storage` | `ctx.storage` and `ctx.db` |
 | `sessions` | `ctx.sessions` |

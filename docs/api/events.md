@@ -150,10 +150,49 @@ The host sends these channels today:
 | `host.sessionTurnFinished` | the owning plugin's webview only, for a session your plugin started | `{ sessionId, turnId }` |
 
 Channel names are plain strings of 1 to 200 characters; the host's own channels do not follow one
-fixed pattern. Besides the three above, a plugin can receive `quickClip.clip` (permission
-`quickClip`), `phone-upload` (permission `phoneUpload`), and `presence:locked`,
-`presence:unlocked`, `presence:suspended`, `presence:resumed` and `presence:idle` (permission
-`presence`). Subscribe to those exact names.
+fixed pattern. Besides the three above, a plugin can receive `quickClip.clip`, `phone-upload`, and
+`presence:locked`, `presence:unlocked`, `presence:suspended`, `presence:resumed` and
+`presence:idle`. Subscribe to those exact names. Subscribing needs no permission: the host does not
+refuse an event subscription for a missing declared permission.
+
+`@omniscio/plugin-sdk` exports these channel names and their payload types so a plugin does not
+copy the strings or re-declare the shapes:
+
+```typescript
+import {
+  PHONE_UPLOAD_CHANNEL,
+  PHONE_UPLOAD_MEDIA_TYPES,
+  PRESENCE_EVENT_CHANNELS,
+  QUICK_CLIP_EVENT,
+  type PhoneUploadMediaType,
+  type PhoneUploadPayload,
+  type PresenceSignal,
+  type PresenceSignalPayload,
+  type QuickClipPayload
+} from '@omniscio/plugin-sdk'
+```
+
+- `QUICK_CLIP_EVENT` is `'quickClip.clip'`. Its payload is the `QuickClipPayload` union:
+  `{ text: string | null; imageDataUrl: string; tooLarge: false }` when a picture fits the bridge,
+  `{ text: string | null; imageDataUrl: null; tooLarge: true }` when the copied picture is too large
+  (you get the text alone), or `{ text: string | null; imageDataUrl: null; tooLarge: false }` when
+  the clipboard holds no picture.
+- `PHONE_UPLOAD_CHANNEL` is `'phone-upload'`. `PHONE_UPLOAD_MEDIA_TYPES` is
+  `['image/png', 'image/jpeg', 'image/webp', 'image/heic']`; `PhoneUploadMediaType` is one of those
+  four strings, and `PhoneUploadPayload` is `{ name: string; mediaType: PhoneUploadMediaType; data:
+  string }`. `data` is base64 and the host estimates decoded bytes as `(base64 length / 4) * 3`
+  minus padding, refusing anything over `10 * 1024 * 1024` bytes (10 MiB decoded) — the limit is on
+  decoded photo bytes, not on the base64 string length.
+- `PRESENCE_EVENT_CHANNELS` maps each `PresenceSignal` key (`locked`, `unlocked`, `suspended`,
+  `resumed`, `idle`) to `presence:<key>`. `PresenceSignalPayload<S>` is `{ at: number }` for every
+  signal, and `{ at: number; idleSeconds: number }` when `S` is `'idle'`; with no type argument it
+  covers every signal.
+
+`phoneUpload.send` is not gated by the `phoneUpload` permission. The host refuses it when the plugin
+is not served on a phone (`resolvePluginMobileServe`), when the estimated decoded size is over
+10 MiB, when the decoded bytes are empty or are not a PNG, JPEG, WebP or HEIC picture, or when the
+plugin has no running backend subscribed to `phone-upload`; see
+[`phoneUpload`](../guide/permissions#phoneupload).
 
 ### `host.activeProjectChanged`
 

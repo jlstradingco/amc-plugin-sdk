@@ -46,6 +46,39 @@ every change recorded under them as well as the breaking changes listed here. Re
 too when upgrading from 3.5.0. The items listed under "Deferred to 4.0.0" in the 3.8.0 section
 remain deferred and are not removed in this release.
 
+### Added
+
+- **Event channel constants and payload types are exported.** `@omniscio/plugin-sdk` now exports
+  `PHONE_UPLOAD_CHANNEL` (`'phone-upload'`), `PHONE_UPLOAD_MEDIA_TYPES` (`'image/png'`,
+  `'image/jpeg'`, `'image/webp'`, `'image/heic'`), `PRESENCE_EVENT_CHANNELS` (`presence:locked`,
+  `presence:unlocked`, `presence:suspended`, `presence:resumed`, `presence:idle`), `QUICK_CLIP_EVENT`
+  (`'quickClip.clip'`), and the types `PhoneUploadMediaType`, `PhoneUploadPayload`, `PresenceSignal`,
+  `PresenceSignalPayload` and `QuickClipPayload`. `PresenceSignalPayload<S>` is `{ at: number }` for
+  every signal and `{ at: number; idleSeconds: number }` when `S` is `'idle'`; `QuickClipPayload` is
+  a discriminated union on `tooLarge` (`{ text, imageDataUrl, tooLarge: false }`,
+  `{ text, imageDataUrl: null, tooLarge: true }` or `{ text, imageDataUrl: null, tooLarge: false }`).
+  Full notes: `docs/api/events.md`.
+- **Business record types can declare `completeReads`.** `business.types.<key>.completeReads` states
+  `{ command, types }`: the command that produces a derived record and the 1 to 64 record types it
+  is derived from. It is opt-in, and the derived records are hidden from readers who cannot see all
+  their contributing rows (narrowed grants, filters, masks, limits or uncleared tags touching those
+  types or the producing command). The SDK validator now applies the host's checks: `command` must
+  be a command the manifest declares in `business.commands`, and each `types` entry is accepted
+  when it is a declared type of the manifest (a key or a stated `id`), a reference requested in
+  `business.requests`, or a reference whose first segment matches the module's own namespace or a
+  required or optional contract root (including a bare root). Prefer fully qualified type ids such
+  as `retail.invoice_line`; single-segment entries are accepted too, and references under reserved
+  prefixes remain accepted through `requests` and three-segment command names remain accepted.
+  `PluginBusinessType`, `PluginBusinessCompleteReads` and the other business manifest types stay
+  internal — type your manifest with `PluginManifest` or the manifest shape instead of importing
+  them from the package root. The host's module loader validates `completeReads` with the same
+  strict shape. Full notes: `docs/guide/manifest.md`.
+- **Permission docs match full-power behaviour.** The events, permissions and README docs no longer
+  claim `quickClip`, `phoneUpload` or `presence` permissions are required. These calls are not
+  refused for a missing declared permission: event subscriptions, `ctx.presence` and
+  `ctx.quickClip` need none, and `Omniscio.phoneUpload.send` is gated by the plugin being served on
+  a phone, the photo's size and picture-signature checks, and a running backend subscribed to it.
+
 ### Breaking changes
 
 - **`getGoogleIdToken` is first-party only.** `ctx.auth.getGoogleIdToken()` now carries the

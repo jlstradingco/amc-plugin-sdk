@@ -1497,6 +1497,8 @@ Open, shrink and fingerprint pictures the plugin already has, on this computer. 
 
 Hear when this computer locks, unlocks, sleeps, wakes or sits idle for a time you choose (one minute to one day). It never sees what the person is doing.
 
+The host does not enforce this permission today: `watch` and `unwatch` work without `presence` declared. Declare it so the install consent card matches what your plugin uses. The events arrive as `presence:locked`, `presence:unlocked`, `presence:suspended`, `presence:resumed` and `presence:idle`; `PRESENCE_EVENT_CHANNELS`, `PresenceSignal` and `PresenceSignalPayload` are exported from `@omniscio/plugin-sdk` (see [Events](../api/events#host-channels)).
+
 ### `overlayCards`
 
 **Grants access to:** `Omniscio.overlayCards` (**webview**); `ctx.overlayCards` (**backend** - `pin`, `unpin`, `offer`, `dismissOffer`)
@@ -1535,11 +1537,15 @@ Ask the person to snip part of their screen and receive the picture they choose.
 
 Register one keyboard shortcut that hands the plugin what is on the clipboard at the moment the person presses it, even when its panel is closed. The clip arrives in the backend as a `quickClip.clip` event, so listen with `ctx.events.on('quickClip.clip', ({ text, imageDataUrl, tooLarge }) => ...)`; either field is `null` when the clipboard holds nothing of that kind, and `tooLarge` is `true` when the copied picture is bigger than the bridge allows, in which case you get the text alone. `register` answers `{ registered: true }`, or `{ registered: false, reason }` when the combination cannot be bound (`taken`, with `heldBy` naming what holds it, `modifier-only`, or `unavailable`).
 
+The host does not enforce this permission today: `register` and `unregister` work without `quickClip` declared. Declare the permission so the install consent card matches what your plugin uses. When the registered shortcut fires, the clip arrives as `quickClip.clip` on the registering plugin's own event bus, delivered to that plugin's backend if it subscribed with `ctx.events.on('quickClip.clip', ...)` (and to its own webview subscribers). `QUICK_CLIP_EVENT` and the `QuickClipPayload` discriminated union are exported from `@omniscio/plugin-sdk` (see [Events](../api/events#host-channels)).
+
 ### `phoneUpload`
 
 **Grants access to:** `Omniscio.phoneUpload.send` (**webview**, also on the phone)
 
-Receive a photo the person uploads from the plugin screen on their phone. PNG, JPEG, WebP and HEIC pictures are accepted, up to 10 MB each; above that the person is asked to send a screenshot or a smaller copy instead. Only a plugin whose screen the app also serves on a phone can receive one.
+Receive a photo the person uploads from the plugin screen on their phone. PNG, JPEG, WebP and HEIC pictures are accepted, up to 10 MiB decoded (10,485,760 bytes) each; the host estimates decoded bytes from the base64 length as `(length / 4) * 3` minus padding. Above that the person is asked to send a screenshot or a smaller copy instead. Only a plugin whose screen the app also serves on a phone can receive one.
+
+The host does not enforce this permission today: `send` is gated by the plugin being served on a phone (not by `phoneUpload` declared), together with its 10 MiB decoded-byte limit, empty-file and picture-signature checks (PNG, JPEG, WebP or HEIC), and a running backend subscribed to `phone-upload`. Declare the permission so the install consent card matches what your plugin uses. `PHONE_UPLOAD_CHANNEL`, `PHONE_UPLOAD_MEDIA_TYPES`, `PhoneUploadMediaType` and `PhoneUploadPayload` are exported from `@omniscio/plugin-sdk` (see [Events](../api/events#host-channels)).
 
 `send({ name, mediaType, data })` takes the file's name, its picture type and its bytes as base64, and resolves once the photo has been handed to your background worker. Your backend hears it on its own event channel:
 
@@ -1651,11 +1657,11 @@ Read the words out of a picture with the text reader built into this computer.
 | `itemFolders` | item-folder copies in the person's home folder | Read-only per-item copies the app writes; editing them never changes the item |
 | `brands` | `ctx.brands` (**backend**) | Read the brands the person accepted and propose changes for them to accept — bundled studios only, and nothing here accepts |
 | `image` | `ctx.image` (**backend**) | Open, shrink and fingerprint pictures on this computer |
-| `presence` | `ctx.presence` (**backend**) | Hear lock, unlock, sleep, wake and idle |
+| `presence` | `ctx.presence` (**backend**) | Hear lock, unlock, sleep, wake and idle (declared for consent; not enforced) |
 | `overlayCards` | `Omniscio.overlayCards` (**webview**); `ctx.overlayCards` (**backend**) | Pin one card over the screen and offer cards the person can close |
 | `snip` | `Omniscio.snip.capture` (**webview**) | Receive a screen snip the person chooses to take |
-| `quickClip` | `ctx.quickClip` (**backend**) | Get the clipboard when the person presses the plugin shortcut |
-| `phoneUpload` | `Omniscio.phoneUpload.send` (**webview**, also on the phone) | Receive a photo uploaded from the phone |
+| `quickClip` | `ctx.quickClip` (**backend**) | Get the clipboard when the person presses the plugin shortcut (declared for consent; not enforced) |
+| `phoneUpload` | `Omniscio.phoneUpload.send` (**webview**, also on the phone) | Receive a photo uploaded from the phone (declared for consent; gated by phone serving, not the permission) |
 | `sprintSignals` | `ctx.sprintSignals` (**backend**) | Hear Writer Studio sprint start, typing and end |
 | `teamChat.read` | `Omniscio.teamChat` (**webview**); `ctx.teamChat` reads (**backend**) | Read and search the Team Chat channels and direct messages the person picked, as the person — elevated |
 | `teamChat.write` | `ctx.teamChat` posting (**backend**) | Post, reply, react and send direct messages in the picked conversations (declare with `teamChat.read` when reads are also needed) — elevated |
