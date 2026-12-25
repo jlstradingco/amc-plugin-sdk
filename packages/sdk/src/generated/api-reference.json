@@ -792,6 +792,12 @@
           "availabilityDetail": "Backend only (`ctx.brands`)",
           "permissionDetail": "`brands` (elevated)"
         },
+        "create": {
+          "surfaces": "backend",
+          "permission": "brands",
+          "availabilityDetail": "Backend only (`ctx.brands`)",
+          "permissionDetail": "`brands` (elevated)"
+        },
         "fine": {
           "surfaces": "backend",
           "permission": "brands",

@@ -1610,6 +1610,7 @@ export interface PluginContext {
   "brands": {
     "brief": (...args: unknown[]) => Promise<unknown>
     "check": (...args: unknown[]) => Promise<unknown>
+    "create": (...args: unknown[]) => Promise<unknown>
     "fine": (...args: unknown[]) => Promise<unknown>
     "get": (...args: unknown[]) => Promise<unknown>
     "kitForChannel": (...args: unknown[]) => Promise<unknown>

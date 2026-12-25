@@ -723,7 +723,7 @@
   {
     "name": "brands",
     "label": "Your Brands",
-    "description": "Read the brands you accepted and propose changes for you to accept or reject. It can never accept one for you.",
+    "description": "Read the brands you accepted, make a new team brand for your workspace, and propose changes for you to accept or reject. It can never accept one for you.",
     "tier": "elevated",
     "namespaces": [
       "brands"

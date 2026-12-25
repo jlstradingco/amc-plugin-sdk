@@ -4739,6 +4739,13 @@
       "gate": "permission"
     },
     {
+      "method": "ctx.brands.create",
+      "permissions": [
+        "brands"
+      ],
+      "gate": "permission"
+    },
+    {
       "method": "ctx.brands.fine",
       "permissions": [
         "brands"
