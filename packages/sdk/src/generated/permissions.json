@@ -224,7 +224,7 @@
   {
     "name": "sessions.images",
     "label": "Session Images",
-    "description": "Send pictures to its own AI sessions so the AI can look at them. Those sessions cannot use any tools.",
+    "description": "Send pictures to its own AI sessions so the AI can look at them. Pictures go only to sessions locked with no tools.",
     "tier": "standard",
     "namespaces": []
   },
