@@ -1437,6 +1437,58 @@ list:
   while omitting `params` installs no such check. List every parameter the command accepts. This
   check matches names only; it does not enforce a parameter's `kind` or `required`.
 
+## `business` Block: `privateRecords`
+
+A record type under `business.types.<key>` takes an optional `privateRecords` rule that hides private
+records from people they do not name:
+
+```json
+{
+  "business": {
+    "schema": 1,
+    "namespace": "notes",
+    "types": {
+      "folder": {
+        "kind": "master",
+        "version": "1",
+        "privateRecords": { "flag": "private", "readers": "managers" },
+        "fields": {
+          "private": { "kind": "boolean", "visibility": "public", "disclosure": "full" },
+          "managers": { "visibility": "public", "disclosure": "summary" }
+        }
+      },
+      "page": {
+        "kind": "document",
+        "version": "1",
+        "commitment": ["draft", "issued"],
+        "privateRecords": { "follows": { "type": "notes.folder", "field": "folder", "by": "number" } },
+        "fields": { "folder": { "visibility": "public", "disclosure": "summary" } }
+      }
+    }
+  }
+}
+```
+
+- **Shape.** A strict object with `flag` and `readers`, or `follows`, or all three. `flag` is the
+  type's yes-or-no field, `readers` its field holding a list of people's ids, and `follows` names
+  another record: its `type`, the `field` of this type that holds the reference, and `by`, which is
+  `number` or `record`. Every field named must be a field of the type. Unknown keys are rejected.
+- **Following a record.** The followed type must be a type of this manifest that itself declares
+  `privateRecords`. The followed record decides, so a copied flag that has gone stale never shows a
+  record; a copy that still says private keeps it hidden from people the followed record does not name.
+- **Effect.** A private record reads as missing in lists, totals, search, saved views, files, notes
+  and data exports for everyone its `readers` do not name. An owner of the company sees every record.
+  An assistant sees what the person it works for is named on, and an owner's assistant also sees
+  records that name nobody. A module's own handlers read records as before, so a command keeps its own
+  check.
+- **Cost.** For a person the rule applies to, a read looks up the followed record once per row, by its
+  number or id. The value to look up is worked out in its own step (`OFFSET 0`), because under row
+  security the database uses an index only for a plain value. A page of 200 rows takes a few
+  milliseconds longer; a total over 20,000 rows about a third of a second. An owner pays nothing.
+- **It applies once the app is updated,** also in a company that still runs an older version of the
+  module. Adding the rule to a type does not change the type, so its `version` stays; the plugin
+  version has to rise.
+
 ## Complete Examples
 
 ### Basic Template (UI Only)

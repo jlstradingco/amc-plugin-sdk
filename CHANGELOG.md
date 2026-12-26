@@ -13,6 +13,13 @@ which are released together.
 
 ### Added
 
+- **Business record types can declare `privateRecords`.** `business.types.<key>.privateRecords` states
+  which records of a type are private and who may still read them: `{ flag, readers }` names the
+  type's own yes-or-no field and its field listing people, and `follows: { type, field, by }` takes
+  the privacy of another record of the same module, named `by` its `number` or its `record` id. It is
+  opt-in. A private record is left out of every read for anyone it does not name; an owner of the
+  company still sees it, and an owner's assistant sees it only while it names nobody. The SDK
+  validator applies the host's checks. Full notes: `docs/guide/manifest.md`.
 - **A rail plugin is told which of its chats is open.** `rail.chatSessionId` on the `surfaceTab` command is
   the id of the chat beside your rail, or `null`, so your menu can follow a chat the person opened from
   somewhere else. Omniscio also opens a rail plugin on its own page when it was left there, instead of

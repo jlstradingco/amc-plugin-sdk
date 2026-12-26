@@ -455,6 +455,16 @@ export interface PluginBusinessCompleteReads {
   types: string[]
 }
 
+/** Which records of a type are private, and which people may still read them in lists. */
+export interface PluginBusinessPrivateRecords {
+  /** The yes-or-no field that makes a record private. */
+  flag?: string
+  /** The field listing the people who may read a private record. */
+  readers?: string
+  /** The record whose privacy this one takes: the type, the field that names it, and whether by number or by record id. */
+  follows?: { type: string; field: string; by: 'number' | 'record' }
+}
+
 export interface PluginBusinessType {
   /** The id other manifests use to reference this type, such as `sales.invoice`; defaults to `<namespace>.<key>`. A `custom.`, `biz.` or `fin.` prefix is reserved. */
   id?: string
@@ -465,6 +475,8 @@ export interface PluginBusinessType {
   implements?: string[]
   /** Opt-in reads declaration for a record type derived from whole-company inputs. */
   completeReads?: PluginBusinessCompleteReads
+  /** Opt-in rule that hides private records of this type from readers it does not name. */
+  privateRecords?: PluginBusinessPrivateRecords
   fields?: Record<string, PluginBusinessField>
 }
 

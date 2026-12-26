@@ -2219,6 +2219,50 @@
                 ],
                 "additionalProperties": false
               },
+              "privateRecords": {
+                "type": "object",
+                "properties": {
+                  "flag": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "readers": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "follows": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)*$"
+                      },
+                      "field": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "by": {
+                        "type": "string",
+                        "enum": [
+                          "number",
+                          "record"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "field",
+                      "by"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
               "fields": {
                 "type": "object",
                 "propertyNames": {

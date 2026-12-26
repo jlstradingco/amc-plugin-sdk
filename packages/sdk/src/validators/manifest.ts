@@ -449,6 +449,21 @@ const businessCompleteReadsSchema = z
   })
   .strict()
 
+const businessPrivateRecordsSchema = z
+  .object({
+    flag: businessDefinitionKey.optional(),
+    readers: businessDefinitionKey.optional(),
+    follows: z
+      .object({
+        type: businessTypeId,
+        field: businessDefinitionKey,
+        by: z.enum(['number', 'record']),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict()
+
 const businessTypeSchema = z
   .object({
     id: businessTypeId.optional(),
@@ -457,6 +472,7 @@ const businessTypeSchema = z
     commitment: z.array(z.enum(BUSINESS_COMMITMENT_STATES)).min(2).max(5).optional(),
     implements: businessImplements.optional(),
     completeReads: businessCompleteReadsSchema.optional(),
+    privateRecords: businessPrivateRecordsSchema.optional(),
     fields: z.record(businessDefinitionKey, businessFieldSchema).optional(),
   })
   .strict()
@@ -1944,6 +1960,42 @@ function businessCommandTypeKey(namespace: string, typeId: string): string {
   return typeId.startsWith(qualified) ? typeId.slice(qualified.length) : typeId
 }
 
+interface BusinessPrivateRecordsType {
+  id?: string
+  privateRecords?: { flag?: string; readers?: string; follows?: { type: string; field: string } }
+  fields?: Readonly<Record<string, unknown>>
+}
+
+function businessPrivateRecordsProblems(business: {
+  namespace: string
+  types?: Record<string, BusinessPrivateRecordsType>
+}): string[] {
+  const types = Object.entries(business.types ?? {})
+  const idOf = (key: string, type: BusinessPrivateRecordsType): string =>
+    type.id ?? `${business.namespace}.${key}`
+  const declaring = new Set(
+    types.filter(([, type]) => type.privateRecords !== undefined).map(([key, type]) => idOf(key, type))
+  )
+  return types.flatMap(([key, type]) => {
+    const rule = type.privateRecords
+    if (rule === undefined) return []
+    const where = `type "${idOf(key, type)}" privateRecords`
+    const problems = [rule.flag, rule.readers, rule.follows?.field]
+      .filter((field): field is string => field !== undefined)
+      .filter((field) => !Object.prototype.hasOwnProperty.call(type.fields ?? {}, field))
+      .map((field) => `${where} names field "${field}", which the type does not declare`)
+    if (rule.follows === undefined && (rule.flag === undefined || rule.readers === undefined)) {
+      problems.push(`${where} needs both flag and readers, or a record to follow`)
+    }
+    if (rule.follows !== undefined && !declaring.has(rule.follows.type)) {
+      problems.push(
+        `${where} follows "${rule.follows.type}", which is not a type of this module with privateRecords`
+      )
+    }
+    return problems
+  })
+}
+
 function businessCompleteReadsProblems(business: {
   namespace: string
   requires?: Record<string, string>
@@ -2007,6 +2059,8 @@ function businessBlockProblems(manifest: {
         id?: string
         commitment?: readonly string[]
         completeReads?: { command: string; types: readonly string[] }
+        privateRecords?: BusinessPrivateRecordsType['privateRecords']
+        fields?: Readonly<Record<string, unknown>>
       }
     >
     commands?: Record<string, { risk?: string; from?: string; to?: string }>
@@ -2112,6 +2166,7 @@ function businessBlockProblems(manifest: {
     }
   }
   problems.push(...businessCompleteReadsProblems(business))
+  problems.push(...businessPrivateRecordsProblems(business))
   return problems
 }
 

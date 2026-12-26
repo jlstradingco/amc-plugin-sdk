@@ -495,6 +495,15 @@ export interface PluginManifest {
         "command": string
         "types": Array<string>
       }
+      "privateRecords"?: {
+        "flag"?: string
+        "readers"?: string
+        "follows"?: {
+          "type": string
+          "field": string
+          "by": "number" | "record"
+        }
+      }
       "fields"?: Record<string, {
         "visibility": "public" | "masked"
         "disclosure": "none" | "summary" | "full"
