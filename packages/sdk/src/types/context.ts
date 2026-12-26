@@ -1609,9 +1609,31 @@ export interface PluginChannelPolicy {
   linkAllowed: boolean
 }
 
+export type PluginChannelNetwork =
+  | 'x'
+  | 'linkedin'
+  | 'facebook-pages'
+  | 'instagram'
+  | 'threads'
+  | 'pinterest'
+  | 'tiktok'
+  | 'youtube'
+  | 'reddit'
+  | 'discord'
+  | 'slack'
+  | 'bluesky'
+  | 'mastodon'
+
+export interface PluginChannelConnectArgs {
+  network: PluginChannelNetwork
+  label?: string
+  organizationId?: string
+  pageId?: string
+}
+
 export interface PluginChannelView {
   id: string
-  network: 'x'
+  network: PluginChannelNetwork
   handle: string
   displayName: string | null
   connectedAt: string
@@ -1645,7 +1667,7 @@ export interface PluginChannelDoorResult {
 
 export interface PluginChannels {
   list(): Promise<{ channels: PluginChannelView[] }>
-  connectBegin(args: { network: 'x'; label?: string }): Promise<Record<string, unknown>>
+  connectBegin(args: PluginChannelConnectArgs): Promise<Record<string, unknown>>
   connectStatus(args: { flowId: string }): Promise<Record<string, unknown>>
   connectCancel(args: { flowId: string }): Promise<{ ok: boolean }>
   disconnect(args: { channelId: string }): Promise<{ ok: boolean; message?: string }>
