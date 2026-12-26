@@ -3097,6 +3097,8 @@ export interface PluginTaskView {
   dueIsDateOnly: boolean
   archived: boolean
   parentId: string | null
+  /** Absent on an older Omniscio. */
+  snoozed?: boolean
   /** How many times the person has snoozed this task, counted up to 25. Absent on an older Omniscio. */
   snoozeCount?: number
   createdAt: string
