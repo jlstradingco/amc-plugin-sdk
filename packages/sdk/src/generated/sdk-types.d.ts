@@ -555,6 +555,7 @@ export interface PluginManifest {
       "topic": string
       "effect": string
       "filter"?: Record<string, unknown>
+      "childCommands"?: Array<string>
     }>
     "scheduledReactions"?: Array<{
       "key": string

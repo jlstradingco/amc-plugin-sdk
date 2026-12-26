@@ -551,6 +551,7 @@ const businessReactionSchema = z
     topic: z.string().min(1),
     effect: z.string().min(1),
     filter: z.record(z.string(), z.unknown()).optional(),
+    childCommands: z.array(z.string().min(1).max(120).regex(BUSINESS_COMMAND)).min(1).max(1).optional(),
   })
   .strict()
 

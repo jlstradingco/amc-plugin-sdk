@@ -553,6 +553,7 @@ export interface PluginBusinessReaction {
   topic: string
   effect: string
   filter?: Record<string, unknown>
+  childCommands?: string[]
 }
 
 export interface PluginBusinessScheduledReaction {
