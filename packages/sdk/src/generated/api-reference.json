@@ -771,6 +771,41 @@
           "ownerPlugin": "books",
           "availabilityDetail": "Webview only (`Omniscio.books`)",
           "permissionDetail": "None (`books` plugin only)"
+        },
+        "vaultDismiss": {
+          "surfaces": "webview",
+          "permission": "none",
+          "ownerPlugin": "books",
+          "availabilityDetail": "Webview only (`Omniscio.books`)",
+          "permissionDetail": "None (`books` plugin only)"
+        },
+        "vaultSendAll": {
+          "surfaces": "webview",
+          "permission": "none",
+          "ownerPlugin": "books",
+          "availabilityDetail": "Webview only (`Omniscio.books`)",
+          "permissionDetail": "None (`books` plugin only)"
+        },
+        "vaultSendBook": {
+          "surfaces": "webview",
+          "permission": "none",
+          "ownerPlugin": "books",
+          "availabilityDetail": "Webview only (`Omniscio.books`)",
+          "permissionDetail": "None (`books` plugin only)"
+        },
+        "vaultStatus": {
+          "surfaces": "webview",
+          "permission": "none",
+          "ownerPlugin": "books",
+          "availabilityDetail": "Webview only (`Omniscio.books`)",
+          "permissionDetail": "None (`books` plugin only)"
+        },
+        "vaultStop": {
+          "surfaces": "webview",
+          "permission": "none",
+          "ownerPlugin": "books",
+          "availabilityDetail": "Webview only (`Omniscio.books`)",
+          "permissionDetail": "None (`books` plugin only)"
         }
       }
     },

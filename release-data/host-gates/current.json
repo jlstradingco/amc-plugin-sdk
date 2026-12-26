@@ -525,6 +525,31 @@
       "gate": "ownerPlugin"
     },
     {
+      "method": "bridge.books.vaultDismiss",
+      "permissions": [],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.books.vaultSendAll",
+      "permissions": [],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.books.vaultSendBook",
+      "permissions": [],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.books.vaultStatus",
+      "permissions": [],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.books.vaultStop",
+      "permissions": [],
+      "gate": "ownerPlugin"
+    },
+    {
       "method": "bridge.calendar.requestAccess",
       "permissions": [
         "calendar.read"

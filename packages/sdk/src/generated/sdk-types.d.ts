@@ -676,6 +676,11 @@ export interface AgentMC {
   "books": {
     "delete": (...args: unknown[]) => Promise<unknown>
     "import": (...args: unknown[]) => Promise<unknown>
+    "vaultDismiss": (...args: unknown[]) => Promise<unknown>
+    "vaultSendAll": (...args: unknown[]) => Promise<unknown>
+    "vaultSendBook": (...args: unknown[]) => Promise<unknown>
+    "vaultStatus": (...args: unknown[]) => Promise<unknown>
+    "vaultStop": (...args: unknown[]) => Promise<unknown>
   }
   "calendar": {
     "requestAccess": (...args: unknown[]) => Promise<unknown>
