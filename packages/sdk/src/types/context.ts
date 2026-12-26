@@ -4462,12 +4462,24 @@ export interface PluginBrandFlag {
  * a `bundled:fonts/<family>/<file>` path reads a free font that ships with Omniscio.
  * `kitForChannel` answers which brand a YouTube channel address belongs to: `{ match: 'granted', kitId }`
  * or `{ match: 'none' }`; pass a channel's handle address in `url` and its `UC` id address in `alsoUrls`.
+ * `create` makes a new team brand named `name` (1 to 80 characters) with an optional `website`
+ * (up to 2048 characters; a bare address gets `https://` and it must be an http or https address
+ * with a dotted hostname) in the signed-in team workspace, shares it with the team, and returns
+ * its `kitId`, `name` and workspace `kind` and `id`.
  *
- * Requires the `brands` permission, which only a bundled studio can hold: a marketplace plugin
- * is answered `not granted` by the service itself.
+ * Eligibility comes from the calling plugin's source and id: a built-in plugin, or a first-party
+ * plugin the Marketplace has classified, is treated as a bundled studio. Reads are limited to the
+ * brands granted to that plugin; a caller outside that first-party set has no brand read scope.
+ * `create` is limited to bundled-studio callers and also needs the person signed in to a team
+ * workspace.
  */
 export interface PluginBrands {
   list(): Promise<{ kits: PluginBrandRef[] }>
+  create(input: { name: string; website?: string }): Promise<{
+    kitId: string
+    name: string
+    workspace: { kind: 'org' | 'workspace'; id: string }
+  }>
   get(input: { kitId: string }): Promise<{ kitId: string; kit: unknown; ready: boolean }>
   brief(input: { kitId: string; full?: boolean }): Promise<{
     kitId: string

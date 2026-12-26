@@ -1450,9 +1450,13 @@ second way to change the item's data through the folder.
 **Grants access to:** `ctx.brands` (**backend**)
 
 Read the brands the person accepted — their name, colours, products, customers, facts and voice —
-and propose a change for the person to accept or reject. It is granted to the bundled studios only:
-a marketplace plugin is answered `not granted`, however much it declares. There is no accept call
-and no create call on this namespace, so nothing here can settle a fact on the person's behalf.
+and propose a change for the person to accept or reject. Access is decided per call from the calling
+plugin's source and id: built-in plugins, and first-party plugins the Marketplace has classified, are
+treated as bundled studios, and their reads are limited to the brands granted to that plugin. A
+caller outside that first-party set has no brand read scope. `create` makes a new team brand in the
+signed-in team workspace; it is limited to bundled-studio callers and also needs the person signed in
+to a team workspace. There is no accept call on this namespace, so nothing here can settle a fact on
+the person's behalf.
 
 ::: tip A granted studio still sees only finished brands
 A brand answers a studio once the person has accepted enough for it to be usable, and only the
@@ -1656,7 +1660,7 @@ Read the words out of a picture with the text reader built into this computer.
 | `coaching-profile` | `ctx.coachingProfile.read` (**backend**) | Read the parts of the Coaching Profile the person shared — read only, elevated |
 | `live` | `ctx.live` (**backend**) | Join boards shared live and add edits to them; cannot share or stop sharing a board |
 | `itemFolders` | item-folder copies in the person's home folder | Read-only per-item copies the app writes; editing them never changes the item |
-| `brands` | `ctx.brands` (**backend**) | Read the brands the person accepted and propose changes for them to accept — bundled studios only, and nothing here accepts |
+| `brands` | `ctx.brands` (**backend**) | Read granted brands the person accepted, propose changes for them to accept, and make a new team brand in the signed-in team workspace — bundled-studio callers only, and nothing here accepts |
 | `image` | `ctx.image` (**backend**) | Open, shrink and fingerprint pictures on this computer |
 | `presence` | `ctx.presence` (**backend**) | Hear lock, unlock, sleep, wake and idle (declared for consent; not enforced) |
 | `overlayCards` | `Omniscio.overlayCards` (**webview**); `ctx.overlayCards` (**backend**) | Pin one card over the screen and offer cards the person can close |

@@ -1674,6 +1674,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
 
     brands: {
       list: () => Promise.resolve({ kits: [...(opts.brands ?? [])] }),
+      create: () => Promise.reject(new Error('Creating a brand is not available in this test context.')),
       get: ({ kitId }) => Promise.resolve({ kitId, kit: null, ready: false }),
       brief: ({ kitId }) =>
         Promise.resolve({
