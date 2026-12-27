@@ -140,6 +140,8 @@ export const PLUGIN_PERMISSIONS = [
   "crm-leads",
   "approvals",
   "voiceJobs",
+  "humanTesting.capture",
+  "humanTesting.environment",
   "auth.accountAddon"
 ] as const
 

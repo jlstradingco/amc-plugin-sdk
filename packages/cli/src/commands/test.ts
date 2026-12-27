@@ -140,55 +140,57 @@ function exitCodeFor(result: { status: number | null; signal: NodeJS.Signals | n
   return 128 + (os.constants.signals[result.signal] ?? 0)
 }
 
-export const testCommand = new Command('test')
-  .description('Run the plugin test suite with vitest')
-  .option('--watch', 'Run vitest in watch mode')
-  .option('--strict', 'Fail when vitest is not installed locally instead of falling back to npx')
-  .argument('[patterns...]', 'Optional test file patterns to filter')
-  .action((patterns: string[], opts: { watch?: boolean; strict?: boolean }) => {
-    const cwd = process.cwd()
+export function buildTestCommand(): Command {
+  return new Command('test')
+    .description('Run the plugin test suite with vitest')
+    .option('--watch', 'Run vitest in watch mode')
+    .option('--strict', 'Fail when vitest is not installed locally instead of falling back to npx')
+    .argument('[patterns...]', 'Optional test file patterns to filter')
+    .action((patterns: string[], opts: { watch?: boolean; strict?: boolean }) => {
+      const cwd = process.cwd()
 
-    if (!fs.existsSync(path.join(cwd, 'manifest.json'))) {
-      manifestNotFound()
-    }
+      if (!fs.existsSync(path.join(cwd, 'manifest.json'))) {
+        manifestNotFound()
+      }
 
-    const mode = opts.watch ? 'watch' : 'run'
+      const mode = opts.watch ? 'watch' : 'run'
 
-    let invocation: VitestInvocation
-    try {
-      invocation = buildVitestInvocation(cwd, mode, patterns)
-    } catch {
-      actionableError(
-        'Could not create a temporary vitest config',
-        "Make sure your system temp folder is writable, then run 'omniscio-plugin test' again."
-      )
-      process.exit(1)
-    }
+      let invocation: VitestInvocation
+      try {
+        invocation = buildVitestInvocation(cwd, mode, patterns)
+      } catch {
+        actionableError(
+          'Could not create a temporary vitest config',
+          "Make sure your system temp folder is writable, then run 'omniscio-plugin test' again."
+        )
+        process.exit(1)
+      }
 
-    if (opts.strict === true && !hasInstalledVitest(cwd)) {
+      if (opts.strict === true && !hasInstalledVitest(cwd)) {
+        cleanupInvocation(invocation)
+        actionableError(
+          'Vitest is not installed locally',
+          "Add it as a devDependency ('pnpm add -D vitest'), or re-run without --strict to use npx."
+        )
+        process.exit(1)
+      }
+
+      const executable = resolveVitestExecutable(cwd, invocation)
+
+      info(`Running tests (${mode})...`)
+      const releaseTermination = holdTermination()
+      const result = spawnSync(executable.command, executable.args, { cwd, stdio: 'inherit' })
       cleanupInvocation(invocation)
-      actionableError(
-        'Vitest is not installed locally',
-        "Add it as a devDependency ('pnpm add -D vitest'), or re-run without --strict to use npx."
-      )
-      process.exit(1)
-    }
+      releaseTermination()
 
-    const executable = resolveVitestExecutable(cwd, invocation)
+      if (result.error) {
+        actionableError(
+          'Could not run vitest',
+          "Add it to your plugin: 'pnpm add -D vitest', then re-run 'omniscio-plugin test'."
+        )
+        process.exit(1)
+      }
 
-    info(`Running tests (${mode})...`)
-    const releaseTermination = holdTermination()
-    const result = spawnSync(executable.command, executable.args, { cwd, stdio: 'inherit' })
-    cleanupInvocation(invocation)
-    releaseTermination()
-
-    if (result.error) {
-      actionableError(
-        'Could not run vitest',
-        "Add it to your plugin: 'pnpm add -D vitest', then re-run 'omniscio-plugin test'."
-      )
-      process.exit(1)
-    }
-
-    process.exit(exitCodeFor(result))
-  })
+      process.exit(exitCodeFor(result))
+    })
+}

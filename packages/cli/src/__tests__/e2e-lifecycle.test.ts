@@ -35,6 +35,17 @@ function setupPluginNodeModules(pluginDir: string) {
   )
 }
 
+function copyPreparedPlugin(sourceDir: string, prefix: string): { root: string; dir: string } {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), prefix))
+  const dir = path.join(root, path.basename(sourceDir))
+  fs.cpSync(sourceDir, dir, {
+    recursive: true,
+    filter: (entry) => path.basename(entry) !== 'node_modules',
+  })
+  setupPluginNodeModules(dir)
+  return { root, dir }
+}
+
 const SHELL_OUT_TIMEOUT_MS = 30_000
 const BUILD_HOOK_TIMEOUT_MS = 120_000
 
@@ -46,6 +57,22 @@ describe('Plugin lifecycle E2E', () => {
   beforeAll(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'amc-e2e-'))
     pluginDir = path.join(tmpDir, 'e2e-test-plugin')
+    execSync(
+      [
+        `node "${cliDist}" create e2e-test-plugin`,
+        '--template with-backend',
+        '--display-name "E2E Test Plugin"',
+        '--description "A test plugin"',
+        '--author "Test Author"',
+        '--category other',
+        '--icon puzzle',
+        '--skip-install',
+        '--skip-git',
+      ].join(' '),
+      { cwd: tmpDir, stdio: 'pipe' },
+    )
+    setupPluginNodeModules(pluginDir)
+    execSync(`node "${cliDist}" build`, { cwd: pluginDir, stdio: 'pipe' })
   }, BUILD_HOOK_TIMEOUT_MS)
 
   afterAll(() => {
@@ -63,21 +90,6 @@ describe('Plugin lifecycle E2E', () => {
   })
 
   it('creates a plugin with the with-backend template', () => {
-    execSync(
-      [
-        `node "${cliDist}" create e2e-test-plugin`,
-        '--template with-backend',
-        '--display-name "E2E Test Plugin"',
-        '--description "A test plugin"',
-        '--author "Test Author"',
-        '--category other',
-        '--icon puzzle',
-        '--skip-install',
-        '--skip-git',
-      ].join(' '),
-      { cwd: tmpDir, stdio: 'pipe' },
-    )
-
     expect(fs.existsSync(pluginDir)).toBe(true)
     expect(fs.existsSync(path.join(pluginDir, 'manifest.json'))).toBe(true)
     expect(fs.existsSync(path.join(pluginDir, 'src', 'ui', 'index.html'))).toBe(true)
@@ -142,10 +154,6 @@ describe('Plugin lifecycle E2E', () => {
   })
 
   it('builds successfully', () => {
-    setupPluginNodeModules(pluginDir)
-
-    execSync(`node "${cliDist}" build`, { cwd: pluginDir, stdio: 'pipe' })
-
     expect(fs.existsSync(path.join(pluginDir, 'dist'))).toBe(true)
     expect(fs.existsSync(path.join(pluginDir, 'dist', 'ui', 'index.html'))).toBe(true)
     expect(fs.existsSync(path.join(pluginDir, 'dist', 'backend', 'index.js'))).toBe(true)
@@ -250,24 +258,34 @@ describe('Plugin lifecycle E2E', () => {
   }, SHELL_OUT_TIMEOUT_MS)
 
   it('fails validate when dist/ is present but out of date, since package would ship it as-is', () => {
-    fs.rmSync(path.join(pluginDir, 'dist', 'backend', 'index.js'))
-    const run = spawnSync(process.execPath, [cliDist, 'validate'], { cwd: pluginDir, encoding: 'utf-8' })
-    expect(run.status).toBe(1)
-    expect(run.stderr).toContain('Backend entry point dist/backend/index.js is missing from dist/')
-    expect(run.stdout).not.toContain('Backend entry point exists')
-    expect(run.stdout).not.toContain('All checks passed')
+    const copy = copyPreparedPlugin(pluginDir, 'amc-e2e-stale-dist-')
+    try {
+      fs.rmSync(path.join(copy.dir, 'dist', 'backend', 'index.js'))
+      const run = spawnSync(process.execPath, [cliDist, 'validate'], { cwd: copy.dir, encoding: 'utf-8' })
+      expect(run.status).toBe(1)
+      expect(run.stderr).toContain('Backend entry point dist/backend/index.js is missing from dist/')
+      expect(run.stdout).not.toContain('Backend entry point exists')
+      expect(run.stdout).not.toContain('All checks passed')
+    } finally {
+      fs.rmSync(copy.root, { recursive: true, force: true })
+    }
   }, SHELL_OUT_TIMEOUT_MS)
 
   it('warns, and never claims the entry points exist, when validate runs with no dist/', () => {
-    fs.rmSync(path.join(pluginDir, 'dist'), { recursive: true, force: true })
-    const run = spawnSync(process.execPath, [cliDist, 'validate'], { cwd: pluginDir, encoding: 'utf-8' })
-    expect(run.status).toBe(0)
-    expect(run.stderr).toContain('UI entry point dist/ui/index.html is not built yet')
-    expect(run.stderr).toContain('checked its source src/ui/index.html instead')
-    expect(run.stderr).toContain('Backend entry point dist/backend/index.js is not built yet')
-    expect(run.stderr).toContain('checked its source src/backend/index.ts instead')
-    expect(run.stdout).not.toContain('UI entry point exists')
-    expect(run.stdout).not.toContain('Backend entry point exists')
+    const copy = copyPreparedPlugin(pluginDir, 'amc-e2e-no-dist-')
+    try {
+      fs.rmSync(path.join(copy.dir, 'dist'), { recursive: true, force: true })
+      const run = spawnSync(process.execPath, [cliDist, 'validate'], { cwd: copy.dir, encoding: 'utf-8' })
+      expect(run.status).toBe(0)
+      expect(run.stderr).toContain('UI entry point dist/ui/index.html is not built yet')
+      expect(run.stderr).toContain('checked its source src/ui/index.html instead')
+      expect(run.stderr).toContain('Backend entry point dist/backend/index.js is not built yet')
+      expect(run.stderr).toContain('checked its source src/backend/index.ts instead')
+      expect(run.stdout).not.toContain('UI entry point exists')
+      expect(run.stdout).not.toContain('Backend entry point exists')
+    } finally {
+      fs.rmSync(copy.root, { recursive: true, force: true })
+    }
   }, SHELL_OUT_TIMEOUT_MS)
 })
 
@@ -279,13 +297,6 @@ describe('Webview (flat-JS) plugin lifecycle E2E', () => {
   beforeAll(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'amc-e2e-webview-'))
     pluginDir = path.join(tmpDir, 'webview-e2e-plugin')
-  })
-
-  afterAll(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true })
-  })
-
-  it('scaffolds a flat-JS plugin with no tsconfig or src/', () => {
     execSync(
       [
         `node "${cliDist}" create webview-e2e-plugin`,
@@ -300,7 +311,13 @@ describe('Webview (flat-JS) plugin lifecycle E2E', () => {
       ].join(' '),
       { cwd: tmpDir, stdio: 'pipe' },
     )
+  }, BUILD_HOOK_TIMEOUT_MS)
 
+  afterAll(() => {
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  })
+
+  it('scaffolds a flat-JS plugin with no tsconfig or src/', () => {
     expect(fs.existsSync(path.join(pluginDir, 'ui', 'index.html'))).toBe(true)
     expect(fs.existsSync(path.join(pluginDir, 'ui', 'plugin.js'))).toBe(true)
     expect(fs.existsSync(path.join(pluginDir, 'tsconfig.json'))).toBe(false)
@@ -358,13 +375,6 @@ describe('Widget plugin lifecycle E2E', () => {
   beforeAll(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'amc-e2e-widget-'))
     pluginDir = path.join(tmpDir, 'widget-e2e-plugin')
-  })
-
-  afterAll(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true })
-  })
-
-  it('scaffolds a flat widget plugin with two sidebar widgets and the two permissions', () => {
     execSync(
       [
         `node "${cliDist}" create widget-e2e-plugin`,
@@ -378,7 +388,13 @@ describe('Widget plugin lifecycle E2E', () => {
       ].join(' '),
       { cwd: tmpDir, stdio: 'pipe' },
     )
+  }, BUILD_HOOK_TIMEOUT_MS)
 
+  afterAll(() => {
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  })
+
+  it('scaffolds a flat widget plugin with two sidebar widgets and the two permissions', () => {
     expect(fs.existsSync(path.join(pluginDir, 'ui', 'index.html'))).toBe(true)
     expect(fs.existsSync(path.join(pluginDir, 'ui', 'plugin.js'))).toBe(true)
     expect(fs.existsSync(path.join(pluginDir, 'ui', 'widget.html'))).toBe(false)

@@ -1763,10 +1763,12 @@
           "crm-leads",
           "approvals",
           "voiceJobs",
+          "humanTesting.capture",
+          "humanTesting.environment",
           "auth.accountAddon"
         ]
       },
-      "maxItems": 119
+      "maxItems": 121
     },
     "mobile": {
       "type": "boolean"

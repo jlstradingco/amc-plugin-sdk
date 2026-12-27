@@ -1059,6 +1059,20 @@
     ]
   },
   {
+    "name": "humanTesting.capture",
+    "label": "Human Testing recording",
+    "description": "Record the disposable test window for Human Testing through its own capture path, review and send the clip, and take screenshots. It records only that window, never your screen.",
+    "tier": "elevated",
+    "namespaces": []
+  },
+  {
+    "name": "humanTesting.environment",
+    "label": "Human Testing test tab",
+    "description": "Open and close the disposable test tab for Human Testing at the address the testing service verifies for the test.",
+    "tier": "elevated",
+    "namespaces": []
+  },
+  {
     "name": "auth.accountAddon",
     "label": "Your Claude sign-in",
     "description": "Start sessions on the Claude account you sign in to inside this app. It gives Omniscio one sign-in each time a session starts. The app never falls back to a saved key, your credits or another sign-in method for these sessions.",

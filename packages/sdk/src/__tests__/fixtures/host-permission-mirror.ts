@@ -165,9 +165,11 @@ export const HOST_PERMISSIONS = [
   'crm-leads',
   'approvals',
   'voiceJobs',
+  'humanTesting.capture',
+  'humanTesting.environment',
 ] as const
 
-export const HOST_UNION_SIZE = 119
+export const HOST_UNION_SIZE = 121
 
 export const SDK_AHEAD_PERMISSIONS = [] as const
 

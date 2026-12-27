@@ -11,7 +11,7 @@ import {
   findPluginConfig,
   resolveVitestEntrypoint,
   resolveVitestExecutable,
-  testCommand
+  buildTestCommand
 } from '../commands/test.js'
 
 const CLI_PACKAGE_DIR = path.resolve(__dirname, '../..')
@@ -102,7 +102,7 @@ function runTestCommand(args: string[]): { code: number | undefined; output: str
   }) as never)
 
   try {
-    testCommand.parse(['node', 'omniscio-plugin', ...args])
+    buildTestCommand().parse(['node', 'omniscio-plugin', ...args])
     throw new Error('the test command returned without exiting')
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
@@ -120,6 +120,26 @@ describe('strict vitest opt-in', () => {
     const result = runTestCommand(['--strict'])
     expect(result.code).toBe(1)
     expect(result.output).toContain('Vitest is not installed locally')
+  })
+
+  it('falls back to npx for the next run without --strict', () => {
+    const pluginDir = makeTempDir('amc-test-command-strict-leak-')
+    writeManifest(pluginDir, 'strict-leak-demo')
+    process.chdir(pluginDir)
+
+    const strictResult = runTestCommand(['--strict'])
+    expect(strictResult.code).toBe(1)
+
+    const npxMarker = path.join(pluginDir, 'npx-ran.txt')
+    const fakeBin = path.join(pluginDir, 'fake-bin')
+    fs.mkdirSync(fakeBin, { recursive: true })
+    fs.writeFileSync(path.join(fakeBin, 'npx'), `#!/bin/sh\necho ran > "${npxMarker}"\n`, { mode: 0o755 })
+    process.env.PATH = `${fakeBin}${path.delimiter}${originalPath}`
+
+    const result = runTestCommand([])
+
+    expect(result.code).toBe(0)
+    expect(fs.existsSync(npxMarker)).toBe(true)
   })
 })
 

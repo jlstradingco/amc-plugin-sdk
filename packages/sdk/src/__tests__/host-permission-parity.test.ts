@@ -183,6 +183,8 @@ describe('SDK <-> host permission parity', () => {
     'crm-leads': { surface: CTX, key: 'crm' },
     approvals: { surface: BRIDGE, key: 'approvals' },
     voiceJobs: null,
+    'humanTesting.capture': null,
+    'humanTesting.environment': null,
   }
 
   const sdk = new Set<string>(PLUGIN_PERMISSIONS)

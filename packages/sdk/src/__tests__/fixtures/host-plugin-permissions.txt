@@ -44,6 +44,8 @@ film
 firebase
 friction
 handoff
+humanTesting.capture
+humanTesting.environment
 image
 inbox
 inbox.read
