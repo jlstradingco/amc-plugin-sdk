@@ -164,9 +164,10 @@ export const HOST_PERMISSIONS = [
   'friction',
   'crm-leads',
   'approvals',
+  'voiceJobs',
 ] as const
 
-export const HOST_UNION_SIZE = 118
+export const HOST_UNION_SIZE = 119
 
 export const SDK_AHEAD_PERMISSIONS = [] as const
 

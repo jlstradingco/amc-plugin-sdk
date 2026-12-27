@@ -1762,10 +1762,11 @@
           "friction",
           "crm-leads",
           "approvals",
+          "voiceJobs",
           "auth.accountAddon"
         ]
       },
-      "maxItems": 118
+      "maxItems": 119
     },
     "mobile": {
       "type": "boolean"

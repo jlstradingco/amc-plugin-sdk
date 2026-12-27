@@ -139,6 +139,7 @@ export const PLUGIN_PERMISSIONS = [
   "friction",
   "crm-leads",
   "approvals",
+  "voiceJobs",
   "auth.accountAddon"
 ] as const
 

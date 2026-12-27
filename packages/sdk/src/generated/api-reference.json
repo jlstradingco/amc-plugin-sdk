@@ -7423,6 +7423,56 @@
         }
       }
     },
+    "voiceJobs": {
+      "availability": "Webview only",
+      "availabilityDetail": "Webview only (`Omniscio.voiceJobs`)",
+      "permissionSummary": "`voiceJobs` (elevated)",
+      "permissionDetail": "`voiceJobs` (elevated)",
+      "methods": {
+        "approve": {
+          "surfaces": "webview",
+          "permission": "voiceJobs",
+          "availabilityDetail": "Webview only (`Omniscio.voiceJobs`)",
+          "permissionDetail": "`voiceJobs` (elevated)"
+        },
+        "change": {
+          "surfaces": "webview",
+          "permission": "voiceJobs",
+          "availabilityDetail": "Webview only (`Omniscio.voiceJobs`)",
+          "permissionDetail": "`voiceJobs` (elevated)"
+        },
+        "claim": {
+          "surfaces": "webview",
+          "permission": "voiceJobs",
+          "availabilityDetail": "Webview only (`Omniscio.voiceJobs`)",
+          "permissionDetail": "`voiceJobs` (elevated)"
+        },
+        "estimate": {
+          "surfaces": "webview",
+          "permission": "voiceJobs",
+          "availabilityDetail": "Webview only (`Omniscio.voiceJobs`)",
+          "permissionDetail": "`voiceJobs` (elevated)"
+        },
+        "mayUse": {
+          "surfaces": "webview",
+          "permission": "voiceJobs",
+          "availabilityDetail": "Webview only (`Omniscio.voiceJobs`)",
+          "permissionDetail": "`voiceJobs` (elevated)"
+        },
+        "status": {
+          "surfaces": "webview",
+          "permission": "voiceJobs",
+          "availabilityDetail": "Webview only (`Omniscio.voiceJobs`)",
+          "permissionDetail": "`voiceJobs` (elevated)"
+        },
+        "voices": {
+          "surfaces": "webview",
+          "permission": "voiceJobs",
+          "availabilityDetail": "Webview only (`Omniscio.voiceJobs`)",
+          "permissionDetail": "`voiceJobs` (elevated)"
+        }
+      }
+    },
     "widget": {
       "availability": "Both",
       "availabilityDetail": "Both (backend `ctx.widget` / frontend `Omniscio.widget`) - webview only: `action`",

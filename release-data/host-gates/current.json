@@ -4323,6 +4323,55 @@
       "gate": "none"
     },
     {
+      "method": "bridge.voiceJobs.approve",
+      "permissions": [
+        "voiceJobs"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.voiceJobs.change",
+      "permissions": [
+        "voiceJobs"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.voiceJobs.claim",
+      "permissions": [
+        "voiceJobs"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.voiceJobs.estimate",
+      "permissions": [
+        "voiceJobs"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.voiceJobs.mayUse",
+      "permissions": [
+        "voiceJobs"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.voiceJobs.status",
+      "permissions": [
+        "voiceJobs"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.voiceJobs.voices",
+      "permissions": [
+        "voiceJobs"
+      ],
+      "gate": "permission"
+    },
+    {
       "method": "bridge.widget.action",
       "permissions": [],
       "gate": "none"

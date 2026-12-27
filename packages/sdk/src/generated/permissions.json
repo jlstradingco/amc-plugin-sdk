@@ -1050,6 +1050,15 @@
     ]
   },
   {
+    "name": "voiceJobs",
+    "label": "Voice Studio voice jobs",
+    "description": "Record paid voice requests for Voice Studio and reserve their highest price against your spending limits. Only voices you have permitted can be used, and a withdrawn permission holds the result back.",
+    "tier": "elevated",
+    "namespaces": [
+      "voiceJobs"
+    ]
+  },
+  {
     "name": "auth.accountAddon",
     "label": "Your Claude sign-in",
     "description": "Start sessions on the Claude account you sign in to inside this app. It gives Omniscio one sign-in each time a session starts. The app never falls back to a saved key, your credits or another sign-in method for these sessions.",

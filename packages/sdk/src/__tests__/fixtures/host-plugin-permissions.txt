@@ -111,6 +111,7 @@ timeTracker.write
 tts
 vault.read
 vault.write
+voiceJobs
 webassembly
 workspace.exec
 workspace.read
