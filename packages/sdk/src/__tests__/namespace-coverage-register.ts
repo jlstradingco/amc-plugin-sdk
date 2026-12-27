@@ -100,6 +100,10 @@ export const UNTYPED_BRIDGE_GAPS: readonly UntypedBridgeNamespace[] = [
     reason: 'Reserved to the NightyTidy plugin (ownerPlugin: nightytidy2) — only that plugin may reach its own audits and runs'
   },
   {
+    namespace: 'promptLab',
+    reason: 'Reserved to the Prompt Lab plugin (ownerPlugin: prompt-lab) — only that plugin may reach its own settings, strategies and immutable revisions, and every call passes the host owner gate'
+  },
+  {
     namespace: 'scan',
     reason: 'Reserved to the RepoGuard plugin (ownerPlugin: repoguard) — only that plugin may reach its own scans'
   },

@@ -1224,6 +1224,7 @@ export interface AgentMC {
     "deleteSubscription": (...args: unknown[]) => Promise<unknown>
     "deleteSubsystem": (...args: unknown[]) => Promise<unknown>
     "getApplyInfo": (...args: unknown[]) => Promise<unknown>
+    "getAreaDetails": (...args: unknown[]) => Promise<unknown>
     "getCampaignProgress": (...args: unknown[]) => Promise<unknown>
     "getCompanyLaneModels": (...args: unknown[]) => Promise<unknown>
     "getCostPreview": (...args: unknown[]) => Promise<unknown>
@@ -1241,6 +1242,7 @@ export interface AgentMC {
     "getRunReport": (...args: unknown[]) => Promise<unknown>
     "getRunReportView": (...args: unknown[]) => Promise<unknown>
     "getShowAlternateProviders": (...args: unknown[]) => Promise<unknown>
+    "getSubsystemFacts": (...args: unknown[]) => Promise<unknown>
     "launchFixes": (...args: unknown[]) => Promise<unknown>
     "listAudits": (...args: unknown[]) => Promise<unknown>
     "listCampaignHeldFindings": (...args: unknown[]) => Promise<unknown>
@@ -1325,6 +1327,20 @@ export interface AgentMC {
     "getActive": (...args: unknown[]) => Promise<unknown>
     "listAll": (...args: unknown[]) => Promise<unknown>
     "openAddDialog": (...args: unknown[]) => Promise<unknown>
+  }
+  "promptLab": {
+    "activateRevision": (...args: unknown[]) => Promise<unknown>
+    "createStrategy": (...args: unknown[]) => Promise<unknown>
+    "getSettings": (...args: unknown[]) => Promise<unknown>
+    "listConsents": (...args: unknown[]) => Promise<unknown>
+    "listStrategies": (...args: unknown[]) => Promise<unknown>
+    "purgeHistory": (...args: unknown[]) => Promise<unknown>
+    "restoreRevision": (...args: unknown[]) => Promise<unknown>
+    "saveRevision": (...args: unknown[]) => Promise<unknown>
+    "setConsent": (...args: unknown[]) => Promise<unknown>
+    "status": (...args: unknown[]) => Promise<unknown>
+    "updateSettings": (...args: unknown[]) => Promise<unknown>
+    "updateStrategy": (...args: unknown[]) => Promise<unknown>
   }
   "release": {
     "read": (...args: unknown[]) => Promise<unknown>

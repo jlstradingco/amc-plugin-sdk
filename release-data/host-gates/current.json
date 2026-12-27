@@ -3061,6 +3061,11 @@
       "gate": "ownerPlugin"
     },
     {
+      "method": "bridge.nightytidy2.getAreaDetails",
+      "permissions": [],
+      "gate": "ownerPlugin"
+    },
+    {
       "method": "bridge.nightytidy2.getCampaignProgress",
       "permissions": [],
       "gate": "ownerPlugin"
@@ -3142,6 +3147,11 @@
     },
     {
       "method": "bridge.nightytidy2.getShowAlternateProviders",
+      "permissions": [],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.nightytidy2.getSubsystemFacts",
       "permissions": [],
       "gate": "ownerPlugin"
     },
@@ -3470,6 +3480,66 @@
       "method": "bridge.project.openAddDialog",
       "permissions": [],
       "gate": "none"
+    },
+    {
+      "method": "bridge.promptLab.activateRevision",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.createStrategy",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.getSettings",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.listConsents",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.listStrategies",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.purgeHistory",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.restoreRevision",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.saveRevision",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.setConsent",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.status",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.updateSettings",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.updateStrategy",
+      "permissions": [],
+      "gate": "firstParty"
     },
     {
       "method": "bridge.release.read",
