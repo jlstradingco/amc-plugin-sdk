@@ -584,15 +584,15 @@ See the [Session History API](../api/session-history).
 
 ### `firebase`
 
-**Grants access to:** `PluginFirebase` (enumerate Firebase accounts and projects)
+**Grants access to:** `PluginFirebase` (enumerate Firebase accounts and projects) and `Omniscio.share.getComments()` (**webview**)
 
-List the Firebase accounts the user is signed into, list their projects, and start an interactive `firebase login`. Backed by the user's locally installed Firebase CLI.
+List the Firebase accounts the user is signed into, list their projects, start an interactive `firebase login`, and read comments on a Shares link the plugin published. The share service allows the comments read only for the account that owns the link; the local lookup checks only that this plugin published it. Backed by the user's locally installed Firebase CLI.
 
 ::: tip Empty, never thrown
 Every list method resolves to an **empty array** when the CLI is missing, times out, or returns something unparseable — none of them reject. So an empty result does not mean "no projects". Call `setupStatus()` to tell a genuinely empty account apart from a machine with no Firebase CLI, and branch on `cliInstalled` / `signedIn` before showing an empty state.
 :::
 
-This permission also gates the share calls `share.publishArtifact`, `revokeArtifact`, `extend` and `getArtifactViews`. A plugin that only holds `share.pages`, `share.video` or `share.images` must also declare `firebase` to renew or take down its own links or read their views.
+This permission also gates the share calls `share.publishArtifact`, `revokeArtifact`, `extend`, `getArtifactViews` and `getComments`. A plugin that only holds `share.pages`, `share.video` or `share.images` must also declare `firebase` to renew or take down its own links, read their views or read their comments.
 
 See the [Firebase API](../api/firebase).
 
@@ -1209,8 +1209,8 @@ Publish a picture your plugin made as a public link on Omniscio Shares, with com
   see the picture. Only this plugin can take its own links down, with `revokeArtifact`, and renew
   them with `extend`, both of which also need the `firebase` permission.
 - `publishArtifact` still needs the `firebase` permission; `share.images` adds only
-  `publishImage`. Declare `firebase` as well to call `revokeArtifact`, `extend` or
-  `getArtifactViews` on the plugin's own links.
+  `publishImage`. Declare `firebase` as well to call `revokeArtifact`, `extend`,
+  `getArtifactViews` or `getComments` on the plugin's own links.
 
 ---
 
@@ -1240,7 +1240,8 @@ It is **elevated**, and the `firebase` permission does not grant it:
   (`share-video-busy` while another path publish from this plugin is in flight),
   `SHARE_SIGN_IN_REQUIRED`, `firebase-quota` and `RATE_LIMITED`.
 - `publishArtifact` still needs the `firebase` permission; `share.video` adds only
-  `publishVideo`.
+  `publishVideo`. Declare `firebase` as well to call `revokeArtifact`, `extend`,
+  `getArtifactViews` or `getComments` on the plugin's own links.
 
 ---
 
@@ -1258,8 +1259,8 @@ It is **elevated**, and the `firebase` permission does not grant it:
 - `republishPage` replaces the page behind the same link and keeps its password, audience and
   expiry. It refuses a weaker audience, and refuses a share this plugin did not publish.
 - `revokePage` takes the link down and resolves `{ status: 'revoked' | 'pending' | 'none' }`;
-  `pending` means the takedown has not finished yet. Renewing the page's link with `extend` also
-  needs the `firebase` permission.
+  `pending` means the takedown has not finished yet. Renewing the page's link with `extend`, or
+  reading its comments with `getComments`, also needs the `firebase` permission.
 
 ---
 
@@ -1715,7 +1716,7 @@ Read the words out of a picture with the text reader built into this computer.
 | `auth.actAsUser` | `AgentMC.auth.getWebAuth()` (**webview**) | Sign in to the shared account as the person -- **elevated**; reads and sends as them |
 | `chrome` | Toolbar / context-menu / navigation (UI bridge) | Contribute chrome and navigate the app shell |
 | `chrome.widget` | `Omniscio.widget` (**webview**) | A live status widget in the titlebar (declare with `chrome` when the chrome capability is also used) |
-| `firebase` | `PluginFirebase` and the plugin's own Shares links (`share.publishArtifact`, `revokeArtifact`, `extend`, `getArtifactViews`) (**webview**) | List the user's Firebase accounts/projects and start a login; publish, renew, take down and read views of the plugin's own Shares links |
+| `firebase` | `PluginFirebase` and the plugin's own Shares links (`share.publishArtifact`, `revokeArtifact`, `extend`, `getArtifactViews`, `getComments`) (**webview**) | List the user's Firebase accounts/projects and start a login; publish, renew, take down, read views and read comments of the plugin's own Shares links |
 | `recording` | `PluginRecording` | Screen recording, host-mediated with a per-start confirm (backend only) |
 | `email.send` | `PluginEmail` | Send one email per call from the user's agent address, host-mediated; `ctx.email.sender()` reads which address that is, and sends nothing (backend only) |
 | `email.fromName` | `PluginEmail` (`fromName` on `send`) | Put a display name beside the agent address; cleaned, capped at 64 characters, never the app's own name; declare with `email.send` when sending (backend only) |

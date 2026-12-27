@@ -2876,11 +2876,31 @@ export interface BridgeShareViews {
   live: boolean
 }
 
+export interface BridgeShareComment {
+  id: string
+  parentId: string | null
+  authorName: string
+  text: string
+  createdAt: string
+  editedAt: string | null
+  resolved: boolean
+  quotedText: string | null
+  timeMs: number | null
+  untrusted: true
+}
+
+export interface BridgeShareComments {
+  comments: BridgeShareComment[]
+  commentsEnabled: boolean
+  live: boolean
+  fresh: boolean
+}
+
 /**
  * `Omniscio.share` - publish an HTML page, one picture or one video to Omniscio Shares as a public
  * or workspace-only link, and read how often a link this plugin published was opened. Requires the
  * `firebase` permission, or `share.images` for `publishImage`, or `share.video` for `publishVideo`;
- * `getArtifactViews` needs `firebase`. Webview only. A refusal arrives with an `err.code`; see
+ * `getArtifactViews` and `getComments` need `firebase`. Webview only. A refusal arrives with an `err.code`; see
  * {@link BridgeHostFailureCode} for the share-specific codes such as `SHARE_SIGN_IN_REQUIRED`,
  * `SHARE_TOO_LARGE` and `SHARE_NO_WORKSPACE`.
  */
@@ -3124,6 +3144,14 @@ export interface BridgeShare {
    * plugin's links. Needs `firebase`. Check for `share-artifact-views`.
    */
   getArtifactViews(opts: { token: string }): Promise<BridgeShareViews | null>
+  /**
+   * Comments on a link this plugin published, up to the newest 200, oldest first. `null` for a token
+   * this plugin did not publish or that the share service refuses (another account's link or a
+   * missing link); the local lookup checks only the publisher and the service allows the read only
+   * for the link's account. An ended link answers an empty list with `live: false`, and a deleted
+   * comment can show for up to 60 seconds. Needs `firebase`. Check for `share-comments-read`.
+   */
+  getComments(opts: { token: string }): Promise<BridgeShareComments | null>
 }
 
 export interface BridgeProfileSetPhotoRequest {

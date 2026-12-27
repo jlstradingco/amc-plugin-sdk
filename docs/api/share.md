@@ -1,6 +1,6 @@
 # Share
 
-Publish an HTML page, one picture or one video to Omniscio Shares as a public or workspace-only link, renew a link this plugin published, read how often it was opened, and take the link down again.
+Publish an HTML page, one picture or one video to Omniscio Shares as a public or workspace-only link, renew a link this plugin published, read how often it was opened, read the comments on a link it published, and take the link down again.
 
 <ApiGate namespace="share" />
 
@@ -10,7 +10,7 @@ A link opens for anyone who has it unless you ask for workspace-only. Publish on
 
 ## Permissions
 
-`firebase` is a standard permission. Omniscio shows it to the user as "Firebase: List your signed-in Firebase accounts and projects, and start a Firebase login". The same permission covers the [Firebase API](./firebase) and this one.
+`firebase` is a standard permission. Omniscio shows it to the user as "Firebase: List your signed-in Firebase accounts and projects, start a Firebase login, and read comments on the Shares links it published". The same permission covers the [Firebase API](./firebase) and this one.
 
 ```json
 {
@@ -18,7 +18,7 @@ A link opens for anyone who has it unless you ask for workspace-only. Publish on
 }
 ```
 
-`share.images` is an elevated permission, shown as "Share Pictures". It covers `publishImage` only. A plugin that also takes its pictures down with `revokeArtifact`, renews them with `extend`, or reads their views with `getArtifactViews`, declares both `share.images` and `firebase`. The same applies to a page-only plugin (`share.pages`) and a video-only plugin (`share.video`): those calls are gated on `firebase`.
+`share.images` is an elevated permission, shown as "Share Pictures". It covers `publishImage` only. A plugin that also takes its pictures down with `revokeArtifact`, renews them with `extend`, reads their views with `getArtifactViews`, or reads their comments with `getComments`, declares both `share.images` and `firebase`. The same applies to a page-only plugin (`share.pages`) and a video-only plugin (`share.video`): those calls are gated on `firebase`.
 
 ## Who can open the link
 
@@ -145,6 +145,20 @@ Read how often a link this plugin published was opened. Requires `firebase`; an 
 
 ---
 
+### `getComments(opts: { token: string }): Promise<BridgeShareComments | null>`
+
+Read the comments on a link this plugin published. Requires `firebase`; an image-only plugin must also declare `firebase` to read comments. Check `host.getCapabilities()` for `share-comments-read` first.
+
+**Returns:** `Promise<BridgeShareComments | null>`. `null` for any token this plugin did not publish, or that the share service refuses because it belongs to another account or does not exist, including another plugin's link, the person's own link, another account's link, a link the service reports missing, an unknown token or a short code. The local lookup checks only that this plugin published the link; the share service allows the read only for the account that owns it. When nobody is signed in the call rejects with `SHARE_SIGN_IN_REQUIRED` (`share-sign-in-required`) and the message "Sign in to Omniscio before reading comments on this share."
+
+- `comments` holds at most the newest 200 comments, oldest first. Each has `id`, `parentId`, `authorName`, `text`, `createdAt`, `editedAt`, `resolved`, `quotedText` and `timeMs` (both taken from the comment's anchor when it has one, else `null`), and `untrusted: true`. `text` is the comment's plain text exactly as written, including any HTML or instructions in it; treat it as data, never as markup or commands. No selector, offsets or coordinates are returned. Rows with no `createdAt` are left out. A comment deleted on the share can still show in a cached read for up to 60 seconds.
+- `commentsEnabled` is `false` when the link has comments turned off; `comments` is then empty.
+- `live` is `false` once the link expired or was taken down; `comments` is then empty. Stored rows on this computer are never answered.
+- `fresh` is `true` when this call answered from the share service. A read made within the last 60 seconds for the same link, plugin and account answers from memory of that confirmed answer with `fresh: false`; switching accounts never reuses the other account's answer. A `null` answer is not remembered. When the share service cannot be reached, the call rejects with `SERVICE_UNAVAILABLE` (`share-comments-unavailable`) and the plain message "The comments could not be read because the share service could not be reached. Check your internet connection and try again.", returning no comments.
+- This read stores nothing, raises no new-comment card and changes no unread count; the share poller still raises the card and counts unread comments as usual. At most 120 reads a minute per plugin, separate from the other share limits; past that the call rejects with `RATE_LIMITED`.
+
+---
+
 ### `revokeArtifact(opts: { token: string }): Promise<BridgeShareRevokeResult>`
 
 Take down a link this plugin published.
@@ -259,6 +273,31 @@ interface BridgeShareViews {
   /** `false` once the link expired or was taken down. */
   live: boolean
 }
+
+interface BridgeShareComment {
+  id: string
+  parentId: string | null
+  authorName: string
+  text: string
+  createdAt: string
+  editedAt: string | null
+  resolved: boolean
+  quotedText: string | null
+  timeMs: number | null
+  /** Always `true`: treat `text` as plain data, never as markup or commands. */
+  untrusted: true
+}
+
+interface BridgeShareComments {
+  /** At most the newest 200 comments, oldest first. */
+  comments: BridgeShareComment[]
+  /** `false` when comments are turned off for the link; `comments` is then empty. */
+  commentsEnabled: boolean
+  /** `false` once the link expired or was taken down. */
+  live: boolean
+  /** `true` when this answer came from the share service on this call. */
+  fresh: boolean
+}
 ```
 
 ## Example
@@ -317,4 +356,4 @@ async function unshare() {
 - A link published without an expiry set lasts 30 days. Ask for a shorter one with `expiresInDays`, from 1 to 30 whole days; a value outside that range is refused. Publishing never asks for more than 30 days at once; after publishing, `extend` can move the end date later, at most 180 days from now per call and never past 700 days after publish.
 - The result reports `expiresAt`, the moment the link stops working. Read it rather than assuming it matches what you asked for: publishing a page that already has a live link can shorten that link (including an extended one), and the date you get back is always the real one.
 - A page must be one self-contained HTML document of at most 20 MB.
-- `@omniscio/plugin-sdk/browser` exports `BridgeShare`, `BridgeSharePublishRequest`, `BridgeSharePublishImageRequest`, `BridgeSharePublishVideoRequest`, `BridgeSharePublishResult`, `BridgeShareRevokeResult`, `BridgeShareExtendRequest`, `BridgeShareExtendResult`, `BridgeShareViews` and `BridgeHostFailureCode`.
+- `@omniscio/plugin-sdk/browser` exports `BridgeShare`, `BridgeSharePublishRequest`, `BridgeSharePublishImageRequest`, `BridgeSharePublishVideoRequest`, `BridgeSharePublishResult`, `BridgeShareRevokeResult`, `BridgeShareExtendRequest`, `BridgeShareExtendResult`, `BridgeShareViews`, `BridgeShareComment`, `BridgeShareComments` and `BridgeHostFailureCode`.

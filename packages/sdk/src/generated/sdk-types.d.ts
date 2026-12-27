@@ -1419,6 +1419,7 @@ export interface AgentMC {
   "share": {
     "extend": (...args: unknown[]) => Promise<unknown>
     "getArtifactViews": (...args: unknown[]) => Promise<unknown>
+    "getComments": (...args: unknown[]) => Promise<unknown>
     "publishArtifact": (...args: unknown[]) => Promise<unknown>
     "publishImage": (...args: unknown[]) => Promise<unknown>
     "publishPage": (...args: unknown[]) => Promise<unknown>

@@ -466,7 +466,7 @@
   {
     "name": "firebase",
     "label": "Firebase",
-    "description": "List your signed-in Firebase accounts and projects, and start a Firebase login",
+    "description": "List your signed-in Firebase accounts and projects, start a Firebase login, and read comments on the Shares links it published",
     "tier": "standard",
     "namespaces": [
       "firebase",

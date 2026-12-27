@@ -3890,6 +3890,13 @@
       "gate": "permission"
     },
     {
+      "method": "bridge.share.getComments",
+      "permissions": [
+        "firebase"
+      ],
+      "gate": "permission"
+    },
+    {
       "method": "bridge.share.publishArtifact",
       "permissions": [
         "firebase"
