@@ -3370,6 +3370,13 @@
           "availabilityDetail": "Webview only (`Omniscio.inboxOverseers`)",
           "permissionDetail": "None (`inbox-overseers` plugin only)"
         },
+        "getSetupStatus": {
+          "surfaces": "webview",
+          "permission": "none",
+          "ownerPlugin": "inbox-overseers",
+          "availabilityDetail": "Webview only (`Omniscio.inboxOverseers`)",
+          "permissionDetail": "None (`inbox-overseers` plugin only)"
+        },
         "grade": {
           "surfaces": "webview",
           "permission": "none",
@@ -7466,9 +7473,9 @@
     },
     "vault": {
       "availability": "Both",
-      "availabilityDetail": "Both (backend `ctx.vault` / frontend `Omniscio.vault`) - backend only: `createNote`, `deleteNote`, `getNote`, `listNotes`, `moveNote`, `renameNote`, `search`, `updateNote`; webview only: `requestAccess`",
+      "availabilityDetail": "Both (backend `ctx.vault` / frontend `Omniscio.vault`) - backend only: `createNote`, `deleteNote`, `getNote`, `listNotes`, `moveNote`, `renameNote`, `search`, `updateNote`; webview only: `forgetBookmark`, `openNote`, `requestAccess`",
       "permissionSummary": "`vault.write` + `vault.read` (elevated), `vault.read` (elevated) (some methods need none)",
-      "permissionDetail": "`vault.write` + `vault.read` (elevated) for `createNote`, `deleteNote`, `moveNote`, `renameNote`, `updateNote`; `vault.read` (elevated) for `getNote`, `listNotes`, `search`; None for `requestAccess`",
+      "permissionDetail": "`vault.write` + `vault.read` (elevated) for `createNote`, `deleteNote`, `forgetBookmark`, `moveNote`, `renameNote`, `updateNote`; `vault.read` (elevated) for `getNote`, `listNotes`, `openNote`, `search`; None for `requestAccess`",
       "methods": {
         "createNote": {
           "surfaces": "backend",
@@ -7486,6 +7493,15 @@
             "vault.read"
           ],
           "availabilityDetail": "Backend only (`ctx.vault`)",
+          "permissionDetail": "`vault.write` + `vault.read` (elevated)"
+        },
+        "forgetBookmark": {
+          "surfaces": "webview",
+          "permission": "vault.write",
+          "requires": [
+            "vault.read"
+          ],
+          "availabilityDetail": "Webview only (`Omniscio.vault`)",
           "permissionDetail": "`vault.write` + `vault.read` (elevated)"
         },
         "getNote": {
@@ -7508,6 +7524,12 @@
           ],
           "availabilityDetail": "Backend only (`ctx.vault`)",
           "permissionDetail": "`vault.write` + `vault.read` (elevated)"
+        },
+        "openNote": {
+          "surfaces": "webview",
+          "permission": "vault.read",
+          "availabilityDetail": "Webview only (`Omniscio.vault`)",
+          "permissionDetail": "`vault.read` (elevated)"
         },
         "renameNote": {
           "surfaces": "backend",

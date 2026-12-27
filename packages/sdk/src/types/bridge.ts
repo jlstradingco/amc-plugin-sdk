@@ -402,6 +402,7 @@ export type BridgeTextCompletionFailureKind =
   | 'usage-limit'
   | 'too-long'
   | 'timed-out'
+  | 'busy'
   | 'unavailable'
   | 'route-changed'
   | 'model-unavailable'

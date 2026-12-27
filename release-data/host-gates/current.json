@@ -2072,6 +2072,11 @@
       "gate": "ownerPlugin"
     },
     {
+      "method": "bridge.inboxOverseers.getSetupStatus",
+      "permissions": [],
+      "gate": "ownerPlugin"
+    },
+    {
       "method": "bridge.inboxOverseers.grade",
       "permissions": [],
       "gate": "ownerPlugin"
@@ -4386,6 +4391,20 @@
       "method": "bridge.usage.record",
       "permissions": [],
       "gate": "none"
+    },
+    {
+      "method": "bridge.vault.forgetBookmark",
+      "permissions": [
+        "vault.write"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "bridge.vault.openNote",
+      "permissions": [
+        "vault.read"
+      ],
+      "gate": "permission"
     },
     {
       "method": "bridge.vault.requestAccess",

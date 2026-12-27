@@ -1013,6 +1013,7 @@ export interface AgentMC {
     "getOverseer": (...args: unknown[]) => Promise<unknown>
     "getQuietHours": (...args: unknown[]) => Promise<unknown>
     "getScreenedProjects": (...args: unknown[]) => Promise<unknown>
+    "getSetupStatus": (...args: unknown[]) => Promise<unknown>
     "grade": (...args: unknown[]) => Promise<unknown>
     "listAlertRouting": (...args: unknown[]) => Promise<unknown>
     "listHeldItems": (...args: unknown[]) => Promise<unknown>
@@ -1539,6 +1540,8 @@ export interface AgentMC {
     "record": (...args: unknown[]) => Promise<unknown>
   }
   "vault": {
+    "forgetBookmark": (...args: unknown[]) => Promise<unknown>
+    "openNote": (...args: unknown[]) => Promise<unknown>
     "requestAccess": (...args: unknown[]) => Promise<unknown>
   }
   "voiceJobs": {
