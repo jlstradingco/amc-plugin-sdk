@@ -50,7 +50,7 @@ Write text on the person's own Claude plan instead of a stored API key. Use it f
 |---|---|---|
 | `systemPrompt` | `string` | Instructions for the AI (up to 32 KB; may be empty) |
 | `userPrompt` | `string` | The request (1 character to 32 KB) |
-| `opts.model` | `string` | Optional Claude model id; any other key (a provider, a picture) is refused |
+| `opts.model` | `string` | Optional Claude model id; any other key (a provider, a picture) is refused. Left out, the host uses the newest Sonnet the installed Claude program can run (Sonnet 5 when the version is unknown) |
 
 **Returns:** `Promise<string>` -- the text. On the window bridge a failed call resolves `null`; the backend rejects.
 
