@@ -504,6 +504,7 @@ const businessTypeSchema = z
     implements: businessImplements.optional(),
     completeReads: businessCompleteReadsSchema.optional(),
     privateRecords: businessPrivateRecordsSchema.optional(),
+    ownQueriesOnly: z.boolean().optional(),
     fields: z.record(businessDefinitionKey, businessFieldSchema).optional(),
   })
   .strict()

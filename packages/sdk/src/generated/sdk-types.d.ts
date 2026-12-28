@@ -507,6 +507,7 @@ export interface PluginManifest {
           "by": "number" | "record"
         }
       }
+      "ownQueriesOnly"?: boolean
       "fields"?: Record<string, {
         "visibility": "public" | "masked"
         "disclosure": "none" | "summary" | "full"

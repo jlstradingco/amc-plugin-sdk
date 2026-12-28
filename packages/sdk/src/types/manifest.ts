@@ -477,6 +477,8 @@ export interface PluginBusinessType {
   completeReads?: PluginBusinessCompleteReads
   /** Opt-in rule that hides private records of this type from readers it does not name. */
   privateRecords?: PluginBusinessPrivateRecords
+  /** Opt-in declaration that only the module's own command-gated queries read this type's rows. */
+  ownQueriesOnly?: boolean
   fields?: Record<string, PluginBusinessField>
 }
 

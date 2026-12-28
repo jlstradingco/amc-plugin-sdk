@@ -2266,6 +2266,9 @@
                 },
                 "additionalProperties": false
               },
+              "ownQueriesOnly": {
+                "type": "boolean"
+              },
               "fields": {
                 "type": "object",
                 "propertyNames": {
