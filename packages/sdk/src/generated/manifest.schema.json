@@ -2362,6 +2362,9 @@
                         },
                         "scan_code": {
                           "type": "boolean"
+                        },
+                        "searchable": {
+                          "type": "boolean"
                         }
                       },
                       "additionalProperties": false
@@ -2418,7 +2421,7 @@
                 "items": {
                   "type": "object",
                   "properties": {
-                    "key": {
+                    "name": {
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 120
@@ -2427,10 +2430,29 @@
                       "type": "string",
                       "enum": [
                         "text",
-                        "number",
-                        "boolean",
-                        "id",
+                        "long_text",
+                        "integer",
+                        "decimal",
+                        "money",
+                        "quantity",
                         "date",
+                        "datetime",
+                        "boolean",
+                        "enum",
+                        "reference",
+                        "text_list",
+                        "reference_list",
+                        "url",
+                        "email",
+                        "phone",
+                        "rating",
+                        "progress",
+                        "date_range",
+                        "checklist",
+                        "location",
+                        "person",
+                        "person_list",
+                        "files",
                         "list",
                         "object"
                       ]
@@ -2445,7 +2467,7 @@
                     }
                   },
                   "required": [
-                    "key",
+                    "name",
                     "kind",
                     "required"
                   ],
@@ -2705,7 +2727,7 @@
     "plugin",
     "ui"
   ],
-  "$comment": "These fields carry a rule the shared schema enforces in code, which a JSON Schema cannot state: the properties above describe their SHAPE only. A green from an editor is not a verdict on them; run the kit CLI, which asks the shared schema itself. Fields: plugin.icon, plugin.screenshots, plugin.agentLabel, plugin.links.homepage, plugin.links.support, plugin.links.privacy, plugin.links.contact, plugin.links.repository, storage, storage.collections.*, storage.collections.*.columns.*, ui.entryPoint, ui.sidebar.icon, ui.overlay.entryPoint, ui.trayPopup.entryPoint, ui.settingsPanel.entryPoint, ui.settingsSearch.route, ui.widget.entryPoint, ui.widgets, ui.widgets.title, ui.windows, ui.windows.*.entryPoint, ui.sessions.suggestedPrompts, ui.sessions.suggestedPrompts.message, ui.sessions.suggestedPrompts.startLabel, ui.sessions.suggestedPrompts.ask.question, process, process.allowedCommands, process.pinnedPrograms, process.pinnedPrograms.name, process.pinnedPrograms.path, process.pinnedPrograms.companions.path, backend.entryPoint, agentTools.mcpServers, agentTools.mcpServers.key, agentTools.mcpServers.runtime.path, agentTools.mcpServers.runtime.lockfile, agentTools.mcpServers.env, agentTools.mcpServers.env.*, agentTools.mcpServers.programsOnPath, localPorts, linkClaims, uploadHosts, appReads, itemFolders.note, assistedSignIn.allowedOrigins, assistedSignIn.verificationMail.senderDomain, assistedSignIn.verificationMail.linkOrigin, handoffs.sends, handoffs.sends.to, handoffs.accepts, handoffs.accepts.from, handoffs.answers, handoffs.answers.to, feedbackTypes, floor.entryPoint, floor.pictureHosts, cli.endpoints, cli.endpoints.auth, cli.endpoints.intake, approvals, approvals.title, approvals.summary, approvals.targetLabel, approvals.effect, approvals.declineOutcome, approvals.undoLimits, approvals.riskReason, approvals.recommendation, approvals.whyNow, usageActions, uiAnchors, uiAnchors.id, uiAnchors.label, uiAnchors.description, uiAnchors.when, uiAnchorsExtra, uiAnchorsExtra.id, uiAnchorsExtra.label, uiAnchorsExtra.description, uiAnchorsExtra.when, deepLinks, deepLinks.id, deepLinks.label, deepLinks.description, deepLinks.path, deepLinks.params.name, deepLinks.params.description, deepLinks.example, help.articles.title, help.articles.url, help.videos.title, help.videos.url, business.types.*, business.types.*.fields.*.options.*.label, business.commands.*",
+  "$comment": "These fields carry a rule the shared schema enforces in code, which a JSON Schema cannot state: the properties above describe their SHAPE only. A green from an editor is not a verdict on them; run the kit CLI, which asks the shared schema itself. Fields: plugin.icon, plugin.screenshots, plugin.agentLabel, plugin.links.homepage, plugin.links.support, plugin.links.privacy, plugin.links.contact, plugin.links.repository, storage, storage.collections.*, storage.collections.*.columns.*, ui.entryPoint, ui.sidebar.icon, ui.overlay.entryPoint, ui.trayPopup.entryPoint, ui.settingsPanel.entryPoint, ui.settingsSearch.route, ui.widget.entryPoint, ui.widgets, ui.widgets.title, ui.windows, ui.windows.*.entryPoint, ui.sessions.suggestedPrompts, ui.sessions.suggestedPrompts.message, ui.sessions.suggestedPrompts.startLabel, ui.sessions.suggestedPrompts.ask.question, process, process.allowedCommands, process.pinnedPrograms, process.pinnedPrograms.name, process.pinnedPrograms.path, process.pinnedPrograms.companions.path, backend.entryPoint, agentTools.mcpServers, agentTools.mcpServers.key, agentTools.mcpServers.runtime.path, agentTools.mcpServers.runtime.lockfile, agentTools.mcpServers.env, agentTools.mcpServers.env.*, agentTools.mcpServers.programsOnPath, localPorts, linkClaims, uploadHosts, appReads, itemFolders.note, assistedSignIn.allowedOrigins, assistedSignIn.verificationMail.senderDomain, assistedSignIn.verificationMail.linkOrigin, handoffs.sends, handoffs.sends.to, handoffs.accepts, handoffs.accepts.from, handoffs.answers, handoffs.answers.to, feedbackTypes, floor.entryPoint, floor.pictureHosts, cli.endpoints, cli.endpoints.auth, cli.endpoints.intake, approvals, approvals.title, approvals.summary, approvals.targetLabel, approvals.effect, approvals.declineOutcome, approvals.undoLimits, approvals.riskReason, approvals.recommendation, approvals.whyNow, usageActions, uiAnchors, uiAnchors.id, uiAnchors.label, uiAnchors.description, uiAnchors.when, uiAnchorsExtra, uiAnchorsExtra.id, uiAnchorsExtra.label, uiAnchorsExtra.description, uiAnchorsExtra.when, deepLinks, deepLinks.id, deepLinks.label, deepLinks.description, deepLinks.path, deepLinks.params.name, deepLinks.params.description, deepLinks.example, help.articles.title, help.articles.url, help.videos.title, help.videos.url, business.types.*, business.types.*.fields.*.options.*.label, business.commands.*, business.commands.*.params",
   "allOf": [
     {
       "if": {

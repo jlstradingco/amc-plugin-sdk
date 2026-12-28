@@ -3537,6 +3537,13 @@
           "availabilityDetail": "Webview only (`Omniscio.inboxOverseers`)",
           "permissionDetail": "None (`inbox-overseers` plugin only)"
         },
+        "setDailyLimit": {
+          "surfaces": "webview",
+          "permission": "none",
+          "ownerPlugin": "inbox-overseers",
+          "availabilityDetail": "Webview only (`Omniscio.inboxOverseers`)",
+          "permissionDetail": "None (`inbox-overseers` plugin only)"
+        },
         "setHubMode": {
           "surfaces": "webview",
           "permission": "none",

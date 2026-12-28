@@ -514,14 +514,49 @@ export interface PluginBusinessField {
   target?: string
 }
 
-export type PluginBusinessParamKind = 'text' | 'number' | 'boolean' | 'id' | 'date' | 'list' | 'object'
+export type PluginBusinessParamKind =
+  | 'text'
+  | 'long_text'
+  | 'integer'
+  | 'decimal'
+  | 'money'
+  | 'quantity'
+  | 'date'
+  | 'datetime'
+  | 'boolean'
+  | 'enum'
+  | 'reference'
+  | 'text_list'
+  | 'reference_list'
+  | 'url'
+  | 'email'
+  | 'phone'
+  | 'rating'
+  | 'progress'
+  | 'date_range'
+  | 'checklist'
+  | 'location'
+  | 'person'
+  | 'person_list'
+  | 'files'
+  | 'list'
+  | 'object'
 
-export interface PluginBusinessParamSpec {
-  key: string
-  kind: PluginBusinessParamKind
-  required: boolean
-  note?: string
-}
+export type PluginBusinessLegacyParamKind = 'text' | 'number' | 'boolean' | 'id' | 'date' | 'list' | 'object'
+
+export type PluginBusinessParamSpec =
+  | {
+      name: string
+      kind: PluginBusinessParamKind
+      required: boolean
+      note?: string
+    }
+  | {
+      key: string
+      kind: PluginBusinessLegacyParamKind
+      required: boolean
+      note?: string
+    }
 
 /** One named command, keyed as `<type>.<verb>` in the manifest. */
 export interface PluginBusinessCommand {

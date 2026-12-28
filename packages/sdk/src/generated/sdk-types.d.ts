@@ -526,6 +526,7 @@ export interface PluginManifest {
           "unique"?: boolean
           "indexed"?: true
           "scan_code"?: boolean
+          "searchable"?: boolean
         }
         "target"?: string
       }>
@@ -535,8 +536,8 @@ export interface PluginManifest {
       "risk": "reversible" | "posting" | "protected"
       "summary"?: string
       "params"?: Array<{
-        "key": string
-        "kind": "text" | "number" | "boolean" | "id" | "date" | "list" | "object"
+        "name": string
+        "kind": "text" | "long_text" | "integer" | "decimal" | "money" | "quantity" | "date" | "datetime" | "boolean" | "enum" | "reference" | "text_list" | "reference_list" | "url" | "email" | "phone" | "rating" | "progress" | "date_range" | "checklist" | "location" | "person" | "person_list" | "files" | "list" | "object"
         "required": boolean
         "note"?: string
       }>
@@ -1038,6 +1039,7 @@ export interface AgentMC {
     "ruleCandidates": (...args: unknown[]) => Promise<unknown>
     "scoreboard": (...args: unknown[]) => Promise<unknown>
     "setAlwaysThrough": (...args: unknown[]) => Promise<unknown>
+    "setDailyLimit": (...args: unknown[]) => Promise<unknown>
     "setHubMode": (...args: unknown[]) => Promise<unknown>
     "setMode": (...args: unknown[]) => Promise<unknown>
     "setQuietHours": (...args: unknown[]) => Promise<unknown>

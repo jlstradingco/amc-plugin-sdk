@@ -2181,6 +2181,11 @@
       "gate": "ownerPlugin"
     },
     {
+      "method": "bridge.inboxOverseers.setDailyLimit",
+      "permissions": [],
+      "gate": "ownerPlugin"
+    },
+    {
       "method": "bridge.inboxOverseers.setHubMode",
       "permissions": [],
       "gate": "ownerPlugin"

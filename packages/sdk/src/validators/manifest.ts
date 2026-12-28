@@ -332,7 +332,38 @@ const BUSINESS_FIELD_OPTION_COLORS = [
 ] as const
 const BUSINESS_FIELD_OPTION_LABEL_MAX = 80
 const BUSINESS_PLUGIN_PREFIX = 'biz-'
-const BUSINESS_PARAM_KINDS = ['text', 'number', 'boolean', 'id', 'date', 'list', 'object'] as const
+const BUSINESS_PARAM_KINDS = [
+  'text',
+  'long_text',
+  'integer',
+  'decimal',
+  'money',
+  'quantity',
+  'date',
+  'datetime',
+  'boolean',
+  'enum',
+  'reference',
+  'text_list',
+  'reference_list',
+  'url',
+  'email',
+  'phone',
+  'rating',
+  'progress',
+  'date_range',
+  'checklist',
+  'location',
+  'person',
+  'person_list',
+  'files',
+  'list',
+  'object',
+] as const
+const LEGACY_BUSINESS_PARAM_KINDS: Readonly<Record<string, string>> = {
+  number: 'integer',
+  id: 'reference',
+}
 const BUSINESS_ACTION_SUMMARY_MAX = 140
 const BUSINESS_COMMAND_PARAMS_MAX = 50
 
@@ -493,14 +524,34 @@ const businessTypeSchema = z
     }
   })
 
-const businessParamSpecSchema = z
-  .object({
-    key: z.string().min(1).max(120),
-    kind: z.enum(BUSINESS_PARAM_KINDS),
-    required: z.boolean(),
-    note: z.string().min(1).max(500).optional(),
-  })
-  .strict()
+function normalizedBusinessParam(raw: unknown): unknown {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return raw
+  const record = raw as Record<string, unknown>
+  const byName = typeof record.name === 'string'
+  const byKey = typeof record.key === 'string'
+  if (!byName && !byKey) return raw
+  const source = byName ? record : { ...record, name: record.key }
+  const converted: Record<string, unknown> = { ...source }
+  delete converted.key
+  if (converted.kind === undefined) {
+    if (byKey) converted.kind = 'text'
+  } else if (typeof converted.kind === 'string' && Object.hasOwn(LEGACY_BUSINESS_PARAM_KINDS, converted.kind)) {
+    converted.kind = LEGACY_BUSINESS_PARAM_KINDS[converted.kind]
+  }
+  return converted
+}
+
+const businessParamSpecSchema = z.preprocess(
+  normalizedBusinessParam,
+  z
+    .object({
+      name: z.string().min(1).max(120),
+      kind: z.enum(BUSINESS_PARAM_KINDS),
+      required: z.boolean(),
+      note: z.string().min(1).max(500).optional(),
+    })
+    .strict()
+)
 
 const businessCommandSchema = z
   .object({
