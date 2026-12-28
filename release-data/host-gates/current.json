@@ -1889,6 +1889,13 @@
       "gate": "firstParty"
     },
     {
+      "method": "bridge.host.openMicrophoneSettings",
+      "permissions": [
+        "microphone"
+      ],
+      "gate": "permission"
+    },
+    {
       "method": "bridge.host.openSettings",
       "permissions": [],
       "gate": "none"

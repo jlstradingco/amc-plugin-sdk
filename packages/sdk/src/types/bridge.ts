@@ -2009,6 +2009,7 @@ export interface BridgeHost {
     rail?: { width: number; top: number; folded?: boolean; chatLook?: 'light' | 'dark' }
   }): Promise<void>
   openSettings?(): Promise<void>
+  openMicrophoneSettings?(): Promise<{ opened: boolean; message: string | null }>
   openTraining?(): Promise<void>
   popOut?(): Promise<void>
   listAgentAccess?(): Promise<{

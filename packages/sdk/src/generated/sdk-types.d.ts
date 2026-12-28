@@ -966,6 +966,7 @@ export interface AgentMC {
     "getCapabilities": (...args: unknown[]) => Promise<unknown>
     "intakeLink": (...args: unknown[]) => Promise<unknown>
     "listAgentAccess": (...args: unknown[]) => Promise<unknown>
+    "openMicrophoneSettings": (...args: unknown[]) => Promise<unknown>
     "openSettings": (...args: unknown[]) => Promise<unknown>
     "openTraining": (...args: unknown[]) => Promise<unknown>
     "popOut": (...args: unknown[]) => Promise<unknown>

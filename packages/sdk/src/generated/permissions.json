@@ -106,7 +106,9 @@
     "label": "Microphone",
     "description": "Record from your microphone at any time while the plugin is open",
     "tier": "elevated",
-    "namespaces": []
+    "namespaces": [
+      "host"
+    ]
   },
   {
     "name": "network",

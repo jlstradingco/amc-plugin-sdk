@@ -2989,9 +2989,9 @@
     },
     "host": {
       "availability": "Both",
-      "availabilityDetail": "Both (backend `ctx.host` / frontend `Omniscio.host`) - backend only: `canMergeOnGitHub`; webview only: `allowSession`, `intakeLink`, `openSettings`, `openTraining`, `popOut`, `setSurfaceTab`",
-      "permissionSummary": "None",
-      "permissionDetail": "None for `accountNamespace`, `canMergeOnGitHub`, `getCapabilities`, `intakeLink`, `openSettings`, `openTraining`, `popOut`, `setSurfaceTab`; None (first-party only) for `allowSession`, `listAgentAccess`, `revokeSession`",
+      "availabilityDetail": "Both (backend `ctx.host` / frontend `Omniscio.host`) - backend only: `canMergeOnGitHub`; webview only: `allowSession`, `intakeLink`, `openMicrophoneSettings`, `openSettings`, `openTraining`, `popOut`, `setSurfaceTab`",
+      "permissionSummary": "`microphone` (elevated) (some methods need none)",
+      "permissionDetail": "None for `accountNamespace`, `canMergeOnGitHub`, `getCapabilities`, `intakeLink`, `openSettings`, `openTraining`, `popOut`, `setSurfaceTab`; None (first-party only) for `allowSession`, `listAgentAccess`, `revokeSession`; `microphone` (elevated) for `openMicrophoneSettings`",
       "methods": {
         "accountNamespace": {
           "surfaces": "both",
@@ -3030,6 +3030,12 @@
           "firstParty": true,
           "availabilityDetail": "Both (backend `ctx.host` / frontend `Omniscio.host`)",
           "permissionDetail": "None (first-party only)"
+        },
+        "openMicrophoneSettings": {
+          "surfaces": "webview",
+          "permission": "microphone",
+          "availabilityDetail": "Webview only (`Omniscio.host`)",
+          "permissionDetail": "`microphone` (elevated)"
         },
         "openSettings": {
           "surfaces": "webview",
