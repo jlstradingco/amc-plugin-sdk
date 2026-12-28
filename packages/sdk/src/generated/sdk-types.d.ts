@@ -1345,6 +1345,7 @@ export interface AgentMC {
   }
   "promptLab": {
     "activateRevision": (...args: unknown[]) => Promise<unknown>
+    "cancelTrial": (...args: unknown[]) => Promise<unknown>
     "completeOnboarding": (...args: unknown[]) => Promise<unknown>
     "createStrategy": (...args: unknown[]) => Promise<unknown>
     "getSettings": (...args: unknown[]) => Promise<unknown>
@@ -1353,15 +1354,19 @@ export interface AgentMC {
     "listContextSessions": (...args: unknown[]) => Promise<unknown>
     "listSampleResults": (...args: unknown[]) => Promise<unknown>
     "listStrategies": (...args: unknown[]) => Promise<unknown>
+    "listTrials": (...args: unknown[]) => Promise<unknown>
     "purgeHistory": (...args: unknown[]) => Promise<unknown>
+    "readTrial": (...args: unknown[]) => Promise<unknown>
     "restoreRevision": (...args: unknown[]) => Promise<unknown>
     "runFixtureSample": (...args: unknown[]) => Promise<unknown>
     "runPaidSample": (...args: unknown[]) => Promise<unknown>
     "saveRevision": (...args: unknown[]) => Promise<unknown>
     "setConsent": (...args: unknown[]) => Promise<unknown>
     "setUiState": (...args: unknown[]) => Promise<unknown>
+    "startTrial": (...args: unknown[]) => Promise<unknown>
     "status": (...args: unknown[]) => Promise<unknown>
     "styleEditorOverview": (...args: unknown[]) => Promise<unknown>
+    "trialPlan": (...args: unknown[]) => Promise<unknown>
     "updateSettings": (...args: unknown[]) => Promise<unknown>
     "updateStrategy": (...args: unknown[]) => Promise<unknown>
   }

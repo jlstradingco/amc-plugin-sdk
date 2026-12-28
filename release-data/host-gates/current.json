@@ -3541,6 +3541,11 @@
       "gate": "firstParty"
     },
     {
+      "method": "bridge.promptLab.cancelTrial",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
       "method": "bridge.promptLab.completeOnboarding",
       "permissions": [],
       "gate": "firstParty"
@@ -3581,7 +3586,17 @@
       "gate": "firstParty"
     },
     {
+      "method": "bridge.promptLab.listTrials",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
       "method": "bridge.promptLab.purgeHistory",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.readTrial",
       "permissions": [],
       "gate": "firstParty"
     },
@@ -3616,12 +3631,22 @@
       "gate": "firstParty"
     },
     {
+      "method": "bridge.promptLab.startTrial",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
       "method": "bridge.promptLab.status",
       "permissions": [],
       "gate": "firstParty"
     },
     {
       "method": "bridge.promptLab.styleEditorOverview",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.trialPlan",
       "permissions": [],
       "gate": "firstParty"
     },
