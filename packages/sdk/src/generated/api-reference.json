@@ -1233,6 +1233,18 @@
       "permissionSummary": "`crm-leads` (elevated)",
       "permissionDetail": "`crm-leads` (elevated)",
       "methods": {
+        "contractorHostReport": {
+          "surfaces": "backend",
+          "permission": "crm-leads",
+          "availabilityDetail": "Backend only (`ctx.crm`)",
+          "permissionDetail": "`crm-leads` (elevated)"
+        },
+        "contractorRecovery": {
+          "surfaces": "backend",
+          "permission": "crm-leads",
+          "availabilityDetail": "Backend only (`ctx.crm`)",
+          "permissionDetail": "`crm-leads` (elevated)"
+        },
         "createLead": {
           "surfaces": "backend",
           "permission": "crm-leads",

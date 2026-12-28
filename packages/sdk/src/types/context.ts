@@ -1090,9 +1090,55 @@ export interface PluginCrmListAnswer {
   companies: PluginCrmCompany[]
 }
 
+export interface PluginContractorRecoveryDue {
+  withdraw: boolean
+  drain: boolean
+  renew: boolean
+}
+
+export interface PluginContractorRecoveryInstalled {
+  epoch: number
+  revision: number
+  phase: string
+  bindings: { live: string | null; staging: string | null } | null
+  withdrawal_pending: boolean
+  due: PluginContractorRecoveryDue
+}
+
+export type PluginContractorRecoveryStatus = 'ok' | 'refused' | 'busy' | 'erp-off' | 'no-crm'
+
+export interface PluginContractorRecoveryAnswer {
+  status: PluginContractorRecoveryStatus
+  installed: PluginContractorRecoveryInstalled | null
+}
+
+export type PluginContractorHostReportFact =
+  | { kind: 'withdrawal_confirmed'; revoked_at: string }
+  | { kind: 'drained'; remaining: number; complete: boolean }
+  | { kind: 'renewed'; expires_at: string }
+
+export interface PluginContractorHostReportInput {
+  companyId: string
+  expectedEpoch: number
+  expectedRevision: number
+  bindingId: string
+  operationId: string
+  fact: PluginContractorHostReportFact
+}
+
+export type PluginContractorHostReportStatus = 'applied' | 'held' | 'refused' | 'busy' | 'erp-off' | 'no-crm'
+
+export interface PluginContractorHostReportAnswer {
+  status: PluginContractorHostReportStatus
+  code?: string
+  detail?: string
+}
+
 export interface PluginCrm {
   createLead(input: PluginCrmLeadInput): Promise<PluginCrmLeadAnswer>
   listCompanies(): Promise<PluginCrmListAnswer>
+  contractorRecovery(input: { companyId: string }): Promise<PluginContractorRecoveryAnswer>
+  contractorHostReport(input: PluginContractorHostReportInput): Promise<PluginContractorHostReportAnswer>
 }
 
 export interface PluginHttpInit extends RequestInit {
