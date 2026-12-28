@@ -5858,6 +5858,14 @@
           "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
           "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
         },
+        "approveSuggestion": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "prompt-lab",
+          "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
+          "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
+        },
         "cancelTrial": {
           "surfaces": "webview",
           "permission": "none",
@@ -5875,6 +5883,30 @@
           "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
         },
         "createStrategy": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "prompt-lab",
+          "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
+          "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
+        },
+        "dismissSuggestion": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "prompt-lab",
+          "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
+          "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
+        },
+        "exportReviewPacket": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "prompt-lab",
+          "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
+          "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
+        },
+        "getSampling": {
           "surfaces": "webview",
           "permission": "none",
           "firstParty": true,
@@ -5914,6 +5946,14 @@
           "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
           "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
         },
+        "listReviewSessions": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "prompt-lab",
+          "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
+          "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
+        },
         "listSampleResults": {
           "surfaces": "webview",
           "permission": "none",
@@ -5930,7 +5970,23 @@
           "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
           "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
         },
+        "listSuggestions": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "prompt-lab",
+          "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
+          "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
+        },
         "listTrials": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "prompt-lab",
+          "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
+          "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
+        },
+        "openReview": {
           "surfaces": "webview",
           "permission": "none",
           "firstParty": true,
@@ -5954,6 +6010,14 @@
           "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
           "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
         },
+        "recordSuggestionHoldout": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "prompt-lab",
+          "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
+          "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
+        },
         "restoreRevision": {
           "surfaces": "webview",
           "permission": "none",
@@ -5962,7 +6026,23 @@
           "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
           "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
         },
+        "revealReview": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "prompt-lab",
+          "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
+          "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
+        },
         "runFixtureSample": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "prompt-lab",
+          "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
+          "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
+        },
+        "runJudges": {
           "surfaces": "webview",
           "permission": "none",
           "firstParty": true,
@@ -5987,6 +6067,14 @@
           "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
         },
         "setConsent": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "prompt-lab",
+          "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
+          "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
+        },
+        "setSampling": {
           "surfaces": "webview",
           "permission": "none",
           "firstParty": true,
@@ -6026,7 +6114,31 @@
           "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
           "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
         },
+        "submitReviewScore": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "prompt-lab",
+          "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
+          "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
+        },
+        "suggestFromTrial": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "prompt-lab",
+          "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
+          "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
+        },
         "trialPlan": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "prompt-lab",
+          "availabilityDetail": "Webview only (`Omniscio.promptLab`)",
+          "permissionDetail": "None (first-party only) (`prompt-lab` plugin only)"
+        },
+        "trialResults": {
           "surfaces": "webview",
           "permission": "none",
           "firstParty": true,

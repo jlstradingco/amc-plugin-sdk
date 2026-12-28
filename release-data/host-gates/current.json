@@ -3548,6 +3548,11 @@
       "gate": "firstParty"
     },
     {
+      "method": "bridge.promptLab.approveSuggestion",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
       "method": "bridge.promptLab.cancelTrial",
       "permissions": [],
       "gate": "firstParty"
@@ -3559,6 +3564,21 @@
     },
     {
       "method": "bridge.promptLab.createStrategy",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.dismissSuggestion",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.exportReviewPacket",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.getSampling",
       "permissions": [],
       "gate": "firstParty"
     },
@@ -3583,6 +3603,11 @@
       "gate": "firstParty"
     },
     {
+      "method": "bridge.promptLab.listReviewSessions",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
       "method": "bridge.promptLab.listSampleResults",
       "permissions": [],
       "gate": "firstParty"
@@ -3593,7 +3618,17 @@
       "gate": "firstParty"
     },
     {
+      "method": "bridge.promptLab.listSuggestions",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
       "method": "bridge.promptLab.listTrials",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.openReview",
       "permissions": [],
       "gate": "firstParty"
     },
@@ -3608,12 +3643,27 @@
       "gate": "firstParty"
     },
     {
+      "method": "bridge.promptLab.recordSuggestionHoldout",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
       "method": "bridge.promptLab.restoreRevision",
       "permissions": [],
       "gate": "firstParty"
     },
     {
+      "method": "bridge.promptLab.revealReview",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
       "method": "bridge.promptLab.runFixtureSample",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.runJudges",
       "permissions": [],
       "gate": "firstParty"
     },
@@ -3629,6 +3679,11 @@
     },
     {
       "method": "bridge.promptLab.setConsent",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.setSampling",
       "permissions": [],
       "gate": "firstParty"
     },
@@ -3653,7 +3708,22 @@
       "gate": "firstParty"
     },
     {
+      "method": "bridge.promptLab.submitReviewScore",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.suggestFromTrial",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
       "method": "bridge.promptLab.trialPlan",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.trialResults",
       "permissions": [],
       "gate": "firstParty"
     },
