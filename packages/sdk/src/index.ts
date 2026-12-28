@@ -515,14 +515,21 @@ export type {
 export {
   buildPluginDeepLink,
   copyPluginDeepLink,
+  createDeepLinkQueue,
+  DEEP_LINK_COMMAND,
   normalizeDeepLinkResult,
   onDeepLink,
+  onDeepLinkCommand,
 } from './deep-links.js'
 export type {
   BuildPluginDeepLinkOptions,
   DeepLinkClipboardHost,
+  DeepLinkCommandHandler,
+  DeepLinkCommandHost,
   DeepLinkHandler,
   DeepLinkHost,
+  DeepLinkQueue,
+  DeepLinkQueueOptions,
   DeepLinkResult,
   DeepLinkStatus,
   DeepLinkTarget,

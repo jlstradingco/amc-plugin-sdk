@@ -1,3 +1,5 @@
+export const DEEP_LINK_COMMAND = 'deep-link'
+
 export type DeepLinkStatus = 'handled' | 'not-found' | 'error'
 
 export interface DeepLinkResult {
@@ -86,13 +88,91 @@ export function onDeepLink(host: DeepLinkHost, handler: DeepLinkHandler): () => 
     throw new Error('onDeepLink needs the plugin host (window.Omniscio).')
   }
   return host.commands.onCommand((command, payload) => {
-    if (command !== 'deep-link') return undefined
+    if (command !== DEEP_LINK_COMMAND) return undefined
     const target = readTarget(payload ?? {})
     return Promise.resolve()
       .then(() => handler(target))
       .then(normalizeDeepLinkResult)
       .catch((error: unknown) => ({ status: 'error' as const, message: errorMessage(error) }))
   })
+}
+
+export interface DeepLinkQueueOptions<TLink, TResult extends DeepLinkResult> {
+  apply: (link: TLink) => TResult | Promise<TResult>
+  whenSuperseded: () => TResult
+  waitFor?: (link: TLink) => boolean
+  isReady?: () => boolean
+  readyAfterFlush?: boolean
+}
+
+export interface DeepLinkQueue<TLink, TResult extends DeepLinkResult> {
+  submit: (link: TLink) => Promise<TResult>
+  flush: () => void
+  pending: () => number
+}
+
+interface WaitingLink<TLink, TResult> {
+  link: TLink
+  resolve: (result: TResult | PromiseLike<TResult>) => void
+}
+
+export function createDeepLinkQueue<TLink, TResult extends DeepLinkResult>(
+  options: DeepLinkQueueOptions<TLink, TResult>
+): DeepLinkQueue<TLink, TResult> {
+  let ready = false
+  let waiting: WaitingLink<TLink, TResult> | null = null
+
+  function isReady(): boolean {
+    if (options.readyAfterFlush !== false && ready) return true
+    return options.isReady?.() === true
+  }
+
+  function applySettled(link: TLink): Promise<TResult> {
+    try {
+      return Promise.resolve(options.apply(link))
+    } catch (error) {
+      return Promise.reject(error)
+    }
+  }
+
+  function submit(link: TLink): Promise<TResult> {
+    if (options.waitFor !== undefined && !options.waitFor(link)) {
+      return applySettled(link)
+    }
+    if (isReady()) return applySettled(link)
+    const superseded = waiting
+    waiting = null
+    if (superseded) superseded.resolve(options.whenSuperseded())
+    return new Promise<TResult>((resolve) => {
+      waiting = { link, resolve }
+    })
+  }
+
+  function flush(): void {
+    if (options.readyAfterFlush !== false) ready = true
+    const queued = waiting
+    waiting = null
+    if (queued) queued.resolve(applySettled(queued.link))
+  }
+
+  return { submit, flush, pending: () => (waiting ? 1 : 0) }
+}
+
+export interface DeepLinkCommandHost {
+  commands?: {
+    onCommand?: (callback: (command: string, payload: unknown) => unknown) => unknown
+  }
+}
+
+export type DeepLinkCommandHandler = (payload: unknown) => unknown
+
+export function onDeepLinkCommand(host: unknown, handler: DeepLinkCommandHandler): () => void {
+  const commands = (host as DeepLinkCommandHost | null | undefined)?.commands
+  if (typeof commands?.onCommand !== 'function') return () => undefined
+  const stop = commands.onCommand((command, payload) =>
+    command === DEEP_LINK_COMMAND ? handler(payload) : undefined
+  )
+  return typeof stop === 'function' ? (stop as () => void) : () => undefined
 }
 
 function trimOrigin(origin: string): string | null {
