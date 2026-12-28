@@ -360,10 +360,6 @@ const BUSINESS_PARAM_KINDS = [
   'list',
   'object',
 ] as const
-const LEGACY_BUSINESS_PARAM_KINDS: Readonly<Record<string, string>> = {
-  number: 'integer',
-  id: 'reference',
-}
 const BUSINESS_ACTION_SUMMARY_MAX = 140
 const BUSINESS_COMMAND_PARAMS_MAX = 50
 
@@ -525,34 +521,14 @@ const businessTypeSchema = z
     }
   })
 
-function normalizedBusinessParam(raw: unknown): unknown {
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return raw
-  const record = raw as Record<string, unknown>
-  const byName = typeof record.name === 'string'
-  const byKey = typeof record.key === 'string'
-  if (!byName && !byKey) return raw
-  const source = byName ? record : { ...record, name: record.key }
-  const converted: Record<string, unknown> = { ...source }
-  delete converted.key
-  if (converted.kind === undefined) {
-    if (byKey) converted.kind = 'text'
-  } else if (typeof converted.kind === 'string' && Object.hasOwn(LEGACY_BUSINESS_PARAM_KINDS, converted.kind)) {
-    converted.kind = LEGACY_BUSINESS_PARAM_KINDS[converted.kind]
-  }
-  return converted
-}
-
-const businessParamSpecSchema = z.preprocess(
-  normalizedBusinessParam,
-  z
-    .object({
-      name: z.string().min(1).max(120),
-      kind: z.enum(BUSINESS_PARAM_KINDS),
-      required: z.boolean(),
-      note: z.string().min(1).max(500).optional(),
-    })
-    .strict()
-)
+const businessParamSpecSchema = z
+  .object({
+    name: z.string().min(1).max(120),
+    kind: z.enum(BUSINESS_PARAM_KINDS),
+    required: z.boolean(),
+    note: z.string().min(1).max(500).optional(),
+  })
+  .strict()
 
 const businessCommandSchema = z
   .object({

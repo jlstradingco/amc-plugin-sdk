@@ -185,6 +185,7 @@ describe('SDK <-> host permission parity', () => {
     voiceJobs: null,
     'humanTesting.capture': null,
     'humanTesting.environment': null,
+    'humanTesting.setupCopy': null,
   }
 
   const sdk = new Set<string>(PLUGIN_PERMISSIONS)

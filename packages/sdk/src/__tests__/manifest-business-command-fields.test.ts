@@ -41,8 +41,8 @@ function manifestWithParams(params: unknown, fields: Record<string, unknown> = {
 
 function param(overrides: Record<string, unknown> = {}) {
   return {
-    key: 'amount',
-    kind: 'number',
+    name: 'amount',
+    kind: 'integer',
     required: true,
     note: 'Gross amount',
     ...overrides,
@@ -61,29 +61,7 @@ describe('SDK business command summary and params match the host', () => {
     })
   })
 
-  it('accepts both param forms and normalizes the legacy form', () => {
-    const legacy = ['text', 'number', 'boolean', 'id', 'date', 'list', 'object'].map(
-      (kind, index) => ({
-        key: `p${index}`,
-        kind,
-        required: index % 2 === 0,
-        ...(index === 0 ? { note: 'First parameter' } : {}),
-      })
-    )
-    const legacyResult = validateManifest(
-      manifestWithCommand({ summary: 'Builds the reads', params: legacy })
-    )
-    expect(legacyResult.errors).toEqual([])
-    expect(legacyResult.manifest?.business?.commands?.['reads.build']?.summary).toBe('Builds the reads')
-    expect(legacyResult.manifest?.business?.commands?.['reads.build']?.params).toEqual([
-      { name: 'p0', kind: 'text', required: true, note: 'First parameter' },
-      { name: 'p1', kind: 'integer', required: false },
-      { name: 'p2', kind: 'boolean', required: true },
-      { name: 'p3', kind: 'reference', required: false },
-      { name: 'p4', kind: 'date', required: true },
-      { name: 'p5', kind: 'list', required: false },
-      { name: 'p6', kind: 'object', required: true },
-    ])
+  it('accepts every modern param kind', () => {
     const modern = [
       'text',
       'long_text',
@@ -124,6 +102,16 @@ describe('SDK business command summary and params match the host', () => {
     expect(modernResult.manifest?.business?.commands?.['reads.build']?.params).toEqual(modern)
   })
 
+  it('refuses legacy key and legacy kind names', () => {
+    const legacyKey = errorsText(manifestWithParams([{ key: 'amount', kind: 'text', required: true }]))
+    expect(legacyKey).toMatch(new RegExp(`^${COMMAND_PATH}\\.params\\.0\\.name: `, 'm'))
+    expect(legacyKey).toMatch(new RegExp(`^${COMMAND_PATH}\\.params\\.0: `, 'm'))
+    for (const kind of ['number', 'id']) {
+      const legacyKind = errorsText(manifestWithParams([{ name: 'amount', kind, required: true }]))
+      expect(legacyKind).toMatch(new RegExp(`^${COMMAND_PATH}\\.params\\.0\\.kind: `, 'm'))
+    }
+  })
+
   it.each([
     ['one character', 'A', true],
     ['140 characters', 'A'.repeat(140), true],
@@ -139,8 +127,8 @@ describe('SDK business command summary and params match the host', () => {
 
   it.each([
     ['empty list', [], true],
-    ['50 entries', Array.from({ length: 50 }, (_, index) => param({ key: `p${index}` })), true],
-    ['51 entries', Array.from({ length: 51 }, (_, index) => param({ key: `p${index}` })), false],
+    ['50 entries', Array.from({ length: 50 }, (_, index) => param({ name: `p${index}` })), true],
+    ['51 entries', Array.from({ length: 51 }, (_, index) => param({ name: `p${index}` })), false],
     ['non-array', {}, false],
   ])('params %s is %s', (_name, params, valid) => {
     const manifest = manifestWithParams(params)
@@ -163,18 +151,6 @@ describe('SDK business command summary and params match the host', () => {
     }
   })
 
-  it('reports a bad legacy key length at the canonical name path', () => {
-    const manifest = manifestWithParams([param({ key: '' })])
-    expect(errorsText(manifest)).toMatch(new RegExp(`^${COMMAND_PATH}\\.params\\.0\\.name: `, 'm'))
-  })
-
-  it.each(['text', 'number', 'boolean', 'id', 'date', 'list', 'object'])(
-    'accepts legacy param kind %s',
-    (kind) => {
-      expect(validateManifest(manifestWithParams([param({ kind })])).errors).toEqual([])
-    }
-  )
-
   it.each(['integer', 'reference', 'long_text', 'decimal', 'money', 'quantity', 'datetime', 'enum', 'url', 'person'])(
     'accepts modern param kind %s',
     (kind) => {
@@ -193,7 +169,7 @@ describe('SDK business command summary and params match the host', () => {
     ['non-boolean', 'yes', false],
   ])('param required %s is %s', (_name, required, valid) => {
     const spec =
-      required === undefined ? { key: 'amount', kind: 'number' } : param({ required })
+      required === undefined ? { name: 'amount', kind: 'integer' } : param({ required })
     const manifest = manifestWithParams([spec])
     const result = validateManifest(manifest)
     expect(result.valid, errorsText(manifest)).toBe(valid)
@@ -212,7 +188,7 @@ describe('SDK business command summary and params match the host', () => {
     ['501 characters', 'A'.repeat(501), false],
     ['non-string', 7, false],
   ])('param note %s is %s', (_name, note, valid) => {
-    const spec = note === undefined ? { key: 'amount', kind: 'number', required: true } : param({ note })
+    const spec = note === undefined ? { name: 'amount', kind: 'integer', required: true } : param({ note })
     const manifest = manifestWithParams([spec])
     const result = validateManifest(manifest)
     expect(result.valid, errorsText(manifest)).toBe(valid)
@@ -234,30 +210,23 @@ describe('SDK business command summary and params match the host', () => {
   it('keeps host-loose cases accepted', () => {
     const loose = [
       manifestWithParams([]),
-      manifestWithParams([param({ key: 'dup' }), param({ key: 'dup', kind: 'text', required: false })]),
+      manifestWithParams([param({ name: 'dup' }), param({ name: 'dup', kind: 'text', required: false })]),
       manifestWithCommand({ summary: ' ' }),
       manifestWithCommand({ summary: '1' }),
-      manifestWithParams([param({ key: ' ' })]),
+      manifestWithParams([param({ name: ' ' })]),
       manifestWithParams([param({ note: ' ' })]),
-      manifestWithCommand({ target: { param: 'party' }, params: [param({ key: 'other' })] }),
+      manifestWithCommand({ target: { param: 'party' }, params: [param({ name: 'other' })] }),
     ]
     for (const manifest of loose) expect(validateManifest(manifest).errors).toEqual([])
   })
 
   it('types summary and params on PluginBusinessCommand', () => {
-    const legacyCommand: PluginBusinessCommand = {
-      version: '1',
-      risk: 'reversible',
-      summary: 'Builds the reads',
-      params: [{ key: 'amount', kind: 'number', required: true, note: 'Gross amount' }],
-    }
-    const modernCommand: PluginBusinessCommand = {
+    const command: PluginBusinessCommand = {
       version: '1',
       risk: 'reversible',
       summary: 'Builds the reads',
       params: [{ name: 'amount', kind: 'integer', required: true, note: 'Gross amount' }],
     }
-    expect(legacyCommand.params?.[0]?.kind).toBe('number')
-    expect(modernCommand.params?.[0]?.kind).toBe('integer')
+    expect(command.params?.[0]?.kind).toBe('integer')
   })
 })

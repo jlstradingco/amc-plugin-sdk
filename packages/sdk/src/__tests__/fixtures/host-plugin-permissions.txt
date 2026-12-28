@@ -46,6 +46,7 @@ friction
 handoff
 humanTesting.capture
 humanTesting.environment
+humanTesting.setupCopy
 image
 inbox
 inbox.read

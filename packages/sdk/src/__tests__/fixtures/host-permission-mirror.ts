@@ -167,9 +167,10 @@ export const HOST_PERMISSIONS = [
   'voiceJobs',
   'humanTesting.capture',
   'humanTesting.environment',
+  'humanTesting.setupCopy',
 ] as const
 
-export const HOST_UNION_SIZE = 121
+export const HOST_UNION_SIZE = 122
 
 export const SDK_AHEAD_PERMISSIONS = [] as const
 

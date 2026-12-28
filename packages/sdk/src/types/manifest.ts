@@ -544,21 +544,12 @@ export type PluginBusinessParamKind =
   | 'list'
   | 'object'
 
-export type PluginBusinessLegacyParamKind = 'text' | 'number' | 'boolean' | 'id' | 'date' | 'list' | 'object'
-
-export type PluginBusinessParamSpec =
-  | {
-      name: string
-      kind: PluginBusinessParamKind
-      required: boolean
-      note?: string
-    }
-  | {
-      key: string
-      kind: PluginBusinessLegacyParamKind
-      required: boolean
-      note?: string
-    }
+export type PluginBusinessParamSpec = {
+  name: string
+  kind: PluginBusinessParamKind
+  required: boolean
+  note?: string
+}
 
 /** One named command, keyed as `<type>.<verb>` in the manifest. */
 export interface PluginBusinessCommand {

@@ -1076,6 +1076,13 @@
     "namespaces": []
   },
   {
+    "name": "humanTesting.setupCopy",
+    "label": "Human Testing Setup Copy",
+    "description": "Fetch a test's Setup Copy and open it in a separate test install, which uses its own data folder. It can only fetch and open a copy, never build or send one.",
+    "tier": "elevated",
+    "namespaces": []
+  },
+  {
     "name": "auth.accountAddon",
     "label": "Your Claude sign-in",
     "description": "Start sessions on the Claude account you sign in to inside this app. It gives Omniscio one sign-in each time a session starts. The app never falls back to a saved key, your credits or another sign-in method for these sessions.",

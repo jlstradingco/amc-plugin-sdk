@@ -142,6 +142,7 @@ export const PLUGIN_PERMISSIONS = [
   "voiceJobs",
   "humanTesting.capture",
   "humanTesting.environment",
+  "humanTesting.setupCopy",
   "auth.accountAddon"
 ] as const
 

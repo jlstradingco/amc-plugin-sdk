@@ -36,8 +36,8 @@ function validCommandFields() {
   return {
     summary: 'Builds the reads',
     params: [
-      { key: 'amount', kind: 'number', required: true, note: 'Gross amount' },
-      { key: 'label', kind: 'text', required: false },
+      { name: 'amount', kind: 'integer', required: true, note: 'Gross amount' },
+      { name: 'label', kind: 'text', required: false },
     ],
   }
 }
@@ -73,15 +73,23 @@ describe('omniscio-plugin validate checks business command summary and params th
 
   it.each([
     [
-      { summary: 'Builds', params: [{ key: 'amount', kind: 'blob', required: true }] },
+      { summary: 'Builds', params: [{ name: 'amount', kind: 'blob', required: true }] },
       'business.commands.reads.build.params.0.kind:',
     ],
     [
       {
         summary: 'Builds',
-        params: [{ key: 'amount', kind: 'number', required: true, extra: true }],
+        params: [{ name: 'amount', kind: 'integer', required: true, extra: true }],
       },
       'business.commands.reads.build.params.0:',
+    ],
+    [
+      { summary: 'Builds', params: [{ key: 'amount', kind: 'text', required: true }] },
+      'business.commands.reads.build.params.0.name:',
+    ],
+    [
+      { summary: 'Builds', params: [{ name: 'amount', kind: 'number', required: true }] },
+      'business.commands.reads.build.params.0.kind:',
     ],
   ])('fails a manifest whose business command is %j', (fields, message) => {
     const dir = writePlugin(manifestWithCommand(fields))
