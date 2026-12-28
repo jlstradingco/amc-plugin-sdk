@@ -1095,7 +1095,18 @@ export interface PluginCrm {
   listCompanies(): Promise<PluginCrmListAnswer>
 }
 
-export type PluginHttpInit = RequestInit
+export interface PluginHttpInit extends RequestInit {
+  timeoutMs?: number
+  retry?:
+    | number
+    | {
+        maxRetries?: number
+        baseDelayMs?: number
+        maxDelayMs?: number
+        retryNonIdempotent?: boolean
+        retryOnTimeout?: boolean
+      }
+}
 
 export interface PluginHttpResponse {
   ok: boolean
@@ -1106,7 +1117,7 @@ export interface PluginHttpResponse {
 }
 
 export interface PluginHttp {
-  fetch(url: string, options?: RequestInit): Promise<Response>
+  fetch(url: string, options?: PluginHttpInit): Promise<Response>
 }
 
 /**

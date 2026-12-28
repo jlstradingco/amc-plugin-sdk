@@ -17,6 +17,7 @@ import type {
 import {
   applyPluginFileWrite,
   coreMessagesPage,
+  createPluginHttpFetch,
   createMockChannels,
   createMockPullRequestLink,
   createMockSessionMessage,
@@ -890,7 +891,7 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
     fs: fsRoot ? realFs : memFs,
 
     http: {
-      fetch: (url, options) => globalThis.fetch(url, options),
+      fetch: createPluginHttpFetch((url, init) => globalThis.fetch(url, init)),
     },
 
     // Async on the host — every cron method crosses an RPC. `isRegistered`

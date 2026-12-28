@@ -6,7 +6,7 @@ Make outbound HTTP requests from your plugin's backend. Follows the standard [Fe
 
 ## Methods
 
-### `fetch(url: string, options?: RequestInit): Promise<Response>`
+### `fetch(url: string, options?: PluginHttpInit): Promise<Response>`
 
 Send an HTTP request and receive a response.
 
@@ -15,9 +15,29 @@ Send an HTTP request and receive a response.
 | Name | Type | Description |
 |---|---|---|
 | `url` | `string` | The URL to fetch |
-| `options` | `RequestInit` (optional) | Standard Fetch API options (method, headers, body, etc.) |
+| `options` | `PluginHttpInit` (optional) | Standard Fetch API options (method, headers, body, signal, etc.) plus `timeoutMs` and `retry` |
+
+**Request options beyond Fetch:**
+
+| Name | Type | Description |
+|---|---|---|
+| `timeoutMs` | `number` (optional) | Per-attempt wall-clock limit. An attempt that exceeds it is cancelled and rejects with a `TimeoutError` DOMException. A caller `signal` still aborts with `AbortError`. |
+| `retry` | `number \| { maxRetries?, baseDelayMs?, maxDelayMs?, retryNonIdempotent?, retryOnTimeout? }` (optional) | Retry network errors, HTTP 429 and HTTP 5xx up to `maxRetries` (capped at 5; a number means `maxRetries`). Waits use a capped exponential backoff with jitter, or the response's `Retry-After` header clamped to `maxDelayMs` (defaults: 500 ms base, 8000 ms ceiling). |
+| `retry.retryNonIdempotent` | `boolean` (optional) | Off by default: `POST` and `PATCH` are never retried unless this is `true`. |
+| `retry.retryOnTimeout` | `boolean` (optional) | Off by default: a timed-out attempt is not retried unless this is `true`. |
+
+A caller abort (`signal`) and a host guard refusal (an error whose message starts with `http.fetch:`) are never retried. When retries run out, the last response is returned or the last error is rethrown unchanged. Omitting `timeoutMs` and `retry` keeps the single-request behaviour exactly as before.
 
 **Returns:** `Promise<Response>` -- a standard [Response](https://developer.mozilla.org/en-US/docs/Web/API/Response) object.
+
+**Example with timeout and retry:**
+
+```typescript
+const response = await ctx.http.fetch('https://api.example.com/data', {
+  timeoutMs: 10_000,
+  retry: { maxRetries: 2, baseDelayMs: 500, maxDelayMs: 8_000 },
+})
+```
 
 **Example:**
 

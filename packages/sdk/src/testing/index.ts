@@ -89,6 +89,14 @@ import type {
 } from '../types/context.js'
 import { assertPluginCronRegistration } from '../validators/cron-schedule.js'
 import { validateSidebarItems } from '../validators/sidebar-items.js'
+import { createPluginHttpFetch } from '../http/plugin-http-request.js'
+
+export { createPluginHttpFetch, runPluginHttpRequest } from '../http/plugin-http-request.js'
+export type {
+  PluginHttpRequestDeps,
+  PluginHttpRequestOptions,
+  PluginHttpRetryOptions
+} from '../http/plugin-http-request.js'
 
 export { createRpcDouble } from './rpc-double.js'
 export type { RpcDouble } from './rpc-double.js'
@@ -2307,7 +2315,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
             new Error('ctx.http.fetch is not mocked — pass { fetch } to createTestContext')
           )
         }
-        return opts.fetch(url, options)
+        return createPluginHttpFetch(opts.fetch)(url, options)
       }
     },
 
