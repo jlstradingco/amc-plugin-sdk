@@ -45,6 +45,7 @@ Write a file. Creates it if it does not exist, overwrites it if it does. Parent 
 | `content` | `string` | What to write: UTF-8 text by default, or base64 when `opts.encoding` is `'base64'` |
 | `opts.encoding` | `'utf8' \| 'base64'` (optional) | `'utf8'` (the default) writes text; `'base64'` decodes the string and writes the raw bytes, so binary files (images, PDFs, zips) survive intact. |
 | `opts.append` | `boolean` (optional) | Adds this piece to the end of the file instead of replacing it. Default `false`. |
+| `opts.durable` | `boolean` (optional) | Flushes a whole-file write to disk before it replaces the target (temporary file, flush, rename, flush folder). Default `false`; cannot be combined with `append`. |
 
 **Returns:** `Promise<void>`
 

@@ -3439,7 +3439,7 @@ export interface BridgeFs {
   writeFile(
     path: string,
     content: string,
-    opts?: { encoding?: BridgeFileEncoding; append?: boolean }
+    opts?: { encoding?: BridgeFileEncoding; append?: boolean; durable?: boolean }
   ): Promise<void>
   exists(path: string): Promise<boolean>
   /** Entry NAMES, not paths. Capped — very large folders are truncated. */

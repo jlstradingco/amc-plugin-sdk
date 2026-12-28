@@ -988,6 +988,10 @@ export interface AgentMC {
     "status": (...args: unknown[]) => Promise<unknown>
     "upload": (...args: unknown[]) => Promise<unknown>
   }
+  "humanTestingChat": {
+    "list": (...args: unknown[]) => Promise<unknown>
+    "send": (...args: unknown[]) => Promise<unknown>
+  }
   "humanTestingEnvironment": {
     "close": (...args: unknown[]) => Promise<unknown>
     "open": (...args: unknown[]) => Promise<unknown>
@@ -1015,15 +1019,19 @@ export interface AgentMC {
     "getOverseer": (...args: unknown[]) => Promise<unknown>
     "getQuietHours": (...args: unknown[]) => Promise<unknown>
     "getScreenedProjects": (...args: unknown[]) => Promise<unknown>
+    "getSetupChoices": (...args: unknown[]) => Promise<unknown>
     "getSetupStatus": (...args: unknown[]) => Promise<unknown>
     "grade": (...args: unknown[]) => Promise<unknown>
+    "includeLeftAlone": (...args: unknown[]) => Promise<unknown>
     "listAlertRouting": (...args: unknown[]) => Promise<unknown>
+    "listAlertTypes": (...args: unknown[]) => Promise<unknown>
     "listHeldItems": (...args: unknown[]) => Promise<unknown>
     "listHubs": (...args: unknown[]) => Promise<unknown>
     "listJudgments": (...args: unknown[]) => Promise<unknown>
     "listMutedFires": (...args: unknown[]) => Promise<unknown>
     "listRules": (...args: unknown[]) => Promise<unknown>
     "openJudgedChat": (...args: unknown[]) => Promise<unknown>
+    "openSignIn": (...args: unknown[]) => Promise<unknown>
     "patchOverseer": (...args: unknown[]) => Promise<unknown>
     "releaseHeldItem": (...args: unknown[]) => Promise<unknown>
     "removeRule": (...args: unknown[]) => Promise<unknown>
@@ -1031,10 +1039,12 @@ export interface AgentMC {
     "scoreboard": (...args: unknown[]) => Promise<unknown>
     "setAlwaysThrough": (...args: unknown[]) => Promise<unknown>
     "setHubMode": (...args: unknown[]) => Promise<unknown>
+    "setMode": (...args: unknown[]) => Promise<unknown>
     "setQuietHours": (...args: unknown[]) => Promise<unknown>
     "setScreenedProjects": (...args: unknown[]) => Promise<unknown>
     "spend": (...args: unknown[]) => Promise<unknown>
     "start": (...args: unknown[]) => Promise<unknown>
+    "startSetup": (...args: unknown[]) => Promise<unknown>
     "stop": (...args: unknown[]) => Promise<unknown>
     "unmute": (...args: unknown[]) => Promise<unknown>
   }
@@ -1333,15 +1343,23 @@ export interface AgentMC {
   }
   "promptLab": {
     "activateRevision": (...args: unknown[]) => Promise<unknown>
+    "completeOnboarding": (...args: unknown[]) => Promise<unknown>
     "createStrategy": (...args: unknown[]) => Promise<unknown>
     "getSettings": (...args: unknown[]) => Promise<unknown>
+    "inspectRewriteContext": (...args: unknown[]) => Promise<unknown>
     "listConsents": (...args: unknown[]) => Promise<unknown>
+    "listContextSessions": (...args: unknown[]) => Promise<unknown>
+    "listSampleResults": (...args: unknown[]) => Promise<unknown>
     "listStrategies": (...args: unknown[]) => Promise<unknown>
     "purgeHistory": (...args: unknown[]) => Promise<unknown>
     "restoreRevision": (...args: unknown[]) => Promise<unknown>
+    "runFixtureSample": (...args: unknown[]) => Promise<unknown>
+    "runPaidSample": (...args: unknown[]) => Promise<unknown>
     "saveRevision": (...args: unknown[]) => Promise<unknown>
     "setConsent": (...args: unknown[]) => Promise<unknown>
+    "setUiState": (...args: unknown[]) => Promise<unknown>
     "status": (...args: unknown[]) => Promise<unknown>
+    "styleEditorOverview": (...args: unknown[]) => Promise<unknown>
     "updateSettings": (...args: unknown[]) => Promise<unknown>
     "updateStrategy": (...args: unknown[]) => Promise<unknown>
   }
@@ -1663,6 +1681,8 @@ export interface PluginContext {
     "kitForChannel": (...args: unknown[]) => Promise<unknown>
     "link": (...args: unknown[]) => Promise<unknown>
     "list": (...args: unknown[]) => Promise<unknown>
+    "listingLogo": (...args: unknown[]) => Promise<unknown>
+    "listingView": (...args: unknown[]) => Promise<unknown>
     "readAsset": (...args: unknown[]) => Promise<unknown>
     "suggest": (...args: unknown[]) => Promise<unknown>
   }

@@ -965,7 +965,7 @@ export interface PluginFs {
   writeFile(
     relativePath: string,
     content: string,
-    opts?: { encoding?: PluginFileEncoding; append?: boolean }
+    opts?: { encoding?: PluginFileEncoding; append?: boolean; durable?: boolean }
   ): Promise<void>
   exists(relativePath: string): Promise<boolean>
   listDir(relativePath?: string): Promise<string[]>

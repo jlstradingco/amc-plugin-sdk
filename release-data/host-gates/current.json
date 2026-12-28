@@ -1978,6 +1978,20 @@
       "gate": "ownerPlugin"
     },
     {
+      "method": "bridge.humanTestingChat.list",
+      "permissions": [
+        "auth.actAsUser"
+      ],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.humanTestingChat.send",
+      "permissions": [
+        "auth.actAsUser"
+      ],
+      "gate": "firstParty"
+    },
+    {
       "method": "bridge.humanTestingEnvironment.close",
       "permissions": [],
       "gate": "ownerPlugin"
@@ -2072,6 +2086,11 @@
       "gate": "ownerPlugin"
     },
     {
+      "method": "bridge.inboxOverseers.getSetupChoices",
+      "permissions": [],
+      "gate": "ownerPlugin"
+    },
+    {
       "method": "bridge.inboxOverseers.getSetupStatus",
       "permissions": [],
       "gate": "ownerPlugin"
@@ -2082,7 +2101,17 @@
       "gate": "ownerPlugin"
     },
     {
+      "method": "bridge.inboxOverseers.includeLeftAlone",
+      "permissions": [],
+      "gate": "ownerPlugin"
+    },
+    {
       "method": "bridge.inboxOverseers.listAlertRouting",
+      "permissions": [],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.inboxOverseers.listAlertTypes",
       "permissions": [],
       "gate": "ownerPlugin"
     },
@@ -2113,6 +2142,11 @@
     },
     {
       "method": "bridge.inboxOverseers.openJudgedChat",
+      "permissions": [],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.inboxOverseers.openSignIn",
       "permissions": [],
       "gate": "ownerPlugin"
     },
@@ -2152,6 +2186,11 @@
       "gate": "ownerPlugin"
     },
     {
+      "method": "bridge.inboxOverseers.setMode",
+      "permissions": [],
+      "gate": "ownerPlugin"
+    },
+    {
       "method": "bridge.inboxOverseers.setQuietHours",
       "permissions": [],
       "gate": "ownerPlugin"
@@ -2168,6 +2207,11 @@
     },
     {
       "method": "bridge.inboxOverseers.start",
+      "permissions": [],
+      "gate": "ownerPlugin"
+    },
+    {
+      "method": "bridge.inboxOverseers.startSetup",
       "permissions": [],
       "gate": "ownerPlugin"
     },
@@ -3492,6 +3536,11 @@
       "gate": "firstParty"
     },
     {
+      "method": "bridge.promptLab.completeOnboarding",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
       "method": "bridge.promptLab.createStrategy",
       "permissions": [],
       "gate": "firstParty"
@@ -3502,7 +3551,22 @@
       "gate": "firstParty"
     },
     {
+      "method": "bridge.promptLab.inspectRewriteContext",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
       "method": "bridge.promptLab.listConsents",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.listContextSessions",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.listSampleResults",
       "permissions": [],
       "gate": "firstParty"
     },
@@ -3522,6 +3586,16 @@
       "gate": "firstParty"
     },
     {
+      "method": "bridge.promptLab.runFixtureSample",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.runPaidSample",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
       "method": "bridge.promptLab.saveRevision",
       "permissions": [],
       "gate": "firstParty"
@@ -3532,7 +3606,17 @@
       "gate": "firstParty"
     },
     {
+      "method": "bridge.promptLab.setUiState",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
       "method": "bridge.promptLab.status",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.promptLab.styleEditorOverview",
       "permissions": [],
       "gate": "firstParty"
     },
@@ -4945,6 +5029,20 @@
     },
     {
       "method": "ctx.brands.list",
+      "permissions": [
+        "brands"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.brands.listingLogo",
+      "permissions": [
+        "brands"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.brands.listingView",
       "permissions": [
         "brands"
       ],
