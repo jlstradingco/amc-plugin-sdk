@@ -597,6 +597,7 @@ export interface PluginBusinessScheduledReaction {
   key: string
   command: string
   intervalMinutes: number
+  types?: string[]
 }
 
 export interface PluginBusinessRuleFact {

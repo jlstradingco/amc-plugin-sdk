@@ -494,6 +494,18 @@ export interface PluginSessionCreateOptions {
   startedBy?: 'me' | 'agent'
   name?: string
   /**
+   * A pre-written opening reply shown at once as the agent's first message, with the setup
+   * `prompt` held back until the person answers it. Needs a non-empty `prompt`, and is refused
+   * together with `scope`. On an engine that cannot read a deferred prompt, the session starts
+   * immediately with the prompt shown instead.
+   */
+  stockResponse?: string
+  /**
+   * Optional one-line note shown above the stock opening reply, naming where the chat came from.
+   * Needs `stockResponse`.
+   */
+  originNote?: string
+  /**
    * Thinking level for the session's model. Refused when given together with `scope`.
    */
   thinkingLevel?: 'auto' | 'minimal' | 'low' | 'medium' | 'high' | 'max' | 'xhigh' | 'ultra' | null

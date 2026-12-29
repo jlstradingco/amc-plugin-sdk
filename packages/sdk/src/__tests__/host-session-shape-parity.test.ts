@@ -60,6 +60,8 @@ describe(`sessions.create parity (${HOST_SOURCES.sessionBridge}:95-110)`, () => 
       | 'sshRemoteId'
       | 'wslDistro'
       | 'location'
+      | 'stockResponse'
+      | 'originNote'
     >()
   })
 
@@ -105,6 +107,16 @@ describe(`sessions.create parity (${HOST_SOURCES.sessionBridge}:95-110)`, () => 
     void (() => create({ prompt: 'x', thinkingLevel: 'turbo' }))
     // @ts-expect-error 'sometimes' is not a skill preference
     void (() => create({ prompt: 'x', skillPreferences: { 'skill-1': 'sometimes' } }))
+  })
+
+  it('types the stock opening reply options the host honours', () => {
+    const create = createTestContext({ pluginId: 'p' }).ctx.sessions.create
+    void (() =>
+      create({ prompt: 'x', stockResponse: 'Welcome. Let us begin.', originNote: 'Coaching Lab interview: Test' }))
+    // @ts-expect-error the opening reply is text
+    void (() => create({ prompt: 'x', stockResponse: 42 }))
+    // @ts-expect-error the origin note is text
+    void (() => create({ prompt: 'x', stockResponse: 'Hi', originNote: 42 }))
   })
 
   it('types sendMessage pictures with the four allowed image types and nothing else', () => {

@@ -574,6 +574,7 @@ export interface PluginManifest {
       "key": string
       "command": string
       "intervalMinutes": number
+      "types"?: Array<string>
     }>
     "servicePrincipals"?: Array<{
       "key": string

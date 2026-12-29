@@ -15,7 +15,7 @@ export type {
   PluginStorage, PluginSecrets, PluginDb, PluginDbRow, PluginDbQueryOptions,
   PluginDbWriteStep,
   PluginStorageStats, PluginSettings, PluginLogger, PluginEvents,
-  PluginSessions, PluginSessionImage, PluginSubjectIdentifiers, PluginSessionCreateOptions, PluginSessionCreateResult, PluginSessionFanoutOptions, PluginSessionFanoutResult,
+  PluginSessions, PluginSessionImage, PluginSubjectIdentifiers, PluginSessionCreateOptions, PluginSessionCreateResult, PluginSessionRevealOutcome, PluginSessionRevealResult, PluginSessionFanoutOptions, PluginSessionFanoutResult,
   PluginPullRequestLink, PluginSessionLinkPullRequestInput, PluginSessionLinkPullRequestResult,
   SessionStatus, SessionStatusInfo, SessionStatusDetail, SessionPendingAction, SessionMessage, PluginAi, PluginAiStructuredRequest, PluginEngineCatalog, PluginFs, PluginExport, PluginCrm, PluginCrmLeadInput, PluginCrmLeadStatus, PluginCrmLeadAnswer, PluginCrmCompany, PluginCrmListStatus, PluginCrmListAnswer, PluginFileEncoding, PluginHttp, PluginHttpInit, PluginHttpResponse, PluginCron, PluginCli,
   PluginSidebar, PluginBackendWidget, PluginToast, PluginContext, PluginRpc, PluginCallOrigin, PluginHost, PluginUsage,

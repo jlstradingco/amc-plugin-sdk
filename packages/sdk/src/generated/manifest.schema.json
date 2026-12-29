@@ -2695,6 +2695,15 @@
                 "type": "integer",
                 "minimum": 15,
                 "maximum": 10080
+              },
+              "types": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)*$"
+                },
+                "maxItems": 50
               }
             },
             "required": [

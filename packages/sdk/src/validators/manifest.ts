@@ -621,6 +621,18 @@ const businessScheduledReactionSchema = z
       .int()
       .min(BUSINESS_SCHEDULED_REACTION_MIN_MINUTES)
       .max(BUSINESS_SCHEDULED_REACTION_MAX_MINUTES),
+    types: z
+      .array(
+        z
+          .string()
+          .max(MANIFEST_VALUE_BOUNDS.businessIdentifierMax)
+          .regex(
+            BUSINESS_REQUEST_REFERENCE,
+            'must be lowercase letters, digits, underscores, hyphens and dots, starting with a letter'
+          )
+      )
+      .max(50)
+      .optional(),
   })
   .strict()
 
@@ -2199,7 +2211,12 @@ function businessBlockProblems(manifest: {
       }
     >
     commands?: Record<string, { risk?: string; from?: string; to?: string }>
-    scheduledReactions?: ReadonlyArray<{ key: string; command: string; intervalMinutes: number }>
+    scheduledReactions?: ReadonlyArray<{
+      key: string
+      command: string
+      intervalMinutes: number
+      types?: readonly string[]
+    }>
   }
 }): string[] {
   const business = manifest.business!
