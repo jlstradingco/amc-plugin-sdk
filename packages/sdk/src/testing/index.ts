@@ -15,6 +15,7 @@
 
 import type {
   PluginContext,
+  PluginSessionRevealResult,
   PluginFileEncoding,
   CliHandler,
   CliRequest,
@@ -1625,7 +1626,11 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
       // declared, where this returns 0 — collections here are created by first write,
       // not by a manifest. Same caveat as `query` on an unknown collection, which has
       // always returned [] rather than throwing.
-      count: (collection) => Promise.resolve((collections.get(collection) ?? []).length),
+      count: (collection, options) => {
+        const rows = collections.get(collection) ?? []
+        const where = Object.entries(options?.where ?? {})
+        return Promise.resolve(rows.filter((row) => where.every(([key, value]) => row[key] === value)).length)
+      },
       // There are no SQLite pages in a Map, so bytes are always the host's DEGRADED
       // `payload-estimate` quantity — never a faked `dbstat` figure.
       //
@@ -2070,6 +2075,14 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
         if (status === undefined) return Promise.reject(new Error(`Session not found: ${sessionId}`))
         return Promise.resolve(opts?.detail === true ? { status, pendingAction: null, recoveryTerminal: false } : status)
       }) as PluginContext['sessions']['getStatus'],
+      getStatuses: (ids: string[]) => {
+        const statuses: Record<string, string> = {}
+        for (const id of ids) {
+          const status = sessionStatus.get(id)
+          if (status !== undefined) statuses[id] = status
+        }
+        return Promise.resolve(statuses)
+      },
       getUsage: (sessionId) =>
         sessionStatus.has(sessionId)
           ? Promise.resolve({ ok: true, kind: 'unknown', sessionId, cumulativeUSD: null })
@@ -2128,7 +2141,7 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
         }
         const meta = sessionMeta.get(sessionId)
         if (meta !== undefined) meta.visible = true
-        return Promise.resolve()
+        return Promise.resolve<PluginSessionRevealResult>({ outcome: 'navigated' })
       },
       onStatusChange: () => () => {},
       linkPullRequest: (sessionId, input) => {

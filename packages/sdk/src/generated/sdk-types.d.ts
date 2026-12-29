@@ -1029,12 +1029,10 @@ export interface AgentMC {
     "getAlwaysThrough": (...args: unknown[]) => Promise<unknown>
     "getOverseer": (...args: unknown[]) => Promise<unknown>
     "getQuietHours": (...args: unknown[]) => Promise<unknown>
-    "getScreenedProjects": (...args: unknown[]) => Promise<unknown>
     "getSetupChoices": (...args: unknown[]) => Promise<unknown>
     "getSetupStatus": (...args: unknown[]) => Promise<unknown>
     "grade": (...args: unknown[]) => Promise<unknown>
     "includeLeftAlone": (...args: unknown[]) => Promise<unknown>
-    "listAlertRouting": (...args: unknown[]) => Promise<unknown>
     "listAlertTypes": (...args: unknown[]) => Promise<unknown>
     "listHeldItems": (...args: unknown[]) => Promise<unknown>
     "listHubs": (...args: unknown[]) => Promise<unknown>
@@ -1050,12 +1048,9 @@ export interface AgentMC {
     "scoreboard": (...args: unknown[]) => Promise<unknown>
     "setAlwaysThrough": (...args: unknown[]) => Promise<unknown>
     "setDailyLimit": (...args: unknown[]) => Promise<unknown>
-    "setHubMode": (...args: unknown[]) => Promise<unknown>
     "setMode": (...args: unknown[]) => Promise<unknown>
     "setQuietHours": (...args: unknown[]) => Promise<unknown>
-    "setScreenedProjects": (...args: unknown[]) => Promise<unknown>
     "spend": (...args: unknown[]) => Promise<unknown>
-    "start": (...args: unknown[]) => Promise<unknown>
     "startSetup": (...args: unknown[]) => Promise<unknown>
     "stop": (...args: unknown[]) => Promise<unknown>
     "unmute": (...args: unknown[]) => Promise<unknown>
@@ -2069,6 +2064,7 @@ export interface PluginContext {
     "getDailyBudget": (...args: unknown[]) => Promise<unknown>
     "getMessages": (...args: unknown[]) => Promise<unknown>
     "getStatus": (...args: unknown[]) => Promise<unknown>
+    "getStatuses": (...args: unknown[]) => Promise<unknown>
     "getUsage": (...args: unknown[]) => Promise<unknown>
     "linkPullRequest": (...args: unknown[]) => Promise<unknown>
     "onStatusChange": (...args: unknown[]) => unknown

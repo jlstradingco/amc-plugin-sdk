@@ -3415,13 +3415,6 @@
           "availabilityDetail": "Webview only (`Omniscio.inboxOverseers`)",
           "permissionDetail": "None (`inbox-overseers` plugin only)"
         },
-        "getScreenedProjects": {
-          "surfaces": "webview",
-          "permission": "none",
-          "ownerPlugin": "inbox-overseers",
-          "availabilityDetail": "Webview only (`Omniscio.inboxOverseers`)",
-          "permissionDetail": "None (`inbox-overseers` plugin only)"
-        },
         "getSetupChoices": {
           "surfaces": "webview",
           "permission": "none",
@@ -3444,13 +3437,6 @@
           "permissionDetail": "None (`inbox-overseers` plugin only)"
         },
         "includeLeftAlone": {
-          "surfaces": "webview",
-          "permission": "none",
-          "ownerPlugin": "inbox-overseers",
-          "availabilityDetail": "Webview only (`Omniscio.inboxOverseers`)",
-          "permissionDetail": "None (`inbox-overseers` plugin only)"
-        },
-        "listAlertRouting": {
           "surfaces": "webview",
           "permission": "none",
           "ownerPlugin": "inbox-overseers",
@@ -3562,13 +3548,6 @@
           "availabilityDetail": "Webview only (`Omniscio.inboxOverseers`)",
           "permissionDetail": "None (`inbox-overseers` plugin only)"
         },
-        "setHubMode": {
-          "surfaces": "webview",
-          "permission": "none",
-          "ownerPlugin": "inbox-overseers",
-          "availabilityDetail": "Webview only (`Omniscio.inboxOverseers`)",
-          "permissionDetail": "None (`inbox-overseers` plugin only)"
-        },
         "setMode": {
           "surfaces": "webview",
           "permission": "none",
@@ -3583,21 +3562,7 @@
           "availabilityDetail": "Webview only (`Omniscio.inboxOverseers`)",
           "permissionDetail": "None (`inbox-overseers` plugin only)"
         },
-        "setScreenedProjects": {
-          "surfaces": "webview",
-          "permission": "none",
-          "ownerPlugin": "inbox-overseers",
-          "availabilityDetail": "Webview only (`Omniscio.inboxOverseers`)",
-          "permissionDetail": "None (`inbox-overseers` plugin only)"
-        },
         "spend": {
-          "surfaces": "webview",
-          "permission": "none",
-          "ownerPlugin": "inbox-overseers",
-          "availabilityDetail": "Webview only (`Omniscio.inboxOverseers`)",
-          "permissionDetail": "None (`inbox-overseers` plugin only)"
-        },
-        "start": {
           "surfaces": "webview",
           "permission": "none",
           "ownerPlugin": "inbox-overseers",
@@ -6549,9 +6514,9 @@
     },
     "session": {
       "availability": "Both",
-      "availabilityDetail": "Both (backend `ctx.sessions` / frontend `Omniscio.session`) - backend only: `archive`, `getDailyBudget`, `getUsage`, `linkPullRequest`, `offStatusChange`, `onStatusChange`, `reveal`; webview only: `bind`, `deleteVisible`, `getCost`, `launchBuild`, `launchWithDraft`, `prefillDraft`, `rename`, `reregisterLaunched`, `unbind`",
+      "availabilityDetail": "Both (backend `ctx.sessions` / frontend `Omniscio.session`) - backend only: `archive`, `getDailyBudget`, `getStatuses`, `getUsage`, `linkPullRequest`, `offStatusChange`, `onStatusChange`, `reveal`; webview only: `bind`, `deleteVisible`, `getCost`, `launchBuild`, `launchWithDraft`, `prefillDraft`, `rename`, `reregisterLaunched`, `unbind`",
       "permissionSummary": "`sessions` (outside sandbox), `sessions` + `sessions.launchAny` (outside sandbox)",
-      "permissionDetail": "`sessions` (outside sandbox) for `archive`, `create`, `delete`, `deleteVisible`, `getCost`, `getDailyBudget`, `getMessages`, `getStatus`, `getUsage`, `launchWithDraft`, `linkPullRequest`, `offStatusChange`, `onStatusChange`, `prefillDraft`, `rename`, `reregisterLaunched`, `reveal`, `sendMessage`, `stop`; `sessions` (outside sandbox) (first-party only) for `bind`, `launchBuild`, `unbind`; `sessions` + `sessions.launchAny` (outside sandbox) (first-party only) for `fanout`",
+      "permissionDetail": "`sessions` (outside sandbox) for `archive`, `create`, `delete`, `deleteVisible`, `getCost`, `getDailyBudget`, `getMessages`, `getStatus`, `getStatuses`, `getUsage`, `launchWithDraft`, `linkPullRequest`, `offStatusChange`, `onStatusChange`, `prefillDraft`, `rename`, `reregisterLaunched`, `reveal`, `sendMessage`, `stop`; `sessions` (outside sandbox) (first-party only) for `bind`, `launchBuild`, `unbind`; `sessions` + `sessions.launchAny` (outside sandbox) (first-party only) for `fanout`",
       "methods": {
         "archive": {
           "surfaces": "backend",
@@ -6616,6 +6581,12 @@
           "surfaces": "both",
           "permission": "sessions",
           "availabilityDetail": "Both (backend `ctx.sessions` / frontend `Omniscio.session`)",
+          "permissionDetail": "`sessions` (outside sandbox)"
+        },
+        "getStatuses": {
+          "surfaces": "backend",
+          "permission": "sessions",
+          "availabilityDetail": "Backend only (`ctx.sessions`)",
           "permissionDetail": "`sessions` (outside sandbox)"
         },
         "getUsage": {

@@ -312,7 +312,7 @@ ctx.log.info(`${launched.length} started, ${queued.length} waiting, ${skipped.le
 
 ---
 
-### `reveal(sessionId: string): Promise<void>`
+### `reveal(sessionId: string): Promise<PluginSessionRevealResult>`
 
 Bring a plugin session the person has never seen into the main session list and open it, instead of
 leaving it among the plugin's hidden background sessions.
@@ -323,7 +323,9 @@ leaving it among the plugin's hidden background sessions.
 |---|---|---|
 | `sessionId` | `string` | Your plugin's own session id |
 
-**Returns:** `Promise<void>`.
+**Returns:** `Promise<PluginSessionRevealResult>` — `{ outcome }` says what the host did: `'navigated'`
+opened the session, `'suggested'` offered a click-to-go toast, `'inbox-card'` raised a card because
+another app was in front, and `'refused'` changed nothing.
 
 It works on a session your plugin created, and only while that session is still owned by you; a
 session the person already sees is unaffected (it is opened, not duplicated). A session created with
@@ -333,7 +335,8 @@ session the person already sees is unaffected (it is opened, not duplicated). A 
 
 ```typescript
 const { sessionId } = await ctx.sessions.create({ prompt: 'Draft the launch notes' })
-await ctx.sessions.reveal(sessionId)
+const { outcome } = await ctx.sessions.reveal(sessionId)
+if (outcome === 'inbox-card') ctx.log.info('The person was in another app; an inbox card was raised')
 ```
 
 ## Frontend Methods

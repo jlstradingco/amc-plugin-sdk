@@ -42,7 +42,8 @@ export type { SidebarTagColor }
  *
  * `where` compares each column by strict equality. A column value may also be
  * `{ gte, lte }` (either side optional) to read a window of one column as a
- * single read, such as a date range: `where: { date: { gte: from, lte: to } }`.
+ * single read, such as a date range: `where: { date: { gte: from, lte: to } }`,
+ * or `{ in: [...] }` (1 to 500 plain values) to match any of a short list.
  * Any other operator key is refused.
  */
 export interface QueryOptions {
@@ -235,8 +236,8 @@ export interface PluginDb {
     conflictColumns: string[],
     data: Record<string, unknown>
   ): Promise<PluginDbRow>
-  /** Row count for one collection. Cheap — an index-only scan, not a table scan. */
-  count(collection: string): Promise<number>
+  /** Row count for one collection, optionally narrowed by the same `where` filter `query` takes. */
+  count(collection: string, options?: { where?: Record<string, unknown> }): Promise<number>
   /** This plugin's storage footprint: per-collection row counts and allocated bytes. */
   stats(): Promise<PluginStorageStats>
 }
@@ -602,6 +603,12 @@ export interface PluginSessionDailyBudgetUnavailable {
   code: 'unavailable'
 }
 
+export type PluginSessionRevealOutcome = 'navigated' | 'suggested' | 'inbox-card' | 'refused'
+
+export interface PluginSessionRevealResult {
+  outcome: PluginSessionRevealOutcome
+}
+
 export interface PluginSessions {
   /**
    * Create a session on your plugin's own virtual project.
@@ -657,6 +664,13 @@ export interface PluginSessions {
    */
   getStatus(sessionId: string, opts: { detail: true }): Promise<SessionStatusDetail>
   /**
+   * Batched status read for up to 50 of YOUR sessions in one host call.
+   *
+   * The answer maps each id you own to its status; an id the plugin does not own
+   * or that no longer exists is omitted.
+   */
+  getStatuses(ids: string[]): Promise<Record<string, SessionStatus>>
+  /**
    * What one of YOUR sessions has cost so far, with the confidence the engine allows.
    *
    * `kind: 'known'` is a price the engine reports exactly; `'estimated'` is an engine the host
@@ -689,7 +703,7 @@ export interface PluginSessions {
   ): Promise<SessionMessage[]>
   stop(sessionId: string): Promise<void>
   archive(sessionId: string): Promise<void>
-  reveal(sessionId: string): Promise<void>
+  reveal(sessionId: string): Promise<PluginSessionRevealResult>
   /**
    * Permanently erase a hidden background session your plugin created in its own
    * sandbox and never revealed: the host stops it, then deletes the session and

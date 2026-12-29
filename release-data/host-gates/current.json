@@ -2088,11 +2088,6 @@
       "gate": "ownerPlugin"
     },
     {
-      "method": "bridge.inboxOverseers.getScreenedProjects",
-      "permissions": [],
-      "gate": "ownerPlugin"
-    },
-    {
       "method": "bridge.inboxOverseers.getSetupChoices",
       "permissions": [],
       "gate": "ownerPlugin"
@@ -2109,11 +2104,6 @@
     },
     {
       "method": "bridge.inboxOverseers.includeLeftAlone",
-      "permissions": [],
-      "gate": "ownerPlugin"
-    },
-    {
-      "method": "bridge.inboxOverseers.listAlertRouting",
       "permissions": [],
       "gate": "ownerPlugin"
     },
@@ -2193,11 +2183,6 @@
       "gate": "ownerPlugin"
     },
     {
-      "method": "bridge.inboxOverseers.setHubMode",
-      "permissions": [],
-      "gate": "ownerPlugin"
-    },
-    {
       "method": "bridge.inboxOverseers.setMode",
       "permissions": [],
       "gate": "ownerPlugin"
@@ -2208,17 +2193,7 @@
       "gate": "ownerPlugin"
     },
     {
-      "method": "bridge.inboxOverseers.setScreenedProjects",
-      "permissions": [],
-      "gate": "ownerPlugin"
-    },
-    {
       "method": "bridge.inboxOverseers.spend",
-      "permissions": [],
-      "gate": "ownerPlugin"
-    },
-    {
-      "method": "bridge.inboxOverseers.start",
       "permissions": [],
       "gate": "ownerPlugin"
     },
@@ -6668,6 +6643,13 @@
     },
     {
       "method": "ctx.sessions.getStatus",
+      "permissions": [
+        "sessions"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.sessions.getStatuses",
       "permissions": [
         "sessions"
       ],

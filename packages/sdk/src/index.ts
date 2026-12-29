@@ -53,6 +53,8 @@ export type {
   PluginPullRequestLink,
   PluginSessionLinkPullRequestInput,
   PluginSessionLinkPullRequestResult,
+  PluginSessionRevealOutcome,
+  PluginSessionRevealResult,
   SessionStatus,
   SessionPendingAction,
   SessionStatusInfo,

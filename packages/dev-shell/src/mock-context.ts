@@ -3,6 +3,7 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 import type {
   PluginContext,
+  PluginSessionRevealResult,
   PluginDbRow,
   PluginDbWriteStep,
   QueryOptions,
@@ -768,7 +769,7 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
         }
         const meta = sessionMeta.get(sid)
         if (meta !== undefined) meta.visible = true
-        return Promise.resolve()
+        return Promise.resolve<PluginSessionRevealResult>({ outcome: 'navigated' })
       },
       linkPullRequest: (sid, input) => {
         if (shouldLog) console.log(`${prefix} [sessions] linkPullRequest(${sid}): ${input.url}`)
