@@ -508,6 +508,13 @@ export interface PluginManifest {
           "by": "number" | "record"
         }
       }
+      "workflow"?: {
+        "field": string
+        "initial_state": string
+        "transitions": Record<string, Array<string>>
+        "terminal_states": Array<string>
+        "conditions"?: Record<string, Record<string, unknown>>
+      }
       "ownQueriesOnly"?: boolean
       "fields"?: Record<string, {
         "visibility": "public" | "masked"

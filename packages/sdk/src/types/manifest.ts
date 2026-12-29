@@ -465,6 +465,14 @@ export interface PluginBusinessPrivateRecords {
   follows?: { type: string; field: string; by: 'number' | 'record' }
 }
 
+export interface PluginBusinessWorkflow {
+  field: string
+  initial_state: string
+  transitions: Record<string, string[]>
+  terminal_states: string[]
+  conditions?: Record<string, Record<string, unknown>>
+}
+
 export interface PluginBusinessType {
   /** The id other manifests use to reference this type, such as `sales.invoice`; defaults to `<namespace>.<key>`. A `custom.`, `biz.` or `fin.` prefix is reserved. */
   id?: string
@@ -477,6 +485,7 @@ export interface PluginBusinessType {
   completeReads?: PluginBusinessCompleteReads
   /** Opt-in rule that hides private records of this type from readers it does not name. */
   privateRecords?: PluginBusinessPrivateRecords
+  workflow?: PluginBusinessWorkflow
   /** Opt-in declaration that only the module's own command-gated queries read this type's rows. */
   ownQueriesOnly?: boolean
   fields?: Record<string, PluginBusinessField>

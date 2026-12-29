@@ -491,6 +491,18 @@ const businessPrivateRecordsSchema = z
   })
   .strict()
 
+const businessWorkflowState = z.string().min(1).max(MANIFEST_VALUE_BOUNDS.businessFieldValueMax)
+
+const businessWorkflowSchema = z
+  .object({
+    field: businessDefinitionKey,
+    initial_state: businessWorkflowState,
+    transitions: z.record(businessWorkflowState, z.array(businessWorkflowState)),
+    terminal_states: z.array(businessWorkflowState),
+    conditions: z.record(businessWorkflowState, z.record(businessWorkflowState, z.unknown())).optional(),
+  })
+  .strict()
+
 const businessTypeSchema = z
   .object({
     id: businessTypeId.optional(),
@@ -500,6 +512,7 @@ const businessTypeSchema = z
     implements: businessImplements.optional(),
     completeReads: businessCompleteReadsSchema.optional(),
     privateRecords: businessPrivateRecordsSchema.optional(),
+    workflow: businessWorkflowSchema.optional(),
     ownQueriesOnly: z.boolean().optional(),
     fields: z.record(businessDefinitionKey, businessFieldSchema).optional(),
   })
@@ -2073,6 +2086,98 @@ function businessCompleteReadsProblems(business: {
   return problems
 }
 
+interface BusinessWorkflowType {
+  id?: string
+  workflow?: {
+    field: string
+    initial_state: string
+    transitions: Readonly<Record<string, readonly string[]>>
+    terminal_states: readonly string[]
+    conditions?: Readonly<Record<string, Readonly<Record<string, unknown>>>>
+  }
+  fields?: Readonly<Record<string, unknown>>
+}
+
+function businessWorkflowProblems(business: {
+  namespace: string
+  types?: Record<string, BusinessWorkflowType>
+}): string[] {
+  const problems: string[] = []
+  for (const [key, type] of Object.entries(business.types ?? {})) {
+    const workflow = type.workflow
+    if (workflow === undefined) continue
+    const typeId = type.id ?? `${business.namespace}.${key}`
+    const where = `type "${typeId}" workflow`
+    const fields = type.fields ?? {}
+    if (!Object.prototype.hasOwnProperty.call(fields, workflow.field)) {
+      problems.push(`${where} names field "${workflow.field}", which the type does not declare`)
+      continue
+    }
+    const rawField = fields[workflow.field]
+    const declared =
+      typeof rawField === 'object' && rawField !== null && !Array.isArray(rawField)
+        ? (rawField as Record<string, unknown>)
+        : {}
+    if (declared.kind !== 'enum') {
+      problems.push(`${where} field "${workflow.field}" must be an enum field`)
+      continue
+    }
+    const states = Array.isArray(declared.values)
+      ? declared.values.filter((entry): entry is string => typeof entry === 'string')
+      : []
+    if (states.length === 0) {
+      problems.push(`${where} field "${workflow.field}" must list the states its enum allows`)
+      continue
+    }
+    const known = new Set(states)
+    if (!known.has(workflow.initial_state)) {
+      problems.push(`${where} must name one of the declared states`)
+      continue
+    }
+    let refusal: string | null = null
+    for (const [from, targets] of Object.entries(workflow.transitions)) {
+      if (!known.has(from)) {
+        refusal = 'must name a declared state'
+        break
+      }
+      const unknown = targets.find((target) => !known.has(target))
+      if (unknown !== undefined) {
+        refusal = `must hold only declared states, not ${unknown}`
+        break
+      }
+    }
+    if (refusal === null) {
+      for (const terminal of workflow.terminal_states) {
+        if (!known.has(terminal)) {
+          refusal = 'must hold only declared states'
+          break
+        }
+      }
+    }
+    if (refusal === null) {
+      for (const terminal of workflow.terminal_states) {
+        if ((workflow.transitions[terminal] ?? []).length > 0) {
+          refusal = 'a terminal state has no outgoing transitions'
+          break
+        }
+      }
+    }
+    if (refusal === null) {
+      for (const [from, edges] of Object.entries(workflow.conditions ?? {})) {
+        for (const to of Object.keys(edges)) {
+          if (!(workflow.transitions[from] ?? []).includes(to)) {
+            refusal = 'must name a target state of that transition'
+            break
+          }
+        }
+        if (refusal !== null) break
+      }
+    }
+    if (refusal !== null) problems.push(`${where} ${refusal}`)
+  }
+  return problems
+}
+
 function businessBlockProblems(manifest: {
   plugin: { id: string }
   storage: { collections: Record<string, unknown>; kv?: unknown }
@@ -2089,6 +2194,7 @@ function businessBlockProblems(manifest: {
         commitment?: readonly string[]
         completeReads?: { command: string; types: readonly string[] }
         privateRecords?: BusinessPrivateRecordsType['privateRecords']
+        workflow?: BusinessWorkflowType['workflow']
         fields?: Readonly<Record<string, unknown>>
       }
     >
@@ -2196,6 +2302,7 @@ function businessBlockProblems(manifest: {
   }
   problems.push(...businessCompleteReadsProblems(business))
   problems.push(...businessPrivateRecordsProblems(business))
+  problems.push(...businessWorkflowProblems(business))
   return problems
 }
 
