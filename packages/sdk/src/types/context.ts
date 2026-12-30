@@ -898,9 +898,12 @@ export interface PluginAi {
   getImageSpend(): Promise<BridgeImageSpend | BridgeImageRefusal>
   generateTitle(text: string): Promise<string>
   /**
-   * Whether an Anthropic API-key account exists. The other methods need one
-   * (the Messages API cannot use OAuth tokens), so check this to fail loudly
-   * up front instead of letting generation fail opaquely.
+   * Whether an AI these calls can use is set up: a Claude API key or Claude
+   * setup, or the shared road allowed to bundled and store plugins (an API
+   * key or the own-key seat; dev and sideloaded plugins cannot use it).
+   * False when neither can serve. Unpinned calls use the shared road only
+   * when there is no Claude road and Claude is not set up. Pinned Claude
+   * models or providers, and images, still need the Claude road.
    */
   isConfigured(): Promise<boolean>
   hasOpenAiKey(): Promise<boolean>

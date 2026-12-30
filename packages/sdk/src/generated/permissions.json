@@ -50,7 +50,7 @@
   {
     "name": "ai.images",
     "label": "Make Pictures",
-    "description": "Ask to make pictures with Image Studio, paid from your Omniscio credit. You confirm the price of every picture, and it has its own daily spending limit.",
+    "description": "Ask to make pictures with Media Studio, paid from your Omniscio credit. You confirm the price of every picture, and it has its own daily spending limit.",
     "tier": "elevated",
     "namespaces": [
       "ai"
@@ -59,7 +59,7 @@
   {
     "name": "ai.imageDelete",
     "label": "Delete Its Pictures",
-    "description": "Delete pictures this plugin made with Image Studio, permanently and without asking you again. It can only delete pictures it made itself, in the last 30 days.",
+    "description": "Delete pictures this plugin made with Media Studio, permanently and without asking you again. It can only delete pictures it made itself, in the last 30 days.",
     "tier": "elevated",
     "namespaces": [
       "ai"

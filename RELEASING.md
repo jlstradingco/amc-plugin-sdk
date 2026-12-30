@@ -329,6 +329,7 @@ number it carries. Both are plain Node (18 or newer), fetch nothing, and add no 
   cannot lower a `hold`, and cannot lower a removed public export. Evidence never whitelists a
   break, and a removed export is never lowerable. Never hand-write an evidence file; integration
   generates the real 3.8.0 file from the combined pack.
+  The consumer-rehearsal spec itself also asserts that `buildConsumerEvidenceFromPack` reproduces the sorted passing-case finding records from the executed results and repeats with the same digest, and its fixture type consumers check the packed SDK's `mirrorComputers` and `brands.create` shapes against the host contract with positive and negative type cases.
 - **`scripts/release-decision.mjs`** writes and verifies the decision record. A decision file lives
   at **`plugin-sdk/release-decisions/<version>.json`**. It binds all of these together:
   - the classifier version and the target version;

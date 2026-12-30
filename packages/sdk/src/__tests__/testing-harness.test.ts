@@ -1,6 +1,7 @@
 import { Socket } from 'node:net'
 import { describe, it, expect, vi } from 'vitest'
 import { createTestContext, hostQueryPage } from '../testing/index.js'
+import type { PluginBrandRef } from '../types/context.js'
 import { HOST_DB_QUERY_PAGE } from './fixtures/host-mirror.js'
 import { describeFakeDbContract } from './db-fake-contract.js'
 
@@ -878,5 +879,96 @@ describe('createTestContext - ai availability for a pinned model', () => {
       route: 'api-key',
       model: 'claude-pinned'
     })
+  })
+})
+
+describe('createTestContext — brands.create', () => {
+  const seed: PluginBrandRef[] = [
+    {
+      kitId: 'kit-1',
+      name: 'Seed Brand',
+      workspace: { kind: 'org', id: 'org-1' },
+      teamBrandId: 'kit-1'
+    }
+  ]
+
+  function harnessSnapshot(h: ReturnType<typeof createTestContext>) {
+    return JSON.stringify({
+      toasts: h.toasts,
+      notifications: h.notifications,
+      logs: h.logs,
+      emittedEvents: h.emittedEvents,
+      inboxAlerts: h.inboxAlerts,
+      inboxResolved: h.inboxResolved,
+      launches: h.launches,
+      channelSends: h.channelSends,
+      appClonerCalls: h.appClonerCalls,
+      mediaKeys: h.mediaKeys,
+      cardServiceCalls: h.cardServiceCalls,
+      printJobs: h.printJobs,
+      oauthRequests: h.oauthRequests,
+      seed
+    })
+  }
+
+  function brandsOf(h: ReturnType<typeof createTestContext>) {
+    const brands = h.ctx.brands
+    if (brands === undefined) throw new Error('createTestContext did not provide ctx.brands')
+    return brands
+  }
+
+  it('rejects without mutating the harness or the seeded brands', async () => {
+    const h = createTestContext({ brands: seed })
+    const brands = brandsOf(h)
+    const before = harnessSnapshot(h)
+    await expect(brands.create({ name: 'New Brand' })).rejects.toThrow(
+      'Creating a brand is not available in this test context.'
+    )
+    await expect(
+      brands.create({ name: 'New Brand', website: 'https://example.test' })
+    ).rejects.toThrow('Creating a brand is not available in this test context.')
+    expect(harnessSnapshot(h)).toBe(before)
+    expect(await brands.list()).toEqual({ kits: seed })
+    expect(seed).toHaveLength(1)
+  })
+
+  it('keeps the prior shapes for every other brands call', async () => {
+    const h = createTestContext({ brands: seed })
+    const brands = brandsOf(h)
+    expect(await brands.list()).toEqual({ kits: seed })
+    expect(await brands.get({ kitId: 'kit-1' })).toEqual({
+      kitId: 'kit-1',
+      kit: null,
+      ready: false
+    })
+    expect(await brands.brief({ kitId: 'kit-1' })).toEqual({
+      kitId: 'kit-1',
+      brandName: '',
+      ready: false,
+      brief: { text: '', fieldIds: [], capped: false }
+    })
+    expect(await brands.check({ kitId: 'kit-1', text: 'draft' })).toEqual({
+      kitId: 'kit-1',
+      brandName: '',
+      flags: []
+    })
+    expect(await brands.fine({ kitId: 'kit-1', kind: 'tone', quote: 'line' })).toEqual({
+      kitId: 'kit-1',
+      remembered: false
+    })
+    expect(await brands.link({ name: 'Channel' })).toEqual({
+      kitId: null,
+      name: 'Channel'
+    })
+    await expect(brands.readAsset({ kitId: 'kit-1', path: 'logo.png' })).rejects.toThrow(
+      'This brand, or this part of it, could not be found.'
+    )
+    expect(await brands.kitForChannel({ url: 'https://example.test' })).toEqual({
+      contractVersion: '1.1',
+      match: 'none'
+    })
+    expect(
+      await brands.suggest({ kitId: 'kit-1', fieldId: 'tone', value: 'calm' })
+    ).toEqual({ kitId: 'kit-1', accepted: false })
   })
 })

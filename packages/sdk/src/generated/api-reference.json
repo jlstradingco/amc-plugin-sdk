@@ -1239,6 +1239,24 @@
           "availabilityDetail": "Backend only (`ctx.crm`)",
           "permissionDetail": "`crm-leads` (elevated)"
         },
+        "contractorPublicationActivate": {
+          "surfaces": "backend",
+          "permission": "crm-leads",
+          "availabilityDetail": "Backend only (`ctx.crm`)",
+          "permissionDetail": "`crm-leads` (elevated)"
+        },
+        "contractorPublicationBind": {
+          "surfaces": "backend",
+          "permission": "crm-leads",
+          "availabilityDetail": "Backend only (`ctx.crm`)",
+          "permissionDetail": "`crm-leads` (elevated)"
+        },
+        "contractorPublicationRead": {
+          "surfaces": "backend",
+          "permission": "crm-leads",
+          "availabilityDetail": "Backend only (`ctx.crm`)",
+          "permissionDetail": "`crm-leads` (elevated)"
+        },
         "contractorRecovery": {
           "surfaces": "backend",
           "permission": "crm-leads",
@@ -2892,6 +2910,78 @@
           "permission": "storage",
           "availabilityDetail": "Both (backend `ctx.fs` / frontend `Omniscio.fs`)",
           "permissionDetail": "`storage`"
+        }
+      }
+    },
+    "githubMirror": {
+      "availability": "Webview only",
+      "availabilityDetail": "Webview only (`Omniscio.githubMirror`)",
+      "permissionSummary": "None",
+      "permissionDetail": "None (first-party only) (`github-mirror` plugin only)",
+      "methods": {
+        "connectAndAttachRepo": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "github-mirror",
+          "availabilityDetail": "Webview only (`Omniscio.githubMirror`)",
+          "permissionDetail": "None (first-party only) (`github-mirror` plugin only)"
+        },
+        "enrollRepo": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "github-mirror",
+          "availabilityDetail": "Webview only (`Omniscio.githubMirror`)",
+          "permissionDetail": "None (first-party only) (`github-mirror` plugin only)"
+        },
+        "getGitHubAppConnectUrl": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "github-mirror",
+          "availabilityDetail": "Webview only (`Omniscio.githubMirror`)",
+          "permissionDetail": "None (first-party only) (`github-mirror` plugin only)"
+        },
+        "listRepos": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "github-mirror",
+          "availabilityDetail": "Webview only (`Omniscio.githubMirror`)",
+          "permissionDetail": "None (first-party only) (`github-mirror` plugin only)"
+        },
+        "removeRepo": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "github-mirror",
+          "availabilityDetail": "Webview only (`Omniscio.githubMirror`)",
+          "permissionDetail": "None (first-party only) (`github-mirror` plugin only)"
+        },
+        "syncAllRepos": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "github-mirror",
+          "availabilityDetail": "Webview only (`Omniscio.githubMirror`)",
+          "permissionDetail": "None (first-party only) (`github-mirror` plugin only)"
+        },
+        "syncRepoNow": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "github-mirror",
+          "availabilityDetail": "Webview only (`Omniscio.githubMirror`)",
+          "permissionDetail": "None (first-party only) (`github-mirror` plugin only)"
+        },
+        "updateRepoConfig": {
+          "surfaces": "webview",
+          "permission": "none",
+          "firstParty": true,
+          "ownerPlugin": "github-mirror",
+          "availabilityDetail": "Webview only (`Omniscio.githubMirror`)",
+          "permissionDetail": "None (first-party only) (`github-mirror` plugin only)"
         }
       }
     },
@@ -6810,6 +6900,12 @@
           "permissionDetail": "None"
         },
         "setContext": {
+          "surfaces": "webview",
+          "permission": "none",
+          "availabilityDetail": "Webview only (`Omniscio.sessionsPane`)",
+          "permissionDetail": "None"
+        },
+        "startItemSession": {
           "surfaces": "webview",
           "permission": "none",
           "availabilityDetail": "Webview only (`Omniscio.sessionsPane`)",

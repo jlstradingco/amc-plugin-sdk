@@ -3554,7 +3554,7 @@ export interface BridgeCron {
 export interface BridgeCommands {
   /** Returns the unsubscribe function. */
   onCommand(
-    callback: (command: string, payload: Record<string, unknown>) => void
+    callback: (command: string, payload: Record<string, unknown>) => unknown
   ): () => void
 }
 
@@ -3971,6 +3971,8 @@ export type BridgePrMergingMirrorReadReason =
   | 'timeout'
   | 'mirror-error'
   | 'safety-check'
+  | 'github-timeout'
+  | 'github-refused'
 
 /** Mirror read counts for one computer over the last hour. */
 export interface BridgePrMergingMirrorReadStats {

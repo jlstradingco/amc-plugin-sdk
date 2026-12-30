@@ -711,7 +711,7 @@ export interface AgentMC {
     "writeText": (...args: unknown[]) => Promise<unknown>
   }
   "commands": {
-    "onCommand": (handler: (...args: unknown[]) => void) => () => void
+    "onCommand": (handler: (...args: unknown[]) => unknown) => () => void
   }
   "confirm": {
     "presence": (...args: unknown[]) => Promise<unknown>
@@ -956,6 +956,16 @@ export interface AgentMC {
     "zipList": (...args: unknown[]) => Promise<unknown>
     "zipReadEntries": (...args: unknown[]) => Promise<unknown>
     "zipReadEntry": (...args: unknown[]) => Promise<unknown>
+  }
+  "githubMirror": {
+    "connectAndAttachRepo": (...args: unknown[]) => Promise<unknown>
+    "enrollRepo": (...args: unknown[]) => Promise<unknown>
+    "getGitHubAppConnectUrl": (...args: unknown[]) => Promise<unknown>
+    "listRepos": (...args: unknown[]) => Promise<unknown>
+    "removeRepo": (...args: unknown[]) => Promise<unknown>
+    "syncAllRepos": (...args: unknown[]) => Promise<unknown>
+    "syncRepoNow": (...args: unknown[]) => Promise<unknown>
+    "updateRepoConfig": (...args: unknown[]) => Promise<unknown>
   }
   "handoff": {
     "ack": (...args: unknown[]) => Promise<unknown>
@@ -1474,6 +1484,7 @@ export interface AgentMC {
     "openChat": (...args: unknown[]) => Promise<unknown>
     "setChatLayout": (...args: unknown[]) => Promise<unknown>
     "setContext": (...args: unknown[]) => Promise<unknown>
+    "startItemSession": (...args: unknown[]) => Promise<unknown>
   }
   "settings": {
     "get": (...args: unknown[]) => Promise<unknown>

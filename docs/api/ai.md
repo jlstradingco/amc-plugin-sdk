@@ -158,13 +158,17 @@ ctx.log.info(`${lead.name} at ${lead.company}`)
 
 ### `isConfigured(): Promise<boolean>`
 
-Whether an AI key account exists, checked before you offer to generate anything.
+Whether an AI these calls can use is set up, checked before you offer to generate anything.
 
-**Returns:** `Promise<boolean>` — `true` when `generateMessage`, `generateTitle` and
-`generateStructured` will run; `false` when they would fail.
+**Returns:** `Promise<boolean>` — `true` when a Claude API key or Claude setup exists, or when the
+shared road is available to the plugin; `false` when neither can serve. The shared road is allowed
+to bundled and store plugins, never dev or sideloaded ones (`userBuiltPluginSubscriptionAllowed`),
+and may use an API key or the own-key seat. Unpinned calls fall back to it only when there is no
+Claude road and Claude is not set up; a pinned Claude model or provider, or a picture, still needs
+the Claude road.
 
 Use it to disable a Generate button and say why, rather than letting the person click and read an
-error. It asks the same resolver those calls use, so a key saved in an isolated slot counts.
+error. It asks the same resolvers those calls use, so a key saved in an isolated slot counts.
 
 **Example:**
 

@@ -1794,6 +1794,46 @@
       "gate": "permission"
     },
     {
+      "method": "bridge.githubMirror.connectAndAttachRepo",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.githubMirror.enrollRepo",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.githubMirror.getGitHubAppConnectUrl",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.githubMirror.listRepos",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.githubMirror.removeRepo",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.githubMirror.syncAllRepos",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.githubMirror.syncRepoNow",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.githubMirror.updateRepoConfig",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
       "method": "bridge.handoff.ack",
       "permissions": [
         "handoff"
@@ -4097,6 +4137,11 @@
       "gate": "none"
     },
     {
+      "method": "bridge.sessionsPane.startItemSession",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
       "method": "bridge.settings.get",
       "permissions": [],
       "gate": "none"
@@ -5356,6 +5401,27 @@
     },
     {
       "method": "ctx.crm.contractorHostReport",
+      "permissions": [
+        "crm-leads"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.crm.contractorPublicationActivate",
+      "permissions": [
+        "crm-leads"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.crm.contractorPublicationBind",
+      "permissions": [
+        "crm-leads"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.crm.contractorPublicationRead",
       "permissions": [
         "crm-leads"
       ],
