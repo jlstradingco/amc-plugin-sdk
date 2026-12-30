@@ -831,6 +831,11 @@ export interface AgentMC {
     "uploadSave": (...args: unknown[]) => Promise<unknown>
     "wordToPdf": (...args: unknown[]) => Promise<unknown>
   }
+  "erp": {
+    "discover": (...args: unknown[]) => Promise<unknown>
+    "query": (...args: unknown[]) => Promise<unknown>
+    "submit": (...args: unknown[]) => Promise<unknown>
+  }
   "events": {
     "emit": (...args: unknown[]) => Promise<unknown>
     "on": (handler: (...args: unknown[]) => void) => (() => void) & { readonly ready: Promise<void> }
@@ -990,6 +995,7 @@ export interface AgentMC {
     "openTraining": (...args: unknown[]) => Promise<unknown>
     "popOut": (...args: unknown[]) => Promise<unknown>
     "revokeSession": (...args: unknown[]) => Promise<unknown>
+    "setAgentAccessForAll": (...args: unknown[]) => Promise<unknown>
     "setSurfaceTab": (...args: unknown[]) => Promise<unknown>
   }
   "http": {

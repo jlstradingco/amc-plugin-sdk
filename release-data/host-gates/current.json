@@ -1174,6 +1174,21 @@
       "gate": "permission"
     },
     {
+      "method": "bridge.erp.discover",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.erp.query",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
+      "method": "bridge.erp.submit",
+      "permissions": [],
+      "gate": "none"
+    },
+    {
       "method": "bridge.events.emit",
       "permissions": [],
       "gate": "none"
@@ -1952,6 +1967,11 @@
     },
     {
       "method": "bridge.host.revokeSession",
+      "permissions": [],
+      "gate": "firstParty"
+    },
+    {
+      "method": "bridge.host.setAgentAccessForAll",
       "permissions": [],
       "gate": "firstParty"
     },

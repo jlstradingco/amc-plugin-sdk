@@ -2778,6 +2778,25 @@ export interface BridgeAppReads {
   read(name: BridgeAppReadName, params?: Record<string, unknown>): Promise<BridgeAppReadResult>
 }
 
+/** What a built-in ERP module passes to `Omniscio.erp.submit()`. */
+export interface BridgeErpCommand {
+  type: string
+  typeVersion?: number
+  params: Record<string, unknown>
+  target?: { recordId: string; expectedVersion?: number }
+  commandId?: string
+}
+
+/** Act in the Business Suite through a built-in ERP app module. This namespace answers only for a built-in ERP module; every other plugin is refused. Webview only. */
+export interface BridgeErp {
+  /** Read what the app credential may see: its companies, types, commands and queries. */
+  discover(): Promise<unknown>
+  /** Run one named query as the app. The host sets the company. */
+  query(name: string, params?: Record<string, unknown>): Promise<unknown>
+  /** Submit one command as the app; the answer is applied, held with its decision id, or refused. */
+  submit(command: BridgeErpCommand): Promise<unknown>
+}
+
 /** What to publish with `Omniscio.docsPublish.publishPage()`. */
 export interface BridgeDocsPublishPageRequest {
   /** The Docs & SOPs Space to publish into. The person must be able to edit it. */
@@ -4180,6 +4199,8 @@ export interface Omniscio {
   share: BridgeShare
   /** Requires `app.reads`. See {@link BridgeAppReads}. */
   appReads: BridgeAppReads
+  /** Built-in ERP modules only. See {@link BridgeErp}. */
+  erp: BridgeErp
   /** Requires `docs.publish`. See {@link BridgeDocsPublish}. */
   docsPublish: BridgeDocsPublish
   /** Requires `sharedReview`. See {@link BridgeSharedReview}. */
