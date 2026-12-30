@@ -103,6 +103,20 @@ describe('banned import safety and host parity', () => {
     expect(findBannedImports(source)).toEqual(['electron', 'better-sqlite3', 'child_process', 'node:child_process'])
   })
 
+  it('finds a banned import inside nested template expressions', () => {
+    const source = 'const value = `outer ${`inner ${require("electron")}`}`'
+    expect(findBannedImports(source)).toEqual(['electron'])
+  })
+
+  it('scans a template expression with 200,000 tokens without overflowing the stack', () => {
+    const source = '`${' + 'a '.repeat(200_000) + '}`'
+    expect(findBannedImports(source)).toEqual([])
+  })
+
+  it('scans a file with 5,000 backticks without overflowing the stack', () => {
+    expect(findBannedImports('`${'.repeat(5_000))).toEqual([])
+  })
+
   it('keeps comments, template text and benign strings clean through a directory scan', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'banned-safety-'))
     try {

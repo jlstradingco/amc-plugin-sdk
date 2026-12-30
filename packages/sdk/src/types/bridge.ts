@@ -92,6 +92,8 @@ export interface BridgeSettings extends PluginSettings {
   onChange(callback: (changed: Record<string, unknown>) => void): () => void
 }
 
+export type BridgeStorage = Omit<PluginStorage, 'lastBackupAt'>
+
 export interface BridgeAppCloner extends PluginAppCloner {
   deleteStudy?(studyId: string): Promise<void>
 }
@@ -4109,7 +4111,7 @@ export interface BridgeFilm {
 }
 
 export interface Omniscio {
-  storage: PluginStorage
+  storage: BridgeStorage
   db: PluginDb
   settings: BridgeSettings
   events: BridgeEvents

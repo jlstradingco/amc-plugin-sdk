@@ -146,6 +146,7 @@ export interface PluginStorage {
   ): Promise<void | PluginStorageConditionalSetResult>
   delete(key: string): Promise<void>
   list(prefix?: string): Promise<{ key: string; value: unknown }[]>
+  lastBackupAt?(): Promise<string | null>
 }
 
 /**
@@ -4944,6 +4945,7 @@ export interface PluginPlugins {
 export interface PluginOverlayCards {
   pin(request: { cardId: string }): Promise<unknown>
   unpin(): Promise<unknown>
+  pinned(): Promise<{ cardId: string | null }>
   offer(request: { cardId: string }): Promise<unknown>
   dismissOffer(request: { offerId: string }): Promise<unknown>
 }

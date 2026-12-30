@@ -5562,6 +5562,12 @@
           "availabilityDetail": "Both (backend `ctx.overlayCards` / frontend `Omniscio.overlayCards`)",
           "permissionDetail": "`overlayCards`"
         },
+        "pinned": {
+          "surfaces": "both",
+          "permission": "overlayCards",
+          "availabilityDetail": "Both (backend `ctx.overlayCards` / frontend `Omniscio.overlayCards`)",
+          "permissionDetail": "`overlayCards`"
+        },
         "unpin": {
           "surfaces": "both",
           "permission": "overlayCards",
@@ -7336,7 +7342,7 @@
     },
     "storage": {
       "availability": "Both",
-      "availabilityDetail": "Both (backend `ctx.storage` / frontend `Omniscio.storage`)",
+      "availabilityDetail": "Both (backend `ctx.storage` / frontend `Omniscio.storage`) - backend only: `lastBackupAt`",
       "permissionSummary": "`storage`",
       "permissionDetail": "`storage`",
       "methods": {
@@ -7356,6 +7362,12 @@
           "surfaces": "both",
           "permission": "storage",
           "availabilityDetail": "Both (backend `ctx.storage` / frontend `Omniscio.storage`)",
+          "permissionDetail": "`storage`"
+        },
+        "lastBackupAt": {
+          "surfaces": "backend",
+          "permission": "storage",
+          "availabilityDetail": "Backend only (`ctx.storage`)",
           "permissionDetail": "`storage`"
         },
         "list": {

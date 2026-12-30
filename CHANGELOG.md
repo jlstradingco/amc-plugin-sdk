@@ -13,6 +13,13 @@ which are released together.
 
 ### Added
 
+- **`storage.lastBackupAt()` tells a plugin's backend the time of Omniscio's newest backup of this
+  computer.** It answers an ISO time or `null`, rejects when that cannot be told, needs only the `storage`
+  permission, and is typed optional, so guard before you call it. Full notes: `docs/api/storage.md`.
+- **A plugin is told when the person closes its overlay card.** `overlayCards.pinClosed` arrives when the
+  person closes your pinned card and `overlayCards.offerDismissed` (`{ offerId }`) when they pick Not
+  now; your own `unpin` and `dismissOffer` send nothing. `overlayCards.pinned()` answers which of your
+  cards is pinned now. Full notes: `docs/guide/permissions.md`.
 - **Business record types can declare `privateRecords`.** `business.types.<key>.privateRecords` states
   which records of a type are private and who may still read them: `{ flag, readers }` names the
   type's own yes-or-no field and its field listing people, and `follows: { type, field, by }` takes

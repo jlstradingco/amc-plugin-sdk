@@ -45,11 +45,6 @@ interface ScanRead {
   readonly next: number
 }
 
-interface TokensRead {
-  readonly tokens: Token[]
-  readonly next: number
-}
-
 interface BannedModuleMatcher {
   module: string
   patterns: RegExp[]
@@ -140,71 +135,63 @@ function skipRegexLiteral(content: string, start: number): number {
   return i
 }
 
+interface SkipCodeFrame {
+  readonly kind: 'code'
+  depth: number
+}
+
+interface SkipTemplateFrame {
+  readonly kind: 'template'
+}
+
+type SkipFrame = SkipCodeFrame | SkipTemplateFrame
+
+function stepSkipTemplate(content: string, start: number, frames: SkipFrame[]): number {
+  const ch = content[start]
+  if (ch === '\\') return start + 2
+  if (ch === '`') {
+    frames.pop()
+    return start + 1
+  }
+  if (ch === '$' && content[start + 1] === '{') {
+    frames.push({ kind: 'code', depth: 1 })
+    return start + 2
+  }
+  return start + 1
+}
+
+function stepSkipCode(content: string, start: number, frame: SkipCodeFrame, frames: SkipFrame[]): number {
+  const ch = content[start]
+  if (ch === '"' || ch === "'") return readStringToken(content, start).next
+  if (ch === '`') {
+    frames.push({ kind: 'template' })
+    return start + 1
+  }
+  if (ch === '/' && content[start + 1] === '/') return skipLineComment(content, start)
+  if (ch === '/' && content[start + 1] === '*') return skipBlockComment(content, start)
+  if (ch === '{') {
+    frame.depth += 1
+    return start + 1
+  }
+  if (ch === '}') {
+    frame.depth -= 1
+    if (frame.depth === 0) frames.pop()
+    return start + 1
+  }
+  return start + 1
+}
+
 function skipBracedExpression(content: string, openIndex: number): number {
-  let depth = 1
+  const frames: SkipFrame[] = [{ kind: 'code', depth: 1 }]
   let i = openIndex + 1
-  while (i < content.length && depth > 0) {
-    const ch = content[i]
-    if (ch === '"' || ch === "'") {
-      i = readStringToken(content, i).next
-      continue
-    }
-    if (ch === '`') {
-      i = skipTemplateRaw(content, i)
-      continue
-    }
-    if (ch === '/' && content[i + 1] === '/') {
-      i = skipLineComment(content, i)
-      continue
-    }
-    if (ch === '/' && content[i + 1] === '*') {
-      i = skipBlockComment(content, i)
-      continue
-    }
-    if (ch === '{') depth += 1
-    else if (ch === '}') depth -= 1
-    i += 1
+  while (i < content.length) {
+    const frame = frames[frames.length - 1]
+    if (frame === undefined) return i
+    i = frame.kind === 'template'
+      ? stepSkipTemplate(content, i, frames)
+      : stepSkipCode(content, i, frame, frames)
   }
   return i
-}
-
-function skipTemplateRaw(content: string, start: number): number {
-  let i = start + 1
-  while (i < content.length) {
-    const ch = content[i]
-    if (ch === '\\') {
-      i += 2
-      continue
-    }
-    if (ch === '`') return i + 1
-    if (ch === '$' && content[i + 1] === '{') {
-      i = skipBracedExpression(content, i + 1)
-      continue
-    }
-    i += 1
-  }
-  return i
-}
-
-function readTemplateTokens(content: string, start: number): TokensRead {
-  const tokens: Token[] = []
-  let i = start + 1
-  while (i < content.length) {
-    const ch = content[i]
-    if (ch === '\\') {
-      i += 2
-      continue
-    }
-    if (ch === '`') return { tokens, next: i + 1 }
-    if (ch === '$' && content[i + 1] === '{') {
-      const end = skipBracedExpression(content, i + 1)
-      tokens.push(...tokenize(content.slice(i + 2, end - 1)))
-      i = end
-      continue
-    }
-    i += 1
-  }
-  return { tokens, next: i }
 }
 
 function regexAllowed(prev: Token | undefined): boolean {
@@ -241,21 +228,90 @@ function readTokenAt(content: string, start: number, prev: Token | undefined): S
   return { token: { type: 'punct', value: ch }, next: start + 1 }
 }
 
-function tokenize(content: string): Token[] {
-  const tokens: Token[] = []
-  let i = 0
-  while (i < content.length) {
-    if (content[i] === '`') {
-      const read = readTemplateTokens(content, i)
-      tokens.push(...read.tokens)
-      i = read.next
-      continue
-    }
-    const read = readTokenAt(content, i, tokens[tokens.length - 1])
-    if (read.token !== null) tokens.push(read.token)
-    i = read.next
+interface TokenizeCodeFrame {
+  readonly kind: 'code'
+  readonly content: string
+  i: number
+  readonly tokens: Token[]
+}
+
+interface TokenizeTemplateFrame {
+  readonly kind: 'template'
+  readonly content: string
+  i: number
+  next: number
+  readonly tokens: Token[]
+}
+
+type TokenizeFrame = TokenizeCodeFrame | TokenizeTemplateFrame
+
+function appendTokens(target: Token[], source: readonly Token[]): void {
+  for (const token of source) target.push(token)
+}
+
+function finishTemplateFrame(stack: TokenizeFrame[], frame: TokenizeTemplateFrame): void {
+  stack.pop()
+  const parent = stack[stack.length - 1]
+  if (parent === undefined || parent.kind !== 'code') return
+  appendTokens(parent.tokens, frame.tokens)
+  parent.i = frame.next
+}
+
+function stepTokenizeCode(stack: TokenizeFrame[], frame: TokenizeCodeFrame): Token[] | null {
+  if (frame.i >= frame.content.length) {
+    stack.pop()
+    const parent = stack[stack.length - 1]
+    if (parent === undefined) return frame.tokens
+    if (parent.kind === 'template') appendTokens(parent.tokens, frame.tokens)
+    return null
   }
-  return tokens
+  if (frame.content[frame.i] === '`') {
+    stack.push({ kind: 'template', content: frame.content, i: frame.i + 1, next: 0, tokens: [] })
+    return null
+  }
+  const read = readTokenAt(frame.content, frame.i, frame.tokens[frame.tokens.length - 1])
+  if (read.token !== null) frame.tokens.push(read.token)
+  frame.i = read.next
+  return null
+}
+
+function stepTokenizeTemplate(stack: TokenizeFrame[], frame: TokenizeTemplateFrame): void {
+  if (frame.i >= frame.content.length) {
+    frame.next = frame.i
+    finishTemplateFrame(stack, frame)
+    return
+  }
+  const ch = frame.content[frame.i]
+  if (ch === '\\') {
+    frame.i += 2
+    return
+  }
+  if (ch === '`') {
+    frame.next = frame.i + 1
+    finishTemplateFrame(stack, frame)
+    return
+  }
+  if (ch === '$' && frame.content[frame.i + 1] === '{') {
+    const end = skipBracedExpression(frame.content, frame.i + 1)
+    stack.push({ kind: 'code', content: frame.content.slice(frame.i + 2, end - 1), i: 0, tokens: [] })
+    frame.i = end
+    return
+  }
+  frame.i += 1
+}
+
+function tokenize(content: string): Token[] {
+  const stack: TokenizeFrame[] = [{ kind: 'code', content, i: 0, tokens: [] }]
+  while (stack.length > 0) {
+    const frame = stack[stack.length - 1]
+    if (frame === undefined) return []
+    if (frame.kind === 'template') stepTokenizeTemplate(stack, frame)
+    else {
+      const finished = stepTokenizeCode(stack, frame)
+      if (finished !== null) return finished
+    }
+  }
+  return []
 }
 
 function bannedStringAt(tokens: readonly Token[], index: number): string | null {

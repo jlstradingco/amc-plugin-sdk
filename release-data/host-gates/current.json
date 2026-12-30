@@ -3412,6 +3412,13 @@
       "gate": "permission"
     },
     {
+      "method": "bridge.overlayCards.pinned",
+      "permissions": [
+        "overlayCards"
+      ],
+      "gate": "permission"
+    },
+    {
       "method": "bridge.overlayCards.unpin",
       "permissions": [
         "overlayCards"
@@ -6358,6 +6365,13 @@
       "gate": "permission"
     },
     {
+      "method": "ctx.overlayCards.pinned",
+      "permissions": [
+        "overlayCards"
+      ],
+      "gate": "permission"
+    },
+    {
       "method": "ctx.overlayCards.unpin",
       "permissions": [
         "overlayCards"
@@ -6855,6 +6869,13 @@
     },
     {
       "method": "ctx.storage.getVersioned",
+      "permissions": [
+        "storage"
+      ],
+      "gate": "permission"
+    },
+    {
+      "method": "ctx.storage.lastBackupAt",
       "permissions": [
         "storage"
       ],

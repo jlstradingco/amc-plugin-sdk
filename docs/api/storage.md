@@ -174,6 +174,29 @@ const all = await ctx.storage.list()
 const configEntries = await ctx.storage.list('config:')
 ```
 
+---
+
+### `lastBackupAt(): Promise<string | null>`
+
+Backend only, and optional: guard before you call it, because an older Omniscio and the mock contexts
+do not have it. Answers when the newest backup of this computer in Omniscio's backup folder was started, as
+an ISO time, or `null` when that folder holds no backup. A backup made with another computer's key is passed
+over. It rejects when it cannot tell: the folder is missing or cannot be reached, a newer backup is
+damaged, unfinished, dated in the future or without a key, or none carries this computer's key. One made as
+Omniscio closes leaves out files and pictures. The time does not prove that your plugin's keys and
+collections are in that backup. Nothing else about the backup is told: no folder, size or name.
+
+**Returns:** `Promise<string | null>`
+
+**Example:**
+
+```typescript
+// Backend
+if (ctx.storage.lastBackupAt) {
+  const at = await ctx.storage.lastBackupAt()
+}
+```
+
 ## Notes
 
 - Values must be JSON-serializable (strings, numbers, booleans, arrays, plain objects). Functions, `Date` objects, and class instances will not round-trip correctly.

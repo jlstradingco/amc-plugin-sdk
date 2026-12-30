@@ -1320,6 +1320,7 @@ export interface AgentMC {
     "dismissOffer": (...args: unknown[]) => Promise<unknown>
     "offer": (...args: unknown[]) => Promise<unknown>
     "pin": (...args: unknown[]) => Promise<unknown>
+    "pinned": (...args: unknown[]) => Promise<unknown>
     "unpin": (...args: unknown[]) => Promise<unknown>
   }
   "performance": {
@@ -1981,6 +1982,7 @@ export interface PluginContext {
     "dismissOffer": (...args: unknown[]) => Promise<unknown>
     "offer": (...args: unknown[]) => Promise<unknown>
     "pin": (...args: unknown[]) => Promise<unknown>
+    "pinned": (...args: unknown[]) => Promise<unknown>
     "unpin": (...args: unknown[]) => Promise<unknown>
   }
   "people": {
@@ -2109,6 +2111,7 @@ export interface PluginContext {
     "delete": (...args: unknown[]) => Promise<unknown>
     "get": (...args: unknown[]) => Promise<unknown>
     "getVersioned": (...args: unknown[]) => Promise<unknown>
+    "lastBackupAt": (...args: unknown[]) => Promise<unknown>
     "list": (...args: unknown[]) => Promise<unknown>
     "set": (...args: unknown[]) => Promise<unknown>
   }
