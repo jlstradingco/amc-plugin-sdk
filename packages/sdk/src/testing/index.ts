@@ -1164,7 +1164,9 @@ function isMockChannelScheduleArgs(value: unknown): boolean {
   )
 }
 
-function isMockChannelConnectArgs(value: unknown): boolean {
+function isMockChannelConnectArgs(
+  value: unknown
+): value is { network: MockChannelNetwork; label?: string; organizationId?: string; pageId?: string } {
   if (!isMockChannelRecord(value)) return false
   if (!hasOnlyMockChannelKeys(value, ['network', 'label', 'organizationId', 'pageId'])) return false
   if (typeof value.network !== 'string' || !(MOCK_CHANNEL_NETWORKS as readonly string[]).includes(value.network)) {
@@ -1928,7 +1930,9 @@ export function createTestContext(opts: TestContextOptions = {}): TestHarness {
 
     crm: {
       createLead: async () => ({ status: 'refused' }),
-      listCompanies: async () => ({ status: 'refused', companies: [] })
+      listCompanies: async () => ({ status: 'refused', companies: [] }),
+      contractorRecovery: async () => ({ status: 'refused', installed: null }),
+      contractorHostReport: async () => ({ status: 'refused' })
     },
 
     launch: {

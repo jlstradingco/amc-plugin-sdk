@@ -704,6 +704,14 @@ export function createMockContext(opts: MockContextOptions): PluginContext {
         if (status === undefined) return Promise.reject(new Error(`Session not found: ${sid}`))
         return Promise.resolve(opts?.detail === true ? { status, pendingAction: null, recoveryTerminal: false } : status)
       }) as PluginContext['sessions']['getStatus'],
+      getStatuses: (ids) => {
+        const statuses: Record<string, string> = {}
+        for (const id of ids) {
+          const status = sessionStatus.get(id)
+          if (status !== undefined) statuses[id] = status
+        }
+        return Promise.resolve(statuses)
+      },
       getUsage: (sid) =>
         sessionStatus.has(sid)
           ? Promise.resolve({ ok: true, kind: 'unknown', sessionId: sid, cumulativeUSD: null })

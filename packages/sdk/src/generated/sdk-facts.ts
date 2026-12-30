@@ -223,6 +223,7 @@ export const PLUGIN_CATEGORIES = [
   "fun",
   "wellbeing",
   "business",
+  "communication",
   "other"
 ] as const
 

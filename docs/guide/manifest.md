@@ -121,7 +121,7 @@ keep them stable once shipped.
 | `author` | string | Yes | Author name or organization |
 | `description` | string | Yes | Short description shown in the marketplace |
 | `icon` | string | Yes | **Path to an image in your package** (e.g. `"assets/icon.svg"`) — your real logo — **or** a [Lucide](https://lucide.dev/icons) icon name for a generic stock glyph. See [Plugin Icon](#plugin-icon). |
-| `category` | string | Yes | One of: `planning`, `development`, `testing`, `devops`, `productivity`, `writing`, `education`, `design-media`, `finance`, `security`, `fun`, `wellbeing`, `business`, `other`. It also decides your icon's color family, so a plugin always wears the color of the category it is filed under |
+| `category` | string | Yes | One of: `planning`, `development`, `testing`, `devops`, `productivity`, `writing`, `education`, `design-media`, `finance`, `security`, `fun`, `wellbeing`, `business`, `communication`, `other`. It also decides your icon's color family, so a plugin always wears the color of the category it is filed under |
 | `sidebarGroup` | string | No | Legacy, and no longer read. Your icon's color family comes from `category`; setting this changes nothing |
 | `license` | object | Yes | `{ "type": "free" }` — the only license type Omniscio can honour; `paid` and `trial` are refused at validation |
 | `minAppVersion` | string | No | Minimum Omniscio version required to run this plugin |

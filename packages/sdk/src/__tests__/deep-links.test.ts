@@ -9,7 +9,8 @@ import {
   onDeepLinkCommand,
   type DeepLinkClipboardHost,
   type DeepLinkHandler,
-  type DeepLinkHost
+  type DeepLinkHost,
+  type DeepLinkResult
 } from '../deep-links.js'
 
 type CommandCallback = (command: string, payload: Record<string, unknown>) => unknown
@@ -278,7 +279,7 @@ describe('createDeepLinkQueue', () => {
   })
 
   it('supersedes the waiting link with whenSuperseded and keeps the newest', async () => {
-    const apply = vi.fn((link: string) => ({ status: 'handled' as const, message: link }))
+    const apply = vi.fn((link: string): DeepLinkResult => ({ status: 'handled', message: link }))
     const queue = createDeepLinkQueue({
       apply,
       whenSuperseded: () => REPLACED,
@@ -320,7 +321,7 @@ describe('createDeepLinkQueue', () => {
   })
 
   it('skips the queue for links the wait predicate rejects', async () => {
-    const apply = vi.fn((link: { kind: string }) => ({ status: 'handled' as const }))
+    const apply = vi.fn((_link: { kind: string }) => ({ status: 'handled' as const }))
     const queue = createDeepLinkQueue({
       apply,
       whenSuperseded: () => HANDLED,

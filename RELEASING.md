@@ -521,6 +521,35 @@ compatible 3.8.0. The release runs in three ordered stages:
    are still pending; and there is no `plugin-sdk/release-decisions/3.8.0.json` decision record and
    no override.
 
+**Offline verification core.** The Omniscio host can run the same release checks without a network
+or registry: it verifies a provided sealed input contract against trusted pins held outside the
+candidate repository (pinned pnpm 11.17.0, the three 3.5.0 baseline tarballs, and the isolated
+pnpm content-addressed dependency store bound to the staged lockfile, `.npmrc`, workspace,
+platform and toolchain; missing or unverified pins block), requires an explicit isolated runner
+for candidate host-gate derivation, offline frozen install, build, test, pack and consumer suites
+(refusing before untrusted execution when no runner is supplied), materializes the pinned export
+and only the rooted pinned tooling dependency closure from `toolingCommit` (a trusted commit
+proven distinct from the pinned candidate source; no whole-repo snapshot; a missing pinned root
+or dependency refuses before execution), requires the target
+package versions to match and sit above 3.5.0, and derives baseline host gates from fixed commit
+`7555dd87bbb5063568666de53e2686896f52a2b2` through the trusted snapshot generator. Candidate
+host gates must be inline JSON returned by the isolated runner with evidence binding the exact
+candidate commit and the digest verified by the trusted parser; a path, missing evidence or
+mismatch refuses. The runner must report explicit success for install, build, test and pack, and
+the verifier rechecks the pack set before and after both consumer suites and after comparison. It
+records fresh consumer evidence only in a private receipt directory and compares against 3.5.0
+with the trusted baseline. Comparison and release eligibility are reported separately; eligibility
+always stays `not-eligible` (`host-first-unproven`) because authoritative trusted proof of actual
+stable publication tied to source and packaged facts is not supported yet, and no self-supplied
+digest or override verifies. The core has no publication capability and writes no tracked
+evidence, decision or migration file; stale or missing decisions keep the completed report and
+required bump. The core's `cliSummary` codes are 0 completed+eligible, 3 completed+not-eligible,
+4 refused, 2 usage and 5 crash; these are distinct from CLI exit codes, and the CLI supplies no
+isolated runner, so full verification mode refuses before candidate execution at the
+isolated-runner boundary. Both the offline entry (`scripts/plugin-sdk-offline-verify.mjs`) and
+`release-verify --candidate-dir` exit 0 on a verified comparison even while the result stays
+`not-eligible` and publication is held; exit zero is never permission to publish.
+
 ## Cutting a release
 
 1. **Bump all three `package.json` versions** to the new number in one commit. Never stagger
